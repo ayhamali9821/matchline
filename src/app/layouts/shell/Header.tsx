@@ -133,8 +133,10 @@ export function PortalHeader({
   const actionsRef = useRef<HTMLDivElement>(null);
   const summaryText = summary.map((s) => `${s.value} ${s.label}`).join(" · ");
 
-  const summaryEl = summary.length > 0 && (
-    <p ref={summaryRef} className="flex flex-wrap items-center gap-y-1 text-sm text-muted-foreground">
+  // Rendered twice (centred on large screens, own line on small ones); only the
+  // large-screen copy is measured for the header line.
+  const summaryEl = (measured: boolean) => summary.length > 0 && (
+    <p ref={measured ? summaryRef : undefined} className="flex flex-wrap items-center gap-y-1 text-sm text-muted-foreground">
       {summary.map((s, i) => (
         <span key={s.label} className={i ? "border-l border-divider px-3" : "pr-3"}>
           <b className="font-semibold tabular-nums text-foreground">{s.value}</b> {s.label}
@@ -148,7 +150,7 @@ export function PortalHeader({
       <div ref={boxRef} className="relative flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
         <HeaderLine boxRef={boxRef} titleRef={titleRef} summaryRef={summaryRef} actionsRef={actionsRef} replayKey={pageTitle + summaryText} />
         <h1 ref={titleRef} className="relative w-fit min-w-0 truncate text-2xl font-bold sm:text-3xl">{pageTitle}</h1>
-        <div className="relative hidden lg:block">{summaryEl}</div>
+        <div className="relative hidden lg:block">{summaryEl(true)}</div>
         <div ref={actionsRef} className="relative flex items-center justify-end gap-1 lg:justify-self-end">
           <div className="mr-1 hidden md:block"><HeaderSearch userType={userType} /></div>
           {showBell && <BellButton bellRef={bellRef} bellOpen={bellOpen} onBellToggle={onBellToggle} unreadCount={unreadCount} />}
@@ -157,7 +159,7 @@ export function PortalHeader({
         </div>
       </div>
       {/* Small screens (S1): the summary moves to its own line under the title */}
-      {summary.length > 0 && <div className="mt-2 lg:hidden">{summaryEl}</div>}
+      {summary.length > 0 && <div className="mt-2 lg:hidden">{summaryEl(false)}</div>}
     </header>
   );
 }
