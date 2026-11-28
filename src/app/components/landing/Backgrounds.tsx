@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const ACCENT = "var(--brand-accent)";
+const ACCENT = "var(--signal)"; // shapes use the signal colour (teal / ice blue)
 
 // ── Hero background 1 "Horizon Live" ────────────────────────────────────────
 // The intro's horizon stays behind the hero: ticks, faint skills drifting above it, and
@@ -24,7 +24,7 @@ export function HorizonLive() {
   const ring = { x: s.x + 110 > W - 60 ? s.x - 110 : s.x + 110, y: s.y - 62 };
 
   return (
-    <svg aria-hidden="true" viewBox={`0 190 ${W} 370`} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-x-0 bottom-0 h-[34vh] w-full">
+    <svg aria-hidden="true" viewBox={`0 200 ${W} 360`} preserveAspectRatio="xMidYMax meet" className="pointer-events-none absolute inset-x-0 bottom-0 h-[22vh] w-full sm:h-[34vh]">
       <line x1={0} x2={W} y1={Y} y2={Y} stroke="var(--divider)" strokeWidth={1.5} />
       {Array.from({ length: 24 }, (_, i) => (
         <line key={i} x1={i * 52} x2={i * 52} y1={Y} y2={Y + 8} stroke="var(--divider)" strokeWidth={1} />

@@ -112,7 +112,7 @@ export function Landing() {
           </motion.div>
           <p className="relative mt-5 flex items-center gap-2 text-sm text-muted-foreground"><Check className="size-4 text-foreground" aria-hidden="true" />No CV needed for students.</p>
           {/* Start of the spine */}
-          <div aria-hidden="true" className="absolute bottom-0 left-1/2 hidden h-24 w-0.5 -translate-x-1/2 bg-foreground lg:block" />
+          <div aria-hidden="true" className="absolute bottom-0 left-1/2 hidden h-24 w-0.5 -translate-x-1/2 bg-brand-accent lg:block" />
         </section>
 
         <SpineSection
@@ -214,7 +214,7 @@ export function Landing() {
         {/* Final CTA: the line arrives and draws the mark around the button */}
         <section id="get-started" className="dark relative scroll-mt-20 overflow-hidden bg-background px-6 pt-32 pb-24 text-center text-foreground lg:px-10">
           <Constellation />
-          <div aria-hidden="true" className="absolute left-1/2 top-0 hidden h-24 w-0.5 -translate-x-1/2 bg-foreground lg:block" />
+          <div aria-hidden="true" className="absolute left-1/2 top-0 hidden h-24 w-0.5 -translate-x-1/2 bg-brand-accent lg:block" />
           <h2 tabIndex={-1} className="relative mx-auto max-w-[20ch] text-3xl font-bold text-brand-accent lg:text-5xl">Ready to find your match?</h2>
           <p className="relative mx-auto mt-4 max-w-[56ch] text-lg text-muted-foreground">Students build a profile from a short assessment. Companies register, get verified and post their first role.</p>
           <LogoAroundButton onClick={() => navigate("/student/assessment")} />
