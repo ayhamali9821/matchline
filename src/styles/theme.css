@@ -47,6 +47,7 @@
     --disabled-bg: #E4E4E7;
     --overlay: rgb(24 24 27 / .5);
     --brand-accent: #F15A24;
+    --brand-accent-text: #C2410C; /* same hue, dark enough for small text (AA) */
     --rating: #B05E00;
 
     /* Match score gauge (M4d) */
@@ -161,6 +162,7 @@
     --disabled-bg: #26262B;
     --overlay: rgb(0 0 0 / .6);
     --brand-accent: #F15A24;
+    --brand-accent-text: #F15A24;
     --rating: #B05E00;
 
     --score-high: #A9C8E0;
@@ -357,5 +359,6 @@ html.theme-switching *::after {
   transition: none !important;
 }
 
-/* Landing page: the red-orange accent (--brand-accent) is for main headings and the spine line.
+/* Landing page: the red-orange accent (--brand-accent) is only for the spine line, its nodes
+   and the small section labels. Headings are ink; the hero headline uses the signal colour.
    Shapes and drawings use the signal colour (teal in light, ice blue in dark). */

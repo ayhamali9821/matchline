@@ -31,8 +31,8 @@ export function SpineSection({
 
   const text = (
     <div className="flex flex-col justify-center gap-4">
-      {label && <p className="text-sm font-medium text-muted-foreground">{label}</p>}
-      <h2 tabIndex={-1} className="max-w-[18ch] text-3xl font-bold leading-tight text-brand-accent lg:text-4xl">{title}</h2>
+      {label && <p className="text-sm font-semibold uppercase tracking-wider text-brand-accent-text">{label}</p>}
+      <h2 tabIndex={-1} className="max-w-[18ch] text-3xl font-bold leading-tight text-foreground lg:text-4xl">{title}</h2>
       {intro && <p className="max-w-prose text-lg text-muted-foreground">{intro}</p>}
       {children}
     </div>
