@@ -215,7 +215,7 @@ export function StudentProfile() {
                         key={star}
                         className={`w-4 h-4 ${
  star <= skill.level
- ? "text-status-waiting fill-status-waiting"
+ ? "text-rating fill-rating"
  : "text-muted-foreground "
  }`}
                       />
