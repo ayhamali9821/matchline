@@ -80,7 +80,7 @@ export function Landing() {
         {/* Hero */}
         <section id="home" className="relative flex min-h-[100svh] flex-col items-center justify-start overflow-hidden px-6 pt-[max(7rem,14vh)] pb-16 text-center lg:px-10">
           <HorizonLive />
-          <h1 tabIndex={-1} className="relative max-w-[18ch] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.04] tracking-tight text-brand-accent">
+          <h1 tabIndex={-1} className="relative max-w-[18ch] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.04] tracking-tight text-signal">
             {words.map((w, i) => (
               <motion.span
                 key={i}
@@ -215,7 +215,7 @@ export function Landing() {
         <section id="get-started" className="dark relative scroll-mt-20 overflow-hidden bg-background px-6 pt-32 pb-24 text-center text-foreground lg:px-10">
           <Constellation />
           <div aria-hidden="true" className="absolute left-1/2 top-0 hidden h-24 w-0.5 -translate-x-1/2 bg-brand-accent lg:block" />
-          <h2 tabIndex={-1} className="relative mx-auto max-w-[20ch] text-3xl font-bold text-brand-accent lg:text-5xl">Ready to find your match?</h2>
+          <h2 tabIndex={-1} className="relative mx-auto max-w-[20ch] text-3xl font-bold text-foreground lg:text-5xl">Ready to find your match?</h2>
           <p className="relative mx-auto mt-4 max-w-[56ch] text-lg text-muted-foreground">Students build a profile from a short assessment. Companies register, get verified and post their first role.</p>
           <LogoAroundButton onClick={() => navigate("/student/assessment")} />
           <p className="relative text-sm text-muted-foreground">Hiring? <Link to="/register/company" className="font-medium text-foreground underline underline-offset-4">Register your company</Link></p>

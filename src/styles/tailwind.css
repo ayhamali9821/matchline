@@ -40,6 +40,7 @@
   --color-disabled-bg: var(--disabled-bg);
   --color-overlay: var(--overlay);
   --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-text: var(--brand-accent-text);
   --color-rating: var(--rating);
   --color-score-high: var(--score-high);
   --color-score-low: var(--score-low);
