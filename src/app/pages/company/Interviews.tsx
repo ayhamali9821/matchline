@@ -347,7 +347,7 @@ export function CompanyInterviews() {
       <div className="space-y-4">
         <div className="flex justify-between items-center">
           <h3 className="font-bold">All Interviews</h3>
-          <select className="border rounded-md px-3 py-1.5 text-sm bg-transparent border-[var(--border-main)]">
+          <select className="border rounded-control px-3 py-1.5 text-sm bg-transparent border-input">
             <option>All Statuses</option>
             <option>Scheduled</option>
             <option value="Pending Response">Awaiting student reply</option>
@@ -750,7 +750,7 @@ export function CompanyInterviews() {
                       value={interviewNotes}
                       onChange={(e) => setInterviewNotes(e.target.value)}
                       placeholder="Add private notes for the interviewer. These notes are not visible to the student."
-                      className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[100px] resize-y"
+                      className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[100px] resize-y"
                     />
                     <Button size="sm" className="mt-2">Save Notes</Button>
                   </div>
@@ -788,7 +788,7 @@ export function CompanyInterviews() {
 
                       <div>
                         <label className="text-sm font-semibold mb-2 block">Recommendation</label>
-                        <select className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]">
+                        <select className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]">
                           <option>Select recommendation...</option>
                           <option>Move to Matched</option>
                           <option>Keep in Interview</option>
@@ -905,7 +905,7 @@ export function CompanyInterviews() {
                       type="date"
                       value={rescheduleData.date}
                       onChange={(e) => setRescheduleData({ ...rescheduleData, date: e.target.value })}
-                      className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                      className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                     />
                   </div>
                   <div>
@@ -914,7 +914,7 @@ export function CompanyInterviews() {
                       type="time"
                       value={rescheduleData.time}
                       onChange={(e) => setRescheduleData({ ...rescheduleData, time: e.target.value })}
-                      className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                      className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                     />
                   </div>
                   <div>
@@ -922,7 +922,7 @@ export function CompanyInterviews() {
                     <select
                       value={rescheduleData.duration}
                       onChange={(e) => setRescheduleData({ ...rescheduleData, duration: e.target.value })}
-                      className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                      className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                     >
                       <option>30 minutes</option>
                       <option>45 minutes</option>
@@ -937,7 +937,7 @@ export function CompanyInterviews() {
                   <select
                     value={rescheduleData.reason}
                     onChange={(e) => setRescheduleData({ ...rescheduleData, reason: e.target.value })}
-                    className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                    className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                   >
                     <option value="">Select reason...</option>
                     <option>Interviewer unavailable</option>
@@ -957,7 +957,7 @@ export function CompanyInterviews() {
                       value={rescheduleData.meetingLink}
                       onChange={(e) => setRescheduleData({ ...rescheduleData, meetingLink: e.target.value })}
                       placeholder="https://meet.example.com/new-link"
-                      className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                      className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                     />
                   </div>
                 )}
@@ -967,7 +967,7 @@ export function CompanyInterviews() {
                   <textarea
                     value={rescheduleData.message}
                     onChange={(e) => setRescheduleData({ ...rescheduleData, message: e.target.value })}
-                    className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[120px] resize-y"
+                    className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[120px] resize-y"
                   />
                 </div>
               </div>
@@ -1058,7 +1058,7 @@ export function CompanyInterviews() {
                   <select
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
-                    className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                    className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                   >
                     <option value="">Select reason...</option>
                     <option>Schedule conflict</option>
@@ -1073,7 +1073,7 @@ export function CompanyInterviews() {
                   <label className="text-sm font-semibold mb-2 block">Additional Message (optional)</label>
                   <textarea
                     placeholder="Add a message to the student..."
-                    className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[80px] resize-y"
+                    className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[80px] resize-y"
                   />
                 </div>
               </div>
@@ -1141,7 +1141,7 @@ export function CompanyInterviews() {
                   <input
                     type="text"
                     placeholder="Search by student name, university, skill, or match score..."
-                    className="w-full pl-10 pr-4 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                    className="w-full pl-10 pr-4 py-2 border border-input rounded-control bg-[var(--bg-main)]"
                   />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1194,7 +1194,7 @@ export function CompanyInterviews() {
                 <select
                   value={formData.opportunityId}
                   onChange={(e) => setFormData({ ...formData, opportunityId: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)]"
                 >
                   <option value="">Select opportunity...</option>
                   <option>Frontend Engineering Intern</option>
@@ -1237,7 +1237,7 @@ export function CompanyInterviews() {
                         type="date"
                         value={formData.date}
                         onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       />
                     </div>
                     <div>
@@ -1246,7 +1246,7 @@ export function CompanyInterviews() {
                         type="time"
                         value={formData.time}
                         onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       />
                     </div>
                     <div>
@@ -1254,7 +1254,7 @@ export function CompanyInterviews() {
                       <select
                         value={formData.duration}
                         onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       >
                         <option>30 minutes</option>
                         <option>45 minutes</option>
@@ -1269,7 +1269,7 @@ export function CompanyInterviews() {
                     <select
                       value={formData.interviewer}
                       onChange={(e) => setFormData({ ...formData, interviewer: e.target.value })}
-                      className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                      className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                     >
                       <option value="">Select interviewer...</option>
                       <option>Sarah Park</option>
@@ -1287,7 +1287,7 @@ export function CompanyInterviews() {
                         value={formData.meetingLink}
                         onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
                         placeholder="https://meet.example.com/abc123"
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       />
                     </div>
                   )}
@@ -1300,7 +1300,7 @@ export function CompanyInterviews() {
                         value={formData.location}
                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                         placeholder="Building A, Room 301"
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       />
                     </div>
                   )}
@@ -1313,7 +1313,7 @@ export function CompanyInterviews() {
                         value={formData.phoneNumber}
                         onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                         placeholder="+1 (555) 123-4567"
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       />
                     </div>
                   )}
@@ -1323,7 +1323,7 @@ export function CompanyInterviews() {
                     <select
                       value={formData.timezone}
                       onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                      className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                      className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                     >
                       <option>Company timezone</option>
                       <option>Student timezone</option>
@@ -1339,7 +1339,7 @@ export function CompanyInterviews() {
                   value={formData.invitationMessage}
                   onChange={(e) => setFormData({ ...formData, invitationMessage: e.target.value })}
                   placeholder={`Hello ${selectedStudent?.name || "[Student Name]"},\n\nWe reviewed your profile and would like to invite you to an interview for the ${formData.opportunityId || "[Opportunity Title]"} position. Please review the interview details and confirm whether the time works for you.\n\nBest regards,\nCompany Name`}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[150px] resize-y"
+                  className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[150px] resize-y"
                 />
               </div>
 
@@ -1349,7 +1349,7 @@ export function CompanyInterviews() {
                   value={formData.internalNotes}
                   onChange={(e) => setFormData({ ...formData, internalNotes: e.target.value })}
                   placeholder="Add private notes for the interviewer. These notes are not visible to the student."
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[80px] resize-y"
+                  className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[80px] resize-y"
                 />
 
                 <div className="mt-4">

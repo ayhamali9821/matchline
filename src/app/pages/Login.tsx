@@ -41,7 +41,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
   };
 
   const labelClass = "text-xs font-medium uppercase tracking-wider text-muted-foreground";
-  const inputClass = "h-11 w-full rounded-lg border border-border bg-muted/50 px-3 text-sm text-foreground placeholder:text-muted-foreground/80 focus-visible:outline-none";
+  const inputClass = "h-11 w-full rounded-control border border-input bg-muted/50 px-3 text-sm text-foreground placeholder:text-muted-foreground/80 focus-visible:outline-none";
 
   return <AuthShell role={role} contentClassName="max-w-sm">
     <div className="w-full">

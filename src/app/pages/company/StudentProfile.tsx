@@ -509,7 +509,7 @@ export function StudentProfile() {
                 </p>
                 <textarea
                   placeholder="Add a private note about this candidate..."
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[100px] resize-y text-sm"
+                  className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[100px] resize-y text-sm"
                 />
                 <Button size="sm" className="w-full mt-3">Save Note</Button>
               </CardContent>

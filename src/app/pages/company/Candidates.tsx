@@ -330,7 +330,7 @@ export function CompanyCandidates() {
                 : `${candidates.length} High-Match Candidates`
               : "No candidates found"}
           </h3>
-          <select className="border rounded-md px-3 py-1.5 text-sm bg-transparent border-[var(--border-main)]">
+          <select className="border rounded-control px-3 py-1.5 text-sm bg-transparent border-input">
             <option>Sort by: Best Match</option>
             <option>Sort by: Highest Profile Strength</option>
             <option>Sort by: Most Relevant Skills</option>
@@ -576,7 +576,7 @@ export function CompanyCandidates() {
                           <select
                             value={filters.skillLevel}
                             onChange={(e) => setFilters({ ...filters, skillLevel: e.target.value })}
-                            className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                            className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                           >
                             <option>Any Level</option>
                             <option>Beginner</option>
@@ -589,7 +589,7 @@ export function CompanyCandidates() {
                           <select
                             value={filters.skillMatchLogic}
                             onChange={(e) => setFilters({ ...filters, skillMatchLogic: e.target.value })}
-                            className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                            className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                           >
                             <option>Match any selected skill</option>
                             <option>Match all selected skills</option>
@@ -712,7 +712,7 @@ export function CompanyCandidates() {
                       <select
                         value={filters.university}
                         onChange={(e) => setFilters({ ...filters, university: e.target.value })}
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       >
                         <option value="">Any University</option>
                         <option>Stanford University</option>
@@ -727,7 +727,7 @@ export function CompanyCandidates() {
                       <select
                         value={filters.major}
                         onChange={(e) => setFilters({ ...filters, major: e.target.value })}
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       >
                         <option value="">Any Related Field</option>
                         <option>Computer Science</option>
@@ -743,7 +743,7 @@ export function CompanyCandidates() {
                       <select
                         value={filters.graduationYear}
                         onChange={(e) => setFilters({ ...filters, graduationYear: e.target.value })}
-                        className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                       >
                         <option value="">Any Year</option>
                         <option>2025</option>

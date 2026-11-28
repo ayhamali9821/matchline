@@ -213,7 +213,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Full Name</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
@@ -222,7 +222,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Email</label>
                 <input
                   type="email"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
@@ -231,7 +231,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Location</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                 />
@@ -240,7 +240,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Phone Number <span className="text-[var(--text-muted)]">(optional)</span></label>
                 <input
                   type="tel"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />
@@ -248,7 +248,7 @@ export function UpdateProfile() {
               <div>
                 <label className="block text-sm font-medium mb-1">Short Bio</label>
                 <textarea
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   rows={3}
                   value={formData.bio}
                   onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
@@ -264,7 +264,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">University</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.university}
                   onChange={(e) => setFormData({ ...formData, university: e.target.value })}
                 />
@@ -273,7 +273,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Major</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.major}
                   onChange={(e) => setFormData({ ...formData, major: e.target.value })}
                 />
@@ -282,7 +282,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Graduation Year</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.graduationYear}
                   onChange={(e) => setFormData({ ...formData, graduationYear: e.target.value })}
                 />
@@ -290,7 +290,7 @@ export function UpdateProfile() {
               <div>
                 <label className="block text-sm font-medium mb-1">Current Academic Level</label>
                 <select
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.academicLevel}
                   onChange={(e) => setFormData({ ...formData, academicLevel: e.target.value })}
                 >
@@ -305,7 +305,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">GPA <span className="text-[var(--text-muted)]">(optional)</span></label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.gpa}
                   onChange={(e) => setFormData({ ...formData, gpa: e.target.value })}
                 />
@@ -325,7 +325,7 @@ export function UpdateProfile() {
                       <span className="font-medium">{skill.name}</span>
                       <div className="flex items-center gap-3">
                         <select
-                          className="px-3 py-1 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] text-sm"
+                          className="px-3 py-1 rounded-control border border-input bg-[var(--bg-main)] text-sm"
                           value={skill.level}
                           onChange={(e) => updateSkillLevel(skill.name, e.target.value as any)}
                         >
@@ -485,7 +485,7 @@ export function UpdateProfile() {
               <div>
                 <label className="block text-sm font-medium mb-2">Preferred Duration</label>
                 <select
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.preferredDuration}
                   onChange={(e) => setFormData({ ...formData, preferredDuration: e.target.value })}
                 >

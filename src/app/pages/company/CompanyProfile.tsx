@@ -383,8 +383,8 @@ export function CompanyProfile() {
             aria-describedby={err ? `err-${id}` : opts.hint ? `hint-${id}` : undefined}
             aria-invalid={!!err}
             {...(isFirst ? { "data-first-error": "" } : {})}
-            className={`w-full ${opts.icon ? "pl-9 pr-3" : "px-3"} py-2 text-sm border rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring ${
- err ? "border-status-negative" : "border-[var(--border-main)]"
+            className={`w-full ${opts.icon ? "pl-9 pr-3" : "px-3"} py-2 text-sm border rounded-control bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring ${
+ err ? "border-status-negative" : "border-input"
  }`}
           />
         </div>
@@ -410,7 +410,7 @@ export function CompanyProfile() {
           id={id}
           value={(draft[field] as string) ?? ""}
           onChange={(e) => setField(field, e.target.value as CompanyProfileData[typeof field])}
-          className="w-full px-3 py-2 text-sm border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full px-3 py-2 text-sm border border-input rounded-control bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
         >
           <option value="">{placeholder}</option>
           {options.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -435,7 +435,7 @@ export function CompanyProfile() {
           onChange={(e) => setField(field, e.target.value as CompanyProfileData[typeof field])}
           placeholder={placeholder}
           rows={rows}
-          className="w-full px-3 py-2.5 text-sm border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] resize-y focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
+          className="w-full px-3 py-2.5 text-sm border border-input rounded-control bg-[var(--bg-main)] resize-y focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
         />
       </div>
     );
@@ -669,8 +669,8 @@ export function CompanyProfile() {
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSpecialty(); } }}
                     placeholder="e.g. Machine Learning, API Design…"
                     aria-describedby={errors.specialtyInput ? "err-specialty" : undefined}
-                    className={`w-full px-3 py-2 text-sm border rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring ${
- errors.specialtyInput ? "border-status-negative" : "border-[var(--border-main)]"
+                    className={`w-full px-3 py-2 text-sm border rounded-control bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring ${
+ errors.specialtyInput ? "border-status-negative" : "border-input"
  }`}
                   />
                   {errors.specialtyInput && (

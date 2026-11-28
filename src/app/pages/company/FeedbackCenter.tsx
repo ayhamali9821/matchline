@@ -708,7 +708,7 @@ export function FeedbackCenter() {
                     value={formData.writtenFeedback}
                     onChange={(e) => setFormData({ ...formData, writtenFeedback: e.target.value })}
                     placeholder="Write clear and constructive feedback that helps the student improve..."
-                    className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[120px] resize-y"
+                    className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[120px] resize-y"
                   />
                 </div>
 
@@ -721,7 +721,7 @@ export function FeedbackCenter() {
                     value={formData.internalNotes}
                     onChange={(e) => setFormData({ ...formData, internalNotes: e.target.value })}
                     placeholder="Internal company notes, not visible to the student."
-                    className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[80px] resize-y"
+                    className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[80px] resize-y"
                   />
                 </div>
 
@@ -1328,7 +1328,7 @@ export function FeedbackCenter() {
                   <select
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
-                    className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                    className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
                   >
                     <option value="">Select reason...</option>
                     <option>Inappropriate language</option>
@@ -1346,7 +1346,7 @@ export function FeedbackCenter() {
                     value={reportExplanation}
                     onChange={(e) => setReportExplanation(e.target.value)}
                     placeholder="Explain why this feedback should be reviewed..."
-                    className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[100px] resize-y"
+                    className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[100px] resize-y"
                   />
                 </div>
 

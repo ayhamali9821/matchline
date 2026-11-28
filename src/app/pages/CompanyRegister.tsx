@@ -191,7 +191,7 @@ export function CompanyRegister() {
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           placeholder="hr@company.com"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                       <div>
@@ -201,7 +201,7 @@ export function CompanyRegister() {
                           value={formData.contactName}
                           onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
                           placeholder="John Doe"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                     </div>
@@ -213,7 +213,7 @@ export function CompanyRegister() {
                           type="password"
                           value={formData.password}
                           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                       <div>
@@ -222,7 +222,7 @@ export function CompanyRegister() {
                           type="password"
                           value={formData.confirmPassword}
                           onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                     </div>
@@ -235,7 +235,7 @@ export function CompanyRegister() {
                           value={formData.jobTitle}
                           onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
                           placeholder="HR Manager"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                       <div>
@@ -245,7 +245,7 @@ export function CompanyRegister() {
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           placeholder="+1 234 567 8900"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                     </div>
@@ -262,7 +262,7 @@ export function CompanyRegister() {
                         value={formData.companyName}
                         onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
                         placeholder="InnovateLabs Inc."
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                        className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -273,7 +273,7 @@ export function CompanyRegister() {
                         value={formData.website}
                         onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                         placeholder="https://innovatelabs.com"
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                        className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -283,7 +283,7 @@ export function CompanyRegister() {
                         <select
                           value={formData.industry}
                           onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         >
                           <option value="">Select Industry</option>
                           {industries.map((ind) => (
@@ -296,7 +296,7 @@ export function CompanyRegister() {
                         <select
                           value={formData.companySize}
                           onChange={(e) => setFormData({ ...formData, companySize: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                          className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                         >
                           <option value="">Select Size</option>
                           {companySizes.map((size) => (
@@ -313,7 +313,7 @@ export function CompanyRegister() {
                         value={formData.location}
                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                         placeholder="San Francisco, CA"
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                        className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -324,7 +324,7 @@ export function CompanyRegister() {
                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                         placeholder="Describe your company..."
                         rows={4}
-                        className="min-h-24 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 py-2 focus:border-primary focus:outline-none"
+                        className="min-h-24 w-full rounded-control border border-input bg-transparent px-3 py-2 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -335,7 +335,7 @@ export function CompanyRegister() {
                         value={formData.linkedIn}
                         onChange={(e) => setFormData({ ...formData, linkedIn: e.target.value })}
                         placeholder="https://linkedin.com/company/..."
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                        className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -346,7 +346,7 @@ export function CompanyRegister() {
                         value={formData.registrationNumber}
                         onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
                         placeholder="123456789"
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
+                        className="h-10 w-full rounded-control border border-input bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
                   </div>
