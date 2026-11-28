@@ -1,0 +1,53 @@
+
+export const STUDENT_TITLES: Record<string, string> = {
+  "/student/dashboard":      "Dashboard",
+  "/student/opportunities":  "Opportunities",
+  "/student/my-activity":    "My Activity",
+  "/student/feedback":       "Feedback",
+  "/student/profile":        "My Profile",
+  "/student/update-profile": "My Profile",
+  "/student/notifications":  "Notifications & Settings",
+  "/student/settings":       "Settings",
+  "/student/ai-matches":     "AI Matches",
+  "/student/rate-company":   "Feedback",
+  "/student/assessment":     "Assessment",
+};
+
+export const COMPANY_TITLES: Record<string, string> = {
+  "/company/dashboard":      "Dashboard",
+  "/company/opportunities":  "Opportunities",
+  "/company/candidates":     "Candidates",
+  "/company/pipeline":       "Pipeline",
+  "/company/interviews":     "Interviews",
+  "/company/feedback":       "Feedback",
+  "/company/insights":       "Insights",
+  "/company/profile":        "Company Profile",
+  "/company/notifications":  "Notifications & Settings",
+  "/company/settings":       "Settings",
+};
+
+export const ADMIN_TITLES: Record<string, string> = {
+  "/admin/dashboard":           "Dashboard",
+  "/admin/verification":        "Company Verification",
+  "/admin/users":               "Users",
+  "/admin/questions":           "Assessment Questions",
+  "/admin/skills":              "Categories & Skills",
+  "/admin/override":            "Status Override",
+  "/admin/feedback-moderation": "Feedback Moderation",
+  "/admin/logs":                "Audit Logs",
+  "/admin/notifications":       "Notifications & Settings",
+  "/admin/settings":            "Settings",
+};
+
+export function resolvePageTitle(pathname: string, titles: Record<string, string>): string {
+  const exact = titles[pathname];
+  if (exact) return exact;
+  for (const [key, title] of Object.entries(titles)) {
+    if (pathname.startsWith(key + "/")) return title;
+  }
+  const segment = pathname.split("/").filter(Boolean).pop() ?? "";
+  return segment.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+// ── Demo user ID mapping ──────────────────────────────────────────────────────
+

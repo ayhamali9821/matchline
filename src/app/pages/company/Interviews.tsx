@@ -286,7 +286,6 @@ export function CompanyInterviews() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Interview Schedule</h1>
           <p className="text-[var(--text-muted)]">Manage and track all candidate interviews.</p>
         </div>
         <Button

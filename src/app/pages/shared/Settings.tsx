@@ -137,7 +137,6 @@ export function Settings({ userType }: SettingsProps) {
   return (
     <div className="mx-auto w-full max-w-none space-y-6 py-6 pb-10 sm:py-8 sm:pb-10">
       <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
         <p className="text-[var(--text-muted)]">
           Manage your account preferences and settings.
         </p>

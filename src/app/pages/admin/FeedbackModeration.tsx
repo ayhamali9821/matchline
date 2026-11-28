@@ -139,7 +139,6 @@ export function AdminFeedbackModeration() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Feedback Moderation</h1>
         <p className="text-[var(--text-muted)]">
           Review student feedback about companies before it becomes publicly visible.
         </p>

@@ -511,7 +511,6 @@ export function AdminQuestions() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Assessment Questions</h1>
           <p className="text-[var(--text-muted)]">Manage student profiling assessment questions.</p>
         </div>
         <Button onClick={handleAddQuestion} className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground">

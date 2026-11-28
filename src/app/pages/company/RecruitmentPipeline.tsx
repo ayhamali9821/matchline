@@ -500,7 +500,6 @@ export function RecruitmentPipeline() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Recruitment Pipeline</h1>
         <p className="text-[var(--text-muted)]">
           Manage candidates separately for each internship or training opportunity.
         </p>

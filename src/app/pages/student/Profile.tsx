@@ -141,7 +141,6 @@ export function StudentProfile() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">My Profile</h1>
         <Button
           className="flex items-center gap-2"
           onClick={() => navigate("/student/update-profile")}

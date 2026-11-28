@@ -445,7 +445,6 @@ export function AdminSkills() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Categories & Skills</h1>
           <p className="text-[var(--text-muted)]">Manage skill categories and individual skills.</p>
         </div>
         <Button onClick={handleAddSkill} className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground">

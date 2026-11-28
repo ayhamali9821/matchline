@@ -49,7 +49,6 @@ export function StudentInvitations({ hideHeader = false }: { hideHeader?: boolea
     <div className="space-y-6">
       {!hideHeader && (
         <div>
-          <h1 className="text-2xl font-bold">Company Invitations</h1>
           <p className="text-[var(--text-muted)]">Companies that want to interview you based on your profile.</p>
         </div>
       )}

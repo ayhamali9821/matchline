@@ -18,7 +18,6 @@ export function CompanyDashboard() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl font-bold">{company.name} Dashboard</h1>
             {company.verified && (
               <Badge variant="success" className="gap-1"><CheckCircle2 /> Verified</Badge>
             )}

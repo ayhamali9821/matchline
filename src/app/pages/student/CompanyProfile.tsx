@@ -465,7 +465,7 @@ export function StudentCompanyProfile() {
             {/* Name + meta */}
             <div className="flex-1 min-w-0 sm:mt-8">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h1 className="text-2xl font-bold text-[var(--text-main)]">{company.name}</h1>
+                <h2 className="text-2xl font-bold text-[var(--text-main)]">{company.name}</h2>
                 {company.verified ? (
                   <Badge variant="success" className="flex items-center gap-1 shrink-0">
                     <CheckCircle2 className="w-3 h-3" />

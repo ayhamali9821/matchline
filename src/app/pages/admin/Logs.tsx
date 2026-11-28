@@ -41,7 +41,6 @@ export function AdminLogs() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Audit Logs</h1>
           <p className="text-[var(--text-muted)]">System activity and security audit trail.</p>
         </div>
         <Button variant="outline" className="flex items-center gap-2">

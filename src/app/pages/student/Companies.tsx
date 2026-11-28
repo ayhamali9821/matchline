@@ -165,7 +165,6 @@ export function StudentCompanies() {
     <div className="space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold">Companies</h1>
         <p className="text-sm text-[var(--text-muted)] mt-0.5">
           Discover companies posting on InternMatch and explore their opportunities.
         </p>

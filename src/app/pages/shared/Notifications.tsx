@@ -115,7 +115,6 @@ export function Notifications({ userType, userId }: NotificationsProps) {
 
       {/* ── Page heading ── */}
       <div>
-        <h1 className="text-2xl font-bold">Notifications & Settings</h1>
         <p className="text-[var(--text-muted)] mt-0.5">
           {unreadCount > 0
             ? `${unreadCount} unread notification${unreadCount > 1 ? "s" : ""}`

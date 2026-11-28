@@ -598,7 +598,6 @@ export function StudentFeedback() {
       {/* ── Page heading + add button ── */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Feedback</h1>
           <p className="text-[var(--text-muted)]">
             Review feedback from companies and the feedback you've shared about your interview and
             training experiences.

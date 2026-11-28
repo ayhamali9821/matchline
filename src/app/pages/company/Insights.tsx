@@ -89,7 +89,6 @@ export function CompanyInsights() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Company Insights & Analytics</h1>
         <p className="text-[var(--text-muted)]">
           AI-powered insights to optimize your hiring and match quality.
         </p>

@@ -159,7 +159,6 @@ export function UpdateProfile() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Update AI Profile</h1>
         <p className="text-[var(--text-muted)]">Update your skills, interests, and assessment answers to improve future matches.</p>
       </div>
 

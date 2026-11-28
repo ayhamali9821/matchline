@@ -175,6 +175,16 @@ Top to bottom:
 - Right: search (option C3), then the light/dark switch (option A3, moon/sun icon).
 - Search (C3, new feature): small rounded field that widens on hover and focus. Searching is new functionality; scope to be defined during implementation.
 
+**Header line and heartbeat (H2, owner's choice):** a thin divider-coloured line fills the two gaps in the header (title to summary, summary to search); it never runs behind text. A small heartbeat (about 9px tall, signal colour) runs along the first line, keeps moving out of sight behind the summary for the time that distance takes, then continues along the second line. It plays once when the page opens and once when a summary number changes; it does not loop. Reduced motion: the lines stay, no heartbeat.
+
+**Header summary per page:** 2 or 3 short live numbers about that page. Student: Dashboard "2 replies needed · 24 matches · 1 interview this week"; Opportunities "24 matches · 3 new this week · 2 closing soon"; Companies "12 companies · 3 hiring now"; My activity "5 applications · 2 under review · 1 interview"; Feedback "3 new feedback · 1 company to rate"; Profile "Profile 92% · 2 steps left". Company: Dashboard "7 waiting for a decision · 2 interviews today"; Opportunities "4 published · 1 draft · 1 closes this week"; Candidates "38 matches · 3 new this week"; Pipeline "12 applied · 4 in interview · 1 matched"; Interviews "2 today · 1 awaiting student reply"; Feedback "2 to write · 1 under admin review"; Insights "128 applicants · average match 84%". Admin: Dashboard "5 companies waiting · 4 flagged reviews · 1 status request"; Verification "5 waiting · 1 high risk · oldest 3 days"; Users "1,248 students · 45 companies"; Questions "24 questions · 3 inactive"; Skills "120 skills · 8 categories"; Status override "1 pending request"; Moderation "4 flagged · 18 pending"; Audit logs "42 actions today". Notifications and Settings have none. Numbers are computed from mock data until the backend exists. Stage 2 builds the slot and fills the main pages; the rest are filled as each page is redesigned.
+
+**Page titles:** the page title lives only in the header h1; pages drop their own duplicate large title and keep their short description.
+
+**Search (C3):** searches the current portal's mock data (student: opportunities and companies; company: candidates and opportunities; admin: users and companies) and lists results under the field as links. Shown on screens 768px and wider only (owner's choice).
+
+**Dock groups:** Student: Dashboard | Companies, Opportunities | My activity, Feedback. Company: Dashboard | Opportunities, Candidates | Pipeline, Interviews, Feedback, Insights. Admin: Dashboard | Verification, Users | Questions, Skills, Status override, Moderation, Audit logs. Mobile bottom bar: the first 4 links plus "More" (opens the rest) where a portal has more than 5.
+
 **Small screens (option S1):** when there is no room, the centre summary moves to its own line under the page title. It is not hidden.
 
 **Mobile (option P1):** the dock becomes a fixed bottom bar with the same icons and short labels under each icon. Mobile is not a primary target for this product, so this is the simplest standard pattern.
@@ -240,6 +250,7 @@ Every motion must do one job: confirm an action, show where something came from 
 - Library: `motion` (already installed). No new motion library.
 - Reduced motion: nothing moves; every state change still happens and nothing becomes unusable.
 - Portals: no section entrance animations.
+- Theme switch (owner's request): changing light/dark does not snap. The new theme spreads from the theme toggle outward over the page (a circle growing from the icon, about 420ms, M2 easing), using the browser's View Transitions API; no new library. Browsers without it, and reduced motion, switch instantly.
 
 ## Working process (owner's rule)
 - Implementation goes piece by piece, together with the owner.
@@ -269,7 +280,7 @@ Each stage is verified before the next starts: `vite build` passes; `bash script
 | 4 · Company | Candidates (card W2), then Pipeline, Interviews, Opportunities | Depends on stage 1 and on the best-match logic |
 | 5 · Admin | Tables at density S1 (Verification, Users, and the rest) | Quietest portal; reuses everything above |
 | 6 · Landing and auth pages | After the landing plan is agreed | Must reflect the finished product |
-| 7 · Dashboards | Redesign the Dashboard page of each role (Student, Company, Admin). KPI layout C: one wide card for the item that needs action (number, sentence, link), then smaller number cards in style A (thin ink rule, label, number, link line); no icon squares. The lead item per role is agreed with the owner at the start of the stage | Owner's request: current dashboards are weak. Stages 3 to 5 leave the dashboards for this stage |
+| 7 · Dashboards | Redesign the Dashboard page of each role. Process: one role at a time (Student, then Company, then Admin); for each, Claude presents design options as images and the owner picks before anything is built. Content is not limited to what the current dashboards show: add what each user needs, drop what does not help. Layout on a strict grid: blocks in a row share top, bottom and side edges; no empty gaps under shorter columns. KPI layout C with style A number cards is the starting point | Owner's request: current dashboards are weak |
 
 - Rename to Matchline: logo and name in stage 2; remaining text per page as each page is redesigned.
 - AI wording: removed from each page as it is redesigned; landing page in stage 6.
@@ -323,3 +334,8 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | New stage 7 after the landing page: redesign each role's Dashboard; dashboards are left out of stages 3 to 5 | Owner |
 | 2026-11-28 | Dashboard KPIs: layout C (wide action card plus smaller cards) with style A number cards; no tinted icon squares | Owner |
 | 2026-11-28 | Pending Response shows as Awaiting your reply to students and Awaiting student reply to companies | Owner |
+| 2026-11-28 | Stage 7 process: per-role image options, owner picks; free to add or drop content; strict grid alignment | Owner |
+| 2026-11-28 | Header: line in the gaps with a small heartbeat that travels once (H2, P1), hidden behind text for the matching time | Owner |
+| 2026-11-28 | Header summaries per page approved; titles only in the header; search over portal mock data; dock groups; mobile More menu | Owner |
+| 2026-11-28 | Theme switch animates outward from the toggle icon (View Transitions); instant with reduced motion | Owner |
+| 2026-11-28 | Header search on larger screens only, not on mobile | Owner |

@@ -241,7 +241,6 @@ export function AdminStatusOverride() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Status Override & Release</h1>
         <p className="text-[var(--text-muted)]">
           Force status changes or release students from In Training lock.
         </p>
