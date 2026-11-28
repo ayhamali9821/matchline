@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
-import { BellRing, CalendarDays, Check, ChevronDown, Columns3, HelpCircle, List, StickyNote } from "lucide-react";
+import { Lightbulb, BellRing, CalendarDays, Check, ChevronDown, Columns3, HelpCircle, List, StickyNote } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
@@ -14,6 +14,7 @@ import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { getCompanyById } from "../../data/companyData";
 import { cn } from "../../utils/cn";
 import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
+import { COMPANY_NAME, acceptOffer, requestReview, studentTips, useHiring } from "../../data/hiring";
 import { MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 
 type AppStatus = "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected" | "Withdrawn";
@@ -98,7 +99,22 @@ function Stepper({ status }: { status: AppStatus }) {
 export function StudentApplications() {
   const navigate = useNavigate();
   const student = MOCK_STUDENTS[0];
-  const [apps, setApps] = useState<Application[]>(INITIAL);
+  const [rawApps, setApps] = useState<Application[]>(INITIAL);
+  // Applications to Stellar Cloud follow the company's decisions (shared hiring data).
+  const hiring = useHiring();
+  const apps = useMemo(() => rawApps.map((a) => {
+    const e = hiring.entries.find((x) => x.candidateId === "s1" && x.opportunityId === a.opportunityId);
+    if (!e || a.status === "Withdrawn") return a;
+    const status: AppStatus = e.stage === "Rejected" ? "Rejected" : e.stage;
+    if (status === a.status && e.interview?.at === a.interviewDate) return a;
+    const extra = status === "Matched" ? { nextAction: "Accept or decline the offer", history: [...a.history, { date: "Today", action: "Offer received", actor: COMPANY_NAME }] }
+      : status === "In Training" ? { nextAction: "Training has started", history: [...a.history, { date: "Today", action: "Offer accepted, training started", actor: "You" }] }
+      : status === "Rejected" ? { nextAction: "No action needed", history: [...a.history, { date: "Today", action: e.rejection?.when === "interview" ? "Role closed after interview" : "Not selected", actor: COMPANY_NAME }] }
+      : {};
+    return { ...a, status, interviewDate: e.interview?.at ?? a.interviewDate, updatedAt: e.updatedAt, ...extra };
+  }), [rawApps, hiring.entries]);
+  const tips = studentTips("s1");
+  const entryFor = (a: Application) => hiring.entries.find((x) => x.candidateId === "s1" && x.opportunityId === a.opportunityId);
   const [search, setSearch] = useState("");
   const [chips, setChips] = useState<ChipKey[]>([]);
   const [sort, setSort] = useState<SortKey>("updated");
@@ -167,7 +183,7 @@ export function StudentApplications() {
           </span>
           <span className={cn("shrink-0 rounded-sm px-1.5 py-0.5 text-sm font-bold tabular-nums", a.matchScore >= 70 ? "bg-signal-tint text-signal" : "bg-muted")}>{a.matchScore}%</span>
         </span>
-        {a.interviewDate ? (
+        {a.interviewDate && a.status === "Interview" ? (
           <span className="flex items-center gap-1 rounded bg-signal-tint px-2 py-1 text-xs font-medium text-signal">
             <CalendarDays className="size-3.5" aria-hidden="true" />{fmtTime(a.interviewDate)}
             {prefs.reminders.includes(a.id) && <BellRing className="ml-auto size-3.5" aria-label="Reminder on" />}
@@ -245,6 +261,17 @@ export function StudentApplications() {
         </div>
       ))}
 
+      {tips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-card-border bg-card px-4 py-3 text-sm shadow-soft">
+          <Lightbulb className="size-4 shrink-0 text-signal" aria-hidden="true" />
+          <span className="min-w-0 flex-1"><span className="font-semibold">Tip from a recent interview:</span> review {tips.join(", ")} before your next interview. Only you see this.</span>
+          <Button size="sm" variant="quiet" onClick={() => navigate("/student/update-profile?tab=technical")}>Update skills</Button>
+          {hiring.appeals.includes("s1")
+            ? <span className="text-xs text-muted-foreground">Review requested</span>
+            : <Button size="sm" variant="secondary" onClick={() => { requestReview("s1"); toast("An admin will look at your profile and reply within 3 working days."); }}>Ask for a review</Button>}
+        </div>
+      )}
+
       <KpiRow>
         <KpiCard label="Active applications" value={active.length} hint={waiting ? `${waiting} waiting for review` : "All reviewed"} onClick={() => setChips([])} />
         <KpiCard
@@ -253,7 +280,7 @@ export function StudentApplications() {
           onClick={() => setChips(["Interview"])}
         />
         <KpiCard label="Matched" value={matched ? 1 : 0} hint={matched?.trainingStartDate ? `Training starts ${fmtDay(matched.trainingStartDate)}` : "No offer yet"} onClick={() => setChips(["Matched"])} />
-        <KpiCard label="Average match" value={`${avgMatch}%`} hint={student.status === "In Training" ? "In training" : "You can still apply"} />
+        <KpiCard label="Average match" value={`${avgMatch}%`} hint={apps.some((a) => a.status === "In Training") || student.status === "In Training" ? "In training: applying is paused" : "You can still apply"} />
       </KpiRow>
 
       <ToolbarBox
@@ -331,6 +358,15 @@ export function StudentApplications() {
         footer={selected && sel && <>
           <Button size="sm" variant="secondary" onClick={() => navigate(`/student/opportunities?opportunity=${sel.id}`)}>View role</Button>
           <Button size="sm" variant="secondary" onClick={() => navigate(`/student/companies/${sel.companyId}`)}>View company</Button>
+          {selected.status === "Matched" && entryFor(selected)?.offer && !entryFor(selected)?.offer?.accepted && (
+            <Button size="sm" onClick={() => {
+              acceptOffer(entryFor(selected)!.id);
+              // Training lock: every other open application closes.
+              setApps((p) => p.map((x) => (x.id !== selected.id && !["Rejected", "Withdrawn", "In Training"].includes(x.status)
+                ? { ...x, status: "Withdrawn", nextAction: "Closed because your training started", history: [...x.history, { date: "Today", action: "Closed: training started elsewhere", actor: "Matchline" }] } : x)));
+              toast.success("Offer accepted. Training starts and your other applications are closed.");
+            }}>Accept offer</Button>
+          )}
           {selected.status === "Interview" && (
             <Button size="sm" variant="secondary" onClick={() => toast.success(`Reschedule request sent to ${sel.companyName}`)}>Ask to reschedule</Button>
           )}

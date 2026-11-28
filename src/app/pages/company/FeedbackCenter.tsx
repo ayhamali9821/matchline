@@ -1,3 +1,4 @@
+import { PageTabs } from "../../components/ui/PageToolbar";
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
@@ -66,15 +67,17 @@ const RECOMMENDED_SKILLS = [
 
 // ── Prototype data ────────────────────────────────────────────────────────────
 
+// Only students in training or who finished training get feedback here. Students rejected
+// after an interview are rated once, at the moment of rejection (calibration dialog).
 const studentsForFeedback = [
   {
     id: 1,
-    studentId: "s1",
-    name: "Alex Chen",
-    opportunity: "Frontend Engineering Intern",
-    status: "Interview Completed",
-    matchScore: 94,
-    date: "2026-05-16",
+    studentId: "s4",
+    name: "Omar Haddad",
+    opportunity: "Product Design Training",
+    status: "In Training",
+    matchScore: 76,
+    date: "2026-05-01",
   },
   {
     id: 2,
@@ -85,16 +88,7 @@ const studentsForFeedback = [
     matchScore: 91,
     date: "2026-05-10",
   },
-  {
-    id: 3,
-    studentId: "s3",
-    name: "Michael Zhang",
-    opportunity: "Backend Systems Intern",
-    status: "Rejected After Interview",
-    matchScore: 87,
-    date: "2026-05-12",
-  },
-];
+]
 
 // Public feedback visible to any company with appropriate access scope.
 const studentPublicFeedback = [
@@ -401,32 +395,8 @@ export function FeedbackCenter() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[var(--text-muted)]">
-          Submit feedback to students, publish professional reviews, and view feedback received from
-          students.
-        </p>
-      </div>
-
-      {/* ── Primary tabs ── */}
-      <div className="border-b border-[var(--border-main)] overflow-x-auto">
-        <div className="flex gap-6 min-w-max">
-          {PRIMARY_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`pb-3 px-2 border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap min-h-[44px] ${
- activeTab === tab.key
- ? "border-primary text-foreground font-semibold"
- : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
- }`}
-            >
-              <tab.icon className="w-4 h-4" />
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageTabs label="Feedback sections" value={activeTab} onChange={setActiveTab}
+        tabs={PRIMARY_TABS.map((t) => ({ id: t.key, label: t.label }))} />
 
       {/* ── Tab 1: Provide Feedback ── */}
       {activeTab === "provide" && (
@@ -434,8 +404,8 @@ export function FeedbackCenter() {
           <div className="p-4 bg-muted rounded-lg border border-card-border flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-foreground flex-shrink-0 mt-0.5" />
             <p className="text-sm text-foreground">
-              Your feedback helps students improve their skills and helps the platform generate
-              better future match recommendations.
+              Feedback here is for students in training or who finished training. Students you
+              reject after an interview are rated at that moment, in the rejection dialog.
             </p>
           </div>
 
@@ -628,7 +598,7 @@ export function FeedbackCenter() {
                   {[
                     { label: "Overall Rating",        field: "overallRating" },
                     { label: "Technical Performance", field: "technicalRating" },
-                    { label: "Soft Skills",           field: "softSkillsRating" },
+                    { label: "Behaviour",             field: "softSkillsRating" },
                     { label: "Communication",         field: "communicationRating" },
                     { label: "Learning Ability",      field: "learningRating" },
                   ].map(({ label, field }) => (

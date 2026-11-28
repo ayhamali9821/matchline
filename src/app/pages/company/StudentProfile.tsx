@@ -183,7 +183,7 @@ export function StudentProfile() {
           </Button>
           <div>
             <p className="text-sm text-[var(--text-muted)]">
-              Review student profile, AI match analysis, skills, status, and public feedback.
+              Review the student's profile, match breakdown, skills, status and public feedback.
             </p>
           </div>
         </div>
@@ -258,7 +258,7 @@ export function StudentProfile() {
                 <div className="flex items-start gap-2">
                   <Lightbulb className="w-5 h-5 text-foreground flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-foreground mb-1">Quick AI Summary</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">Summary</p>
                     <p className="text-sm text-foreground">{student.aiSummary}</p>
                   </div>
                 </div>
@@ -299,14 +299,14 @@ export function StudentProfile() {
               <CardContent className="p-6">
                 <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                   <Target className="w-5 h-5 text-foreground" />
-                  AI Match Analysis
+                  Match breakdown
                 </h3>
 
                 <div className="space-y-4">
                   {[
                     { label: "Overall Match Score", value: matchAnalysis.overall, color: "blue" },
                     { label: "Technical Match", value: matchAnalysis.technical, color: "green" },
-                    { label: "Soft Skills Match", value: matchAnalysis.softSkills, color: "purple" },
+                    { label: "Behaviour match", value: matchAnalysis.softSkills, color: "purple" },
                     { label: "Interest Match", value: matchAnalysis.interest, color: "yellow" },
                     { label: "Behavioral Fit", value: matchAnalysis.behavioral, color: "teal" }
                   ].map(({ label, value }) => (
@@ -435,7 +435,7 @@ export function StudentProfile() {
 
                 <div className="p-3 bg-background rounded-lg">
                   <p className="text-sm text-[var(--text-muted)]">
-                    <strong>AI Note:</strong> Alex shows strong collaborative behavior and learns quickly from structured feedback.
+                    <strong>Note:</strong> Alex shows strong collaborative behavior and learns quickly from structured feedback.
                   </p>
                 </div>
               </CardContent>

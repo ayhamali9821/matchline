@@ -1,3 +1,7 @@
+import { KpiCard, KpiRow } from "../../components/ui/KpiCard";
+import { getReviewsForCompany } from "../../data/companyData";
+import { toast } from "sonner";
+import { useNavigate } from "react-router";
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
@@ -19,6 +23,7 @@ import {
 } from "lucide-react";
 
 export function CompanyInsights() {
+  const navigate = useNavigate();
   const [showUpdateRequirementsModal, setShowUpdateRequirementsModal] = useState(false);
   const [showPreviewCandidates, setShowPreviewCandidates] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -86,86 +91,34 @@ export function CompanyInsights() {
     }, 800);
   };
 
+  const reviews = getReviewsForCompany("c1");
+  const praised = Array.from(new Set(reviews.flatMap((r) => r.skills))).slice(0, 4);
+  const toImprove = ["Share the interview format in advance", "Send a weekly plan during training", "Reply faster after the first interview"];
+
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[var(--text-muted)]">
-          AI-powered insights to optimize your hiring and match quality.
-        </p>
-      </div>
+      <KpiRow>
+        <KpiCard label="Applicants" value={recommendationApplied ? 165 : 109} hint={`Up ${recommendationApplied ? 51 : 23}% this month`} />
+        <KpiCard label="Average match" value={`${recommendationApplied ? 89 : 76}%`} hint={`Up ${recommendationApplied ? 17 : 8} points`} />
+        <KpiCard label="Interview rate" value="42%" hint="Of shortlisted students" />
+        <KpiCard label="Time to hire" value="18 days" hint="3 days faster than last term" />
+      </KpiRow>
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-muted rounded-lg">
-                <Users className="w-5 h-5 text-foreground" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-[var(--text-muted)]">Total Applicants</p>
-                <div className="flex items-baseline gap-2">
-                  <p className="text-2xl font-bold">{recommendationApplied ? 165 : 109}</p>
-                  <span className="text-xs text-status-positive">↑ {recommendationApplied ? 51 : 23}%</span>
-                </div>
-              </div>
+      {/* What students say about you: from students' public reviews of this company */}
+      <section aria-labelledby="say" className="rounded-lg border border-card-border bg-card p-5 shadow-soft sm:p-6">
+        <h2 id="say" className="text-lg font-semibold">What students say about you</h2>
+        <p className="text-sm text-muted-foreground">From {reviews.length} student reviews after interviews and training.</p>
+        <div className="mt-4 grid gap-6 md:grid-cols-2">
+          {([["Students like", praised, "text-status-positive"], ["Students would change", toImprove, "text-status-waiting"]] as const).map(([label, items, tone]) => (
+            <div key={label}>
+              <h3 className={`mb-2 text-sm font-semibold ${tone}`}>{label}</h3>
+              <ul className="space-y-1.5 text-sm">{items.map((t) => <li key={t} className="rounded-md bg-muted px-3 py-2">{t}</li>)}</ul>
             </div>
-          </CardContent>
-        </Card>
+          ))}
+        </div>
+      </section>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-status-positive-bg rounded-lg">
-                <Target className="w-5 h-5 text-status-positive" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-[var(--text-muted)]">Avg Match Score</p>
-                <div className="flex items-baseline gap-2">
-                  <p className="text-2xl font-bold">{recommendationApplied ? 89 : 76}%</p>
-                  <span className="text-xs text-status-positive">↑ {recommendationApplied ? 17 : 8}%</span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-muted rounded-lg">
-                <UserCheck className="w-5 h-5 text-foreground" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-[var(--text-muted)]">Interview Rate</p>
-                <div className="flex items-baseline gap-2">
-                  <p className="text-2xl font-bold">42%</p>
-                  <span className="text-xs text-status-positive">↑ 12%</span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-status-waiting-bg rounded-lg">
-                <Clock className="w-5 h-5 text-status-waiting" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-[var(--text-muted)]">Avg Time to Hire</p>
-                <div className="flex items-baseline gap-2">
-                  <p className="text-2xl font-bold">18d</p>
-                  <span className="text-xs text-status-positive">↓ 3d</span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* AI Recommendations */}
+      {/* Requirement bottleneck */}
       {recommendationApplied ? (
         <Card className="bg-muted border-transparent">
           <CardHeader>
@@ -185,7 +138,7 @@ export function CompanyInsights() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-foreground" />
-              Top AI Recommendation
+              Requirement bottleneck
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -196,11 +149,11 @@ export function CompanyInsights() {
                 React developers in the platform don't list SQL. Making SQL "nice-to-have" instead could increase your
                 candidate pool by <strong>56 qualified applicants (avg match 89%)</strong>.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button size="sm" className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={() => setShowUpdateRequirementsModal(true)}>
                   Update Requirements
                 </Button>
-                <Button size="sm" variant="outline">View Analysis</Button>
+                <Button size="sm" variant="outline" onClick={() => navigate("/company/candidates?role=o1")}>See affected candidates</Button>
               </div>
             </div>
           </CardContent>
@@ -327,7 +280,7 @@ export function CompanyInsights() {
               <p className="text-xs text-[var(--text-muted)] mb-3">
                 Nice-to-have, but could widen your pool
               </p>
-              <Button size="sm" variant="outline" className="w-full">
+              <Button size="sm" variant="outline" className="w-full" onClick={() => toast("Similar skills students list instead: Azure, Google Cloud, Docker.")}>
                 View Alternatives
               </Button>
             </div>
@@ -340,7 +293,7 @@ export function CompanyInsights() {
               <p className="text-xs text-[var(--text-muted)] mb-3">
                 Most candidates have this skill
               </p>
-              <Button size="sm" variant="outline" className="w-full">
+              <Button size="sm" variant="outline" className="w-full" onClick={() => toast.success("TypeScript stays required.")}>
                 Keep as Required
               </Button>
             </div>
@@ -409,7 +362,7 @@ export function CompanyInsights() {
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="text-2xl font-bold">Update Opportunity Requirements</h2>
-                  <p className="text-[var(--text-muted)]">Apply AI recommendations to improve candidate match quality.</p>
+                  <p className="text-[var(--text-muted)]">Adjust a requirement and see how many qualified applicants you gain.</p>
                 </div>
                 <button onClick={() => setShowUpdateRequirementsModal(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
@@ -438,8 +391,8 @@ export function CompanyInsights() {
               <Card className="bg-muted border-card-border">
                 <CardContent className="p-4">
                   <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <Badge variant="blue">AI Recommended</Badge>
-                    AI Recommendation
+                    <Badge variant="blue">Suggested</Badge>
+                    Suggested change
                   </h3>
                   <h4 className="font-semibold mb-2">Change SQL from "Required Skill" to "Nice-to-Have Skill"</h4>
                   <p className="text-sm text-[var(--text-muted)] mb-4">
@@ -491,7 +444,7 @@ export function CompanyInsights() {
                       <div>
                         <div className="text-xs font-semibold text-[var(--text-muted)] mb-1">NICE-TO-HAVE SKILLS</div>
                         <div className="flex flex-wrap gap-1">
-                          <Badge variant="success" className="text-xs gap-1">SQL <span className="text-[10px]">AI Recommended</span></Badge>
+                          <Badge variant="success" className="text-xs gap-1">SQL <span className="text-[10px]">Suggested</span></Badge>
                           {["Tailwind CSS", "Testing", "UI/UX basics"].map(skill => (
                             <Badge key={skill} variant="outline" className="text-xs">{skill}</Badge>
                           ))}
@@ -589,7 +542,7 @@ export function CompanyInsights() {
         <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
-              <h3 className="text-lg font-bold mb-4">Apply AI Recommendation?</h3>
+              <h3 className="text-lg font-bold mb-4">Apply Suggested change?</h3>
               <p className="text-sm text-[var(--text-muted)] mb-4">
                 This will update the requirements for Frontend Engineering Intern and recalculate match scores for related students.
               </p>

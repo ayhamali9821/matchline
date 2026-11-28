@@ -152,7 +152,7 @@ export function CompanyFeedback() {
           <p className="font-semibold mb-1">Why your feedback matters</p>
           <p>
             Detailed feedback helps students understand their strengths and areas for improvement,
-            and our AI uses this data to provide better match recommendations in the future.
+            and Matchline uses it to make future match scores more accurate.
           </p>
         </div>
       </div>
