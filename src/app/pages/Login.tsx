@@ -4,9 +4,9 @@ import { ArrowRight, BrainCircuit, Eye, EyeOff, LoaderCircle, Lock, ShieldCheck,
 import { AuthShell, type AuthRole } from "../components/auth/AuthShell";
 
 const roleCopy = {
-  student: { title: "Welcome back", subtitle: "Sign in to continue your student journey.", login: "/student/dashboard", icon: GraduationCap, placeholder: "name@university.edu", logoIcon: "text-blue-600", accentText: "text-blue-600 dark:text-blue-400", button: "bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500", register: { label: "Create an account", to: "/student/assessment" }, secure: "All data is encrypted and secure" },
-  company: { title: "Company sign in", subtitle: "Sign in to manage opportunities and candidates.", login: "/company/dashboard", icon: Building2, placeholder: "name@company.com", logoIcon: "text-purple-600", accentText: "text-purple-700 dark:text-purple-400", button: "bg-purple-700 hover:bg-purple-800 focus-visible:ring-purple-500", register: { label: "Create an account", to: "/register/company" }, secure: "All data is encrypted and secure" },
-  admin: { title: "Admin sign in", subtitle: "Access the restricted administration portal.", login: "/admin/dashboard", icon: ShieldCheck, placeholder: "admin@internmatch.com", logoIcon: "text-orange-600", accentText: "text-orange-700 dark:text-orange-400", button: "bg-orange-700 hover:bg-orange-800 focus-visible:ring-orange-500", register: null, secure: "Restricted area. Every action is logged." },
+  student: { title: "Welcome back", subtitle: "Sign in to continue your student journey.", login: "/student/dashboard", icon: GraduationCap, placeholder: "name@university.edu", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: { label: "Create an account", to: "/student/assessment" }, secure: "All data is encrypted and secure" },
+  company: { title: "Company sign in", subtitle: "Sign in to manage opportunities and candidates.", login: "/company/dashboard", icon: Building2, placeholder: "name@company.com", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: { label: "Create an account", to: "/register/company" }, secure: "All data is encrypted and secure" },
+  admin: { title: "Admin sign in", subtitle: "Access the restricted administration portal.", login: "/admin/dashboard", icon: ShieldCheck, placeholder: "admin@internmatch.com", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: null, secure: "Restricted area. Every action is logged." },
 } satisfies Record<AuthRole, { title: string; subtitle: string; login: string; icon: typeof GraduationCap; placeholder: string; logoIcon: string; accentText: string; button: string; register: { label: string; to: string } | null; secure: string }>;
 
 const rememberedEmailKey = (role: AuthRole) => `internmatch-remembered-email-${role}`;
@@ -53,7 +53,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
         </div>
         {resetSent ? <p className="rounded-lg border border-border bg-muted/50 p-4 text-sm text-foreground" role="status">If an account exists for this email, we've sent a reset link.</p> : <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); setResetSent(true); }}>
           <label className="block space-y-2" htmlFor={`${role}-reset-email`}><span className={labelClass}>Email</span><input id={`${role}-reset-email`} name="email" type="email" autoComplete="email" required className={inputClass} /></label>
-          <button type="submit" className={`h-11 w-full rounded-lg px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${copy.button}`}>Send reset link</button>
+          <button type="submit" className={`h-11 w-full rounded-lg px-4 text-sm font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${copy.button}`}>Send reset link</button>
         </form>}
         <button type="button" onClick={() => { setResetMode(false); setResetSent(false); }} className={`mt-5 min-h-11 text-sm font-medium hover:underline ${copy.accentText}`}>← Back to log in</button>
       </> : <>
@@ -70,10 +70,10 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
           </div>
           <div className="flex min-h-6 items-center justify-between gap-3">
             {copy.register ? <Link to={copy.register.to} className={`text-xs font-medium hover:underline ${copy.accentText}`}>{copy.register.label}</Link> : <span />}
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="size-4 rounded border-border accent-blue-600" />Remember me</label>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="size-4 rounded border-border accent-foreground" />Remember me</label>
           </div>
           <div aria-live="polite" className="min-h-0" />
-          <button type="submit" disabled={loading} className={`flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 ${copy.button}`}>{loading ? <><LoaderCircle className="size-4 animate-spin" />Signing in…</> : <>Log in<ArrowRight className="size-4" /></>}</button>
+          <button type="submit" disabled={loading} className={`flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 ${copy.button}`}>{loading ? <><LoaderCircle className="size-4 animate-spin" />Signing in…</> : <>Log in<ArrowRight className="size-4" /></>}</button>
         </form>
         <p className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground"><Lock className="size-3.5" />{copy.secure}</p>
       </>}

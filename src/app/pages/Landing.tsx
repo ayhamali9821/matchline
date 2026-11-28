@@ -29,10 +29,10 @@ import {
 } from "lucide-react";
 
 const stepIconColorClasses: Record<string, string> = {
-  blue: "bg-blue-100 dark:bg-blue-900/30 text-blue-600",
-  green: "bg-green-100 dark:bg-green-900/30 text-green-600",
-  purple: "bg-purple-100 dark:bg-purple-900/30 text-purple-600",
-  orange: "bg-orange-100 dark:bg-orange-900/30 text-orange-600",
+  blue: "bg-muted text-foreground",
+  green: "bg-status-positive-bg text-status-positive",
+  purple: "bg-muted text-foreground",
+  orange: "bg-status-waiting-bg text-status-waiting",
 };
 
 function CountUpValue({ value }: { value: string }) {
@@ -101,15 +101,15 @@ export function Landing() {
 
       {/* Hero Section */}
       <section id="home" className="landing-hero relative flex min-h-[calc(100svh-var(--nav-h,4rem))] items-center overflow-hidden py-8 lg:py-12">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--background)] via-[var(--background)] to-[var(--accent)] dark:from-blue-600/10 dark:via-transparent dark:to-purple-600/10"></div>
+        <div className="absolute inset-0 bg-background"></div>
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid items-center gap-6 lg:grid-cols-[1.08fr_.92fr] lg:gap-10">
             <div className="space-y-3 sm:space-y-4">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-full">
-                <Zap className="w-4 h-4 text-blue-600" />
-                <span className="text-sm font-medium text-blue-600">AI-Powered Matching Platform</span>
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-muted border border-card-border rounded-full">
+                <Zap className="w-4 h-4 text-foreground" />
+                <span className="text-sm font-medium text-foreground">AI-Powered Matching Platform</span>
               </div>
 
               <h1 tabIndex={-1} className="max-w-[20ch] text-[clamp(2rem,5vw,4rem)] font-bold leading-[1.05] tracking-tight">
@@ -131,7 +131,7 @@ export function Landing() {
               </div>
 
               <p className="flex items-center gap-2 text-xs text-[var(--text-muted)] sm:text-sm">
-                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                <CheckCircle2 className="w-4 h-4 text-status-positive" />
                 No CV required for students. Built around skills, interests, behavior, and potential.
               </p>
             </div>
@@ -154,21 +154,21 @@ export function Landing() {
           <div className="grid md:grid-cols-2 gap-6 mb-12">
             <Card>
               <CardContent className="p-6 space-y-4">
-                <div className="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <Users className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
+                  <Users className="w-6 h-6 text-foreground" />
                 </div>
                 <h3 className="text-xl font-bold">For Students</h3>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2 text-sm text-[var(--text-muted)]">
-                    <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <X className="w-4 h-4 text-status-negative mt-0.5 flex-shrink-0" />
                     Weak CVs make it hard to stand out
                   </li>
                   <li className="flex items-start gap-2 text-sm text-[var(--text-muted)]">
-                    <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <X className="w-4 h-4 text-status-negative mt-0.5 flex-shrink-0" />
                     Skills and potential are often hidden
                   </li>
                   <li className="flex items-start gap-2 text-sm text-[var(--text-muted)]">
-                    <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <X className="w-4 h-4 text-status-negative mt-0.5 flex-shrink-0" />
                     Searching manually wastes time
                   </li>
                 </ul>
@@ -177,21 +177,21 @@ export function Landing() {
 
             <Card>
               <CardContent className="p-6 space-y-4">
-                <div className="w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                  <Building2 className="w-6 h-6 text-purple-600" />
+                <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
+                  <Building2 className="w-6 h-6 text-foreground" />
                 </div>
                 <h3 className="text-xl font-bold">For Companies</h3>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2 text-sm text-[var(--text-muted)]">
-                    <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <X className="w-4 h-4 text-status-negative mt-0.5 flex-shrink-0" />
                     Too many applications to review
                   </li>
                   <li className="flex items-start gap-2 text-sm text-[var(--text-muted)]">
-                    <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <X className="w-4 h-4 text-status-negative mt-0.5 flex-shrink-0" />
                     Hard to compare students fairly
                   </li>
                   <li className="flex items-start gap-2 text-sm text-[var(--text-muted)]">
-                    <X className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <X className="w-4 h-4 text-status-negative mt-0.5 flex-shrink-0" />
                     Skills, interests, and behavior are difficult to evaluate
                   </li>
                 </ul>
@@ -200,7 +200,7 @@ export function Landing() {
           </div>
 
           <div className="text-center">
-            <div className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full">
+            <div className="inline-flex items-center gap-3 px-6 py-3 bg-primary text-primary-foreground rounded-full">
               <BrainCircuit className="w-5 h-5" />
               <span className="font-semibold">InternMatch AI closes the gap with compatibility-based matching</span>
             </div>
@@ -264,7 +264,7 @@ export function Landing() {
                 </Card>
                 {idx < 3 && (
                   <div className="hidden lg:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
-                    <ChevronRight className="w-8 h-8 text-blue-600" />
+                    <ChevronRight className="w-8 h-8 text-foreground" />
                   </div>
                 )}
               </div>
@@ -294,8 +294,8 @@ export function Landing() {
             ].map((feature, idx) => (
               <Card key={idx}>
                 <CardContent className="p-6 space-y-3">
-                  <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <feature.icon className="w-5 h-5 text-blue-600" />
+                  <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                    <feature.icon className="w-5 h-5 text-foreground" />
                   </div>
                   <h3 className="font-bold">{feature.title}</h3>
                   <p className="text-sm text-[var(--text-muted)]">{feature.description}</p>
@@ -333,8 +333,8 @@ export function Landing() {
             ].map((feature, idx) => (
               <Card key={idx}>
                 <CardContent className="p-6 space-y-3">
-                  <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                    <feature.icon className="w-5 h-5 text-purple-600" />
+                  <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                    <feature.icon className="w-5 h-5 text-foreground" />
                   </div>
                   <h3 className="font-bold">{feature.title}</h3>
                   <p className="text-sm text-[var(--text-muted)]">{feature.description}</p>
@@ -362,7 +362,7 @@ export function Landing() {
           </div>
 
           <div className="max-w-2xl mx-auto">
-            <Card className="border-2 border-blue-500">
+            <Card className="border-2 border-primary">
               <CardContent className="p-6 space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -371,7 +371,7 @@ export function Landing() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-[var(--text-muted)]">Match Score</p>
-                    <p className="text-4xl font-bold text-blue-600">94%</p>
+                    <p className="text-4xl font-bold text-foreground">94%</p>
                   </div>
                 </div>
 
@@ -379,8 +379,8 @@ export function Landing() {
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Technical Skills</span>
                     <div className="flex items-center gap-2">
-                      <div className="w-32 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-green-600 rounded-full" style={{ width: "96%" }}></div>
+                      <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-status-positive rounded-full" style={{ width: "96%" }}></div>
                       </div>
                       <span className="text-sm font-semibold">96%</span>
                     </div>
@@ -388,8 +388,8 @@ export function Landing() {
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Soft Skills</span>
                     <div className="flex items-center gap-2">
-                      <div className="w-32 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-blue-600 rounded-full" style={{ width: "88%" }}></div>
+                      <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-primary rounded-full" style={{ width: "88%" }}></div>
                       </div>
                       <span className="text-sm font-semibold">88%</span>
                     </div>
@@ -397,8 +397,8 @@ export function Landing() {
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Interests</span>
                     <div className="flex items-center gap-2">
-                      <div className="w-32 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-purple-600 rounded-full" style={{ width: "92%" }}></div>
+                      <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-primary rounded-full" style={{ width: "92%" }}></div>
                       </div>
                       <span className="text-sm font-semibold">92%</span>
                     </div>
@@ -406,8 +406,8 @@ export function Landing() {
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Behavioral Fit</span>
                     <div className="flex items-center gap-2">
-                      <div className="w-32 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-orange-600 rounded-full" style={{ width: "90%" }}></div>
+                      <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-status-waiting rounded-full" style={{ width: "90%" }}></div>
                       </div>
                       <span className="text-sm font-semibold">90%</span>
                     </div>
@@ -427,8 +427,8 @@ export function Landing() {
                     <Badge variant="outline" className="text-xs">SQL basics</Badge>
                   </div>
 
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
-                    <p className="text-sm text-blue-700 dark:text-blue-400">
+                  <div className="bg-muted p-3 rounded-lg border border-card-border">
+                    <p className="text-sm text-foreground">
                       <strong>Recommendation:</strong> Adding SQL could improve this match to 99%.
                     </p>
                   </div>
@@ -461,11 +461,11 @@ export function Landing() {
               ))}
             </div>
 
-            <Card className="border-amber-200 dark:border-yellow-800">
+            <Card className="border-transparent">
               <CardContent className="p-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-yellow-900/30 flex items-center justify-center flex-shrink-0">
-                    <Shield className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+                  <div className="w-10 h-10 rounded-full bg-status-waiting-bg flex items-center justify-center flex-shrink-0">
+                    <Shield className="w-5 h-5 text-status-waiting" />
                   </div>
                   <div>
                     <p className="font-semibold mb-2">Important: In Training Status</p>
@@ -499,8 +499,8 @@ export function Landing() {
             ].map((item, idx) => (
               <Card key={idx}>
                 <CardContent className="p-6 space-y-3">
-                  <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <item.icon className="w-5 h-5 text-green-600" />
+                  <div className="w-10 h-10 rounded-lg bg-status-positive-bg flex items-center justify-center">
+                    <item.icon className="w-5 h-5 text-status-positive" />
                   </div>
                   <h3 className="font-bold">{item.title}</h3>
                   <p className="text-sm text-[var(--text-muted)]">{item.description}</p>
@@ -510,10 +510,10 @@ export function Landing() {
           </div>
 
           <div className="max-w-2xl mx-auto">
-            <Card className="border-blue-200 dark:border-blue-800">
+            <Card className="border-card-border">
               <CardContent className="p-6">
                 <div className="flex items-start gap-3">
-                  <BrainCircuit className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+                  <BrainCircuit className="w-6 h-6 text-foreground flex-shrink-0 mt-1" />
                   <div>
                     <p className="font-semibold mb-2">Example Growth Insight</p>
                     <p className="text-sm text-[var(--text-muted)]">
@@ -548,8 +548,8 @@ export function Landing() {
             ].map((feature, idx) => (
               <Card key={idx}>
                 <CardContent className="p-6 space-y-3">
-                  <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <feature.icon className="w-5 h-5 text-blue-600" />
+                  <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                    <feature.icon className="w-5 h-5 text-foreground" />
                   </div>
                   <h3 className="font-bold">{feature.title}</h3>
                   <p className="text-sm text-[var(--text-muted)]">{feature.description}</p>
@@ -561,7 +561,7 @@ export function Landing() {
       </section>
 
       {/* Platform Statistics */}
-      <section id="stats" className="landing-section landing-stats bg-gradient-to-br from-blue-600 to-purple-600 text-white">
+      <section id="stats" className="landing-section landing-stats bg-primary text-primary-foreground">
         <div className="landing-container">
           <div className="landing-section-header text-center">
             <h2 tabIndex={-1} className="text-3xl lg:text-4xl font-bold mb-4">Platform Statistics</h2>
