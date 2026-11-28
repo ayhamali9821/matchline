@@ -402,7 +402,6 @@ export function FeedbackCenter() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Feedback Center</h1>
         <p className="text-[var(--text-muted)]">
           Submit feedback to students, publish professional reviews, and view feedback received from
           students.

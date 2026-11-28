@@ -297,7 +297,6 @@ export function AdminVerification() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Company Verification</h1>
         <p className="text-[var(--text-muted)]">Review, approve, reject, or request more information from companies waiting for verification.</p>
       </div>
 
@@ -409,12 +408,12 @@ export function AdminVerification() {
           <Card key={company.id} className="border-transparent">
             <CardContent className="p-6">
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex min-w-0 items-start gap-3">
                     <div className="p-3 bg-muted rounded-lg">
                       <Building2 className="w-6 h-6 text-foreground" />
                     </div>
-                    <div>
+                    <div className="min-w-0 break-words">
                       <h4 className="font-bold text-lg">{company.name}</h4>
                       <div className="space-y-1 mt-2 text-sm text-[var(--text-muted)]">
                         <div className="flex items-center gap-2">

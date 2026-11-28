@@ -321,12 +321,11 @@ export function CompanyOpportunities() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Manage Opportunities</h1>
           <p className="text-[var(--text-muted)]">View, edit, close, or reactivate your internship and training opportunities.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="flex items-center gap-2">
             <Download className="w-4 h-4" />
             Export CSV

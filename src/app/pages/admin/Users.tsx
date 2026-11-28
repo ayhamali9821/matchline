@@ -437,7 +437,6 @@ export function AdminUsers() {
       )}
 
       <div>
-        <h1 className="text-2xl font-bold">User Management</h1>
         <p className="text-[var(--text-muted)]">Manage students, companies, and administrators.</p>
       </div>
 

@@ -182,7 +182,6 @@ export function StudentProfile() {
             Back to Candidates
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">Student Profile</h1>
             <p className="text-sm text-[var(--text-muted)]">
               Review student profile, AI match analysis, skills, status, and public feedback.
             </p>

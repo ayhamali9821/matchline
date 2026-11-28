@@ -458,7 +458,6 @@ export function CompanyProfile() {
       {/* A. Page heading */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Company Profile</h1>
           <p className="text-sm text-[var(--text-muted)] mt-0.5">
             Manage your company information and how students see your organization.
           </p>

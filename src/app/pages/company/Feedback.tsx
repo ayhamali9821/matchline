@@ -141,7 +141,6 @@ export function CompanyFeedback() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Provide Student Feedback</h1>
         <p className="text-[var(--text-muted)]">
           Help students grow by sharing constructive feedback on their performance.
         </p>

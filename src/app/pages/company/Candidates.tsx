@@ -256,7 +256,6 @@ export function CompanyCandidates() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Candidate Discovery</h1>
         <p className="text-[var(--text-muted)]">
           AI-matched candidates for your Frontend Engineering Intern position.
         </p>

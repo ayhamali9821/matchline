@@ -41,7 +41,8 @@ interface DashboardLayoutProps {
 import { STUDENT_TITLES, COMPANY_TITLES, ADMIN_TITLES, resolvePageTitle } from "./shell/pageTitles";
 import { DEMO_USER_IDS, NOTIF_ROUTES, NotificationsPopover, BellButton } from "./shell/Notifications";
 import { Dock, MobileBar, AccountMenuButton } from "./shell/Dock";
-import { StudentHeader, CompanyHeader, AdminHeader } from "./shell/Headers";
+import { PortalHeader } from "./shell/Header";
+import { getHeaderSummary } from "../data/headerSummaries";
 
 export function DashboardLayout({
   children,
@@ -130,7 +131,6 @@ export function DashboardLayout({
     unreadCount,
   };
 
-  const HeaderFor = userType === "Company" ? CompanyHeader : userType === "Admin" ? AdminHeader : StudentHeader;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -146,8 +146,10 @@ export function DashboardLayout({
         unreadCount={unreadCount}
       />
       <div className="flex min-h-screen min-w-0 flex-col md:pl-[88px]">
-        <HeaderFor
+        <PortalHeader
           {...sharedHeaderProps}
+          summary={getHeaderSummary(location.pathname)}
+          userType={userType}
           showBell={!isDesktop}
           accountSlot={isDesktop ? null : (
             <AccountMenuButton userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} placement="header" />

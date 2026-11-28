@@ -178,7 +178,6 @@ export function CreateOpportunity() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Post New Opportunity</h1>
         <p className="text-[var(--text-muted)]">
           Create an internship or training opportunity and define the ideal student profile for AI-assisted matching.
         </p>

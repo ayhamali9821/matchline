@@ -45,7 +45,6 @@ export function MyActivity() {
 
   return (
     <div className="h-full flex flex-col gap-4">
-      <h1 className="text-2xl font-bold shrink-0">My Activity</h1>
 
       {/* Tab navigation — underline style matching Feedback page */}
       <div

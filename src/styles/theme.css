@@ -334,3 +334,16 @@
     font-size: 0.875rem;
   }
 }
+
+/* Theme switch spreads from the toggle (View Transitions); see layouts/shell/Header.tsx */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
