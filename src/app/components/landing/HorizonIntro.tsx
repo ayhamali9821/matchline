@@ -10,6 +10,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const SEEN_KEY = "matchline-intro-seen";
 const EASE = [0.22, 1, 0.36, 1] as const; // M3, landing only
+const FLY_EASE = [0.65, 0, 0.35, 1] as const; // gentle in-out for the hand-over to the page
 const SKILLS = [
   { t: "React", x: 220 }, { t: "SQL", x: 330 }, { t: "Teamwork", x: 455 },
   { t: "Python", x: 585 }, { t: "Figma", x: 690 }, { t: "Communication", x: 800 },
@@ -57,7 +58,7 @@ export function HorizonIntro({ onDone, targetId }: { onDone: () => void; targetI
 
   useEffect(() => {
     if (reduce) { finish(); return; }
-    const a = window.setTimeout(startFly, t(3.2) * 1000);
+    const a = window.setTimeout(startFly, t(3.6) * 1000); // short hold on the finished mark
     const skip = () => finish();
     window.addEventListener("wheel", skip, { passive: true, once: true });
     window.addEventListener("touchmove", skip, { passive: true, once: true });
@@ -82,17 +83,17 @@ export function HorizonIntro({ onDone, targetId }: { onDone: () => void; targetI
           className="dark fixed inset-0 z-[200] cursor-pointer"
           onClick={finish}
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.3 } }}
+          exit={{ opacity: 0, transition: { duration: 0.5, ease: "easeOut" } }}
           aria-hidden="true"
         >
           <motion.div
             className="absolute inset-0 bg-background"
             animate={{ opacity: phase === "fly" ? 0 : 1 }}
-            transition={{ duration: t(0.62), ease: EASE }}
+            transition={{ duration: 1.0, delay: phase === "fly" ? 0.2 : 0, ease: FLY_EASE }}
           />
           <svg viewBox="0 0 1000 600" className="absolute inset-0 m-auto size-full max-h-[80vh] max-w-[120vh]" preserveAspectRatio="xMidYMid meet">
             {/* Horizon line with ticks and rising skills; fades as the camera pulls back */}
-            <motion.g animate={{ opacity: phase === "fly" ? 0 : 1 }} transition={{ duration: t(0.3) }}>
+            <motion.g animate={{ opacity: phase === "fly" ? 0 : 1 }} transition={{ duration: 0.5, ease: "easeOut" }}>
               <motion.line
                 x1={110} x2={890} y1={DOT.y} y2={DOT.y}
                 stroke="var(--divider)" strokeWidth={2} strokeLinecap="round"
@@ -119,7 +120,7 @@ export function HorizonIntro({ onDone, targetId }: { onDone: () => void; targetI
               ref={markRef}
               className="[transform-box:fill-box] [transform-origin:center]"
               animate={phase === "fly" ? { x: fly.x, y: fly.y, scale: fly.scale } : { x: 0, y: 0, scale: 1 }}
-              transition={{ duration: t(0.62), ease: EASE }}
+              transition={{ duration: 1.1, ease: FLY_EASE }}
               onAnimationComplete={() => { if (phase === "fly") finish(); }}
             >
               <motion.line
