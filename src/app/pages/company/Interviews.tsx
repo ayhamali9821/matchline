@@ -185,7 +185,7 @@ export function CompanyInterviews() {
   const getStatusBadge = (status: string) => {
     const badges: Record<string, JSX.Element> = {
       "Scheduled": <Badge variant="success">Scheduled</Badge>,
-      "Pending Response": <Badge variant="warning">Pending Response</Badge>,
+      "Pending Response": <Badge variant="status-waiting">Awaiting student reply</Badge>,
       "Accepted": <Badge variant="success">Accepted</Badge>,
       "Rejected": <Badge variant="danger">Rejected</Badge>,
       "Completed": <Badge variant="success">Completed</Badge>,
@@ -350,7 +350,7 @@ export function CompanyInterviews() {
           <select className="border rounded-md px-3 py-1.5 text-sm bg-transparent border-[var(--border-main)]">
             <option>All Statuses</option>
             <option>Scheduled</option>
-            <option>Pending Response</option>
+            <option value="Pending Response">Awaiting student reply</option>
             <option>Accepted</option>
             <option>Completed</option>
           </select>

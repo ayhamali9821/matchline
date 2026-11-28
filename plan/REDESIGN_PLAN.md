@@ -54,7 +54,7 @@ Style: calm tint with dark, medium-weight text (option U1). The progress family 
 | Current label | New label | Why |
 |---|---|---|
 | Pending Review | Pending | Owner's request; the application is with the company |
-| Pending Response | Awaiting your reply | The student is the one who must act |
+| Pending Response | Awaiting your reply (student portal); Awaiting student reply (company portal) | The student is the one who must act; the company sees who it is waiting for |
 | Pending Admin Review | Under admin review | The company is waiting for the admin |
 - Input borders: see section 5.
 
@@ -269,7 +269,7 @@ Each stage is verified before the next starts: `vite build` passes; `bash script
 | 4 · Company | Candidates (card W2), then Pipeline, Interviews, Opportunities | Depends on stage 1 and on the best-match logic |
 | 5 · Admin | Tables at density S1 (Verification, Users, and the rest) | Quietest portal; reuses everything above |
 | 6 · Landing and auth pages | After the landing plan is agreed | Must reflect the finished product |
-| 7 · Dashboards | Redesign the Dashboard page of each role (Student, Company, Admin); planned with the owner before starting | Owner's request: current dashboards are weak. Stages 3 to 5 leave the dashboards for this stage |
+| 7 · Dashboards | Redesign the Dashboard page of each role (Student, Company, Admin). KPI layout C: one wide card for the item that needs action (number, sentence, link), then smaller number cards in style A (thin ink rule, label, number, link line); no icon squares. The lead item per role is agreed with the owner at the start of the stage | Owner's request: current dashboards are weak. Stages 3 to 5 leave the dashboards for this stage |
 
 - Rename to Matchline: logo and name in stage 2; remaining text per page as each page is redesigned.
 - AI wording: removed from each page as it is redesigned; landing page in stage 6.
@@ -321,3 +321,5 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Stage 0 steps: 0.1 tokens and fonts, 0.2 layout and shared UI, 0.3 student, 0.4 company, 0.5 admin, 0.6 landing and auth (color replacement only) | Owner |
 | 2026-11-28 | L2 exception for stage 0: color replacement in files over 800 lines does not require extraction | Owner |
 | 2026-11-28 | New stage 7 after the landing page: redesign each role's Dashboard; dashboards are left out of stages 3 to 5 | Owner |
+| 2026-11-28 | Dashboard KPIs: layout C (wide action card plus smaller cards) with style A number cards; no tinted icon squares | Owner |
+| 2026-11-28 | Pending Response shows as Awaiting your reply to students and Awaiting student reply to companies | Owner |
