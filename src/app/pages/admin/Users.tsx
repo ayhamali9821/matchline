@@ -513,7 +513,7 @@ export function AdminUsers() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]"
+              className="border rounded-md px-3 py-2 bg-transparent border-input"
             >
               <option>All</option>
               <option>Student</option>
@@ -974,7 +974,7 @@ export function AdminUsers() {
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
               >
                 {selectedUser.type === "Student" && (
                   <>
@@ -987,7 +987,7 @@ export function AdminUsers() {
                 {selectedUser.type === "Company" && (
                   <>
                     <option>Verified</option>
-                    <option>Pending Review</option>
+                    <option value="Pending Review">Pending</option>
                     <option>Suspended</option>
                     <option>Banned</option>
                   </>
@@ -1006,7 +1006,7 @@ export function AdminUsers() {
                 value={statusReason}
                 onChange={(e) => setStatusReason(e.target.value)}
                 placeholder="Enter reason for this change..."
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] min-h-[80px]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
               />
             </div>
             <label className="flex items-center gap-2 cursor-pointer">
@@ -1108,7 +1108,7 @@ export function AdminUsers() {
                     onChange={(e) => setMessageSubject(e.target.value)}
                     placeholder="Message subject..."
                     disabled={isMessageSending}
-                    className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] disabled:opacity-60"
+                    className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] disabled:opacity-60"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1118,7 +1118,7 @@ export function AdminUsers() {
                     onChange={(e) => setMessageBody(e.target.value)}
                     placeholder="Type your message..."
                     disabled={isMessageSending}
-                    className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] min-h-[120px] disabled:opacity-60"
+                    className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[120px] disabled:opacity-60"
                   />
                 </div>
 
@@ -1187,7 +1187,7 @@ export function AdminUsers() {
               <select
                 value={suspendReason}
                 onChange={(e) => setSuspendReason(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
               >
                 <option value="">Select reason...</option>
                 <option>Policy violation</option>
@@ -1204,7 +1204,7 @@ export function AdminUsers() {
                 value={suspendNote}
                 onChange={(e) => setSuspendNote(e.target.value)}
                 placeholder="Provide details about this suspension..."
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] min-h-[80px]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
               />
             </div>
             {selectedUser.type !== "Admin" && (
@@ -1248,7 +1248,7 @@ export function AdminUsers() {
               <select
                 value={banReason}
                 onChange={(e) => setBanReason(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
               >
                 <option value="">Select reason...</option>
                 <option>Severe policy violation</option>
@@ -1265,7 +1265,7 @@ export function AdminUsers() {
                 value={banNote}
                 onChange={(e) => setBanNote(e.target.value)}
                 placeholder="Provide detailed justification for banning this user..."
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] min-h-[80px]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
               />
             </div>
             <label className="flex items-start gap-2 cursor-pointer p-3 bg-status-negative-bg border border-transparent rounded-lg">

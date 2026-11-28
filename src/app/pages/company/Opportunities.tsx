@@ -351,23 +351,23 @@ export function CompanyOpportunities() {
                 <input
                   type="text"
                   placeholder="Search by title..."
-                  className="w-full pl-10 pr-4 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full pl-10 pr-4 py-2 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
             </div>
-            <select className="p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]">
+            <select className="p-2 border border-input rounded-md bg-[var(--bg-main)]">
               <option value="">All Status</option>
               <option>Active</option>
               <option>Draft</option>
               <option>Closed</option>
               <option>Archived</option>
             </select>
-            <select className="p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]">
+            <select className="p-2 border border-input rounded-md bg-[var(--bg-main)]">
               <option value="">All Types</option>
               <option>Internship</option>
               <option>Training</option>
             </select>
-            <select className="p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]">
+            <select className="p-2 border border-input rounded-md bg-[var(--bg-main)]">
               <option value="">All Fields</option>
               <option>Software Development</option>
               <option>Data Science</option>
@@ -780,7 +780,7 @@ export function CompanyOpportunities() {
                     <label className="text-sm font-medium mb-2 block">Opportunity Title</label>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                      className="w-full px-3 py-2 border border-input rounded-md bg-[var(--bg-main)]"
                       value={editFormData.title}
                       onChange={(e) => setEditFormData({ ...editFormData, title: e.target.value })}
                     />
@@ -789,7 +789,7 @@ export function CompanyOpportunities() {
                     <div>
                       <label className="text-sm font-medium mb-2 block">Type</label>
                       <select
-                        className="w-full px-3 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full px-3 py-2 border border-input rounded-md bg-[var(--bg-main)]"
                         value={editFormData.type}
                         onChange={(e) => setEditFormData({ ...editFormData, type: e.target.value })}
                       >
@@ -801,7 +801,7 @@ export function CompanyOpportunities() {
                       <label className="text-sm font-medium mb-2 block">Field</label>
                       <input
                         type="text"
-                        className="w-full px-3 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full px-3 py-2 border border-input rounded-md bg-[var(--bg-main)]"
                         value={editFormData.field}
                         onChange={(e) => setEditFormData({ ...editFormData, field: e.target.value })}
                       />
@@ -811,7 +811,7 @@ export function CompanyOpportunities() {
                     <div>
                       <label className="text-sm font-medium mb-2 block">Work Mode</label>
                       <select
-                        className="w-full px-3 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full px-3 py-2 border border-input rounded-md bg-[var(--bg-main)]"
                         value={editFormData.workMode}
                         onChange={(e) => setEditFormData({ ...editFormData, workMode: e.target.value })}
                       >
@@ -824,7 +824,7 @@ export function CompanyOpportunities() {
                       <label className="text-sm font-medium mb-2 block">Available Seats</label>
                       <input
                         type="number"
-                        className="w-full px-3 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full px-3 py-2 border border-input rounded-md bg-[var(--bg-main)]"
                         value={editFormData.seats}
                         onChange={(e) => setEditFormData({ ...editFormData, seats: parseInt(e.target.value) })}
                       />
@@ -833,7 +833,7 @@ export function CompanyOpportunities() {
                       <label className="text-sm font-medium mb-2 block">Deadline</label>
                       <input
                         type="text"
-                        className="w-full px-3 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                        className="w-full px-3 py-2 border border-input rounded-md bg-[var(--bg-main)]"
                         value={editFormData.deadline}
                         onChange={(e) => setEditFormData({ ...editFormData, deadline: e.target.value })}
                       />
@@ -849,7 +849,7 @@ export function CompanyOpportunities() {
                 </CardHeader>
                 <CardContent>
                   <textarea
-                    className="w-full px-3 py-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[120px]"
+                    className="w-full px-3 py-2 border border-input rounded-md bg-[var(--bg-main)] min-h-[120px]"
                     value={editFormData.description}
                     onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
                   />
@@ -1060,7 +1060,7 @@ export function CompanyOpportunities() {
                   <select
                     value={closeReason}
                     onChange={(e) => setCloseReason(e.target.value)}
-                    className="w-full p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                    className="w-full p-2 border border-input rounded-md bg-[var(--bg-main)]"
                   >
                     <option value="">Select reason...</option>
                     <option>Position filled</option>
@@ -1077,7 +1077,7 @@ export function CompanyOpportunities() {
                     value={closeNote}
                     onChange={(e) => setCloseNote(e.target.value)}
                     placeholder="Add any additional details..."
-                    className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[80px]"
+                    className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] min-h-[80px]"
                   />
                 </div>
                 <div className="flex gap-3 pt-4">

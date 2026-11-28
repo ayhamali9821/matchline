@@ -176,7 +176,7 @@ export function CompanyFeedback() {
                 className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
  selectedStudent === student.id
  ? "border-primary bg-muted "
- : "border-[var(--border-main)] hover:border-card-border"
+ : "border-[var(--border-main)] hover:border-secondary-border-hover"
  }`}
               >
                 <div className="flex items-center gap-3">
@@ -294,7 +294,7 @@ export function CompanyFeedback() {
                   value={comments}
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="Share specific observations, examples of good work, or constructive advice..."
-                  className="w-full min-h-[150px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
+                  className="w-full min-h-[150px] p-3 border rounded-md bg-transparent border-input focus:border-primary focus:outline-none"
                 />
               </CardContent>
             </Card>

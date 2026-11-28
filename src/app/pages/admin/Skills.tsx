@@ -269,7 +269,7 @@ export function AdminSkills() {
             <label className="text-sm font-medium">Skill Name</label>
             <input
               type="text"
-              className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+              className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
               placeholder="Enter skill name..."
               value={formData.name}
               onChange={(e) => {
@@ -302,7 +302,7 @@ export function AdminSkills() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Skill Type</label>
               <select
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value as SkillType })}
               >
@@ -320,7 +320,7 @@ export function AdminSkills() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Category</label>
               <select
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value as SkillCategory })}
               >
@@ -344,7 +344,7 @@ export function AdminSkills() {
           <div className="space-y-2">
             <label className="text-sm font-medium">Description</label>
             <textarea
-              className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] min-h-[60px]"
+              className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[60px]"
               placeholder="Describe what this skill represents..."
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -356,7 +356,7 @@ export function AdminSkills() {
             <label className="text-sm font-medium">Aliases / Related Keywords</label>
             <input
               type="text"
-              className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+              className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
               placeholder="API, REST, Backend Integration, HTTP"
               value={formData.aliases}
               onChange={(e) => setFormData({ ...formData, aliases: e.target.value })}
@@ -397,7 +397,7 @@ export function AdminSkills() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Skill Status</label>
               <select
-                className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as Status })}
               >

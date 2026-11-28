@@ -1,6 +1,7 @@
 import type React from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../ui/utils";
+import { labelChildren } from "../../utils/statusLabels";
 
 export const feedbackBadgeStyles = {
   interview: "border-transparent bg-status-progress-bg text-status-progress",
@@ -61,14 +62,14 @@ export function FeedbackBadge({ tone, icon: Icon, className, children, ...props 
   return (
     <span
       className={cn(
-        "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-sm border px-2 py-0.5 text-xs font-medium",
         feedbackBadgeStyles[tone],
         className,
       )}
       {...props}
     >
       {Icon && <Icon className="size-3 shrink-0" aria-hidden="true" />}
-      {children}
+      {labelChildren(children)}
     </span>
   );
 }

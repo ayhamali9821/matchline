@@ -226,7 +226,7 @@ export function CreateOpportunity() {
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g., Frontend Engineering Intern"
-                className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
               />
             </div>
 
@@ -236,7 +236,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option>Internship</option>
                   <option>Training</option>
@@ -248,7 +248,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.field}
                   onChange={(e) => setFormData({ ...formData, field: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option value="">Select a field...</option>
                   <option>Software Development</option>
@@ -269,7 +269,7 @@ export function CreateOpportunity() {
                 value={formData.shortSummary}
                 onChange={(e) => setFormData({ ...formData, shortSummary: e.target.value })}
                 placeholder="Write a short description of the opportunity..."
-                className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[80px] resize-y"
+                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] min-h-[80px] resize-y"
               />
             </div>
 
@@ -279,7 +279,7 @@ export function CreateOpportunity() {
                 value={formData.fullDescription}
                 onChange={(e) => setFormData({ ...formData, fullDescription: e.target.value })}
                 placeholder="Describe the responsibilities, goals, and what the student will learn..."
-                className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] min-h-[150px] resize-y"
+                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] min-h-[150px] resize-y"
               />
             </div>
 
@@ -291,7 +291,7 @@ export function CreateOpportunity() {
                   value={formData.seats}
                   onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) || 1 })}
                   min="1"
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
 
@@ -300,7 +300,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.visibility}
                   onChange={(e) => setFormData({ ...formData, visibility: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option>Public</option>
                   <option>Private / Invite-only</option>
@@ -348,7 +348,7 @@ export function CreateOpportunity() {
                       <select
                         value={level}
                         onChange={(e) => updateSkillLevel(skill, e.target.value)}
-                        className="p-2 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] text-sm"
+                        className="p-2 border border-input rounded-md bg-[var(--bg-main)] text-sm"
                       >
                         <option>Beginner</option>
                         <option>Intermediate</option>
@@ -382,7 +382,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.preferredMajor}
                   onChange={(e) => setFormData({ ...formData, preferredMajor: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option value="">Any field</option>
                   <option>Computer Science</option>
@@ -400,7 +400,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.minYearLevel}
                   onChange={(e) => setFormData({ ...formData, minYearLevel: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option value="">Any</option>
                   <option>First year</option>
@@ -417,7 +417,7 @@ export function CreateOpportunity() {
               <select
                 value={formData.experienceLevel}
                 onChange={(e) => setFormData({ ...formData, experienceLevel: e.target.value })}
-                className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
               >
                 <option value="">Select experience level...</option>
                 <option>No experience required</option>
@@ -432,7 +432,7 @@ export function CreateOpportunity() {
               <select
                 value={formData.workMode}
                 onChange={(e) => setFormData({ ...formData, workMode: e.target.value })}
-                className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
               >
                 <option value="">Select work mode...</option>
                 <option>Remote</option>
@@ -520,7 +520,7 @@ export function CreateOpportunity() {
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   placeholder="e.g., Main Office"
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
 
@@ -531,7 +531,7 @@ export function CreateOpportunity() {
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   placeholder="e.g., San Francisco, USA"
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
             </div>
@@ -542,7 +542,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.workMode}
                   onChange={(e) => setFormData({ ...formData, workMode: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option value="">Select work mode...</option>
                   <option>Remote</option>
@@ -556,7 +556,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option value="">Select duration...</option>
                   <option>1 month</option>
@@ -575,7 +575,7 @@ export function CreateOpportunity() {
                   type="date"
                   value={formData.startDate}
                   onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
 
@@ -585,7 +585,7 @@ export function CreateOpportunity() {
                   type="date"
                   value={formData.deadline}
                   onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
             </div>
@@ -596,7 +596,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.weeklyHours}
                   onChange={(e) => setFormData({ ...formData, weeklyHours: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option value="">Select hours...</option>
                   <option>Part-time</option>
@@ -610,7 +610,7 @@ export function CreateOpportunity() {
                 <select
                   value={formData.compensation}
                   onChange={(e) => setFormData({ ...formData, compensation: e.target.value })}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 >
                   <option value="">Select compensation...</option>
                   <option>Paid</option>
@@ -629,7 +629,7 @@ export function CreateOpportunity() {
                   value={formData.mentorName}
                   onChange={(e) => setFormData({ ...formData, mentorName: e.target.value })}
                   placeholder="e.g., John Smith"
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
 
@@ -640,7 +640,7 @@ export function CreateOpportunity() {
                   value={formData.contactEmail}
                   onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
                   placeholder="e.g., mentor@company.com"
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)]"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
                 />
               </div>
             </div>
@@ -658,7 +658,7 @@ export function CreateOpportunity() {
                     setFormData({ ...formData, learningOutcomes: newOutcomes });
                   }}
                   placeholder={`Learning outcome ${idx + 1}`}
-                  className="w-full p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] mb-2"
+                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] mb-2"
                 />
               ))}
             </div>

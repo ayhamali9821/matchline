@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { statusLabel } from "../../utils/statusLabels";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
@@ -33,7 +34,7 @@ function ReqStatusBadge({ status }: { status: StatusRequest["requestStatus"] }) 
   if (status === "Pending Review")
     return (
       <Badge variant="warning" className="text-xs gap-1 whitespace-nowrap">
-        <Clock className="w-3 h-3" /> Pending Review
+        <Clock className="w-3 h-3" /> Pending
       </Badge>
     );
   if (status === "Approved")
@@ -284,7 +285,7 @@ export function AdminStatusOverride() {
                       : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   }`}
                 >
-                  {tab}
+                  {statusLabel(tab)}
                 </button>
               )
             )}
@@ -401,7 +402,7 @@ export function AdminStatusOverride() {
             <input
               type="text"
               placeholder="Search student by name, email, or ID..."
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full pl-10 pr-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -431,7 +432,7 @@ export function AdminStatusOverride() {
                       : "default"
                   }
                   className={`gap-1 ${
- currentStatus === "In Training" ? "bg-status-waiting-bg border-transparent text-status-waiting " : ""
+ currentStatus === "In Training" ? "bg-status-positive-bg border-transparent text-status-positive " : ""
  }`}
                 >
                   {currentStatus === "In Training" && (
@@ -478,7 +479,7 @@ export function AdminStatusOverride() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">New Status</label>
                 <select
-                  className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as StudentStatus)}
                 >
@@ -495,7 +496,7 @@ export function AdminStatusOverride() {
                   Reason for Override (Required)
                 </label>
                 <textarea
-                  className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] min-h-[80px]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
                   placeholder="e.g. Training ended early, company dispute, etc."
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
@@ -743,7 +744,7 @@ export function AdminStatusOverride() {
                             setReviewDecisionError("");
                           }}
                           placeholder="Enter a message explaining your decision to the student..."
-                          className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] text-sm min-h-[80px]"
+                          className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] text-sm min-h-[80px]"
                         />
                         {reviewDecisionError && (
                           <p className="text-xs text-status-negative">{reviewDecisionError}</p>

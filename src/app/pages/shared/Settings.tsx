@@ -26,7 +26,7 @@ function ReqStatusBadge({ status }: { status: StatusRequest["requestStatus"] }) 
   if (status === "Pending Review")
     return (
       <Badge variant="warning" className="text-xs gap-1 whitespace-nowrap">
-        <Clock className="w-3 h-3" /> Pending Review
+        <Clock className="w-3 h-3" /> Pending
       </Badge>
     );
   if (status === "Approved")
@@ -459,7 +459,7 @@ export function Settings({ userType }: SettingsProps) {
                     setReqStatus(permitted[0] || "");
                     setReqErrors({});
                   }}
-                  className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] text-sm"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] text-sm"
                 >
                   {displayStatus === "In Training" && (
                     <option value="Release from Training">
@@ -479,7 +479,7 @@ export function Settings({ userType }: SettingsProps) {
                 <select
                   value={reqStatus}
                   onChange={(e) => setReqStatus(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] text-sm"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] text-sm"
                 >
                   {permittedStatuses.map((s) => (
                     <option key={s} value={s}>
@@ -498,7 +498,7 @@ export function Settings({ userType }: SettingsProps) {
                 <select
                   value={reqReason}
                   onChange={(e) => setReqReason(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] text-sm"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] text-sm"
                 >
                   <option value="">Select a reason...</option>
                   <option>My current status is incorrect.</option>
@@ -532,7 +532,7 @@ export function Settings({ userType }: SettingsProps) {
                   value={reqExplanation}
                   onChange={(e) => setReqExplanation(e.target.value)}
                   placeholder="Provide a detailed explanation (at least 20 characters)..."
-                  className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] text-sm min-h-[100px] resize-y"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] text-sm min-h-[100px] resize-y"
                   maxLength={2000}
                 />
                 {reqErrors.explanation && (

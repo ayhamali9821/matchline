@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
+import { SkillChip, SkillChips } from "../../components/ui/SkillChip";
 import { Button } from "../../components/ui/button";
 import {
   getCompanyById,
@@ -72,7 +73,7 @@ function OpportunityRow({
   onView: (oppId: string, trigger: HTMLButtonElement) => void;
 }) {
   return (
-    <div className="p-4 rounded-xl border border-[var(--border-main)] hover:border-card-border transition-colors">
+    <div className="p-4 rounded-xl border border-[var(--border-main)] hover:border-secondary-border-hover transition-colors">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -232,16 +233,10 @@ function OpportunityDetailModal({
             {(opp.matchDetails.strong.length > 0 || opp.matchDetails.missing.length > 0) && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {opp.matchDetails.strong.map((s) => (
-                  <Badge key={s} variant="success" className="gap-1 text-[10px]">
-                    <CheckCircle2 className="w-3 h-3" />
-                    {s}
-                  </Badge>
+                  <SkillChip key={s} skill={s} matched />
                 ))}
                 {opp.matchDetails.missing.map((s) => (
-                  <Badge key={s} variant="danger" className="gap-1 text-[10px]">
-                    <AlertCircle className="w-3 h-3" />
-                    {s} (Missing)
-                  </Badge>
+                  <SkillChip key={s} skill={s} matched={false} />
                 ))}
               </div>
             )}

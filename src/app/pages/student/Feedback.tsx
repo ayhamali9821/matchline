@@ -240,7 +240,7 @@ function FeedbackCard({
     ((record.whatWorkedWell?.length ?? 0) > 0 || (record.whatCouldImprove?.length ?? 0) > 0);
 
   return (
-    <Card className="cursor-pointer hover:border-card-border transition-colors" onClick={onClick}>
+    <Card className="cursor-pointer hover:border-secondary-border-hover transition-colors" onClick={onClick}>
       <CardContent className="p-5 sm:p-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 mb-3">
@@ -266,7 +266,7 @@ function FeedbackCard({
                 record.publicStatus !== "published" && (
                   <FeedbackBadge tone={getFeedbackStatusTone(record.publicStatus)}>
                     {record.publicStatus === "pending"
-                      ? "Pending Review"
+                      ? "Pending"
                       : record.publicStatus === "hidden"
                       ? "Hidden"
                       : "Rejected"}
@@ -765,7 +765,7 @@ export function StudentFeedback() {
                         <div className="text-[var(--text-muted)] mb-1">Publication Status</div>
                         <FeedbackBadge tone={getFeedbackStatusTone(selectedRecord.publicStatus)}>
                           {selectedRecord.publicStatus === "published" ? "Published" :
-                           selectedRecord.publicStatus === "pending"   ? "Pending Review" :
+                           selectedRecord.publicStatus === "pending"   ? "Pending" :
                            selectedRecord.publicStatus === "hidden"    ? "Hidden" : "Rejected"}
                         </FeedbackBadge>
                       </div>
@@ -941,7 +941,7 @@ export function StudentFeedback() {
                         value={submitCompanyId}
                         onChange={(e) => setSubmitCompanyId(e.target.value)}
                         aria-describedby={submitErrors.company ? "company-error" : undefined}
-                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-2 rounded-md border border-input bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         <option value="">Select an eligible company</option>
                         {ELIGIBLE_COMPANIES_DEMO.map((c) => (
@@ -992,7 +992,7 @@ export function StudentFeedback() {
                           .filter(Boolean)
                           .join(" ") || undefined
                       }
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                      className="w-full px-3 py-2 rounded-md border border-input bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                     />
                     <div className="flex justify-between mt-1">
                       {submitErrors.comment ? (

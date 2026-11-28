@@ -1,29 +1,64 @@
 import React from "react";
 import { cn } from "../../utils/cn";
-import { BrainCircuit } from "lucide-react";
+
+// Match score, option M4d (guidelines F1 to F6, A5).
+// A half gauge with the percentage inside. Signal colour at 70% and above, grey below.
+// Never red, no brain icon, no AI wording. Pages never restyle it.
 
 interface MatchScoreProps {
   score: number;
   className?: string;
+  /** Ignored: the "Match score" text was removed at the owner's request; kept so existing calls compile. */
   showLabel?: boolean;
+  size?: "sm" | "md" | "lg" | "large";
 }
 
-export function MatchScore({ score, className, showLabel = true }: MatchScoreProps) {
-  // A5: never red. 70% and above uses the signal (progress) colors; below 70% is neutral grey.
-  // The shape becomes the M4d half gauge in stage 1.
-  const colorClass =
-    score >= 70
-      ? "text-status-progress bg-status-progress-bg"
-      : "text-status-neutral bg-status-neutral-bg";
-  const borderClass = "border border-transparent";
+const SIZES = {
+  sm: { w: 56, stroke: 4, text: "text-xs", box: "w-14 h-8" },
+  md: { w: 72, stroke: 5, text: "text-sm", box: "w-18 h-10" },
+  lg: { w: 112, stroke: 7, text: "text-2xl", box: "w-28 h-16" },
+};
+
+export function MatchScore({ score, className, size = "md" }: MatchScoreProps) {
+  const s = SIZES[size === "large" ? "lg" : size];
+  const value = Math.max(0, Math.min(100, Math.round(score)));
+  const high = value >= 70;
+  // Semicircle drawn in a 100 x 56 box; pathLength 100 lets the dash length equal the score.
+  const r = 50 - s.stroke / 2 / (s.w / 100);
+  const sw = s.stroke / (s.w / 100);
+  const arc = `M ${50 - r} 52 A ${r} ${r} 0 0 1 ${50 + r} 52`;
 
   return (
-    <div className={cn("inline-flex items-center gap-1.5", className)}>
-      <div className={cn("flex items-center gap-1 px-2 py-1 rounded-md font-semibold text-sm", colorClass, borderClass)}>
-        <BrainCircuit className="w-3.5 h-3.5" />
-        {score}%
+    <div className={cn("inline-flex items-center gap-2", className)}>
+      <div
+        role="img"
+        aria-label={`${value}% match`}
+        className={cn("relative shrink-0", s.box)}
+      >
+        <svg viewBox="0 0 100 56" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+          <path d={arc} fill="none" stroke="var(--score-track)" strokeWidth={sw} strokeLinecap="round" pathLength={100} />
+          {value > 0 && (
+            <path
+              d={arc}
+              fill="none"
+              stroke={high ? "var(--score-high)" : "var(--score-low)"}
+              strokeWidth={sw}
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={`${value} 100`}
+            />
+          )}
+        </svg>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-x-0 bottom-0 text-center font-bold leading-none tabular-nums text-foreground",
+            s.text
+          )}
+        >
+          {value}%
+        </span>
       </div>
-      {showLabel && <span className="text-sm font-medium text-[var(--text-muted)]">Match Score</span>}
     </div>
   );
 }

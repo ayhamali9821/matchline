@@ -234,17 +234,17 @@ export function AdminFeedbackModeration() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
               <input
                 placeholder="Search feedback by student, company, opportunity, or keywords..."
-                className="w-full pl-10 pr-3 py-2 border rounded-md bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
+                className="w-full pl-10 pr-3 py-2 border rounded-md bg-transparent border-input focus:border-primary focus:outline-none"
               />
             </div>
-            <select className="border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]">
+            <select className="border rounded-md px-3 py-2 bg-transparent border-input">
               <option>All Statuses</option>
-              <option>Pending Review</option>
+              <option value="Pending Review">Pending</option>
               <option>Approved</option>
               <option>Rejected</option>
               <option>Flagged</option>
             </select>
-            <select className="border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]">
+            <select className="border rounded-md px-3 py-2 bg-transparent border-input">
               <option>All Ratings</option>
               <option>5 Stars</option>
               <option>4 Stars</option>
@@ -489,7 +489,7 @@ export function AdminFeedbackModeration() {
                 <CardContent className="space-y-4">
                   <div>
                     <label className="block text-sm font-semibold mb-2">Decision</label>
-                    <select className="w-full border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]">
+                    <select className="w-full border rounded-md px-3 py-2 bg-transparent border-input">
                       <option>Approve and publish</option>
                       <option>Reject</option>
                       <option>Hide</option>
@@ -500,7 +500,7 @@ export function AdminFeedbackModeration() {
 
                   <div>
                     <label className="block text-sm font-semibold mb-2">Reason</label>
-                    <select className="w-full border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]">
+                    <select className="w-full border rounded-md px-3 py-2 bg-transparent border-input">
                       <option>Approved as appropriate</option>
                       <option>Inappropriate language</option>
                       <option>Personal attack</option>
@@ -514,7 +514,7 @@ export function AdminFeedbackModeration() {
                     <label className="block text-sm font-semibold mb-2">Admin Comment</label>
                     <textarea
                       placeholder="Explain the moderation decision..."
-                      className="w-full min-h-[100px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
+                      className="w-full min-h-[100px] p-3 border rounded-md bg-transparent border-input focus:border-primary focus:outline-none"
                     />
                   </div>
 

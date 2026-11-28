@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
+import { SkillChip, SkillChips } from "../../components/ui/SkillChip";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "../../data/mockData";
 import { Search, Filter, MapPin, Clock, BrainCircuit, CheckCircle2, AlertCircle, X, ChevronDown, ChevronUp, Bookmark, TrendingUp, Users, Target } from "lucide-react";
@@ -153,7 +154,7 @@ export function AIMatches() {
               <input
                 type="text"
                 placeholder="Search opportunities, companies, skills..."
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full pl-10 pr-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               />
@@ -162,7 +163,7 @@ export function AIMatches() {
               <Filter className="w-4 h-4" /> Filters
             </Button>
             <select
-              className="px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+              className="px-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
@@ -179,7 +180,7 @@ export function AIMatches() {
       {/* Match Cards */}
       <div className="space-y-4">
         {filteredOpportunities.map((opp) => (
-          <Card key={opp.id} className="hover:border-card-border transition-colors">
+          <Card key={opp.id} className="hover:border-secondary-border-hover transition-colors">
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="flex-1 space-y-4">
@@ -450,7 +451,7 @@ export function AIMatches() {
                     <h4 className="font-semibold mb-2">Required Skills</h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedOpportunity.matchDetails.strong.map((skill: string) => (
-                        <Badge key={skill} variant="success">{skill}</Badge>
+                        <SkillChip key={skill} skill={skill} matched />
                       ))}
                     </div>
                   </div>
@@ -460,7 +461,7 @@ export function AIMatches() {
                       <h4 className="font-semibold mb-2">Missing Skills</h4>
                       <div className="flex flex-wrap gap-2">
                         {selectedOpportunity.matchDetails.missing.map((skill: string) => (
-                          <Badge key={skill} variant="danger">{skill}</Badge>
+                          <SkillChip key={skill} skill={skill} matched={false} />
                         ))}
                       </div>
                       <p className="text-sm text-[var(--text-muted)] mt-3">

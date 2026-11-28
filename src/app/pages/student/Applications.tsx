@@ -189,7 +189,7 @@ export function StudentApplications() {
           Status Guide
         </Button>
         <div className="flex flex-wrap gap-3 ml-auto">
-          <select className="px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring text-sm">
+          <select className="px-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring text-sm">
             <option>Recently Updated</option>
             <option>Highest Match</option>
             <option>Interview Date</option>
@@ -225,7 +225,7 @@ export function StudentApplications() {
                     if (!opp) return null;
 
                     return (
-                      <Card key={app.id} className="bg-card border-border dark:bg-card dark:border-border shadow-sm cursor-pointer hover:border-card-border transition-colors" onClick={() => handleViewDetails(app)}>
+                      <Card key={app.id} className="bg-card border-border dark:bg-card dark:border-border shadow-sm cursor-pointer hover:border-secondary-border-hover transition-colors" onClick={() => handleViewDetails(app)}>
                         <CardContent className="p-4 space-y-3">
                           <div className="flex justify-between items-start">
                             <div className="font-semibold text-sm leading-tight flex-1">{opp.title}</div>

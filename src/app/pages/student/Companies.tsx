@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { Button } from "../../components/ui/button";
 import {
   COMPANY_PROFILES,
@@ -36,20 +37,6 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
   );
 }
 
-function CompanyInitials({ name }: { name: string }) {
-  const initials = name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  return (
-    <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-xl font-bold">
-      {initials}
-    </div>
-  );
-}
-
 // ── Company Card ──────────────────────────────────────────────────────────────
 
 function CompanyCard({ company }: { company: CompanyFullProfile }) {
@@ -59,17 +46,11 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
   const reviewCount = getReviewsForCompany(company.id).length;
 
   return (
-    <Card className="hover:border-card-border transition-colors group flex flex-col">
+    <Card className="hover:border-secondary-border-hover transition-colors group flex flex-col">
       <CardContent className="p-5 flex flex-col gap-4 h-full">
         {/* Header: logo + name */}
         <div className="flex items-start gap-3">
-          <div className="w-12 h-12 rounded-xl overflow-hidden border border-[var(--border-main)] shrink-0 bg-[var(--bg-secondary)]">
-            {company.logo ? (
-              <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
-            ) : (
-              <CompanyInitials name={company.name} />
-            )}
-          </div>
+          <InitialsAvatar name={company.name} src={company.logo || undefined} kind="company" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h3 className="text-base font-semibold text-[var(--text-main)] leading-snug truncate">
@@ -134,7 +115,7 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
             size="sm"
             variant="outline"
             onClick={() => navigate(`/student/companies/${company.id}`)}
-            className="shrink-0 group-hover:border-card-border transition-colors"
+            className="shrink-0 group-hover:border-secondary-border-hover transition-colors"
           >
             View Profile
             <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -201,7 +182,7 @@ export function StudentCompanies() {
                 placeholder="Search companies, industries, or skills…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
+                className="w-full pl-9 pr-4 py-2 text-sm rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
               />
               {search && (
                 <button
