@@ -145,7 +145,7 @@ export function DashboardLayout({
         onBellToggle={handleBellToggle}
         unreadCount={unreadCount}
       />
-      <div className="flex min-h-screen min-w-0 flex-col md:pl-[88px]">
+      <div className="flex min-h-screen min-w-0 flex-col">
         <PortalHeader
           {...sharedHeaderProps}
           summary={getHeaderSummary(location.pathname)}
@@ -155,7 +155,7 @@ export function DashboardLayout({
             <AccountMenuButton userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} placement="header" />
           )}
         />
-        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 md:pl-[88px] lg:p-8 lg:pl-[88px]">{children}</main>
       </div>
       <MobileBar navItems={navItems} userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} />
       {renderPopover()}

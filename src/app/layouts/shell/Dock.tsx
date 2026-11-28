@@ -145,7 +145,7 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
-// ── Desktop dock (X4d) ──────────────────────────────────────────────────────
+// ── Desktop dock (X4d, option C): as tall as its content, centred on the screen ──────────────────────────────────────────────────────
 
 export function Dock({
   navItems, userType, userName, userEmail, userAvatar, bellRef, bellOpen, onBellToggle, unreadCount,
@@ -157,14 +157,17 @@ export function Dock({
   const byHref = new Map(navItems.map((n) => [n.href, n]));
   const home = GROUPS[userType][0][0];
   return (
+    // The wrapper keeps the dock below the header (the title sits in the top-left corner)
+    // and centres it in the space that is left.
+    <div className="pointer-events-none fixed bottom-3 left-3 top-24 z-40 hidden items-center md:flex">
     <aside
       aria-label={`${userType} navigation`}
-      className="fixed inset-y-3 left-3 z-40 hidden w-16 flex-col items-center rounded-lg bg-card py-4 shadow-soft md:flex"
+      className="pointer-events-auto flex w-16 flex-col items-center rounded-lg bg-card py-4 shadow-soft [@media(max-height:720px)]:py-2"
     >
       <Link to={home} aria-label="Matchline home" className="grid size-10 place-items-center rounded-md">
         <LogoMark size={28} />
       </Link>
-      <nav className="mt-6 flex flex-1 flex-col items-center gap-6">
+      <nav className="mt-6 flex flex-col items-center gap-6 [@media(max-height:720px)]:mt-3 [@media(max-height:720px)]:gap-3">
         {GROUPS[userType].map((group, i) => (
           <div key={i} className="flex flex-col gap-1">
             {group.map((href) => {
@@ -174,11 +177,12 @@ export function Dock({
           </div>
         ))}
       </nav>
-      <div className="flex flex-col items-center gap-2">
+      <div className="mt-6 flex flex-col items-center gap-2 [@media(max-height:720px)]:mt-3">
         <BellButton bellRef={bellRef} bellOpen={bellOpen} onBellToggle={onBellToggle} unreadCount={unreadCount} />
         <AccountMenuButton userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} placement="dock" />
       </div>
     </aside>
+    </div>
   );
 }
 
