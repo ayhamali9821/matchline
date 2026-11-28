@@ -23,6 +23,7 @@ import { StudentNotifications } from "./pages/student/NotificationsPage";
 import { StudentSettings } from "./pages/student/SettingsPage";
 
 // Student Pages
+import { PublicStudentProfile } from "./pages/PublicStudentProfile";
 import { StudentDashboard } from "./pages/student/Dashboard";
 import { StudentOpportunities } from "./pages/student/Opportunities";
 import { StudentCompanies } from "./pages/student/Companies";
@@ -92,6 +93,7 @@ export const router = createBrowserRouter([
     path: "/student/profile-generated",
     element: <ProfileGenerated />,
   },
+  { path: "/p/:slug", element: <PublicStudentProfile /> },
   {
     path: "/student",
     element: <StudentPortal />,

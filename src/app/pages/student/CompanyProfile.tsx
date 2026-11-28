@@ -1,5 +1,9 @@
 import { PageTabs } from "../../components/ui/PageToolbar";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
+import { FollowButton } from "./Companies";
+import { usePrefs } from "../../data/studentPrefs";
+import { replyLabel, repliesFast } from "../../data/companyData";
+import { Zap } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
@@ -331,6 +335,7 @@ export function StudentCompanyProfile() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const { follows } = usePrefs();
 
   // Show More state for feedback sections
   const [showMoreStudentReviews, setShowMoreStudentReviews] = useState(false);
@@ -440,6 +445,7 @@ export function StudentCompanyProfile() {
             {company.industry && <span>{company.industry}</span>}
             <span className="flex items-center gap-1"><MapPin className="size-3.5" aria-hidden="true" />{[company.city, company.country].filter(Boolean).join(", ")}</span>
             {company.size && <span className="flex items-center gap-1"><Users className="size-3.5" aria-hidden="true" />{company.size}</span>}
+            {replyLabel(company.id) && <span className={`flex items-center gap-1 ${repliesFast(company.id) ? "font-medium text-signal" : ""}`}><Zap className="size-3.5" aria-hidden="true" />{replyLabel(company.id)}</span>}
             {avgRating > 0 && <span className="flex items-center gap-1"><Star className="size-3.5 fill-rating text-rating" aria-hidden="true" />{avgRating.toFixed(1)}</span>}
             {company.website && (
               <a href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground underline-offset-4 hover:underline">
@@ -448,6 +454,7 @@ export function StudentCompanyProfile() {
             )}
           </div>
         </div>
+        <FollowButton companyId={company.id} name={company.name} following={follows.includes(company.id)} size="md" />
         {opportunities.length > 0 && (
           <Button className="shrink-0" onClick={handleViewAllOpportunities}>
             <Briefcase className="size-4" />{opportunities.length} open role{opportunities.length !== 1 ? "s" : ""}

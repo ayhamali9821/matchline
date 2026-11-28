@@ -9,6 +9,9 @@ import {
   getOpportunitiesForCompany,
   getAverageRating,
   getReviewsForCompany,
+  repliesFast,
+  getReplyHours,
+  replyLabel,
   type CompanyFullProfile,
 } from "../../data/companyData";
 import {
@@ -19,6 +22,9 @@ import {
   Briefcase,
   ArrowRight,
 } from "lucide-react";
+import { toast } from "sonner";
+import { Bell, BellRing, Zap } from "lucide-react";
+import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
 import { FilterSelect, ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -34,6 +40,27 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
   );
 }
 
+// ── Follow ───────────────────────────────────────────────────────────────────
+
+export function FollowButton({ companyId, name, following, size = "sm" }: { companyId: string; name: string; following: boolean; size?: "sm" | "md" }) {
+  return (
+    <Button
+      size={size}
+      variant="secondary"
+      aria-pressed={following}
+      className={following ? "shrink-0 border-signal text-signal" : "shrink-0"}
+      onClick={(e) => {
+        e.stopPropagation();
+        setPrefs((p) => ({ ...p, follows: toggleIn(p.follows, companyId) }));
+        toast(following ? `You unfollowed ${name}` : `Following ${name}. We'll tell you when they post a new role.`);
+      }}
+    >
+      {following ? <BellRing className="size-4" /> : <Bell className="size-4" />}
+      {following ? "Following" : "Follow"}
+    </Button>
+  );
+}
+
 // ── Company Card ──────────────────────────────────────────────────────────────
 
 function CompanyCard({ company }: { company: CompanyFullProfile }) {
@@ -41,6 +68,8 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
   const opportunities = getOpportunitiesForCompany(company.id);
   const avgRating = getAverageRating(company.id);
   const reviewCount = getReviewsForCompany(company.id).length;
+  const following = usePrefs().follows.includes(company.id);
+  const fast = repliesFast(company.id);
 
   return (
     <Card className="hover:border-secondary-border-hover transition-colors group flex flex-col">
@@ -56,6 +85,7 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
             </div>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">{company.industry}</p>
           </div>
+          <FollowButton companyId={company.id} name={company.name} following={following} />
         </div>
 
         {/* Tagline */}
@@ -73,6 +103,12 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
             <Clock className="w-3 h-3" />
             {company.workModel}
           </span>
+          {replyLabel(company.id) && (
+            <span className={`flex items-center gap-1 ${fast ? "font-medium text-signal" : ""}`}>
+              <Zap className="w-3 h-3" aria-hidden="true" />
+              {replyLabel(company.id)}
+            </span>
+          )}
         </div>
 
         {/* Specialties — first 3 */}
@@ -119,10 +155,11 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
 // Every company listed here is verified: unverified companies can't post, so there is
 // no "verified" filter or badge.
 
-type ChipKey = "hiring" | "remote" | "hybrid" | "rated4";
-type SortKey = "roles" | "rating" | "name";
+type ChipKey = "hiring" | "fast" | "following" | "remote" | "hybrid" | "rated4";
+type SortKey = "roles" | "rating" | "reply" | "name";
 type More = { industry: string; city: string; size: string };
 const MORE_DEFAULT: More = { industry: "any", city: "any", size: "any" };
+let followsNow: () => string[] = () => [];
 const uniq = (xs: string[]) => Array.from(new Set(xs)).sort();
 const MORE_FIELDS: { key: keyof More; label: string; options: [string, string][] }[] = [
   { key: "industry", label: "Industry", options: [["any", "Any"], ...uniq(COMPANY_PROFILES.map((c) => c.industry)).map((v) => [v, v] as [string, string])] },
@@ -131,6 +168,8 @@ const MORE_FIELDS: { key: keyof More; label: string; options: [string, string][]
 ];
 const CHIPS: { key: ChipKey; label: string; test: (c: CompanyFullProfile) => boolean }[] = [
   { key: "hiring", label: "Hiring now", test: (c) => getOpportunitiesForCompany(c.id).length > 0 },
+  { key: "fast", label: "Replies within a day", test: (c) => repliesFast(c.id) },
+  { key: "following", label: "Following", test: (c) => followsNow().includes(c.id) },
   { key: "remote", label: "Remote", test: (c) => c.workModel === "Remote" },
   { key: "hybrid", label: "Hybrid", test: (c) => c.workModel === "Hybrid" },
   { key: "rated4", label: "Rated 4+", test: (c) => getAverageRating(c.id) >= 4 },
@@ -138,10 +177,13 @@ const CHIPS: { key: ChipKey; label: string; test: (c: CompanyFullProfile) => boo
 const SORTS: Record<SortKey, { label: string; cmp: (a: CompanyFullProfile, b: CompanyFullProfile) => number }> = {
   roles: { label: "Most open roles", cmp: (a, b) => getOpportunitiesForCompany(b.id).length - getOpportunitiesForCompany(a.id).length },
   rating: { label: "Top rated", cmp: (a, b) => getAverageRating(b.id) - getAverageRating(a.id) },
+  reply: { label: "Fastest reply", cmp: (a, b) => (getReplyHours(a.id) ?? 999) - (getReplyHours(b.id) ?? 999) },
   name: { label: "Name A to Z", cmp: (a, b) => a.name.localeCompare(b.name) },
 };
 
 export function StudentCompanies() {
+  const prefs = usePrefs();
+  followsNow = () => prefs.follows;
   const [search, setSearch] = useState("");
   const [chips, setChips] = useState<ChipKey[]>([]);
   const [sort, setSort] = useState<SortKey>("roles");
@@ -159,7 +201,7 @@ export function StudentCompanies() {
   }, [search, more]);
   const passes = (c: CompanyFullProfile, keys: ChipKey[]) => keys.every((k) => CHIPS.find((x) => x.key === k)!.test(c));
   const filtered = base.filter((c) => passes(c, chips)).sort(SORTS[sort].cmp);
-  const chipList = CHIPS.map((x) => ({ key: x.key, label: x.label, count: base.filter((c) => passes(c, chips.includes(x.key) ? chips : [...chips, x.key])).length }));
+  const chipList = CHIPS.filter((x) => x.key !== "following" || prefs.follows.length > 0 || chips.includes("following")).map((x) => ({ key: x.key, label: x.label, count: base.filter((c) => passes(c, chips.includes(x.key) ? chips : [...chips, x.key])).length }));
   const toggle = (k: ChipKey) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   const clearAll = () => { setSearch(""); setChips([]); setMore(MORE_DEFAULT); };
 

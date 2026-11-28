@@ -1,20 +1,23 @@
 import React from "react";
-import { Bookmark, BookmarkCheck, CheckCircle2, Clock } from "lucide-react";
+import { Bookmark, BookmarkCheck, CheckCircle2, Clock, GitCompareArrows } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { Badge } from "../../../components/ui/Badge";
 import { MatchScore } from "../../../components/ui/MatchScore";
 import { SkillChips } from "../../../components/ui/SkillChip";
 import { InitialsAvatar } from "../../../components/ui/InitialsAvatar";
 import { getCompanyById } from "../../../data/companyData";
-import { daysLeft, postedLabel, type Opportunity } from "../../../data/opportunityDetails";
+import { MOCK_TODAY, daysBetween, daysLeft, postedLabel, type Opportunity } from "../../../data/opportunityDetails";
 
 // Opportunity card, option D5 (plan: Opportunity card, student portal).
 export function OpportunityCard({
-  opp, saved, applied, onSave, onOpen,
+  opp, saved, applied, onSave, onOpen, comparing, onCompare,
 }: {
   opp: Opportunity; saved: boolean; applied: boolean;
   onSave: () => void; onOpen: (trigger: HTMLElement) => void;
+  /** Compare toggle (Opportunities page only). */
+  comparing?: boolean; onCompare?: () => void;
 }) {
+  const isNew = daysBetween(opp.postedAt, MOCK_TODAY) <= 3;
   const logo = getCompanyById(opp.companyId)?.logo;
   const left = daysLeft(opp);
   const dateLabel = left >= 0 && left <= 7 ? `Closes in ${left} day${left === 1 ? "" : "s"}` : postedLabel(opp.postedAt);
@@ -24,7 +27,10 @@ export function OpportunityCard({
         <div className="flex min-w-0 gap-3">
           <InitialsAvatar name={opp.companyName} src={logo} kind="company" size="sm" className="size-10" />
           <div className="min-w-0">
-            <h3 className="font-semibold leading-snug">{opp.title}</h3>
+            <h3 className="font-semibold leading-snug">
+              {opp.title}
+              {isNew && <span className="ml-2 inline-block rounded-sm bg-signal px-1.5 py-px align-middle text-[11px] font-semibold text-on-signal">New</span>}
+            </h3>
             <p className="text-sm text-muted-foreground">{opp.companyName} · {opp.city}</p>
           </div>
         </div>
@@ -41,6 +47,13 @@ export function OpportunityCard({
           <Badge variant="status-neutral"><Clock />{dateLabel}</Badge>
         )}
         <span className="flex items-center gap-1">
+          {onCompare && (
+            <Button variant={comparing ? "secondary" : "quiet"} size="sm" onClick={onCompare} aria-pressed={!!comparing}
+              aria-label={comparing ? `Remove ${opp.title} from compare` : `Compare ${opp.title}`} title="Compare"
+              className={comparing ? "border-signal text-signal" : ""}>
+              <GitCompareArrows className="size-4" />
+            </Button>
+          )}
           <Button
             variant="quiet"
             size="sm"

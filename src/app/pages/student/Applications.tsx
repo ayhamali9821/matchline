@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
-import { CalendarDays, Check, HelpCircle } from "lucide-react";
+import { BellRing, CalendarDays, Check, HelpCircle, StickyNote } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
@@ -13,6 +13,8 @@ import { MOCK_STUDENTS } from "../../data/mockData";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { getCompanyById } from "../../data/companyData";
 import { cn } from "../../utils/cn";
+import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
+import { MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 
 type AppStatus = "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected" | "Withdrawn";
 
@@ -105,6 +107,15 @@ export function StudentApplications() {
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const selected = apps.find((a) => a.id === openId) ?? null;
 
+  const prefs = usePrefs();
+  // Interviews tomorrow with a reminder on: shown as a banner (the backend will also email it).
+  const dueTomorrow = apps.filter((a) => a.status === "Interview" && a.interviewDate && prefs.reminders.includes(a.id) && daysBetween(MOCK_TODAY, a.interviewDate.slice(0, 10)) === 1);
+  const toggleReminder = (a: Application) => {
+    const on = !prefs.reminders.includes(a.id);
+    setPrefs((p) => ({ ...p, reminders: toggleIn(p.reminders, a.id) }));
+    toast(on ? "We'll remind you a day before the interview." : "Reminder turned off.");
+  };
+
   const oppOf = (a: Application) => OPPORTUNITIES.find((o) => o.id === a.opportunityId)!;
 
   const base = useMemo(() => {
@@ -134,6 +145,14 @@ export function StudentApplications() {
 
   return (
     <div className="space-y-5">
+      {dueTomorrow.map((a) => (
+        <div key={a.id} role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-signal bg-signal-tint px-4 py-3 text-sm">
+          <BellRing className="size-4 shrink-0 text-signal" aria-hidden="true" />
+          <span className="min-w-0 flex-1"><span className="font-semibold">Tomorrow:</span> interview with {oppOf(a).companyName} for {oppOf(a).title} at {new Date(a.interviewDate!).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.</span>
+          <Button size="sm" variant="secondary" onClick={() => setOpenId(a.id)}>Open</Button>
+        </div>
+      ))}
+
       <KpiRow>
         <KpiCard label="Active applications" value={active.length} hint={waiting ? `${waiting} waiting for review` : "All reviewed"} onClick={() => setChips([])} />
         <KpiCard
@@ -168,7 +187,11 @@ export function StudentApplications() {
                     <InitialsAvatar name={o.companyName} src={getCompanyById(o.companyId)?.logo} kind="company" size="sm" className="size-10" />
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{o.title}</span>
-                      <span className="block truncate text-sm text-muted-foreground">{o.companyName} · Applied {fmtDay(a.appliedAt)}</span>
+                      <span className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+                        {o.companyName} · Applied {fmtDay(a.appliedAt)}
+                        {prefs.notes[a.id] && <StickyNote className="size-3.5 shrink-0" aria-label="Has a note" />}
+                        {prefs.reminders.includes(a.id) && a.status === "Interview" && <BellRing className="size-3.5 shrink-0 text-signal" aria-label="Reminder on" />}
+                      </span>
                     </span>
                   </span>
                   {a.status === "Rejected" || a.status === "Withdrawn" ? (
@@ -204,13 +227,13 @@ export function StudentApplications() {
         title={sel?.title} subtitle={sel && <><Link to={`/student/companies/${sel.companyId}`} className="hover:underline">{sel.companyName}</Link> · {sel.city}</>}
         leading={sel && <InitialsAvatar name={sel.companyName} src={getCompanyById(sel.companyId)?.logo} kind="company" />}
         footer={selected && sel && <>
-          <Button variant="secondary" onClick={() => navigate(`/student/opportunities?opportunity=${sel.id}`)}>View role</Button>
-          <Button variant="secondary" onClick={() => navigate(`/student/companies/${sel.companyId}`)}>View company</Button>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`/student/opportunities?opportunity=${sel.id}`)}>View role</Button>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`/student/companies/${sel.companyId}`)}>View company</Button>
           {selected.status === "Interview" && (
-            <Button variant="secondary" onClick={() => toast.success(`Reschedule request sent to ${sel.companyName}`)}>Ask to reschedule</Button>
+            <Button size="sm" variant="secondary" onClick={() => toast.success(`Reschedule request sent to ${sel.companyName}`)}>Ask to reschedule</Button>
           )}
           {!["In Training", "Rejected", "Withdrawn"].includes(selected.status) && (
-            <Button variant="danger" className="ml-auto" onClick={() => setConfirmWithdraw(true)}>Withdraw</Button>
+            <Button size="sm" variant="danger" className="ml-auto" onClick={() => setConfirmWithdraw(true)}>Withdraw</Button>
           )}
         </>}
       >
@@ -230,6 +253,25 @@ export function StudentApplications() {
                 {selected.interviewDate ? `Interview on ${fmtTime(selected.interviewDate)}` : `Training starts ${fmtDay(selected.trainingStartDate!)}`}
               </p>
             )}
+            {selected.status === "Interview" && (
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-card-border px-3 py-2.5 text-sm">
+                <span className="flex items-center gap-2"><BellRing className="size-4 text-signal" aria-hidden="true" />Remind me a day before</span>
+                <input type="checkbox" role="switch" checked={prefs.reminders.includes(selected.id)} onChange={() => toggleReminder(selected)} className="size-4 accent-[var(--signal)]" />
+              </label>
+            )}
+            <section>
+              <label htmlFor="app-note" className="mb-1.5 flex items-center justify-between text-sm font-semibold">
+                My notes <span className="text-xs font-normal text-muted-foreground">Only you can see these</span>
+              </label>
+              <textarea
+                id="app-note" rows={3} maxLength={500}
+                value={prefs.notes[selected.id] ?? ""}
+                onChange={(e) => { const v = e.target.value; setPrefs((p) => ({ ...p, notes: { ...p.notes, [selected.id]: v } })); }}
+                placeholder="Questions to ask, people you met, what to prepare…"
+                className="w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm"
+              />
+              <span className="text-xs text-muted-foreground">Saved automatically</span>
+            </section>
             <section>
               <h3 className="mb-3 text-sm font-semibold">History</h3>
               <ol className="space-y-3">

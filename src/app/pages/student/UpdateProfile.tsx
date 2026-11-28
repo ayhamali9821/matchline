@@ -1,7 +1,7 @@
 import { KpiCard, KpiRow } from "../../components/ui/KpiCard";
 import { PageTabs } from "../../components/ui/PageToolbar";
 import React, { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate , useSearchParams } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
@@ -13,7 +13,11 @@ type TabType = "basic" | "education" | "technical" | "soft" | "interests" | "beh
 export function UpdateProfile() {
   const navigate = useNavigate();
   const student = MOCK_STUDENTS[0];
-  const [activeTab, setActiveTab] = useState<TabType>("basic");
+  const [params] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    const t = params.get("tab");
+    return (["basic", "education", "technical", "soft", "interests", "behavioral", "preferences", "review"] as string[]).includes(t ?? "") ? (t as TabType) : "basic";
+  });
   const [showRecalculateModal, setShowRecalculateModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [isRecalculating, setIsRecalculating] = useState(false);

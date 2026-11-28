@@ -513,6 +513,16 @@ export function StudentFeedback() {
 
   const fromCompanies = feedbackRecords.filter((f) => f.direction === "received");
   const avgRating = fromCompanies.length ? fromCompanies.reduce((n, f) => n + f.rating, 0) / fromCompanies.length : 0;
+  const tally = (lists: (string[] | undefined)[]) => {
+    const m = new Map<string, Set<string>>();
+    fromCompanies.forEach((f, i) => (lists[i] ?? []).forEach((t) => m.set(t, (m.get(t) ?? new Set()).add(f.company))));
+    return [...m.entries()].map(([t, cs]) => [t, cs.size] as [string, number]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  };
+  const summary = {
+    from: fromCompanies.length,
+    strengths: tally(fromCompanies.map((f) => f.strengths)),
+    areas: tally(fromCompanies.map((f) => f.areasToDevelop)),
+  };
   const pendingCount = feedbackRecords.filter((f) => f.publicStatus === "pending").length;
 
   const tabRecords: Record<TabType, FeedbackRecord[]> = {
@@ -563,6 +573,30 @@ export function StudentFeedback() {
         <KpiCard label="Average rating" value={avgRating ? avgRating.toFixed(1) : "–"} hint="From companies, out of 5" />
         <KpiCard label="Waiting for review" value={pendingCount} accent={pendingCount > 0} hint="Public feedback an admin checks first" onClick={() => setActiveTab("public")} />
       </KpiRow>
+
+      {/* What companies say: strengths and areas pulled from every received feedback */}
+      {activeTab !== "public" && (summary.strengths.length > 0 || summary.areas.length > 0) && (
+        <section aria-labelledby="fb-summary" className="rounded-lg border border-card-border bg-card p-5 shadow-soft sm:p-6">
+          <h2 id="fb-summary" className="text-lg font-semibold">What companies say about you</h2>
+          <p className="text-sm text-muted-foreground">From {summary.from} pieces of feedback. Click a skill to see where it came from.</p>
+          <div className="mt-4 grid gap-6 md:grid-cols-2">
+            {([["You do well", summary.strengths, "strength"], ["Work on next", summary.areas, "areas"]] as const).map(([label, items, tone]) => (
+              <div key={label}>
+                <h3 className={`mb-2 text-sm font-semibold ${tone === "strength" ? feedbackSectionLabelStyles.strengths : feedbackSectionLabelStyles.areas}`}>{label}</h3>
+                <ul className="space-y-1.5">
+                  {items.map(([t, c]) => (
+                    <li key={t}>
+                      <button type="button" onClick={() => setSearch(t)} className="flex w-full items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left text-sm hover:bg-quiet-hover">
+                        <span>{t}</span><span className="text-xs tabular-nums text-muted-foreground">{c === 1 ? "1 company" : `${c} companies`}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <ToolbarBox
         search={search} onSearch={setSearch} searchLabel="Search feedback" placeholder="Search by company, role or skill"

@@ -11,6 +11,9 @@ import { evaluateEligibility, ELIGIBILITY_POLICY } from "../../data/eligibilityP
 import { OPPORTUNITIES, daysLeft, type Opportunity } from "../../data/opportunityDetails";
 import { OpportunityCard } from "./opportunities/OpportunityCard";
 import { OpportunityDetails } from "./opportunities/OpportunityDetails";
+import { CompareDialog } from "./opportunities/CompareDialog";
+import { usePrefs, setPrefs } from "../../data/studentPrefs";
+import { toast } from "sonner";
 
 type TabType = "discover" | "saved" | "applied";
 type SortKey = "match" | "newest" | "closing";
@@ -72,6 +75,16 @@ export function StudentOpportunities() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [success, setSuccess] = useState<Opportunity | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+
+  // Compare two roles side by side
+  const { compare } = usePrefs();
+  const [compareOpen, setCompareOpen] = useState(false);
+  const toggleCompare = (o: Opportunity) => setPrefs((p) => {
+    if (p.compare.includes(o.id)) return { ...p, compare: p.compare.filter((x) => x !== o.id) };
+    if (p.compare.length >= 2) { toast("You can compare two roles. Remove one first."); return p; }
+    return { ...p, compare: [...p.compare, o.id] };
+  });
+  const compareItems = compare.map((id) => OPPORTUNITIES.find((o) => o.id === id)).filter(Boolean) as Opportunity[];
 
   const isSaved = (id: string) => saved.includes(id);
   const isApplied = (id: string) => applied.includes(id);
@@ -211,6 +224,8 @@ export function StudentOpportunities() {
               applied={isApplied(o.id)}
               onSave={() => toggleSave(o)}
               onOpen={(el) => openDetails(o, el)}
+              comparing={compare.includes(o.id)}
+              onCompare={() => toggleCompare(o)}
             />
           ))}
         </div>
@@ -275,6 +290,21 @@ export function StudentOpportunities() {
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
+      {compareItems.length > 0 && (
+        <div role="region" aria-label="Compare" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-lg border border-panel-border bg-panel p-3 shadow-soft md:bottom-6">
+          <span className="min-w-0 flex-1 truncate text-sm">
+            {compareItems.length === 1 ? <>Pick one more role to compare with <span className="font-semibold">{compareItems[0].title}</span></> : <><span className="font-semibold">{compareItems[0].title}</span> and <span className="font-semibold">{compareItems[1].title}</span></>}
+          </span>
+          <Button variant="quiet" size="sm" onClick={() => setPrefs((p) => ({ ...p, compare: [] }))}>Clear</Button>
+          <Button size="sm" disabled={compareItems.length < 2} onClick={() => setCompareOpen(true)}>Compare</Button>
+        </div>
+      )}
+
+      <CompareDialog
+        items={compareItems} open={compareOpen} onOpenChange={setCompareOpen}
+        onOpen={(o) => { setCompareOpen(false); openDetails(o); }}
+        onRemove={(o) => { toggleCompare(o); setCompareOpen(false); }}
+      />
     </div>
   );
 }

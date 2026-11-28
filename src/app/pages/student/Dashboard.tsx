@@ -44,6 +44,7 @@ export function StudentDashboard() {
   const student = MOCK_STUDENTS[0];
   const [saved, setSaved] = useState<string[]>([]);
   const week = weekFrom(MOCK_TODAY);
+  const missingSql = OPPORTUNITIES.filter((o) => o.matchDetails.missing.includes("SQL")).length;
   const matches = [...OPPORTUNITIES].sort((a, b) => b.matchScore - a.matchScore).slice(0, 3);
 
   return (
@@ -76,6 +77,30 @@ export function StudentDashboard() {
         <div className="mt-6 flex flex-col gap-3 rounded-md bg-muted p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm"><span className="font-semibold">Next:</span> prepare for your Stellar Cloud interview on Monday at 10:00.</p>
           <Button className="shrink-0" onClick={() => navigate("/student/my-activity?tab=applications")}>See interview details<ArrowRight className="size-4" /></Button>
+        </div>
+      </section>
+
+      {/* Profile strength: the one step that raises the most matches */}
+      <section aria-labelledby="profile-title" className="grid gap-4 rounded-lg border border-card-border bg-card p-5 shadow-soft sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:p-6">
+        <div className="flex items-center gap-4">
+          <div className="relative grid size-16 shrink-0 place-items-center">
+            <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--muted)" strokeWidth="4" />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--signal)" strokeWidth="4" strokeLinecap="round" pathLength={100} strokeDasharray={`${student.profileStrength} 100`} />
+            </svg>
+            <span className="text-sm font-bold tabular-nums">{student.profileStrength}%</span>
+          </div>
+          <h2 id="profile-title" className="text-lg font-semibold sm:hidden">Your profile</h2>
+        </div>
+        <div className="min-w-0">
+          <h2 className="hidden text-lg font-semibold sm:block">Your profile is {student.profileStrength}% complete</h2>
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Next: add SQL.</span> It is missing in {missingSql} of your {OPPORTUNITIES.length} matching roles.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => navigate("/student/profile?preview=company")}>See it as a company</Button>
+          <Button onClick={() => navigate("/student/update-profile?tab=technical")}>Add SQL</Button>
         </div>
       </section>
 
