@@ -1,7 +1,7 @@
 import React from "react";
 import { Outlet } from "react-router";
 import { DashboardLayout } from "../layouts/DashboardLayout";
-import { LayoutDashboard, Briefcase, ListTodo, Star, Building2 } from "lucide-react";
+import { LayoutDashboard, Briefcase, ListTodo, MessageSquare, Building2 } from "lucide-react";
 import { MOCK_STUDENTS } from "../data/mockData";
 
 export function StudentPortal() {
@@ -11,8 +11,8 @@ export function StudentPortal() {
     { label: "Dashboard",    href: "/student/dashboard",    icon: LayoutDashboard },
     { label: "Companies",    href: "/student/companies",    icon: Building2 },
     { label: "Opportunities", href: "/student/opportunities", icon: Briefcase },
-    { label: "My Activity",  href: "/student/my-activity",  icon: ListTodo },
-    { label: "Feedback",     href: "/student/feedback",     icon: Star },
+    { label: "My activity",  href: "/student/my-activity",  icon: ListTodo },
+    { label: "Feedback",     href: "/student/feedback",     icon: MessageSquare },
   ];
 
   return (

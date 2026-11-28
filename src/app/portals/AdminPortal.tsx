@@ -17,13 +17,13 @@ export function AdminPortal() {
   // Settings removed — accessible from the bottom account menu.
   const navItems = [
     { label: "Dashboard",           href: "/admin/dashboard",           icon: LayoutDashboard },
-    { label: "Company Verification", href: "/admin/verification",        icon: ShieldCheck },
+    { label: "Company verification", href: "/admin/verification",        icon: ShieldCheck },
     { label: "Users",               href: "/admin/users",               icon: Users },
-    { label: "Assessment Questions", href: "/admin/questions",           icon: HelpCircle },
-    { label: "Categories & Skills", href: "/admin/skills",              icon: Tags },
-    { label: "Status Override",     href: "/admin/override",            icon: Unlock },
-    { label: "Feedback Moderation", href: "/admin/feedback-moderation", icon: MessageSquare },
-    { label: "Audit Logs",          href: "/admin/logs",                icon: History },
+    { label: "Assessment questions", href: "/admin/questions",           icon: HelpCircle },
+    { label: "Categories and skills", href: "/admin/skills",              icon: Tags },
+    { label: "Status override",     href: "/admin/override",            icon: Unlock },
+    { label: "Feedback moderation", href: "/admin/feedback-moderation", icon: MessageSquare },
+    { label: "Audit logs",          href: "/admin/logs",                icon: History },
   ];
 
   return (

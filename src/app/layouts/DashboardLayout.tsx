@@ -40,7 +40,7 @@ interface DashboardLayoutProps {
 // ── Route → page title mappings ──────────────────────────────────────────────
 import { STUDENT_TITLES, COMPANY_TITLES, ADMIN_TITLES, resolvePageTitle } from "./shell/pageTitles";
 import { DEMO_USER_IDS, NOTIF_ROUTES, NotificationsPopover, BellButton } from "./shell/Notifications";
-import { StudentSidebar, CompanySidebar, AdminSidebar } from "./shell/Sidebars";
+import { Dock, MobileBar, AccountMenuButton } from "./shell/Dock";
 import { StudentHeader, CompanyHeader, AdminHeader } from "./shell/Headers";
 
 export function DashboardLayout({
@@ -61,36 +61,16 @@ export function DashboardLayout({
       ? resolvePageTitle(location.pathname, ADMIN_TITLES)
       : resolvePageTitle(location.pathname, STUDENT_TITLES);
 
-  // ── Sidebar state ──
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-
-  const storageKey =
-    userType === "Student" ? "studentSidebarExpanded"
-    : userType === "Company" ? "companySidebarExpanded"
-    : userType === "Admin" ? "adminSidebarExpanded"
-    : null;
-
-  const [isExpanded, setIsExpanded] = useState(() => {
-    if (!storageKey) return true;
-    try { return localStorage.getItem(storageKey) !== "false"; } catch { return true; }
-  });
-
-  const toggleExpanded = () => {
-    setIsExpanded((prev) => {
-      const next = !prev;
-      if (storageKey) { try { localStorage.setItem(storageKey, String(next)); } catch {} }
-      return next;
-    });
-  };
-
-  // Collapse for nav: only collapses (never expands), persists to localStorage
-  const collapseForNav = () => {
-    setIsExpanded((prev) => {
-      if (!prev) return prev;
-      if (storageKey) { try { localStorage.setItem(storageKey, "false"); } catch {} }
-      return false;
-    });
-  };
+  // Desktop shows the bell in the dock; small screens show it in the header.
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const on = () => setIsDesktop(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   // ── Notifications popover state ──
   const [bellOpen, setBellOpen] = useState(false);
@@ -150,106 +130,32 @@ export function DashboardLayout({
     unreadCount,
   };
 
-  // ── Student layout ──
-  if (userType === "Student") {
-    return (
-      <div className="flex h-screen bg-[var(--bg-main)] text-[var(--text-main)] overflow-hidden">
-        {isMobileOpen && (
-          <div
-            className="fixed inset-0 bg-overlay z-40 md:hidden"
-            onClick={() => setIsMobileOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-        <StudentSidebar
-          isExpanded={isExpanded}
-          isMobileOpen={isMobileOpen}
-          onToggleExpanded={toggleExpanded}
-          onMobileClose={() => setIsMobileOpen(false)}
-          onCollapseForNav={collapseForNav}
-          navItems={navItems}
-          userName={userName}
-          userEmail={userEmail}
-          userAvatar={userAvatar}
-        />
-        <div className="flex-1 flex flex-col min-w-0">
-          <StudentHeader
-            {...sharedHeaderProps}
-            onMobileToggle={() => setIsMobileOpen((o) => !o)}
-          />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-            {children}
-          </main>
-        </div>
-        {renderPopover()}
-      </div>
-    );
-  }
+  const HeaderFor = userType === "Company" ? CompanyHeader : userType === "Admin" ? AdminHeader : StudentHeader;
 
-  // ── Company layout ──
-  if (userType === "Company") {
-    return (
-      <div className="flex h-screen bg-[var(--bg-main)] text-[var(--text-main)] overflow-hidden">
-        {isMobileOpen && (
-          <div
-            className="fixed inset-0 bg-overlay z-40 md:hidden"
-            onClick={() => setIsMobileOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-        <CompanySidebar
-          isExpanded={isExpanded}
-          isMobileOpen={isMobileOpen}
-          onToggleExpanded={toggleExpanded}
-          onMobileClose={() => setIsMobileOpen(false)}
-          onCollapseForNav={collapseForNav}
-          navItems={navItems}
-          companyName={userName}
-          companyAvatar={userAvatar}
-        />
-        <div className="flex-1 flex flex-col min-w-0">
-          <CompanyHeader
-            {...sharedHeaderProps}
-            onMobileToggle={() => setIsMobileOpen((o) => !o)}
-          />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-            {children}
-          </main>
-        </div>
-        {renderPopover()}
-      </div>
-    );
-  }
-
-  // ── Admin layout ──
   return (
-    <div className="flex h-screen bg-[var(--bg-main)] text-[var(--text-main)] overflow-hidden">
-      {isMobileOpen && (
-        <div
-          className="fixed inset-0 bg-overlay z-40 md:hidden"
-          onClick={() => setIsMobileOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-      <AdminSidebar
-        isExpanded={isExpanded}
-        isMobileOpen={isMobileOpen}
-        onToggleExpanded={toggleExpanded}
-        onMobileClose={() => setIsMobileOpen(false)}
-        onCollapseForNav={collapseForNav}
+    <div className="min-h-screen bg-background text-foreground">
+      <Dock
         navItems={navItems}
+        userType={userType}
         userName={userName}
+        userEmail={userEmail}
         userAvatar={userAvatar}
+        bellRef={bellRef}
+        bellOpen={bellOpen && isDesktop}
+        onBellToggle={handleBellToggle}
+        unreadCount={unreadCount}
       />
-      <div className="flex-1 flex flex-col min-w-0">
-        <AdminHeader
+      <div className="flex min-h-screen min-w-0 flex-col md:pl-[88px]">
+        <HeaderFor
           {...sharedHeaderProps}
-          onMobileToggle={() => setIsMobileOpen((o) => !o)}
+          showBell={!isDesktop}
+          accountSlot={isDesktop ? null : (
+            <AccountMenuButton userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} placement="header" />
+          )}
         />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-8">{children}</main>
       </div>
+      <MobileBar navItems={navItems} userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} />
       {renderPopover()}
     </div>
   );

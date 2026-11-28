@@ -6,6 +6,7 @@ import {
   ChevronDown, ChevronLeft, ChevronRight, Building2,
   Shield, ArrowRight, X,
 } from "lucide-react";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { useTheme } from "../../components/shared/ThemeContext";
 import {
   getStaticNotifications,
@@ -45,11 +46,7 @@ export function StudentAccountMenuContent({
       style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.15)" }}
     >
       <div className="flex items-center gap-3 px-4 py-4">
-        <img
-          src={avatarSrc}
-          alt={userName}
-          className="w-10 h-10 rounded-full border border-[var(--border-main)] shrink-0"
-        />
+        <InitialsAvatar name={userName} src={avatarSrc || undefined} size="sm" className="size-10" />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[var(--text-main)] break-words">{userName}</p>
           {userEmail && (
@@ -110,11 +107,7 @@ export function CompanyAccountMenuContent({
       style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.15)" }}
     >
       <div className="flex items-center gap-3 px-4 py-4">
-        <img
-          src={avatarSrc}
-          alt={companyName}
-          className="w-10 h-10 rounded-lg border border-[var(--border-main)] object-cover shrink-0"
-        />
+        <InitialsAvatar name={companyName} src={avatarSrc || undefined} kind="company" size="sm" className="size-10" />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[var(--text-main)] truncate" title={companyName}>
             {companyName}
