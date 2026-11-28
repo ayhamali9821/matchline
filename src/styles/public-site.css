@@ -633,3 +633,9 @@ select:focus-visible {
   15%, 85% { opacity: 1; }
   100% { left: calc(100% - 1px); opacity: 0; }
 }
+
+/* Landing: the network diagram in admin mode uses ink for its accents */
+.network-diagram-host {
+  --auth-accent: var(--primary);
+  --auth-center-accent: var(--primary);
+}

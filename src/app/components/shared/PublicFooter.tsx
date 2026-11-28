@@ -1,49 +1,40 @@
 import React from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { BrainCircuit } from "lucide-react";
+import { Link } from "react-router";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "./ThemeContext";
+import { LogoMark } from "../../layouts/shell/Logo";
+import { scrollToSection } from "./PublicNavbar";
 
+// Landing footer, option F1: link columns edge to edge, a giant wordmark across the full
+// width, then "© 2026 Matchline" left and the theme switch right.
 export function PublicFooter() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const scrollToSection = (id: string) => {
-    if (location.pathname !== "/") {
-      navigate(`/#${id}`);
-      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 120);
-    } else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-  return <footer className="landing-section border-t border-border bg-card dark:bg-[var(--bg-card)] text-foreground">
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="mb-8 grid gap-8 md:grid-cols-4">
-        <div>
-          <Link to="/" className="mb-4 flex items-center gap-2 text-foreground"><BrainCircuit className="h-6 w-6 text-foreground" /><span className="font-bold">InternMatch AI</span></Link>
-          <p className="text-sm text-muted-foreground">AI-assisted internship and training matching platform.</p>
+  const { theme, toggleTheme } = useTheme();
+  const dark = theme === "dark";
+  const product = [["How it works", "how-it-works"], ["For students", "for-students"], ["For companies", "for-companies"], ["Explainable matching", "features"]];
+  const start = [["Start your profile", "/student/assessment"], ["Register a company", "/register/company"], ["Log in", "/login"], ["Admin log in", "/admin/login"]];
+  return (
+    <footer className="border-t border-divider bg-background px-6 pt-16 lg:px-10">
+      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+        <div className="space-y-3">
+          <Link to="/" className="flex w-fit items-center gap-2"><LogoMark size={28} /><span className="text-xl font-bold tracking-tight">Matchline</span></Link>
+          <p className="max-w-[36ch] text-sm text-muted-foreground">Internships matched on skills, with the reason behind every score.</p>
         </div>
         <div>
-          <h4 className="mb-4 font-semibold">Platform</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            {[['How It Works','how-it-works'],['For Students','for-students'],['For Companies','for-companies'],['Features','features']].map(([label,id]) => <li key={id}><button onClick={() => scrollToSection(id)} className="hover:text-foreground">{label}</button></li>)}
-          </ul>
+          <h2 className="mb-3 font-sans text-sm font-semibold">Product</h2>
+          <ul className="space-y-2 text-sm">{product.map(([l, id]) => <li key={id}><button type="button" onClick={() => scrollToSection(id)} className="text-muted-foreground hover:text-foreground">{l}</button></li>)}</ul>
         </div>
         <div>
-          <h4 className="mb-4 font-semibold">Account</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/student/login" className="hover:text-foreground">Student Login</Link></li>
-            <li><Link to="/company/login" className="hover:text-foreground">Company Login</Link></li>
-            <li><Link to="/admin/login" className="hover:text-foreground">Admin Login</Link></li>
-            <li><Link to="/student/assessment" className="hover:text-foreground">Student Register</Link></li>
-            <li><Link to="/register/company" className="hover:text-foreground">Company Register</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="mb-4 font-semibold">Legal</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><a href="#" className="hover:text-foreground">Privacy Policy</a></li>
-            <li><a href="#" className="hover:text-foreground">Terms of Service</a></li>
-            <li><a href="#" className="hover:text-foreground">Contact</a></li>
-          </ul>
+          <h2 className="mb-3 font-sans text-sm font-semibold">Get started</h2>
+          <ul className="space-y-2 text-sm">{start.map(([l, to]) => <li key={to}><Link to={to} className="text-muted-foreground hover:text-foreground">{l}</Link></li>)}</ul>
         </div>
       </div>
-      <div className="border-t border-border pt-8 text-center text-sm text-muted-foreground"><p>&copy; 2026 InternMatch AI. All rights reserved.</p></div>
-    </div>
-  </footer>;
+      <p aria-hidden="true" className="mt-16 select-none text-center text-[17vw] font-bold leading-none tracking-tighter text-foreground">Matchline</p>
+      <div className="mt-6 flex items-center justify-between border-t border-divider py-6 text-sm text-muted-foreground">
+        <span>© 2026 Matchline</span>
+        <button type="button" onClick={toggleTheme} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} className="inline-flex items-center gap-2 rounded-md px-2 py-1 hover:bg-quiet-hover hover:text-foreground">
+          {dark ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}{dark ? "Light mode" : "Dark mode"}
+        </button>
+      </div>
+    </footer>
+  );
 }

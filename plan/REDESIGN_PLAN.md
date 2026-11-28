@@ -344,3 +344,5 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Heartbeat no longer waits behind the summary; it restarts at the second line. Star colour #DC7900 | Owner |
 | 2026-11-28 | Stage 7 confirmed: Company second-round image 2, Admin second-round image 1. Star colour #B05E00 | Owner |
 | 2026-11-28 | Dock option C: short (fits its content) and centred vertically | Owner |
+| 2026-11-28 | Landing built by Claude with the owner's full go-ahead: Horizon intro from the logo, scroll-linked spine, section visuals, F1 navbar and footer | Owner |
+| 2026-11-28 | Landing pending items decided by Claude: invented statistics removed (replaced by "What we measure", no numbers); Privacy, Terms and contact links removed until real pages and an address exist; admin log in as a small footer link | Owner (delegated) |

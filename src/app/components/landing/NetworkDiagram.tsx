@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  BrainCircuit,
+  Waypoints,
   Building2,
   Clock,
   FileText,
@@ -27,15 +27,15 @@ export type AuthNetworkConfig = { role: AuthNetworkRole; roleLabel: string; acce
 const rolePositions = ["network-node-students", "network-node-profile", "network-node-matches", "network-node-pipeline", "network-node-feedback", "network-node-companies"];
 const studentNodes: AuthDiagramNode[] = [
   { id: "assessment", label: "Assessment", caption: "Answer structured questions about skills, interests, behavior and goals.", icon: FileText, point: "50 12", positionClass: rolePositions[0] },
-  { id: "skill-profile", label: "Skill Profile", caption: "A deep AI profile is built from your answers, not a CV.", icon: BrainCircuit, point: "86 31", positionClass: rolePositions[1] },
-  { id: "ai-matches", label: "AI Matches", caption: "See match scores with an explanation and the skills you're missing.", icon: Target, point: "86 69", positionClass: rolePositions[2] },
+  { id: "skill-profile", label: "Skill Profile", caption: "A skills profile is built from your answers, not a CV.", icon: Waypoints, point: "86 31", positionClass: rolePositions[1] },
+  { id: "ai-matches", label: "Matches", caption: "See match scores with an explanation and the skills you're missing.", icon: Target, point: "86 69", positionClass: rolePositions[2] },
   { id: "apply", label: "Apply", caption: "Apply to opportunities and track Applied, Shortlisted, Interview, Matched and In Training.", icon: Send, point: "50 88", positionClass: rolePositions[3] },
   { id: "interviews", label: "Interviews", caption: "Receive invitations and attend interviews.", icon: Clock, point: "14 69", positionClass: rolePositions[4] },
   { id: "feedback", label: "Feedback", caption: "Use company feedback to improve your profile and future matches.", icon: MessageSquare, point: "14 31", positionClass: rolePositions[5] },
 ];
 const companyNodes: AuthDiagramNode[] = [
   { id: "post-opportunity", label: "Post Opportunity", caption: "Create internships and training posts with detailed requirements.", icon: FileText, point: "50 12", positionClass: rolePositions[0] },
-  { id: "ranked-candidates", label: "Ranked Candidates", caption: "Get AI-assisted ranked lists of students for each opportunity.", icon: Star, point: "86 31", positionClass: rolePositions[1] },
+  { id: "ranked-candidates", label: "Ranked Candidates", caption: "Get a ranked list of students for each opportunity.", icon: Star, point: "86 31", positionClass: rolePositions[1] },
   { id: "discovery", label: "Discovery", caption: "Search and filter by skills, interests, availability, and match score.", icon: Search, point: "86 69", positionClass: rolePositions[2] },
   { id: "pipeline", label: "Pipeline", caption: "Manage candidates per opportunity with unique pipelines.", icon: TrendingUp, point: "50 88", positionClass: rolePositions[3] },
   { id: "interviews", label: "Interviews", caption: "Invite students, schedule interviews, and track responses.", icon: Clock, point: "14 69", positionClass: rolePositions[4] },
@@ -85,8 +85,8 @@ const defaultNodes: ModuleNode[] = [
   {
     id: "profile",
     label: "Skill Profile",
-    caption: "A deep AI profile is built from skills, interests, soft skills and behavior, not just a CV.",
-    icon: BrainCircuit,
+    caption: "A skills profile is built from skills, interests, soft skills and behaviour, not just a CV.",
+    icon: Waypoints,
     positionClass: "network-node-profile",
     tileClass: "bg-muted",
     iconClass: "text-foreground",
@@ -151,13 +151,13 @@ type Hop = {
 };
 
 const defaultHops: Hop[] = [
-  { caption: "Students → InternMatch AI: assessment answers", path: "M50 12 L50 50", nodes: ["students"] },
-  { caption: "InternMatch AI → Skill Profile: profile built", path: "M50 50 L86 31", nodes: ["profile"] },
-  { caption: "Companies → InternMatch AI: opportunity requirements", path: "M14 31 L50 50", nodes: ["companies"] },
-  { caption: "InternMatch AI → Match Score: scores and explanations", path: "M50 50 L86 69", nodes: ["matches"] },
-  { caption: "Match Score → InternMatch AI → Pipeline: student applies", path: "M86 69 L50 50 L50 88", nodes: ["matches", "pipeline"] },
-  { caption: "Pipeline → InternMatch AI → Feedback: interview outcome", path: "M50 88 L50 50 L14 69", nodes: ["pipeline", "feedback"] },
-  { caption: "Feedback → InternMatch AI → Skill Profile: growth insights", path: "M14 69 L50 50 L86 31", nodes: ["feedback", "profile"] },
+  { caption: "Students → Matchline: assessment answers", path: "M50 12 L50 50", nodes: ["students"] },
+  { caption: "Matchline → Skill Profile: profile built", path: "M50 50 L86 31", nodes: ["profile"] },
+  { caption: "Companies → Matchline: opportunity requirements", path: "M14 31 L50 50", nodes: ["companies"] },
+  { caption: "Matchline → Match Score: scores and explanations", path: "M50 50 L86 69", nodes: ["matches"] },
+  { caption: "Match Score → Matchline → Pipeline: student applies", path: "M86 69 L50 50 L50 88", nodes: ["matches", "pipeline"] },
+  { caption: "Pipeline → Matchline → Feedback: interview outcome", path: "M50 88 L50 50 L14 69", nodes: ["pipeline", "feedback"] },
+  { caption: "Feedback → Matchline → Skill Profile: growth insights", path: "M14 69 L50 50 L86 31", nodes: ["feedback", "profile"] },
 ];
 
 export function NetworkDiagram({ config }: { config?: AuthNetworkConfig } = {}) {
@@ -375,7 +375,7 @@ export function NetworkDiagram({ config }: { config?: AuthNetworkConfig } = {}) 
       onPointerDownCapture={onRootPointerDown}
       onKeyDown={onRootKeyDown}
     >
-      <div className="network-diagram mx-auto" aria-label="InternMatch AI module connections">
+      <div className="network-diagram mx-auto" aria-label="Matchline module connections">
         <div className="network-glow" aria-hidden="true" />
         <div className="network-orbit" aria-hidden="true" />
         <svg ref={svgRef} className="network-lines" viewBox="0 0 100 100" role="presentation" aria-hidden="true">
@@ -406,10 +406,10 @@ export function NetworkDiagram({ config }: { config?: AuthNetworkConfig } = {}) 
             </g>
           )}
         </svg>
-        <div className={`network-center${config ? " auth-network-center" : ""}`} aria-label="InternMatch AI">
+        <div className={`network-center${config ? " auth-network-center" : ""}`} aria-label="Matchline">
           <span className="network-center-ring" aria-hidden="true" />
-          <BrainCircuit className="network-center-icon" aria-hidden="true" />
-          <span>InternMatch AI</span>
+          <Waypoints className="network-center-icon" aria-hidden="true" />
+          <span>Matchline</span>
           {config && <small>{config.roleLabel}</small>}
         </div>
         {nodes.map(({ icon: Icon, ...node }) => (
@@ -440,8 +440,8 @@ export function NetworkDiagram({ config }: { config?: AuthNetworkConfig } = {}) 
           <div className="network-compact-source">
             <div className="network-center network-center-compact">
               <span className="network-center-ring" aria-hidden="true" />
-              <BrainCircuit className="network-center-icon" aria-hidden="true" />
-              <span>InternMatch AI</span>
+              <Waypoints className="network-center-icon" aria-hidden="true" />
+              <span>Matchline</span>
             </div>
             <div className="network-compact-link" aria-hidden="true"><span /></div>
           </div>
