@@ -141,7 +141,7 @@ export function DashboardLayout({
         userEmail={userEmail}
         userAvatar={userAvatar}
         bellRef={bellRef}
-        bellOpen={bellOpen && isDesktop}
+        bellOpen={false}
         onBellToggle={handleBellToggle}
         unreadCount={unreadCount}
       />
@@ -150,12 +150,15 @@ export function DashboardLayout({
           {...sharedHeaderProps}
           summary={getHeaderSummary(location.pathname)}
           userType={userType}
-          showBell={!isDesktop}
+          showBell
           accountSlot={isDesktop ? null : (
             <AccountMenuButton userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} placement="header" />
           )}
         />
-        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 md:pl-[88px] lg:p-8 lg:pl-[88px]">{children}</main>
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 md:pl-[96px] lg:p-8 lg:pl-[104px]">
+          <h1 className="mb-6 text-3xl font-bold lg:text-4xl">{sharedHeaderProps.pageTitle}</h1>
+          {children}
+        </main>
       </div>
       <MobileBar navItems={navItems} userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} />
       {renderPopover()}

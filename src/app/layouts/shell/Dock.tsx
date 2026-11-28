@@ -80,9 +80,9 @@ export function AccountMenuButton({
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={`${userName}: open account menu`}
-        className="grid size-10 place-items-center rounded-md hover:bg-quiet-hover"
+        className="grid size-12 place-items-center rounded-md hover:bg-quiet-hover"
       >
-        <InitialsAvatar name={userName} src={userAvatar} kind={userType === "Company" ? "company" : "person"} size="sm" />
+        <InitialsAvatar name={userName} src={userAvatar} kind={userType === "Company" ? "company" : "person"} size="sm" className="size-9" />
       </button>
       {open && (
         <div className={cn("absolute z-[95]", placement === "dock" ? "bottom-0 left-full ml-3" : "top-full right-0 mt-2")}>
@@ -118,14 +118,14 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
     >
       <span
         className={cn(
-          "grid size-10 place-items-center rounded-md transition-colors duration-[var(--dur-m2-hover)]",
+          "grid size-12 place-items-center rounded-md transition-colors duration-[var(--dur-m2-hover)]",
           active ? "bg-primary text-primary-foreground" : "text-muted-foreground",
           !active && shown && "bg-quiet-hover text-foreground",
           shown && "rounded-r-none",
           "group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring group-focus-visible:outline"
         )}
       >
-        <Icon className="size-5" aria-hidden="true" />
+        <Icon className="size-[1.375rem]" aria-hidden="true" />
       </span>
       {shown && (
         <motion.span
@@ -134,7 +134,7 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
           className={cn(
-            "pointer-events-none absolute left-full top-0 z-[80] flex h-10 items-center whitespace-nowrap rounded-md rounded-l-none pl-1 pr-3 text-sm font-medium",
+            "pointer-events-none absolute left-full top-0 z-[80] flex h-12 items-center whitespace-nowrap rounded-md rounded-l-none pl-1 pr-3 text-sm font-medium",
             active ? "bg-primary text-primary-foreground" : "bg-quiet-hover text-foreground"
           )}
         >
@@ -157,19 +157,16 @@ export function Dock({
   const byHref = new Map(navItems.map((n) => [n.href, n]));
   const home = GROUPS[userType][0][0];
   return (
-    // The wrapper keeps the dock below the header (the title sits in the top-left corner)
-    // and lines its top up with the start of the page content.
-    <div className="pointer-events-none fixed bottom-3 left-3 top-[5.5rem] z-40 hidden items-start md:flex">
+    // The dock sits centred in the space below the header and holds the page links and
+    // the account only (logo moved to the header, bell moved next to the theme switch).
+    <div className="pointer-events-none fixed bottom-3 left-3 top-20 z-40 hidden items-center md:flex">
     <aside
       aria-label={`${userType} navigation`}
-      className="pointer-events-auto flex w-16 flex-col items-center rounded-lg bg-card py-4 shadow-soft [@media(max-height:720px)]:py-2"
+      className="pointer-events-auto flex w-[4.5rem] flex-col items-center rounded-lg bg-card px-2 py-5 shadow-soft [@media(max-height:760px)]:py-3"
     >
-      <Link to={home} aria-label="Matchline home" className="grid size-10 place-items-center rounded-md">
-        <LogoMark size={28} />
-      </Link>
-      <nav className="mt-6 flex flex-col items-center gap-6 [@media(max-height:720px)]:mt-3 [@media(max-height:720px)]:gap-3">
+      <nav className="flex flex-col items-center gap-7 [@media(max-height:760px)]:gap-4">
         {GROUPS[userType].map((group, i) => (
-          <div key={i} className="flex flex-col gap-1">
+          <div key={i} className="flex flex-col gap-2.5 [@media(max-height:760px)]:gap-1.5">
             {group.map((href) => {
               const item = byHref.get(href);
               return item ? <DockItem key={href} item={item} active={isActive(pathname, href)} /> : null;
@@ -177,8 +174,7 @@ export function Dock({
           </div>
         ))}
       </nav>
-      <div className="mt-6 flex flex-col items-center gap-2 [@media(max-height:720px)]:mt-3">
-        <BellButton bellRef={bellRef} bellOpen={bellOpen} onBellToggle={onBellToggle} unreadCount={unreadCount} />
+      <div className="mt-7 border-t border-divider pt-5 [@media(max-height:760px)]:mt-4 [@media(max-height:760px)]:pt-3">
         <AccountMenuButton userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} placement="dock" />
       </div>
     </aside>

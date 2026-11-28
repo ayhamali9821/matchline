@@ -1,4 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import { LogoMark } from "./Logo";
 import { flushSync } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Moon, Sun } from "lucide-react";
@@ -128,7 +130,8 @@ export function PortalHeader({
   showBell: boolean; accountSlot?: React.ReactNode;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLAnchorElement>(null);
+  const homeHref = `/${userType.toLowerCase()}/dashboard`;
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const summaryText = summary.map((s) => `${s.value} ${s.label}`).join(" · ");
@@ -148,8 +151,11 @@ export function PortalHeader({
   return (
     <header className="px-4 pt-5 pb-2 sm:px-6 md:pl-3 lg:pr-8">
       <div ref={boxRef} className="relative flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
-        <HeaderLine boxRef={boxRef} titleRef={titleRef} summaryRef={summaryRef} actionsRef={actionsRef} replayKey={pageTitle + summaryText} />
-        <h1 ref={titleRef} className="relative w-fit min-w-0 truncate text-2xl font-bold sm:text-3xl">{pageTitle}</h1>
+        <HeaderLine boxRef={boxRef} titleRef={titleRef as React.RefObject<HTMLElement>} summaryRef={summaryRef} actionsRef={actionsRef} replayKey={pageTitle + summaryText} />
+        <Link ref={titleRef} to={homeHref} aria-label="Matchline home" className="relative flex w-fit items-center gap-2 text-foreground">
+          <LogoMark size={28} />
+          <span className="text-xl font-bold tracking-tight">Matchline</span>
+        </Link>
         <div className="relative hidden lg:block">{summaryEl(true)}</div>
         <div ref={actionsRef} className="relative flex items-center justify-end gap-1 lg:justify-self-end">
           <div className="mr-1 hidden md:block"><HeaderSearch userType={userType} /></div>
@@ -158,7 +164,7 @@ export function PortalHeader({
           {accountSlot}
         </div>
       </div>
-      {/* Small screens (S1): the summary moves to its own line under the title */}
+      {/* Small screens (S1): the summary moves to its own line under the brand */}
       {summary.length > 0 && <div className="mt-2 lg:hidden">{summaryEl(false)}</div>}
     </header>
   );
