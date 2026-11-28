@@ -249,7 +249,7 @@ export function AdminSkills() {
   };
 
   const SkillFormModal = ({ isEdit }: { isEdit: boolean }) => (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
       <div className="bg-[var(--bg-card)] rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start">
           <div>
@@ -258,7 +258,7 @@ export function AdminSkills() {
               Create and categorize skills used for student profiles, opportunity requirements, filtering, and match scoring.
             </p>
           </div>
-          <button onClick={() => isEdit ? setShowEditModal(false) : setShowAddModal(false)} className="text-[var(--text-muted)] hover:text-white">
+          <button onClick={() => isEdit ? setShowEditModal(false) : setShowAddModal(false)} className="text-[var(--text-muted)] hover:text-primary-foreground">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -279,12 +279,12 @@ export function AdminSkills() {
                 }
               }}
             />
-            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
+            {errors.name && <p className="text-sm text-status-negative">{errors.name}</p>}
             {showDuplicateWarning && (
-              <div className="p-3 bg-amber-50 dark:bg-yellow-500/10 border border-amber-200 dark:border-yellow-500/30 rounded-md flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-yellow-500 shrink-0 mt-0.5" />
+              <div className="p-3 bg-status-waiting-bg border border-transparent rounded-md flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-status-waiting shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="text-sm text-amber-700 dark:text-yellow-400 font-medium">
+                  <p className="text-sm text-status-waiting font-medium">
                     A similar skill already exists: {skills.find(s => s.name.toLowerCase() === formData.name.toLowerCase())?.name}
                   </p>
                   <div className="flex gap-2 mt-2">
@@ -314,7 +314,7 @@ export function AdminSkills() {
                 <option>Opportunity Field</option>
                 <option>Company Type</option>
               </select>
-              {errors.type && <p className="text-sm text-red-500">{errors.type}</p>}
+              {errors.type && <p className="text-sm text-status-negative">{errors.type}</p>}
             </div>
 
             <div className="space-y-2">
@@ -336,7 +336,7 @@ export function AdminSkills() {
                 <option>Business</option>
                 <option>Marketing</option>
               </select>
-              {errors.category && <p className="text-sm text-red-500">{errors.category}</p>}
+              {errors.category && <p className="text-sm text-status-negative">{errors.category}</p>}
             </div>
           </div>
 
@@ -378,7 +378,7 @@ export function AdminSkills() {
             <p className="text-xs text-[var(--text-muted)]">
               Higher weight means this skill has stronger impact on compatibility scoring.
             </p>
-            {errors.weight && <p className="text-sm text-red-500">{errors.weight}</p>}
+            {errors.weight && <p className="text-sm text-status-negative">{errors.weight}</p>}
           </div>
 
           {/* Trending & Status */}
@@ -433,7 +433,7 @@ export function AdminSkills() {
           <Button variant="outline" onClick={handleSaveSkill}>
             Save as Draft
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleSaveSkill}>
+          <Button className="bg-primary hover:bg-primary-hover" onClick={handleSaveSkill}>
             {isEdit ? "Save Changes" : "Add Skill"}
           </Button>
         </div>
@@ -448,7 +448,7 @@ export function AdminSkills() {
           <h1 className="text-2xl font-bold">Categories & Skills</h1>
           <p className="text-[var(--text-muted)]">Manage skill categories and individual skills.</p>
         </div>
-        <Button onClick={handleAddSkill} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white">
+        <Button onClick={handleAddSkill} className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground">
           <Plus className="w-4 h-4" />
           Add Skill
         </Button>
@@ -462,7 +462,7 @@ export function AdminSkills() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <h4 className="font-bold">{skill.name}</h4>
-                    {skill.trending && <Sparkles className="w-4 h-4 text-yellow-500" />}
+                    {skill.trending && <Sparkles className="w-4 h-4 text-status-waiting" />}
                   </div>
                   <div className="flex flex-wrap gap-1 mb-2">
                     <Badge variant="outline" className="text-xs">{skill.type}</Badge>
@@ -476,13 +476,13 @@ export function AdminSkills() {
                   <Button size="sm" variant="ghost" className="p-1" onClick={() => handleEditSkill(skill)}>
                     <Edit className="w-4 h-4" />
                   </Button>
-                  <Button size="sm" variant="ghost" className="p-1 text-red-600" onClick={() => handleDeleteSkill(skill)}>
+                  <Button size="sm" variant="ghost" className="p-1 text-status-negative" onClick={() => handleDeleteSkill(skill)}>
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
               <div className="text-xs text-[var(--text-muted)]">
-                Used by <span className="font-semibold text-blue-600">{skill.usageCount}</span> users
+                Used by <span className="font-semibold text-foreground">{skill.usageCount}</span> users
               </div>
             </CardContent>
           </Card>
@@ -497,7 +497,7 @@ export function AdminSkills() {
 
       {/* Delete Skill Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold mb-4">Delete Skill?</h2>
             <p className="text-[var(--text-muted)] mb-6">
@@ -517,11 +517,11 @@ export function AdminSkills() {
 
       {/* Archive Skill Modal */}
       {showArchiveModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold mb-4">Archive Skill?</h2>
             <p className="text-[var(--text-muted)] mb-4">
-              This skill is used by <span className="font-bold text-amber-700 dark:text-yellow-600">{deletingSkill?.usageCount}</span> student profiles and opportunity requirements.
+              This skill is used by <span className="font-bold text-status-waiting">{deletingSkill?.usageCount}</span> student profiles and opportunity requirements.
               To protect data history, it will be archived instead of deleted.
             </p>
             <p className="text-sm text-[var(--text-muted)] mb-6">
@@ -541,11 +541,11 @@ export function AdminSkills() {
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                <Check className="w-6 h-6 text-green-500" />
+              <div className="w-12 h-12 rounded-full bg-status-positive-bg flex items-center justify-center">
+                <Check className="w-6 h-6 text-status-positive" />
               </div>
               <h2 className="text-xl font-bold">Skill Added Successfully</h2>
             </div>
@@ -556,7 +556,7 @@ export function AdminSkills() {
               <Button variant="outline" onClick={() => { setShowSuccessModal(false); handleAddSkill(); }}>
                 Add Another Skill
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setShowSuccessModal(false)}>
+              <Button className="bg-primary hover:bg-primary-hover" onClick={() => setShowSuccessModal(false)}>
                 Back to Skills
               </Button>
             </div>
