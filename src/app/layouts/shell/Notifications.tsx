@@ -144,7 +144,7 @@ export function NotificationsPopover({
       aria-modal="false"
       aria-label="Notifications"
       className={cn(
-        "fixed top-[64px] right-4 z-[90] md:top-auto md:right-auto md:bottom-3 md:left-[92px]",
+        "fixed top-[64px] right-4 z-[90]",
         "w-[calc(100vw-32px)] sm:w-[420px]",
         "max-h-[min(560px,calc(100dvh-80px))]",
         "flex flex-col",
