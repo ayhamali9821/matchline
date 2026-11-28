@@ -1,0 +1,194 @@
+import { useSyncExternalStore } from "react";
+import { MOCK_TODAY, daysBetween } from "./opportunityDetails";
+
+// Company-side hiring data (Stellar Cloud, c1) shared by the company portal and the
+// student portal: stages, interviews, offers and post-interview rejections with
+// calibration. Mock only, kept in this browser so both portals see the same journey;
+// the backend will own all of this, including the calibration maths below.
+
+export type Stage = "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected";
+export const STAGES: Stage[] = ["Applied", "Shortlisted", "Interview", "Matched", "In Training"];
+
+export interface CandidateSkill { name: string; level: number; project?: string; achievement?: string }
+export interface Candidate {
+  id: string; name: string; university: string; major: string; year: number; available: boolean;
+  skills: CandidateSkill[];          // technical, level 0 to 10 as the student declared it
+  traits: { name: string; level: number }[]; // behavioural traits, 0 to 5
+  interests: string[];
+}
+
+export type RejectReason = "better-fit" | "skill" | "behavior" | "both";
+export type Severity = "mild" | "clear" | "severe";
+export interface Rejection {
+  when: "screen" | "interview"; reason?: RejectReason; date: string;
+  skills?: { name: string; declared: number; observed: number }[];
+  traits?: { name: string; severity: Severity }[];
+}
+
+export interface Entry {
+  id: string; candidateId: string; opportunityId: string; stage: Stage;
+  match: number; breakdown: { tech: number; behavior: number; culture: number };
+  appliedAt: string; updatedAt: string;
+  interview?: { at: string; mode: string; done: boolean };
+  offer?: { sentAt: string; accepted?: boolean };
+  rejection?: Rejection;
+  notes?: string;
+}
+
+export const COMPANY_ID = "c1";
+export const COMPANY_NAME = "Stellar Cloud";
+export const COMPANY_ROLES = ["o1", "o3", "o4"];
+
+const P = (n: string, l: number, project?: string, achievement?: string): CandidateSkill => ({ name: n, level: l, project, achievement });
+export const CANDIDATES: Candidate[] = [
+  { id: "s1", name: "Alex Chen", university: "Stanford", major: "Computer Science", year: 2026, available: true,
+    skills: [P("React", 9, "github.com/alexc/taskboard", "Built a drag-and-drop task board used by 40 classmates"), P("TypeScript", 8, "github.com/alexc/typed-forms", "Typed form library with 100% test coverage"), P("Node.js", 6, "github.com/alexc/notes-api", "REST API with auth and rate limiting")],
+    traits: [{ name: "Communication", level: 4 }, { name: "Teamwork", level: 5 }, { name: "Accountability", level: 4 }], interests: ["Frontend Development", "UI/UX"] },
+  { id: "s3", name: "Maya Patel", university: "UCLA", major: "Software Engineering", year: 2026, available: true,
+    skills: [P("React", 8, "github.com/mayap/recipes", "Recipe app with offline mode"), P("Node.js", 8, "github.com/mayap/queue", "Job queue handling 10k jobs a day in a club project"), P("TypeScript", 7)],
+    traits: [{ name: "Communication", level: 5 }, { name: "Teamwork", level: 4 }, { name: "Accountability", level: 4 }], interests: ["Backend Development", "Frontend Development"] },
+  { id: "s4", name: "Omar Haddad", university: "UT Austin", major: "Computer Science", year: 2027, available: true,
+    skills: [P("TypeScript", 7, "github.com/omarh/cli"), P("Git", 8), P("React", 5)],
+    traits: [{ name: "Communication", level: 3 }, { name: "Teamwork", level: 4 }, { name: "Accountability", level: 5 }], interests: ["Backend Development"] },
+  { id: "s5", name: "Lena Kim", university: "MIT", major: "EECS", year: 2026, available: true,
+    skills: [P("React", 7, "github.com/lenak/portfolio", "Portfolio with an accessible component kit"), P("Figma", 9), P("TypeScript", 5)],
+    traits: [{ name: "Communication", level: 5 }, { name: "Teamwork", level: 5 }, { name: "Accountability", level: 4 }], interests: ["UI/UX", "Frontend Development"] },
+  { id: "s6", name: "Sam Rivera", university: "NYU", major: "Data Science", year: 2026, available: true,
+    skills: [P("SQL", 8), P("Python", 8), P("React", 4)],
+    traits: [{ name: "Communication", level: 4 }, { name: "Teamwork", level: 3 }, { name: "Accountability", level: 4 }], interests: ["Data & Analytics"] },
+  { id: "s7", name: "Noor Aziz", university: "Georgia Tech", major: "Computer Science", year: 2027, available: true,
+    skills: [P("React", 6), P("TypeScript", 6), P("Kubernetes", 4)],
+    traits: [{ name: "Communication", level: 4 }, { name: "Teamwork", level: 5 }, { name: "Accountability", level: 3 }], interests: ["Backend Development"] },
+  { id: "s8", name: "Priya Shah", university: "CMU", major: "HCI", year: 2027, available: true,
+    skills: [P("Figma", 9, "behance.net/priyas", "Redesigned the campus app sign-up, drop-off down 30%"), P("User Research", 8), P("React", 5)],
+    traits: [{ name: "Communication", level: 5 }, { name: "Teamwork", level: 4 }, { name: "Accountability", level: 4 }], interests: ["UI/UX"] },
+  { id: "s9", name: "Daniel Okafor", university: "Michigan", major: "Computer Engineering", year: 2026, available: true,
+    skills: [P("Node.js", 7), P("PostgreSQL", 7), P("TypeScript", 7)],
+    traits: [{ name: "Communication", level: 3 }, { name: "Teamwork", level: 4 }, { name: "Accountability", level: 5 }], interests: ["Backend Development"] },
+];
+
+const E = (id: string, c: string, o: string, stage: Stage, match: number, b: [number, number, number], applied: string, updated: string, extra: Partial<Entry> = {}): Entry =>
+  ({ id, candidateId: c, opportunityId: o, stage, match, breakdown: { tech: b[0], behavior: b[1], culture: b[2] }, appliedAt: applied, updatedAt: updated, ...extra });
+
+const INITIAL: Entry[] = [
+  E("e1", "s1", "o1", "Interview", 94, [92, 95, 100], "2026-05-08", "2026-05-13", { interview: { at: "2026-05-18T10:00", mode: "Video call", done: false } }),
+  E("e2", "s3", "o1", "Interview", 88, [86, 92, 90], "2026-05-07", "2026-05-14", { interview: { at: "2026-05-14T14:00", mode: "Room 301", done: true } }),
+  E("e3", "s5", "o1", "Shortlisted", 81, [76, 95, 90], "2026-05-11", "2026-05-13"),
+  E("e4", "s4", "o1", "Applied", 72, [70, 76, 80], "2026-05-15", "2026-05-15"),
+  E("e5", "s7", "o1", "Applied", 66, [62, 74, 70], "2026-05-16", "2026-05-16"),
+  E("e6", "s1", "o3", "Interview", 82, [78, 90, 90], "2026-05-06", "2026-05-14", { interview: { at: "2026-05-22T11:30", mode: "Video call", done: false } }),
+  E("e7", "s9", "o3", "Interview", 85, [88, 78, 85], "2026-05-05", "2026-05-12", { interview: { at: "2026-05-12T09:30", mode: "Video call", done: true } }),
+  E("e8", "s3", "o3", "Matched", 87, [88, 86, 85], "2026-05-02", "2026-05-15", { offer: { sentAt: "2026-05-15" } }),
+  E("e9", "s6", "o3", "Applied", 58, [50, 72, 70], "2026-05-16", "2026-05-16"),
+  E("e10", "s8", "o4", "Shortlisted", 90, [91, 90, 88], "2026-05-12", "2026-05-14"),
+  E("e11", "s5", "o4", "Applied", 84, [86, 84, 80], "2026-05-14", "2026-05-14"),
+  E("e12", "s4", "o4", "In Training", 76, [72, 80, 85], "2026-04-10", "2026-05-01", { offer: { sentAt: "2026-04-25", accepted: true } }),
+];
+
+// Earlier interview rejections of these students by other companies (for calibration).
+export interface CalibrationRecord { candidateId: string; companyId: string; date: string; skill?: string; declared?: number; observed?: number; trait?: string; severity?: Severity }
+const OTHER_RECORDS: CalibrationRecord[] = [
+  { candidateId: "s1", companyId: "c2", date: "2026-04-20", skill: "Node.js", declared: 6, observed: 4 },
+];
+
+type State = { entries: Entry[]; records: CalibrationRecord[]; appeals: string[] };
+const KEY = "matchline-hiring";
+let state: State = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (raw?.entries) return raw as State;
+  } catch { /* storage blocked */ }
+  return { entries: INITIAL, records: OTHER_RECORDS, appeals: [] };
+})();
+const subs = new Set<() => void>();
+function set(fn: (s: State) => State) {
+  state = fn(state);
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked */ }
+  subs.forEach((s) => s());
+}
+export function useHiring() {
+  return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => state, () => state);
+}
+export function resetHiring() { set(() => ({ entries: INITIAL, records: OTHER_RECORDS, appeals: [] })); }
+
+export const candidateById = (id: string) => CANDIDATES.find((c) => c.id === id)!;
+const patch = (id: string, p: Partial<Entry>) => set((s) => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, ...p, updatedAt: MOCK_TODAY } : e)) }));
+
+export const moveTo = (id: string, stage: Stage) => patch(id, { stage });
+export const scheduleInterview = (id: string, at: string, mode: string) => patch(id, { stage: "Interview", interview: { at, mode, done: false } });
+export const markInterviewDone = (id: string) => {
+  const e = state.entries.find((x) => x.id === id);
+  if (e?.interview) patch(id, { interview: { ...e.interview, done: true } });
+};
+export const sendOffer = (id: string) => patch(id, { stage: "Matched", offer: { sentAt: MOCK_TODAY } });
+/** Student accepts: training starts and the student is locked out of other roles. */
+export const acceptOffer = (id: string) => {
+  const e = state.entries.find((x) => x.id === id);
+  if (!e?.offer) return;
+  set((s) => ({
+    ...s,
+    entries: s.entries.map((x) =>
+      x.id === id ? { ...x, stage: "In Training", offer: { ...e.offer!, accepted: true }, updatedAt: MOCK_TODAY }
+      : x.candidateId === e.candidateId && x.stage !== "Rejected" && x.stage !== "In Training" ? { ...x, stage: "Rejected", rejection: { when: "screen", date: MOCK_TODAY }, updatedAt: MOCK_TODAY }
+      : x),
+  }));
+};
+export const setEntryNotes = (id: string, notes: string) => set((s) => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, notes } : e)) }));
+
+/** Screening rejection (before an interview): no calibration, no effect on the student. */
+export const rejectAtScreen = (id: string) => patch(id, { stage: "Rejected", rejection: { when: "screen", date: MOCK_TODAY } });
+
+/** Post-interview rejection with calibration. */
+export function rejectAfterInterview(id: string, r: Omit<Rejection, "when" | "date">) {
+  const e = state.entries.find((x) => x.id === id)!;
+  const recs: CalibrationRecord[] = [
+    ...(r.skills ?? []).filter((k) => k.observed < k.declared).map((k) => ({ candidateId: e.candidateId, companyId: COMPANY_ID, date: MOCK_TODAY, skill: k.name, declared: k.declared, observed: k.observed })),
+    ...(r.traits ?? []).map((t) => ({ candidateId: e.candidateId, companyId: COMPANY_ID, date: MOCK_TODAY, trait: t.name, severity: t.severity })),
+  ];
+  set((s) => ({
+    ...s,
+    records: r.reason === "better-fit" ? s.records : [...s.records, ...recs],
+    entries: s.entries.map((x) => (x.id === id ? { ...x, stage: "Rejected", rejection: { ...r, when: "interview", date: MOCK_TODAY }, updatedAt: MOCK_TODAY } : x)),
+  }));
+}
+export const requestReview = (candidateId: string) => set((s) => ({ ...s, appeals: s.appeals.includes(candidateId) ? s.appeals : [...s.appeals, candidateId] }));
+
+// ── Calibration (mirrors the planned backend rules) ─────────────────────────────
+// 1. First gap report for a skill or trait: no change (silent watch, private tip).
+// 2. From a second, different company: skill drops by min(0.25, 0.125 x gap);
+//    trait drops by 0.10 / 0.20 / 0.25 for mild / clear / severe. Skills under 8 lose
+//    the "advanced" badge.
+// 3. Two or more companies with a gap of 4 or more: flagged for an admin.
+// 4. Recovery: a later offer from any company gives half of the deductions back.
+export const SEVERITY_STEP: Record<Severity, number> = { mild: 0.1, clear: 0.2, severe: 0.25 };
+
+export function calibrationFor(candidateId: string, records = state.records, entries = state.entries) {
+  const mine = records.filter((r) => r.candidateId === candidateId).sort((a, b) => a.date.localeCompare(b.date));
+  const recovered = entries.some((e) => e.candidateId === candidateId && e.offer);
+  const out = new Map<string, { kind: "skill" | "trait"; reports: number; companies: Set<string>; deduction: number; bigGaps: Set<string> }>();
+  for (const r of mine) {
+    const key = r.skill ?? r.trait!;
+    const cur = out.get(key) ?? { kind: r.skill ? "skill" as const : "trait" as const, reports: 0, companies: new Set<string>(), deduction: 0, bigGaps: new Set<string>() };
+    const newCompany = !cur.companies.has(r.companyId);
+    if (cur.reports > 0 && newCompany) {
+      cur.deduction += r.skill ? Math.min(0.25, 0.125 * Math.max(0, (r.declared ?? 0) - (r.observed ?? 0))) : SEVERITY_STEP[r.severity!];
+    }
+    if (r.skill && (r.declared ?? 0) - (r.observed ?? 0) >= 4) cur.bigGaps.add(r.companyId);
+    if (r.severity === "severe") cur.bigGaps.add(r.companyId);
+    cur.reports += 1; cur.companies.add(r.companyId);
+    out.set(key, cur);
+  }
+  return [...out.entries()].map(([name, v]) => ({
+    name, kind: v.kind, reports: v.reports, companies: v.companies.size,
+    deduction: Math.round((recovered ? v.deduction / 2 : v.deduction) * 100) / 100,
+    flagged: v.bigGaps.size >= 2,
+  }));
+}
+
+/** What the student sees: a private tip per skill or trait, never a company or a number. */
+export function studentTips(candidateId: string) {
+  return calibrationFor(candidateId).map((c) => c.name);
+}
+
+export const waitingDays = (e: Entry) => daysBetween(e.interview?.done ? e.interview.at.slice(0, 10) : e.updatedAt, MOCK_TODAY);
+export const needsDecision = (e: Entry) => e.stage === "Interview" && !!e.interview?.done;
