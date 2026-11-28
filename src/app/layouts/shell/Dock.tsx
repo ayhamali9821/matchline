@@ -158,8 +158,8 @@ export function Dock({
   const home = GROUPS[userType][0][0];
   return (
     // The wrapper keeps the dock below the header (the title sits in the top-left corner)
-    // and centres it in the space that is left.
-    <div className="pointer-events-none fixed bottom-3 left-3 top-24 z-40 hidden items-center md:flex">
+    // and lines its top up with the start of the page content.
+    <div className="pointer-events-none fixed bottom-3 left-3 top-[5.5rem] z-40 hidden items-start md:flex">
     <aside
       aria-label={`${userType} navigation`}
       className="pointer-events-auto flex w-16 flex-col items-center rounded-lg bg-card py-4 shadow-soft [@media(max-height:720px)]:py-2"

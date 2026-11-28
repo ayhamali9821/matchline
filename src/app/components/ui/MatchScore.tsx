@@ -11,6 +11,8 @@ interface MatchScoreProps {
   /** Ignored: the "Match score" text was removed at the owner's request; kept so existing calls compile. */
   showLabel?: boolean;
   size?: "sm" | "md" | "lg" | "large";
+  /** "pill": the number in a tinted block with "match" under it (cards; owner's choice). */
+  variant?: "gauge" | "pill";
 }
 
 const SIZES = {
@@ -19,7 +21,17 @@ const SIZES = {
   lg: { w: 112, stroke: 7, text: "text-2xl", box: "w-28 h-16" },
 };
 
-export function MatchScore({ score, className, size = "md" }: MatchScoreProps) {
+export function MatchScore({ score, className, size = "md", variant = "gauge" }: MatchScoreProps) {
+  if (variant === "pill") {
+    const v = Math.max(0, Math.min(100, Math.round(score)));
+    const hi = v >= 70;
+    return (
+      <div role="img" aria-label={`${v}% match`} className={cn("shrink-0 rounded-md px-3 py-2 text-center", hi ? "bg-signal-tint" : "bg-muted", className)}>
+        <div aria-hidden="true" className={cn("text-2xl font-bold leading-none tabular-nums", hi ? "text-signal" : "text-foreground")}>{v}%</div>
+        <div aria-hidden="true" className="mt-1 text-xs text-muted-foreground">match</div>
+      </div>
+    );
+  }
   const s = SIZES[size === "large" ? "lg" : size];
   const value = Math.max(0, Math.min(100, Math.round(score)));
   const high = value >= 70;
