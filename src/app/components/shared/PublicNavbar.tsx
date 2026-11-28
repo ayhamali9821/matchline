@@ -198,8 +198,8 @@ export function PublicNavbar() {
       ? "Student"
       : location.pathname.startsWith("/admin/login") ? "Admin" : null;
   const featuresActive = featureIds.has(activeSection) || (compactDesktop && activeSection === "for-companies");
-  const linkStyle = (active: boolean) => `relative whitespace-nowrap rounded-md px-2 py-2 text-sm transition-colors hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-blue-600 after:transition-opacity ${active ? "text-blue-600 after:opacity-100" : "text-foreground after:opacity-0"}`;
-  const menuItemStyle = (id: string) => `flex min-h-10 w-full items-center rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted hover:text-blue-600 ${activeSection === id ? "bg-muted font-medium text-blue-600" : "text-popover-foreground"}`;
+  const linkStyle = (active: boolean) => `relative whitespace-nowrap rounded-md px-2 py-2 text-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:transition-opacity ${active ? "text-foreground after:opacity-100" : "text-foreground after:opacity-0"}`;
+  const menuItemStyle = (id: string) => `flex min-h-10 w-full items-center rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted hover:text-foreground ${activeSection === id ? "bg-muted font-medium text-foreground" : "text-popover-foreground"}`;
   const openFeaturesFromKeyboard = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
@@ -223,10 +223,10 @@ export function PublicNavbar() {
 
   return (
     <>
-      <nav className={`sticky top-0 z-50 h-16 border-b border-border bg-background/85 backdrop-blur-xl transition-shadow ${scrolled ? "shadow-md shadow-black/5" : ""}`} style={{ "--nav-h": "4rem" } as React.CSSProperties}>
+      <nav className={`sticky top-0 z-50 h-16 border-b border-border bg-background/85 backdrop-blur-xl transition-shadow ${scrolled ? "shadow-md shadow-foreground" : ""}`} style={{ "--nav-h": "4rem" } as React.CSSProperties}>
         <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" aria-label="InternMatch AI home" className="flex shrink-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-            <BrainCircuit className="h-8 w-8 text-blue-600" />
+          <Link to="/" aria-label="InternMatch AI home" className="flex shrink-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <BrainCircuit className="h-8 w-8 text-foreground" />
             <span className="text-lg font-bold sm:text-xl">InternMatch AI</span>
           </Link>
 
@@ -245,42 +245,42 @@ export function PublicNavbar() {
           </div>
 
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
-            <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="rounded-lg p-2 text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+            <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="rounded-lg p-2 text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
             <div className="relative">
-              <button type="button" aria-expanded={portalMenu} onClick={() => { setPortalMenu(!portalMenu); setFeaturesMenu(false); }} className="flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">Portals <ChevronDown className="h-4 w-4" /></button>
+              <button type="button" aria-expanded={portalMenu} onClick={() => { setPortalMenu(!portalMenu); setFeaturesMenu(false); }} className="flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Portals <ChevronDown className="h-4 w-4" /></button>
               {portalMenu && <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-xl">
                 {portals.map(({ name, icon: Icon, items }) => <div key={name} className="p-2">
-                  <div className={`mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide ${activePortal === name ? "text-blue-600" : "text-muted-foreground"}`}><Icon className="h-4 w-4" />{name}</div>
-                  <div className="flex gap-2 pl-6">{items.map((item) => <Link key={`${name}-${item.label}`} to={item.to} onClick={() => setPortalMenu(false)} className="rounded-md px-2 py-1.5 text-sm text-foreground hover:bg-muted hover:text-blue-600">{item.label}</Link>)}</div>
+                  <div className={`mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide ${activePortal === name ? "text-foreground" : "text-muted-foreground"}`}><Icon className="h-4 w-4" />{name}</div>
+                  <div className="flex gap-2 pl-6">{items.map((item) => <Link key={`${name}-${item.label}`} to={item.to} onClick={() => setPortalMenu(false)} className="rounded-md px-2 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground">{item.label}</Link>)}</div>
                 </div>)}
               </div>}
             </div>
           </div>
 
           <div className="flex items-center gap-1 lg:hidden">
-            <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="rounded-lg p-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
-            <button ref={hamburgerRef} type="button" onClick={() => setDrawerOpen(true)} aria-expanded={drawerOpen} aria-controls="public-navigation-drawer" aria-label="Open navigation menu" className="rounded-lg p-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><Menu className="h-6 w-6" /></button>
+            <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="rounded-lg p-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
+            <button ref={hamburgerRef} type="button" onClick={() => setDrawerOpen(true)} aria-expanded={drawerOpen} aria-controls="public-navigation-drawer" aria-label="Open navigation menu" className="rounded-lg p-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Menu className="h-6 w-6" /></button>
           </div>
         </div>
       </nav>
 
       {drawerOpen && <div className="fixed inset-0 z-[60] lg:hidden" role="presentation">
-        <button aria-label="Close navigation menu" className="absolute inset-0 h-full w-full bg-black/55 motion-safe:animate-[fade-in_200ms_ease-out]" onClick={() => setDrawerOpen(false)} />
+        <button aria-label="Close navigation menu" className="absolute inset-0 h-full w-full bg-overlay motion-safe:animate-[fade-in_200ms_ease-out]" onClick={() => setDrawerOpen(false)} />
         <aside ref={drawerRef} id="public-navigation-drawer" role="dialog" aria-modal="true" aria-label="Site navigation" className="absolute right-0 top-0 flex h-[100dvh] w-[85vw] max-w-[420px] flex-col border-l border-border bg-background shadow-2xl motion-safe:animate-[drawer-in_250ms_ease-out]">
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
-            <Link to="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2 text-foreground"><BrainCircuit className="h-7 w-7 text-blue-600" /><span className="font-bold">InternMatch AI</span></Link>
-            <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu" className="rounded-lg bg-blue-600 p-2 text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><X className="h-5 w-5" /></button>
+            <Link to="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2 text-foreground"><BrainCircuit className="h-7 w-7 text-foreground" /><span className="font-bold">InternMatch AI</span></Link>
+            <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu" className="rounded-lg bg-primary p-2 text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="h-5 w-5" /></button>
           </div>
           <div role="tablist" aria-label="Menu sections" className="grid shrink-0 grid-cols-2 border-b border-border px-4">
-            {(["navigation", "portals"] as const).map((tab) => <button key={tab} id={`drawer-tab-${tab}`} role="tab" aria-controls={`drawer-panel-${tab}`} aria-selected={drawerTab === tab} onClick={() => setDrawerTab(tab)} className={`border-b-2 px-2 py-4 text-xs font-bold uppercase tracking-wider transition-colors ${drawerTab === tab ? "border-blue-600 text-foreground" : "border-transparent text-muted-foreground"}`}>{tab}</button>)}
+            {(["navigation", "portals"] as const).map((tab) => <button key={tab} id={`drawer-tab-${tab}`} role="tab" aria-controls={`drawer-panel-${tab}`} aria-selected={drawerTab === tab} onClick={() => setDrawerTab(tab)} className={`border-b-2 px-2 py-4 text-xs font-bold uppercase tracking-wider transition-colors ${drawerTab === tab ? "border-primary text-foreground" : "border-transparent text-muted-foreground"}`}>{tab}</button>)}
           </div>
           <div id={`drawer-panel-${drawerTab}`} role="tabpanel" aria-labelledby={`drawer-tab-${drawerTab}`} className="flex-1 overflow-y-auto px-4 py-3">
-            {drawerTab === "navigation" ? <div>{sectionNavigation.map((item) => <button key={item.id} type="button" aria-current={activeSection === item.id ? "location" : undefined} onClick={() => goToSection(item.id)} className={`flex min-h-12 w-full items-center border-b border-border py-4 text-left text-base font-medium transition-colors hover:text-blue-600 ${activeSection === item.id ? "text-blue-600" : "text-foreground"}`}>{item.label}</button>)}</div> : <div className="divide-y divide-border">
+            {drawerTab === "navigation" ? <div>{sectionNavigation.map((item) => <button key={item.id} type="button" aria-current={activeSection === item.id ? "location" : undefined} onClick={() => goToSection(item.id)} className={`flex min-h-12 w-full items-center border-b border-border py-4 text-left text-base font-medium transition-colors hover:text-foreground ${activeSection === item.id ? "text-foreground" : "text-foreground"}`}>{item.label}</button>)}</div> : <div className="divide-y divide-border">
               {portals.map(({ name, icon: Icon, items }) => <div key={name}>
-                <button type="button" aria-expanded={expandedPortal === name} onClick={() => setExpandedPortal(expandedPortal === name ? null : name)} className={`flex w-full items-center justify-between py-5 text-left font-semibold ${activePortal === name ? "text-blue-600" : "text-foreground"}`}><span className="flex items-center gap-3"><Icon className="h-5 w-5 text-blue-600" />{name}</span>{expandedPortal === name ? <span aria-hidden="true" className="text-xl">−</span> : <Plus className="h-5 w-5" />}</button>
-                {expandedPortal === name && <div className="flex gap-3 pb-4 pl-8">{items.map((item) => <Link key={`${name}-${item.label}`} to={item.to} onClick={() => setDrawerOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10">{item.label}</Link>)}</div>}
+                <button type="button" aria-expanded={expandedPortal === name} onClick={() => setExpandedPortal(expandedPortal === name ? null : name)} className={`flex w-full items-center justify-between py-5 text-left font-semibold ${activePortal === name ? "text-foreground" : "text-foreground"}`}><span className="flex items-center gap-3"><Icon className="h-5 w-5 text-foreground" />{name}</span>{expandedPortal === name ? <span aria-hidden="true" className="text-xl">−</span> : <Plus className="h-5 w-5" />}</button>
+                {expandedPortal === name && <div className="flex gap-3 pb-4 pl-8">{items.map((item) => <Link key={`${name}-${item.label}`} to={item.to} onClick={() => setDrawerOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:border-card-border hover:bg-muted">{item.label}</Link>)}</div>}
               </div>)}
             </div>}
           </div>

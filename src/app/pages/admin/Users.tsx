@@ -232,7 +232,7 @@ export function AdminUsers() {
       case "Verified":
         return <Badge variant="success">{status}</Badge>;
       case "In Training":
-        return <Badge variant="warning">{status}</Badge>;
+        return <Badge variant="status-positive">{status}</Badge>;
       case "Suspended":
       case "Banned":
       case "Disabled":
@@ -411,10 +411,11 @@ export function AdminUsers() {
 
   const appStatusBadge = (status: string) => {
     switch (status) {
-      case "Interview": return <Badge variant="blue">{status}</Badge>;
-      case "Applied": return <Badge variant="warning">{status}</Badge>;
+      case "Interview": return <Badge variant="status-progress">{status}</Badge>;
+      case "Applied": return <Badge variant="status-neutral">{status}</Badge>;
       case "In Training": return <Badge variant="success">{status}</Badge>;
-      case "Rejected": case "Withdrawn": return <Badge variant="danger">{status}</Badge>;
+      case "Rejected": return <Badge variant="status-negative">{status}</Badge>;
+      case "Withdrawn": return <Badge variant="status-neutral">{status}</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
     }
   };
@@ -422,7 +423,7 @@ export function AdminUsers() {
   const oppStatusBadge = (status: string) => {
     switch (status) {
       case "Active": return <Badge variant="success">{status}</Badge>;
-      case "In Training": return <Badge variant="blue">{status}</Badge>;
+      case "In Training": return <Badge variant="status-positive">{status}</Badge>;
       case "Closed": return <Badge variant="outline">{status}</Badge>;
       default: return <Badge>{status}</Badge>;
     }
@@ -445,8 +446,8 @@ export function AdminUsers() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <UsersIcon className="w-5 h-5 text-blue-600" />
+              <div className="p-3 bg-muted rounded-lg">
+                <UsersIcon className="w-5 h-5 text-foreground" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Total Users</p>
@@ -458,8 +459,8 @@ export function AdminUsers() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                <UsersIcon className="w-5 h-5 text-green-600" />
+              <div className="p-3 bg-status-positive-bg rounded-lg">
+                <UsersIcon className="w-5 h-5 text-status-positive" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Students</p>
@@ -471,8 +472,8 @@ export function AdminUsers() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-                <Building2 className="w-5 h-5 text-purple-600" />
+              <div className="p-3 bg-muted rounded-lg">
+                <Building2 className="w-5 h-5 text-foreground" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Companies</p>
@@ -484,8 +485,8 @@ export function AdminUsers() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-amber-100 dark:bg-yellow-900/30 rounded-lg">
-                <Shield className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+              <div className="p-3 bg-status-waiting-bg rounded-lg">
+                <Shield className="w-5 h-5 text-status-waiting" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Admins</p>
@@ -538,7 +539,7 @@ export function AdminUsers() {
             <CardContent className="p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 flex-1">
-                  <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg flex-shrink-0">
+                  <div className="p-3 bg-muted rounded-lg flex-shrink-0">
                     {getUserIcon(user.type)}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -588,8 +589,8 @@ export function AdminUsers() {
                               key={idx}
                               onClick={() => handleAction(item.action, user)}
                               className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-[var(--hover-bg)] transition-colors ${
-                                item.danger ? "text-red-600" : ""
-                              }`}
+ item.danger ? "text-danger" : ""
+ }`}
                             >
                               <item.icon className="w-4 h-4 flex-shrink-0" />
                               {item.label}
@@ -608,7 +609,7 @@ export function AdminUsers() {
 
       {/* ── Profile Drawer ── */}
       {showProfileDrawer && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowProfileDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowProfileDrawer(false)}>
           <div className="w-full max-w-2xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -693,7 +694,7 @@ export function AdminUsers() {
 
       {/* ── Activity Logs Drawer ── */}
       {showActivityDrawer && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowActivityDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowActivityDrawer(false)}>
           <div className="w-full max-w-2xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -707,19 +708,19 @@ export function AdminUsers() {
             <div className="p-6 space-y-4">
               {selectedUser.type === "Student" && (
                 <>
-                  <div className="flex gap-4 p-4 border-l-4 border-green-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-status-positive bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Account created</p><p className="text-sm text-[var(--text-muted)]">Student joined the platform</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">{selectedUser.joinedAt}</span>
                   </div>
-                  <div className="flex gap-4 p-4 border-l-4 border-blue-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-primary bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Applied to Frontend Engineering Intern</p><p className="text-sm text-[var(--text-muted)]">Application submitted at Stellar Cloud</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">May 14, 2026</span>
                   </div>
-                  <div className="flex gap-4 p-4 border-l-4 border-blue-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-primary bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Interview invitation accepted</p><p className="text-sm text-[var(--text-muted)]">Frontend Engineering Intern — Stellar Cloud</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">May 16, 2026</span>
                   </div>
-                  <div className="flex gap-4 p-4 border-l-4 border-purple-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-primary bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Interview scheduled</p><p className="text-sm text-[var(--text-muted)]">Technical interview scheduled for May 25, 2026</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">May 18, 2026</span>
                   </div>
@@ -727,15 +728,15 @@ export function AdminUsers() {
               )}
               {selectedUser.type === "Company" && (
                 <>
-                  <div className="flex gap-4 p-4 border-l-4 border-green-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-status-positive bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Company account created</p><p className="text-sm text-[var(--text-muted)]">Verification process initiated</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">{selectedUser.joinedAt}</span>
                   </div>
-                  <div className="flex gap-4 p-4 border-l-4 border-green-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-status-positive bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Company verified</p><p className="text-sm text-[var(--text-muted)]">Account approved by admin</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">Feb 16, 2026</span>
                   </div>
-                  <div className="flex gap-4 p-4 border-l-4 border-blue-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-primary bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Published Frontend Engineering Intern</p><p className="text-sm text-[var(--text-muted)]">New opportunity posted</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">Mar 12, 2026</span>
                   </div>
@@ -743,15 +744,15 @@ export function AdminUsers() {
               )}
               {selectedUser.type === "Admin" && (
                 <>
-                  <div className="flex gap-4 p-4 border-l-4 border-green-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-status-positive bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Admin account created</p><p className="text-sm text-[var(--text-muted)]">Full admin privileges granted</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">{selectedUser.joinedAt}</span>
                   </div>
-                  <div className="flex gap-4 p-4 border-l-4 border-purple-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-primary bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Verified company account</p><p className="text-sm text-[var(--text-muted)]">Approved Stellar Cloud verification</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">Feb 16, 2026</span>
                   </div>
-                  <div className="flex gap-4 p-4 border-l-4 border-blue-500 bg-[var(--bg-secondary)] rounded-r-lg">
+                  <div className="flex gap-4 p-4 border-l-4 border-primary bg-[var(--bg-secondary)] rounded-r-lg">
                     <div className="flex-1"><p className="font-medium">Status override applied</p><p className="text-sm text-[var(--text-muted)]">Student Alex Chen status updated</p></div>
                     <span className="text-sm text-[var(--text-muted)] whitespace-nowrap">May 02, 2026</span>
                   </div>
@@ -764,7 +765,7 @@ export function AdminUsers() {
 
       {/* ── Applications Drawer (Student only) ── */}
       {showApplicationsDrawer && selectedUser && selectedUser.type === "Student" && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowApplicationsDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowApplicationsDrawer(false)}>
           <div className="w-full max-w-2xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -807,7 +808,7 @@ export function AdminUsers() {
 
       {/* ── Feedback Drawer (Student & Company) ── */}
       {showFeedbackDrawer && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowFeedbackDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowFeedbackDrawer(false)}>
           <div className="w-full max-w-2xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -828,15 +829,15 @@ export function AdminUsers() {
                   <Card key={fb.id}>
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
-                        <div className={`mt-0.5 w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${fb.positive ? "bg-green-100 dark:bg-green-900/30" : "bg-red-100 dark:bg-red-900/30"}`}>
-                          {fb.positive ? <ThumbsUp className="w-3.5 h-3.5 text-green-600" /> : <ThumbsDown className="w-3.5 h-3.5 text-red-600" />}
+                        <div className={`mt-0.5 w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${fb.positive ? "bg-status-positive-bg " : "bg-status-negative-bg "}`}>
+                          {fb.positive ? <ThumbsUp className="w-3.5 h-3.5 text-status-positive" /> : <ThumbsDown className="w-3.5 h-3.5 text-status-negative" />}
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center justify-between gap-2 mb-1">
                             <p className="font-medium text-sm">{fb.from}</p>
                             <div className="flex items-center gap-1">
                               {Array.from({ length: 5 }).map((_, i) => (
-                                <Star key={i} className={`w-3 h-3 ${i < fb.rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`} />
+                                <Star key={i} className={`w-3 h-3 ${i < fb.rating ? "text-status-waiting fill-status-waiting" : "text-muted-foreground"}`} />
                               ))}
                             </div>
                           </div>
@@ -856,7 +857,7 @@ export function AdminUsers() {
 
       {/* ── Opportunities Drawer (Company only) ── */}
       {showOpportunitiesDrawer && selectedUser && selectedUser.type === "Company" && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowOpportunitiesDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowOpportunitiesDrawer(false)}>
           <div className="w-full max-w-2xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -896,7 +897,7 @@ export function AdminUsers() {
 
       {/* ── Verification Details Modal (Company only) ── */}
       {showVerificationModal && selectedUser && selectedUser.type === "Company" && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowVerificationModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowVerificationModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-lg w-full max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -908,11 +909,11 @@ export function AdminUsers() {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+              <div className="flex items-center gap-3 p-4 bg-status-positive-bg border border-transparent rounded-lg">
+                <CheckCircle2 className="w-5 h-5 text-status-positive flex-shrink-0" />
                 <div>
-                  <p className="font-semibold text-green-700 dark:text-green-400">Verified Company</p>
-                  <p className="text-sm text-green-600 dark:text-green-500">This company has passed all verification checks.</p>
+                  <p className="font-semibold text-status-positive">Verified Company</p>
+                  <p className="text-sm text-status-positive">This company has passed all verification checks.</p>
                 </div>
               </div>
               <Card>
@@ -930,7 +931,7 @@ export function AdminUsers() {
                   <h4 className="font-semibold text-sm">Submitted Documents</h4>
                   {["Business Registration Certificate", "Tax Identification Document", "Company Profile / Website"].map((doc) => (
                     <div key={doc} className="flex items-center gap-2 text-sm">
-                      <CheckSquare className="w-4 h-4 text-green-600 flex-shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-status-positive flex-shrink-0" />
                       <span>{doc}</span>
                     </div>
                   ))}
@@ -946,7 +947,7 @@ export function AdminUsers() {
 
       {/* ── Change Status Modal ── */}
       {showChangeStatusModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowChangeStatusModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowChangeStatusModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-start">
               <div>
@@ -1000,7 +1001,7 @@ export function AdminUsers() {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Reason for change <span className="text-red-500">*</span></label>
+              <label className="text-sm font-medium">Reason for change <span className="text-status-negative">*</span></label>
               <textarea
                 value={statusReason}
                 onChange={(e) => setStatusReason(e.target.value)}
@@ -1022,12 +1023,12 @@ export function AdminUsers() {
 
       {/* ── Reset Password Modal ── */}
       {showResetPasswordModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowResetPasswordModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowResetPasswordModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             {resetSent ? (
               <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6 text-green-600" />
+                <div className="w-12 h-12 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-6 h-6 text-status-positive" />
                 </div>
                 <p className="font-semibold">Reset link sent</p>
                 <p className="text-sm text-[var(--text-muted)]">A password reset email was sent to {selectedUser.email}.</p>
@@ -1061,12 +1062,12 @@ export function AdminUsers() {
 
       {/* ── Send Message Modal ── */}
       {showSendMessageModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => { if (!isMessageSending) setShowSendMessageModal(false); }}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => { if (!isMessageSending) setShowSendMessageModal(false); }}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             {messageSent ? (
               <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6 text-green-600" />
+                <div className="w-12 h-12 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-6 h-6 text-status-positive" />
                 </div>
                 <p className="font-semibold">Message sent</p>
                 <p className="text-sm text-[var(--text-muted)]">
@@ -1101,7 +1102,7 @@ export function AdminUsers() {
                 </p>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Subject <span className="text-red-500">*</span></label>
+                  <label className="text-sm font-medium">Subject <span className="text-status-negative">*</span></label>
                   <input
                     value={messageSubject}
                     onChange={(e) => setMessageSubject(e.target.value)}
@@ -1111,7 +1112,7 @@ export function AdminUsers() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Message <span className="text-red-500">*</span></label>
+                  <label className="text-sm font-medium">Message <span className="text-status-negative">*</span></label>
                   <textarea
                     value={messageBody}
                     onChange={(e) => setMessageBody(e.target.value)}
@@ -1123,9 +1124,9 @@ export function AdminUsers() {
 
                 {/* Inline error — preserved content on failure */}
                 {messageError && (
-                  <div className="flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                    <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-red-800 dark:text-red-300">{messageError}</p>
+                  <div className="flex items-start gap-2 p-3 bg-status-negative-bg border border-transparent rounded-lg">
+                    <AlertCircle className="w-4 h-4 text-status-negative flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-status-negative">{messageError}</p>
                   </div>
                 )}
 
@@ -1154,11 +1155,11 @@ export function AdminUsers() {
 
       {/* ── Suspend Modal ── */}
       {showSuspendModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowSuspendModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowSuspendModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-yellow-900/30 flex items-center justify-center flex-shrink-0">
-                <AlertCircle className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+              <div className="w-10 h-10 rounded-full bg-status-waiting-bg flex items-center justify-center flex-shrink-0">
+                <AlertCircle className="w-5 h-5 text-status-waiting" />
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-bold">
@@ -1182,7 +1183,7 @@ export function AdminUsers() {
               </CardContent>
             </Card>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Reason <span className="text-red-500">*</span></label>
+              <label className="text-sm font-medium">Reason <span className="text-status-negative">*</span></label>
               <select
                 value={suspendReason}
                 onChange={(e) => setSuspendReason(e.target.value)}
@@ -1198,7 +1199,7 @@ export function AdminUsers() {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Admin note <span className="text-red-500">*</span></label>
+              <label className="text-sm font-medium">Admin note <span className="text-status-negative">*</span></label>
               <textarea
                 value={suspendNote}
                 onChange={(e) => setSuspendNote(e.target.value)}
@@ -1216,7 +1217,7 @@ export function AdminUsers() {
               <Button variant="outline" onClick={() => setShowSuspendModal(false)} className="flex-1">Cancel</Button>
               <Button
                 onClick={selectedUser.type === "Admin" ? handleDisableAdmin : handleSuspendUser}
-                className="flex-1 bg-amber-700 text-white hover:bg-amber-800 dark:bg-yellow-700 dark:hover:bg-yellow-800"
+                className="flex-1 bg-status-waiting-bg text-status-waiting hover:bg-status-waiting-bg"
                 disabled={!suspendReason || !suspendNote.trim()}
               >
                 {selectedUser.type === "Admin" ? "Disable Account" : "Suspend User"}
@@ -1228,14 +1229,14 @@ export function AdminUsers() {
 
       {/* ── Ban Modal ── */}
       {showBanModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowBanModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowBanModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
-                <Ban className="w-5 h-5 text-red-600" />
+              <div className="w-10 h-10 rounded-full bg-status-negative-bg flex items-center justify-center flex-shrink-0">
+                <Ban className="w-5 h-5 text-status-negative" />
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-red-600">Ban User?</h3>
+                <h3 className="text-xl font-bold text-status-negative">Ban User?</h3>
                 <p className="text-sm text-[var(--text-muted)]">This is a permanent action. The user will be blocked from all platform activity.</p>
               </div>
               <button onClick={() => setShowBanModal(false)} className="p-1 hover:bg-[var(--hover-bg)] rounded h-fit">
@@ -1243,7 +1244,7 @@ export function AdminUsers() {
               </button>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Reason <span className="text-red-500">*</span></label>
+              <label className="text-sm font-medium">Reason <span className="text-status-negative">*</span></label>
               <select
                 value={banReason}
                 onChange={(e) => setBanReason(e.target.value)}
@@ -1259,7 +1260,7 @@ export function AdminUsers() {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Admin note <span className="text-red-500">*</span></label>
+              <label className="text-sm font-medium">Admin note <span className="text-status-negative">*</span></label>
               <textarea
                 value={banNote}
                 onChange={(e) => setBanNote(e.target.value)}
@@ -1267,7 +1268,7 @@ export function AdminUsers() {
                 className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] min-h-[80px]"
               />
             </div>
-            <label className="flex items-start gap-2 cursor-pointer p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <label className="flex items-start gap-2 cursor-pointer p-3 bg-status-negative-bg border border-transparent rounded-lg">
               <input type="checkbox" checked={banConfirmChecked} onChange={(e) => setBanConfirmChecked(e.target.checked)} className="w-4 h-4 mt-0.5" />
               <span className="text-sm font-medium">I understand this will permanently block this user account.</span>
             </label>
@@ -1275,7 +1276,7 @@ export function AdminUsers() {
               <Button variant="outline" onClick={() => setShowBanModal(false)} className="flex-1">Cancel</Button>
               <Button
                 onClick={handleBanUser}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                className="flex-1 bg-danger-tint hover:bg-danger-tint text-danger"
                 disabled={!banReason || !banNote.trim() || !banConfirmChecked}
               >
                 Ban User

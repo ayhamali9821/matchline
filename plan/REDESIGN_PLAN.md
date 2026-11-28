@@ -69,7 +69,7 @@ Both families are SIL OFL 1.1 (Google Fonts) and are to be self-hosted.
 - Card titles (for example an opportunity name) use Instrument Sans 600, not Fraunces.
 - Admin portal: Fraunces on the page title only; everything else Instrument Sans.
 - Numbers (match scores, table figures) use Instrument Sans with tabular figures, so they line up.
-- To verify during implementation: whether Instrument Sans supports tabular figures. If it does not, bring it back to the owner to choose a fallback for numbers only.
+- Verified 2026-11-28: Instrument Sans has the `tnum` feature, so numbers use it with tabular figures; no fallback needed.
 
 ## 5. Shape and spacing
 
@@ -313,3 +313,9 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Legal pages, email, admin link, statistics decided at implementation time | Owner |
 | 2026-11-28 | Per-role kickoff: announce and list changes before each role, wait for go-ahead | Owner |
 | 2026-11-28 | Guidelines A to L approved and written to guidelines/Guidelines.md | Owner |
+| 2026-11-28 | Dead code removed on its own branch (incl. `components/mockData.ts`, used only by dead files) | Owner |
+| 2026-11-28 | No color written directly anywhere: every raw palette class, hex and gradient becomes a token, mapped to the agreed families per mode; purple removed everywhere | Owner |
+| 2026-11-28 | Existing token names take the new values (legacy names point at new tokens); `--info-*` and `--ai-*` map to neutral until their pages are converted | Owner |
+| 2026-11-28 | Fonts self-hosted as woff2 files in `src/assets/fonts`, no package | Owner |
+| 2026-11-28 | Stage 0 steps: 0.1 tokens and fonts, 0.2 layout and shared UI, 0.3 student, 0.4 company, 0.5 admin, 0.6 landing and auth (color replacement only) | Owner |
+| 2026-11-28 | L2 exception for stage 0: color replacement in files over 800 lines does not require extraction | Owner |

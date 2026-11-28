@@ -162,13 +162,13 @@ export function StudentProfile() {
   const getLevelColor = (level: string) => {
     switch (level) {
       case "Advanced":
-        return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400";
+        return "bg-status-positive-bg text-status-positive";
       case "Intermediate":
-        return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
+        return "bg-muted text-foreground";
       case "Beginner":
-        return "bg-amber-50 border border-amber-200 text-amber-800 dark:bg-yellow-900/30 dark:text-yellow-400";
+        return "bg-status-waiting-bg border border-transparent text-status-waiting";
       default:
-        return "bg-muted text-[var(--text-secondary)] dark:bg-gray-900/30 dark:text-gray-400";
+        return "bg-muted text-[var(--text-secondary)]";
     }
   };
 
@@ -190,7 +190,7 @@ export function StudentProfile() {
         </div>
 
         <div className="flex gap-2">
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+          <Button className="bg-primary hover:bg-primary-hover text-primary-foreground">
             <Video className="w-4 h-4 mr-2" />
             Invite to Interview
           </Button>
@@ -202,10 +202,10 @@ export function StudentProfile() {
       </div>
 
       {/* Top Profile Summary */}
-      <Card className="border-blue-200 dark:border-blue-800">
+      <Card className="border-card-border">
         <CardContent className="p-6">
           <div className="flex items-start gap-6">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-3xl font-bold">
+            <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center text-foreground text-3xl font-bold">
               {student.initials}
             </div>
 
@@ -247,7 +247,7 @@ export function StudentProfile() {
                     <div>
                       <p className="text-xs text-[var(--text-muted)]">Profile Strength</p>
                       <div className="flex items-center gap-2">
-                        <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                        <Star className="w-5 h-5 fill-status-waiting text-status-waiting" />
                         <span className="text-xl font-bold">{student.profileStrength}%</span>
                       </div>
                     </div>
@@ -255,12 +255,12 @@ export function StudentProfile() {
                 </div>
               </div>
 
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div className="p-4 bg-muted rounded-lg border border-card-border">
                 <div className="flex items-start gap-2">
-                  <Lightbulb className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <Lightbulb className="w-5 h-5 text-foreground flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">Quick AI Summary</p>
-                    <p className="text-sm text-blue-800 dark:text-blue-200">{student.aiSummary}</p>
+                    <p className="text-sm font-semibold text-foreground mb-1">Quick AI Summary</p>
+                    <p className="text-sm text-foreground">{student.aiSummary}</p>
                   </div>
                 </div>
               </div>
@@ -280,10 +280,10 @@ export function StudentProfile() {
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={`pb-3 px-2 border-b-2 transition-colors ${
-                activeTab === tab.key
-                  ? "border-blue-600 text-blue-600 font-semibold"
-                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
-              }`}
+ activeTab === tab.key
+ ? "border-primary text-foreground font-semibold"
+ : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+ }`}
             >
               {tab.label}
             </button>
@@ -299,7 +299,7 @@ export function StudentProfile() {
             <Card>
               <CardContent className="p-6">
                 <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                  <Target className="w-5 h-5 text-blue-600" />
+                  <Target className="w-5 h-5 text-foreground" />
                   AI Match Analysis
                 </h3>
 
@@ -316,9 +316,9 @@ export function StudentProfile() {
                         <span className="text-sm">{label}</span>
                         <span className="text-sm font-bold">{value}%</span>
                       </div>
-                      <div className="w-full bg-muted dark:bg-gray-700 rounded-full h-2">
+                      <div className="w-full bg-muted rounded-full h-2">
                         <div
-                          className="bg-blue-600 h-2 rounded-full transition-all"
+                          className="bg-primary h-2 rounded-full transition-all"
                           style={{ width: `${value}%` }}
                         />
                       </div>
@@ -327,11 +327,11 @@ export function StudentProfile() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-                  <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                    <h4 className="text-sm font-semibold text-green-900 dark:text-green-100 mb-2">Why this candidate matches</h4>
+                  <div className="p-4 bg-status-positive-bg rounded-lg border border-transparent">
+                    <h4 className="text-sm font-semibold text-status-positive mb-2">Why this candidate matches</h4>
                     <ul className="space-y-1">
                       {whyMatches.map((reason, idx) => (
-                        <li key={idx} className="text-xs text-green-800 dark:text-green-200 flex items-start gap-2">
+                        <li key={idx} className="text-xs text-status-positive flex items-start gap-2">
                           <CheckCircle2 className="w-3 h-3 flex-shrink-0 mt-0.5" />
                           {reason}
                         </li>
@@ -339,11 +339,11 @@ export function StudentProfile() {
                     </ul>
                   </div>
 
-                  <div className="p-4 bg-amber-50 dark:bg-yellow-900/20 rounded-lg border border-amber-200 dark:border-yellow-800">
-                    <h4 className="text-sm font-semibold text-amber-800 dark:text-yellow-100 mb-2">Possible gaps</h4>
+                  <div className="p-4 bg-status-waiting-bg rounded-lg border border-transparent">
+                    <h4 className="text-sm font-semibold text-status-waiting mb-2">Possible gaps</h4>
                     <ul className="space-y-1">
                       {possibleGaps.map((gap, idx) => (
-                        <li key={idx} className="text-xs text-amber-800 dark:text-yellow-200 flex items-start gap-2">
+                        <li key={idx} className="text-xs text-status-waiting flex items-start gap-2">
                           <span className="flex-shrink-0">•</span>
                           {gap}
                         </li>
@@ -364,7 +364,7 @@ export function StudentProfile() {
                     <h4 className="text-sm font-semibold text-[var(--text-muted)] mb-3">TECHNICAL SKILLS</h4>
                     <div className="space-y-2">
                       {technicalSkills.map(skill => (
-                        <div key={skill.name} className="flex items-center justify-between p-3 bg-background dark:bg-gray-800/50 rounded-lg">
+                        <div key={skill.name} className="flex items-center justify-between p-3 bg-background rounded-lg">
                           <span className="font-medium">{skill.name}</span>
                           <Badge className={getLevelColor(skill.level)}>{skill.level}</Badge>
                         </div>
@@ -406,7 +406,7 @@ export function StudentProfile() {
                     <div className="space-y-2">
                       {preferredRoles.map(role => (
                         <div key={role} className="flex items-center gap-2 text-sm">
-                          <Briefcase className="w-4 h-4 text-blue-600" />
+                          <Briefcase className="w-4 h-4 text-foreground" />
                           {role}
                         </div>
                       ))}
@@ -428,13 +428,13 @@ export function StudentProfile() {
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
                   {behavioralProfile.map(trait => (
-                    <div key={trait} className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 text-center">
-                      <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">{trait}</p>
+                    <div key={trait} className="p-3 bg-muted rounded-lg border border-card-border text-center">
+                      <p className="text-sm font-semibold text-foreground">{trait}</p>
                     </div>
                   ))}
                 </div>
 
-                <div className="p-3 bg-background dark:bg-gray-800/50 rounded-lg">
+                <div className="p-3 bg-background rounded-lg">
                   <p className="text-sm text-[var(--text-muted)]">
                     <strong>AI Note:</strong> Alex shows strong collaborative behavior and learns quickly from structured feedback.
                   </p>
@@ -534,7 +534,7 @@ export function StudentProfile() {
               <CardContent className="p-4">
                 <p className="text-xs text-[var(--text-muted)] mb-1">Average Public Rating</p>
                 <div className="flex items-center gap-2">
-                  <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                  <Star className="w-5 h-5 fill-status-waiting text-status-waiting" />
                   <span className="text-2xl font-bold">{averageRating.toFixed(1)}</span>
                   <span className="text-sm text-[var(--text-muted)]">/ 5</span>
                 </div>
@@ -581,7 +581,7 @@ export function StudentProfile() {
                   <div className="flex items-start justify-between gap-4 mb-4">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <Building2 className="w-4 h-4 text-blue-600" />
+                        <Building2 className="w-4 h-4 text-foreground" />
                         <h4 className="font-bold">{feedback.companyName}</h4>
                         {feedback.verified && (
                           <Badge variant="success" className="gap-1">
@@ -597,7 +597,7 @@ export function StudentProfile() {
 
                     <div className="text-right">
                       <div className="flex items-center gap-1 mb-1">
-                        <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                        <Star className="w-5 h-5 fill-status-waiting text-status-waiting" />
                         <span className="font-bold text-lg">{feedback.rating}</span>
                       </div>
                       <p className="text-xs text-[var(--text-muted)]">{feedback.date}</p>
@@ -606,7 +606,7 @@ export function StudentProfile() {
 
                   <div className="space-y-3">
                     <div>
-                      <p className="text-xs font-semibold text-green-400 uppercase tracking-wide mb-2">STRENGTHS</p>
+                      <p className="text-xs font-semibold text-status-positive uppercase tracking-wide mb-2">STRENGTHS</p>
                       <div className="flex flex-wrap gap-2">
                         {feedback.strengths.map(strength => (
                           <Badge key={strength} variant="success">{strength}</Badge>
@@ -621,7 +621,7 @@ export function StudentProfile() {
             ))}
           </div>
 
-          <div className="p-4 bg-background dark:bg-gray-800/50 rounded-lg border border-[var(--border-main)]">
+          <div className="p-4 bg-background rounded-lg border border-[var(--border-main)]">
             <p className="text-sm text-[var(--text-muted)]">
               <strong>Note:</strong> Private feedback is not visible here. Only approved public feedback is shown.
             </p>

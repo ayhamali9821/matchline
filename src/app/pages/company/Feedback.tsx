@@ -112,10 +112,10 @@ export function CompanyFeedback() {
         >
           <Star
             className={`w-7 h-7 ${
-              star <= (hover || value)
-                ? "text-yellow-500 fill-yellow-500"
-                : "text-gray-300 dark:text-gray-600"
-            }`}
+ star <= (hover || value)
+ ? "text-status-waiting fill-status-waiting"
+ : "text-muted-foreground "
+ }`}
           />
         </button>
       ))}
@@ -127,7 +127,7 @@ export function CompanyFeedback() {
       <div className="flex items-center justify-center min-h-[500px]">
         <Card className="max-w-md">
           <CardContent className="p-8 text-center">
-            <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+            <CheckCircle2 className="w-16 h-16 text-status-positive mx-auto mb-4" />
             <h2 className="text-2xl font-bold mb-2">Feedback Submitted!</h2>
             <p className="text-[var(--text-muted)]">
               Your feedback has been sent to the student and will help them improve their skills.
@@ -147,9 +147,9 @@ export function CompanyFeedback() {
         </p>
       </div>
 
-      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800 flex items-start gap-3">
-        <Star className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-        <div className="text-sm text-blue-800 dark:text-blue-300">
+      <div className="bg-muted p-4 rounded-lg border border-card-border flex items-start gap-3">
+        <Star className="w-5 h-5 text-foreground shrink-0 mt-0.5" />
+        <div className="text-sm text-foreground">
           <p className="font-semibold mb-1">Why your feedback matters</p>
           <p>
             Detailed feedback helps students understand their strengths and areas for improvement,
@@ -163,7 +163,7 @@ export function CompanyFeedback() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <User className="w-5 h-5 text-blue-600" />
+              <User className="w-5 h-5 text-foreground" />
               Select Student to Rate
             </CardTitle>
           </CardHeader>
@@ -174,13 +174,13 @@ export function CompanyFeedback() {
                 type="button"
                 onClick={() => setSelectedStudent(student.id)}
                 className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
-                  selectedStudent === student.id
-                    ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                    : "border-[var(--border-main)] hover:border-blue-300"
-                }`}
+ selectedStudent === student.id
+ ? "border-primary bg-muted "
+ : "border-[var(--border-main)] hover:border-card-border"
+ }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold shrink-0">
+                  <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center text-foreground font-bold shrink-0">
                     {student.name.split(" ").map(n => n[0]).join("")}
                   </div>
                   <div className="flex-1">
@@ -196,7 +196,7 @@ export function CompanyFeedback() {
                     </div>
                   </div>
                   {selectedStudent === student.id && (
-                    <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                    <CheckCircle2 className="w-5 h-5 text-foreground" />
                   )}
                 </div>
               </button>
@@ -294,7 +294,7 @@ export function CompanyFeedback() {
                   value={comments}
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="Share specific observations, examples of good work, or constructive advice..."
-                  className="w-full min-h-[150px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-blue-500 focus:outline-none"
+                  className="w-full min-h-[150px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
                 />
               </CardContent>
             </Card>
@@ -311,7 +311,7 @@ export function CompanyFeedback() {
               <Button
                 type="submit"
                 disabled={rating === 0}
-                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground"
               >
                 <Send className="w-4 h-4" />
                 Submit Feedback

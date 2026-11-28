@@ -106,7 +106,7 @@ export function AdminDashboard() {
                 <p className="text-sm font-medium text-[var(--text-muted)]">Active Students</p>
                 <h3 className="text-2xl font-bold mt-1">1,248</h3>
               </div>
-              <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded-lg">
+              <div className="p-2 bg-muted text-foreground rounded-lg">
                 <Users className="w-5 h-5" />
               </div>
             </div>
@@ -120,7 +120,7 @@ export function AdminDashboard() {
                 <p className="text-sm font-medium text-[var(--text-muted)]">Verified Companies</p>
                 <h3 className="text-2xl font-bold mt-1">45</h3>
               </div>
-              <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded-lg">
+              <div className="p-2 bg-muted text-foreground rounded-lg">
                 <Building2 className="w-5 h-5" />
               </div>
             </div>
@@ -134,25 +134,25 @@ export function AdminDashboard() {
                 <p className="text-sm font-medium text-[var(--text-muted)]">Active Matches</p>
                 <h3 className="text-2xl font-bold mt-1">3,892</h3>
               </div>
-              <div className="p-2 bg-green-50 dark:bg-green-900/30 text-green-600 rounded-lg">
+              <div className="p-2 bg-status-positive-bg text-status-positive rounded-lg">
                 <Activity className="w-5 h-5" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-red-200 dark:border-red-900/50">
+        <Card className="border-transparent">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-sm font-medium text-red-600 dark:text-red-400">Action Required</p>
-                <h3 className="text-2xl font-bold mt-1 text-red-700 dark:text-red-300">12</h3>
+                <p className="text-sm font-medium text-status-negative">Action Required</p>
+                <h3 className="text-2xl font-bold mt-1 text-status-negative">12</h3>
               </div>
-              <div className="p-2 bg-red-50 dark:bg-red-900/30 text-red-600 rounded-lg">
+              <div className="p-2 bg-status-negative-bg text-status-negative rounded-lg">
                 <AlertOctagon className="w-5 h-5" />
               </div>
             </div>
-            <p className="text-xs text-red-600 dark:text-red-400 mt-2">Disputes & Pending Verifications</p>
+            <p className="text-xs text-status-negative mt-2">Disputes & Pending Verifications</p>
           </CardContent>
         </Card>
       </div>
@@ -162,7 +162,7 @@ export function AdminDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+              <ShieldAlert className="w-5 h-5 text-status-waiting" />
               Pending Company Verifications
             </CardTitle>
             <Button variant="ghost" size="sm" onClick={() => navigate("/admin/verification")}>
@@ -172,7 +172,7 @@ export function AdminDashboard() {
           <CardContent>
             <div className="space-y-4">
               {pendingCompanies.map((co, i) => (
-                <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background dark:bg-gray-800/50">
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background">
                   <div>
                     <h4 className="font-semibold text-sm">{co.name}</h4>
                     <p className="text-xs text-[var(--text-muted)]">{co.type}</p>
@@ -198,9 +198,9 @@ export function AdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-[var(--border-main)] before:to-transparent">
+            <div className="space-y-4 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-divider">
               <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                <div className="flex items-center justify-center w-4 h-4 rounded-full border border-white bg-blue-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2"></div>
+                <div className="flex items-center justify-center w-4 h-4 rounded-full border border-card bg-primary shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2"></div>
                 <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-[var(--bg-card)] p-3 rounded border border-[var(--border-main)] shadow-sm">
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold text-sm">Status Override</span>
@@ -210,7 +210,7 @@ export function AdminDashboard() {
                 </div>
               </div>
               <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                <div className="flex items-center justify-center w-4 h-4 rounded-full border border-white bg-green-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2"></div>
+                <div className="flex items-center justify-center w-4 h-4 rounded-full border border-card bg-status-positive shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2"></div>
                 <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-[var(--bg-card)] p-3 rounded border border-[var(--border-main)] shadow-sm">
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold text-sm">Company Approved</span>
@@ -226,7 +226,7 @@ export function AdminDashboard() {
 
       {/* Review Drawer */}
       {showReviewDrawer && selectedCompany && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowReviewDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowReviewDrawer(false)}>
           <div className="w-full max-w-3xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -271,7 +271,7 @@ export function AdminDashboard() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Website</span>
-                    <a href={selectedCompany.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{selectedCompany.website}</a>
+                    <a href={selectedCompany.website} target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline">{selectedCompany.website}</a>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Contact Email</span>
@@ -358,9 +358,9 @@ export function AdminDashboard() {
                       <div key={idx} className="flex items-center justify-between p-2 bg-[var(--bg-secondary)] rounded">
                         <span className="text-sm">{indicator.label}</span>
                         {indicator.status ? (
-                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          <CheckCircle2 className="w-4 h-4 text-status-positive" />
                         ) : (
-                          <XCircle className="w-4 h-4 text-red-600" />
+                          <XCircle className="w-4 h-4 text-status-negative" />
                         )}
                       </div>
                     ))}
@@ -455,13 +455,13 @@ export function AdminDashboard() {
 
               {/* Action Buttons */}
               <div className="flex gap-3 pt-4">
-                <Button onClick={() => setShowApproveModal(true)} className="bg-green-600 hover:bg-green-700">
+                <Button onClick={() => setShowApproveModal(true)} className="bg-status-positive hover:bg-status-positive">
                   Approve & Verify
                 </Button>
                 <Button variant="outline" onClick={() => setShowRequestInfoModal(true)}>
                   Request More Info
                 </Button>
-                <Button variant="outline" onClick={() => setShowRejectModal(true)} className="text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20">
+                <Button variant="outline" onClick={() => setShowRejectModal(true)} className="text-danger border-transparent hover:bg-danger-tint">
                   Reject
                 </Button>
                 <Button variant="outline" onClick={() => setShowReviewDrawer(false)}>
@@ -475,11 +475,11 @@ export function AdminDashboard() {
 
       {/* Approve Modal */}
       {showApproveModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowApproveModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowApproveModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 rounded-full bg-status-positive-bg flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 className="w-5 h-5 text-status-positive" />
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-bold">Approve Company?</h3>
@@ -494,7 +494,7 @@ export function AdminDashboard() {
               <Button variant="outline" onClick={() => setShowApproveModal(false)} className="flex-1">
                 Cancel
               </Button>
-              <Button onClick={handleApprove} className="flex-1 bg-green-600 hover:bg-green-700">
+              <Button onClick={handleApprove} className="flex-1 bg-status-positive hover:bg-status-positive">
                 Approve & Verify
               </Button>
             </div>
@@ -504,14 +504,14 @@ export function AdminDashboard() {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowRejectModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowRejectModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
-                <XCircle className="w-5 h-5 text-red-600" />
+              <div className="w-10 h-10 rounded-full bg-status-negative-bg flex items-center justify-center flex-shrink-0">
+                <XCircle className="w-5 h-5 text-status-negative" />
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-red-600">Reject Company?</h3>
+                <h3 className="text-xl font-bold text-status-negative">Reject Company?</h3>
                 <p className="text-sm text-[var(--text-muted)] mt-1">This company will not be verified and cannot post opportunities.</p>
               </div>
               <button onClick={() => setShowRejectModal(false)} className="p-1 hover:bg-[var(--hover-bg)] rounded h-fit">
@@ -523,7 +523,7 @@ export function AdminDashboard() {
               <Button variant="outline" onClick={() => setShowRejectModal(false)} className="flex-1">
                 Cancel
               </Button>
-              <Button onClick={handleReject} className="flex-1 bg-red-600 hover:bg-red-700">
+              <Button onClick={handleReject} className="flex-1 bg-danger hover:bg-danger">
                 Reject Company
               </Button>
             </div>
@@ -533,11 +533,11 @@ export function AdminDashboard() {
 
       {/* Request Info Modal */}
       {showRequestInfoModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowRequestInfoModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowRequestInfoModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                <Mail className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                <Mail className="w-5 h-5 text-foreground" />
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-bold">Request More Information?</h3>

@@ -1,167 +1,215 @@
 @layer base {
+  /* Matchline tokens. Values come from plan/REDESIGN_PLAN.md sections 3 and 5.
+     Light: C "Ink and teal". Dark: F7 "Ink and ice blue".
+     Every token is defined in both :root and .dark (guideline A2). */
   :root {
-    --background: #F8FAFC;
-    --foreground: #0F172A;
+    /* Surfaces and text */
+    --background: #FAFAFA;
+    --foreground: #18181B;
     --card: #FFFFFF;
-    --card-foreground: #0F172A;
+    --card-foreground: #18181B;
     --popover: #FFFFFF;
-    --popover-foreground: #0F172A;
+    --popover-foreground: #18181B;
+    --primary: #18181B;
     --primary-foreground: #FFFFFF;
-    --secondary: #F1F5F9;
-    --secondary-foreground: #334155;
-    --muted: #F1F5F9;
-    --muted-foreground: #64748B;
-    --accent: #EFF6FF;
-    --accent-foreground: #1D4ED8;
-    --destructive: #B91C1C;
+    --secondary: #EFEFF1;
+    --secondary-foreground: #18181B;
+    --muted: #EFEFF1;
+    --muted-foreground: #5F6168;
+    --accent: #EFEFF1;
+    --accent-foreground: #18181B;
+    --destructive: #B42318;
     --destructive-foreground: #FFFFFF;
-    --border: #E2E8F0;
-    --input: #CBD5E1;
-    --ring: #2563EB;
-    /* ============================= */
-    /* LIGHT MODE - Primary Palette */
-    /* ============================= */
+    --border: #E4E4E7;
+    --input: #8E9099;
+    --ring: #0B6B6E;
 
-    /* Main Backgrounds */
-    --bg-main: #F8FAFC;
-    --bg-card: #FFFFFF;
-    --bg-secondary: #F1F5F9;
-    --bg-elevated: #FFFFFF;
-    --bg-sidebar: #FFFFFF;
-    --bg-topbar: #FFFFFF;
+    /* Signal: match score, matched skills, focus ring, progress family only */
+    --signal: #0B6B6E;
+    --signal-tint: #DDF3F3;
+    --on-signal: #FFFFFF;
 
-    /* Text Colors */
-    --text-main: #0F172A;
-    --text-secondary: #334155;
-    --text-body: #475569;
-    --text-muted: #64748B;
-    --text-placeholder: #94A3B8;
-    --text-disabled: #94A3B8;
+    /* Cards and surfaces (H6) */
+    --card-border: #C9CAD0;
+    --divider: #E4E4E7;
+    --elevation-soft: 0 1px 2px rgb(24 24 27 / .06), 0 4px 12px rgb(24 24 27 / .06);
 
-    /* Borders */
-    --border-main: #E2E8F0;
-    --border-strong: #CBD5E1;
-    --border-focus: #2563EB;
+    /* Buttons (S3) */
+    --primary-hover: #3F3F46;
+    --secondary-border: #C9CAD0;
+    --secondary-border-hover: #8E9099;
+    --quiet-hover: #EFEFF1;
+    --danger: #B42318;
+    --danger-tint: #F5E5E5;
+    --disabled-bg: #E4E4E7;
+    --overlay: rgb(24 24 27 / .5);
 
-    /* Brand Blue */
-    --primary: #2563EB;
-    --primary-hover: #1D4ED8;
-    --primary-light: #EFF6FF;
-    --primary-border: #BFDBFE;
-    --primary-text: #1D4ED8;
+    /* Match score gauge (M4d) */
+    --score-high: #0B6B6E;
+    --score-low: #8E9099;
+    --score-track: #E4E4E7;
 
-    /* Success (Green) */
-    --success-text: #047857;
-    --success-bg: #ECFDF5;
-    --success-border: #A7F3D0;
+    /* Status families (U1) */
+    --status-neutral-fg: #3F4046;
+    --status-neutral-bg: #EFEFF1;
+    --status-waiting-fg: #6B4A12;
+    --status-waiting-bg: #F6EEDD;
+    --status-progress-fg: #0B6B6E;
+    --status-progress-bg: #DDF3F3;
+    --status-positive-fg: #2F5A3E;
+    --status-positive-bg: #E4EEE7;
+    --status-negative-fg: #7A2E2E;
+    --status-negative-bg: #F5E5E5;
 
-    /* Warning (Amber) */
-    --warning-text: #B45309;
-    --warning-bg: #FFFBEB;
-    --warning-border: #FDE68A;
+    /* Legacy names, kept so existing pages pick up the new palette.
+       They point at the tokens above; new code uses the tokens above. */
+    --bg-main: var(--background);
+    --bg-card: var(--card);
+    --bg-secondary: var(--secondary);
+    --bg-elevated: var(--card);
+    --bg-sidebar: var(--card);
+    --bg-topbar: var(--card);
+    --text-main: var(--foreground);
+    --text-secondary: var(--muted-foreground);
+    --text-body: var(--status-neutral-fg);
+    --text-muted: var(--muted-foreground);
+    --text-placeholder: var(--muted-foreground);
+    --text-disabled: var(--input);
+    --border-main: var(--border);
+    --border-strong: var(--card-border);
+    --border-focus: var(--ring);
+    --primary-light: var(--secondary);
+    --primary-border: var(--card-border);
+    --primary-text: var(--foreground);
+    --success-text: var(--status-positive-fg);
+    --success-bg: var(--status-positive-bg);
+    --success-border: var(--status-positive-bg);
+    --warning-text: var(--status-waiting-fg);
+    --warning-bg: var(--status-waiting-bg);
+    --warning-border: var(--status-waiting-bg);
+    --danger-text: var(--danger);
+    --danger-bg: var(--danger-tint);
+    --danger-border: var(--danger-tint);
+    --neutral-text: var(--status-neutral-fg);
+    --neutral-bg: var(--status-neutral-bg);
+    --neutral-border: var(--card-border);
+    /* No purple and no AI styling (A9, J1): mapped to neutral until removed */
+    --info-text: var(--status-neutral-fg);
+    --info-bg: var(--status-neutral-bg);
+    --info-border: var(--card-border);
+    --ai-bg: var(--status-neutral-bg);
+    --ai-border: var(--card-border);
+    --ai-text: var(--foreground);
+    --ai-icon: var(--muted-foreground);
+    --hover-bg: var(--quiet-hover);
+    --active-bg: var(--quiet-hover);
+    --selected-border: var(--primary);
 
-    /* Danger (Red) */
-    --danger-text: #B91C1C;
-    --danger-bg: #FEF2F2;
-    --danger-border: #FECACA;
-
-    /* Neutral (Gray) */
-    --neutral-text: #334155;
-    --neutral-bg: #F1F5F9;
-    --neutral-border: #CBD5E1;
-
-    /* Info/Purple (Optional) */
-    --info-text: #6D28D9;
-    --info-bg: #F5F3FF;
-    --info-border: #DDD6FE;
-
-    /* AI/Insight Cards */
-    --ai-bg: #EFF6FF;
-    --ai-border: #BFDBFE;
-    --ai-text: #1D4ED8;
-    --ai-icon: #2563EB;
-
-    /* Interactive States */
-    --hover-bg: #F1F5F9;
-    --active-bg: #EFF6FF;
-    --selected-border: #2563EB;
+    /* Motion: M2 for portals and other pages, M3 for the landing page */
+    --motion-ease-m2: cubic-bezier(.16, 1, .3, 1);
+    --dur-m2-hover: 120ms;
+    --dur-m2-small: 220ms;
+    --dur-m2-large: 420ms;
+    --motion-ease-m3: cubic-bezier(.22, 1, .36, 1);
+    --dur-m3-hover: 160ms;
+    --dur-m3-small: 300ms;
+    --dur-m3-large: 620ms;
   }
 
   .dark {
-    --background: #0f172a;
-    --foreground: #f8fafc;
-    --card: #1e293b;
-    --card-foreground: #f8fafc;
-    --popover: #27364a;
-    --popover-foreground: #f8fafc;
-    --primary-foreground: #ffffff;
-    --secondary: #273449;
-    --secondary-foreground: #cbd5e1;
-    --muted: #334155;
-    --muted-foreground: #94a3b8;
-    --accent: #1e3a8a;
-    --accent-foreground: #bfdbfe;
-    --destructive: #7f1d1d;
-    --destructive-foreground: #fecaca;
-    --border: #334155;
-    --input: #475569;
-    --ring: #3b82f6;
-    /* ============================= */
-    /* DARK MODE - Keep Unchanged   */
-    /* ============================= */
+    --background: #0F0F11;
+    --foreground: #F4F4F5;
+    --card: #1A1A1D;
+    --card-foreground: #F4F4F5;
+    --popover: #1A1A1D;
+    --popover-foreground: #F4F4F5;
+    --primary: #F4F4F5;
+    --primary-foreground: #0F0F11;
+    --secondary: #26262B;
+    --secondary-foreground: #F4F4F5;
+    --muted: #26262B;
+    --muted-foreground: #A1A1AA;
+    --accent: #26262B;
+    --accent-foreground: #F4F4F5;
+    --destructive: #F29A9A;
+    --destructive-foreground: #0F0F11;
+    --border: #2A2A2F;
+    --input: #6B6B73;
+    --ring: #A9C8E0;
 
-    --bg-main: #0f172a;
-    --bg-card: #1e293b;
-    --bg-secondary: #1e293b;
-    --bg-elevated: #1e293b;
-    --bg-sidebar: #0f172a;
-    --bg-topbar: #1e293b;
+    --signal: #A9C8E0;
+    --signal-tint: #1C2A36;
+    --on-signal: #0F0F11;
 
-    --text-main: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-body: #cbd5e1;
-    --text-muted: #94a3b8;
-    --text-placeholder: #64748b;
-    --text-disabled: #64748b;
+    --card-border: #3E3E45;
+    --divider: #2A2A2F;
+    --elevation-soft: 0 1px 2px rgb(0 0 0 / .4), 0 4px 12px rgb(0 0 0 / .35);
 
-    --border-main: #334155;
-    --border-strong: #475569;
-    --border-focus: #3b82f6;
+    --primary-hover: #D4D4D8;
+    --secondary-border: #3E3E45;
+    --secondary-border-hover: #6B6B73;
+    --quiet-hover: #26262B;
+    --danger: #F29A9A;
+    --danger-tint: #2E1F1F;
+    --disabled-bg: #26262B;
+    --overlay: rgb(0 0 0 / .6);
 
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --primary-light: #1e3a8a;
-    --primary-border: #1e40af;
-    --primary-text: #60a5fa;
+    --score-high: #A9C8E0;
+    --score-low: #7C7C85;
+    --score-track: #2A2A2F;
 
-    --success-text: #34d399;
-    --success-bg: #064e3b;
-    --success-border: #065f46;
+    --status-neutral-fg: #D4D4D8;
+    --status-neutral-bg: #26262B;
+    --status-waiting-fg: #E6CC98;
+    --status-waiting-bg: #2A251C;
+    --status-progress-fg: #A9C8E0;
+    --status-progress-bg: #1C2A36;
+    --status-positive-fg: #B5D6BF;
+    --status-positive-bg: #1C2A21;
+    --status-negative-fg: #EBB5B5;
+    --status-negative-bg: #2E1F1F;
 
-    --warning-text: #fbbf24;
-    --warning-bg: #78350f;
-    --warning-border: #92400e;
-
-    --danger-text: #f87171;
-    --danger-bg: #7f1d1d;
-    --danger-border: #991b1b;
-
-    --neutral-text: #cbd5e1;
-    --neutral-bg: #1e293b;
-    --neutral-border: #475569;
-
-    --info-text: #a78bfa;
-    --info-bg: #4c1d95;
-    --info-border: #6d28d9;
-
-    --ai-bg: #1e3a8a;
-    --ai-border: #1e40af;
-    --ai-text: #60a5fa;
-    --ai-icon: #3b82f6;
-
-    --hover-bg: #1e293b;
-    --active-bg: #1e3a8a;
-    --selected-border: #3b82f6;
+    /* Legacy names: same mapping as :root, repeated so they resolve against dark values */
+    --bg-main: var(--background);
+    --bg-card: var(--card);
+    --bg-secondary: var(--secondary);
+    --bg-elevated: var(--card);
+    --bg-sidebar: var(--card);
+    --bg-topbar: var(--card);
+    --text-main: var(--foreground);
+    --text-secondary: var(--muted-foreground);
+    --text-body: var(--status-neutral-fg);
+    --text-muted: var(--muted-foreground);
+    --text-placeholder: var(--muted-foreground);
+    --text-disabled: var(--score-low);
+    --border-main: var(--border);
+    --border-strong: var(--card-border);
+    --border-focus: var(--ring);
+    --primary-light: var(--secondary);
+    --primary-border: var(--card-border);
+    --primary-text: var(--foreground);
+    --success-text: var(--status-positive-fg);
+    --success-bg: var(--status-positive-bg);
+    --success-border: var(--status-positive-bg);
+    --warning-text: var(--status-waiting-fg);
+    --warning-bg: var(--status-waiting-bg);
+    --warning-border: var(--status-waiting-bg);
+    --danger-text: var(--danger);
+    --danger-bg: var(--danger-tint);
+    --danger-border: var(--danger-tint);
+    --neutral-text: var(--status-neutral-fg);
+    --neutral-bg: var(--status-neutral-bg);
+    --neutral-border: var(--card-border);
+    --info-text: var(--status-neutral-fg);
+    --info-bg: var(--status-neutral-bg);
+    --info-border: var(--card-border);
+    --ai-bg: var(--status-neutral-bg);
+    --ai-border: var(--card-border);
+    --ai-text: var(--foreground);
+    --ai-icon: var(--muted-foreground);
+    --hover-bg: var(--quiet-hover);
+    --active-bg: var(--quiet-hover);
+    --selected-border: var(--primary);
   }
 
   /* ============================= */
@@ -171,17 +219,29 @@
   body {
     background-color: var(--bg-main);
     color: var(--text-main);
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
   }
 
   * {
     border-color: var(--border-main);
   }
 
+  /* Keyboard focus everywhere: 2px signal outline, 2px offset (H3) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   /* Headings */
   h1, h2, h3, h4, h5, h6 {
     color: var(--text-main);
     font-weight: 600;
+  }
+
+  /* Fraunces for h1 and h2 only, never italic (B1) */
+  h1, h2 {
+    font-family: var(--font-display);
+    font-style: normal;
   }
 
   /* Paragraphs */
@@ -195,7 +255,7 @@
   select {
     background-color: var(--bg-card);
     color: var(--text-main);
-    border-color: var(--border-strong);
+    border-color: var(--input);
   }
 
   input::placeholder,
@@ -207,8 +267,8 @@
   textarea:focus,
   select:focus {
     border-color: var(--border-focus);
-    outline: none;
-    ring-color: var(--primary-border);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   input:disabled,

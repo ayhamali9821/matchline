@@ -54,7 +54,7 @@ export function AdminLogs() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b border-[var(--border-main)] bg-background dark:bg-gray-800/50">
+              <thead className="border-b border-[var(--border-main)] bg-background">
                 <tr>
                   <th className="text-left p-4 text-sm font-semibold">Timestamp</th>
                   <th className="text-left p-4 text-sm font-semibold">Action</th>

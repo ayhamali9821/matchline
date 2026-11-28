@@ -138,7 +138,7 @@ export function AIMatches() {
         <Card>
           <CardContent className="p-4">
             <div className="text-[var(--text-muted)] text-xs mb-1 uppercase tracking-wider font-semibold">Opportunities Unlocked</div>
-            <div className="font-bold text-2xl text-green-600">+15</div>
+            <div className="font-bold text-2xl text-status-positive">+15</div>
             <div className="text-xs text-[var(--text-muted)] mt-1">after adding SQL</div>
           </CardContent>
         </Card>
@@ -153,7 +153,7 @@ export function AIMatches() {
               <input
                 type="text"
                 placeholder="Search opportunities, companies, skills..."
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               />
@@ -162,7 +162,7 @@ export function AIMatches() {
               <Filter className="w-4 h-4" /> Filters
             </Button>
             <select
-              className="px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
@@ -179,7 +179,7 @@ export function AIMatches() {
       {/* Match Cards */}
       <div className="space-y-4">
         {filteredOpportunities.map((opp) => (
-          <Card key={opp.id} className="hover:border-blue-300 transition-colors">
+          <Card key={opp.id} className="hover:border-card-border transition-colors">
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="flex-1 space-y-4">
@@ -201,18 +201,18 @@ export function AIMatches() {
                     <MatchScore score={opp.matchScore} />
                   </div>
 
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
+                  <div className="bg-muted p-4 rounded-lg border border-card-border">
                     <div className="flex gap-2 items-start mb-3">
-                      <BrainCircuit className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                      <BrainCircuit className="w-5 h-5 text-foreground shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-semibold text-blue-800 dark:text-blue-300 block mb-1">Why this match?</span>
-                        <p className="text-sm text-blue-700 dark:text-blue-400">{opp.matchDetails.explanation}</p>
+                        <span className="font-semibold text-foreground block mb-1">Why this match?</span>
+                        <p className="text-sm text-foreground">{opp.matchDetails.explanation}</p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-blue-100 dark:border-blue-800">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-card-border">
                       <div>
-                        <span className="text-xs font-semibold text-green-400 uppercase tracking-wide mb-2 block">STRONG MATCH</span>
+                        <span className="text-xs font-semibold text-status-positive uppercase tracking-wide mb-2 block">STRONG MATCH</span>
                         <div className="flex flex-wrap gap-1">
                           {opp.matchDetails.strong.map((skill: string) => (
                             <Badge key={skill} variant="success" className="font-normal text-xs">
@@ -223,7 +223,7 @@ export function AIMatches() {
                       </div>
                       {opp.matchDetails.missing.length > 0 && (
                         <div>
-                          <span className="text-xs font-semibold text-red-400 uppercase tracking-wide mb-2 block">MISSING SKILLS</span>
+                          <span className="text-xs font-semibold text-status-negative uppercase tracking-wide mb-2 block">MISSING SKILLS</span>
                           <div className="flex flex-wrap gap-1">
                             {opp.matchDetails.missing.map((skill: string) => (
                               <Badge key={skill} variant="danger" className="font-normal text-xs">
@@ -257,12 +257,12 @@ export function AIMatches() {
 
       {/* Filter Drawer */}
       {showFilterDrawer && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowFilterDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowFilterDrawer(false)}>
           <div className="bg-[var(--bg-main)] w-full max-w-md h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="p-6 space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold">Filters</h2>
-                <button onClick={() => setShowFilterDrawer(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <button onClick={() => setShowFilterDrawer(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -382,7 +382,7 @@ export function AIMatches() {
 
       {/* Details Drawer */}
       {showDetailsDrawer && selectedOpportunity && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowDetailsDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowDetailsDrawer(false)}>
           <div className="bg-[var(--bg-main)] w-full max-w-2xl h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="p-6 space-y-6">
               <div className="flex items-start justify-between">
@@ -390,7 +390,7 @@ export function AIMatches() {
                   <h2 className="text-2xl font-bold">{selectedOpportunity.title}</h2>
                   <p className="text-[var(--text-muted)]">{selectedOpportunity.companyName}</p>
                 </div>
-                <button onClick={() => setShowDetailsDrawer(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <button onClick={() => setShowDetailsDrawer(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -406,8 +406,8 @@ export function AIMatches() {
                     <div>
                       <div className="text-sm text-[var(--text-muted)] mb-1">Technical Match</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "96%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "96%" }}></div>
                         </div>
                         <span className="font-semibold text-sm">96%</span>
                       </div>
@@ -415,8 +415,8 @@ export function AIMatches() {
                     <div>
                       <div className="text-sm text-[var(--text-muted)] mb-1">Soft Skills Match</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "88%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "88%" }}></div>
                         </div>
                         <span className="font-semibold text-sm">88%</span>
                       </div>
@@ -424,8 +424,8 @@ export function AIMatches() {
                     <div>
                       <div className="text-sm text-[var(--text-muted)] mb-1">Interests Match</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "92%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "92%" }}></div>
                         </div>
                         <span className="font-semibold text-sm">92%</span>
                       </div>
@@ -433,8 +433,8 @@ export function AIMatches() {
                     <div>
                       <div className="text-sm text-[var(--text-muted)] mb-1">Behavioral Fit</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "90%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "90%" }}></div>
                         </div>
                         <span className="font-semibold text-sm">90%</span>
                       </div>

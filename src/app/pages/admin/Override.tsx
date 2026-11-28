@@ -251,7 +251,7 @@ export function AdminStatusOverride() {
         <CardHeader>
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <CardTitle className="flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-blue-600" />
+              <ClipboardList className="w-5 h-5 text-foreground" />
               Student Status Requests
             </CardTitle>
             <div className="flex gap-2 flex-wrap">
@@ -401,7 +401,7 @@ export function AdminStatusOverride() {
             <input
               type="text"
               placeholder="Search student by name, email, or ID..."
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -431,8 +431,8 @@ export function AdminStatusOverride() {
                       : "default"
                   }
                   className={`gap-1 ${
-                    currentStatus === "In Training" ? "bg-amber-50 border-amber-200 text-amber-800 dark:bg-yellow-100 dark:text-yellow-800" : ""
-                  }`}
+ currentStatus === "In Training" ? "bg-status-waiting-bg border-transparent text-status-waiting " : ""
+ }`}
                 >
                   {currentStatus === "In Training" && (
                     <ShieldAlert className="w-3.5 h-3.5" />
@@ -453,13 +453,13 @@ export function AdminStatusOverride() {
               </div>
               <div className="pt-4 border-t border-[var(--border-main)]">
                 {currentStatus === "In Training" ? (
-                  <p className="text-sm text-amber-700 dark:text-yellow-400 flex items-start gap-2">
+                  <p className="text-sm text-status-waiting flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     This student is currently locked to "In Training". They cannot appear
                     in searches or apply to new opportunities.
                   </p>
                 ) : (
-                  <p className="text-sm text-green-600 dark:text-green-400 flex items-start gap-2">
+                  <p className="text-sm text-status-positive flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                     This student is now available and can apply to opportunities.
                   </p>
@@ -468,9 +468,9 @@ export function AdminStatusOverride() {
             </CardContent>
           </Card>
 
-          <Card className="border-red-200 dark:border-red-900/50">
+          <Card className="border-transparent">
             <CardHeader className="border-b border-[var(--border-main)] pb-4 mb-4">
-              <CardTitle className="text-red-700 dark:text-red-400 flex items-center gap-2">
+              <CardTitle className="text-status-negative flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5" /> Execute Override
               </CardTitle>
             </CardHeader>
@@ -487,7 +487,7 @@ export function AdminStatusOverride() {
                   <option>Rejected</option>
                 </select>
                 {errors.status && (
-                  <p className="text-sm text-red-500">{errors.status}</p>
+                  <p className="text-sm text-status-negative">{errors.status}</p>
                 )}
               </div>
               <div className="space-y-2">
@@ -501,7 +501,7 @@ export function AdminStatusOverride() {
                   onChange={(e) => setReason(e.target.value)}
                 />
                 {errors.reason && (
-                  <p className="text-sm text-red-500">{errors.reason}</p>
+                  <p className="text-sm text-status-negative">{errors.reason}</p>
                 )}
               </div>
               <div className="space-y-2">
@@ -525,7 +525,7 @@ export function AdminStatusOverride() {
                 </label>
               </div>
             </CardContent>
-            <CardFooter className="bg-red-50 dark:bg-red-900/10 border-t border-red-100 dark:border-red-900/30 p-4">
+            <CardFooter className="bg-status-negative-bg border-t border-transparent p-4">
               <Button
                 variant="danger"
                 className="w-full"
@@ -544,7 +544,7 @@ export function AdminStatusOverride() {
           <CardTitle>Status History Logs</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-[var(--border-main)] before:to-transparent">
+          <div className="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-divider">
             {statusHistory.map((event, idx) => (
               <div
                 key={idx}
@@ -552,14 +552,14 @@ export function AdminStatusOverride() {
               >
                 <div
                   className={`flex items-center justify-center w-10 h-10 rounded-full border-4 border-[var(--bg-main)] ${
-                    event.status === "In Training"
-                      ? "bg-amber-500 dark:bg-yellow-500"
-                      : event.status === "Active / Available"
-                      ? "bg-green-500"
-                      : event.status === "Matched"
-                      ? "bg-blue-500"
-                      : "bg-gray-500"
-                  } text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2`}
+ event.status === "In Training"
+ ? "bg-status-waiting-bg "
+ : event.status === "Active / Available"
+ ? "bg-status-positive-bg"
+ : event.status === "Matched"
+ ? "bg-primary"
+ : "bg-muted-foreground"
+ } text-status-waiting shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2`}
                 >
                   {event.status === "In Training" ? (
                     <ShieldAlert className="w-5 h-5" />
@@ -597,7 +597,7 @@ export function AdminStatusOverride() {
       {/* Review Request Modal */}
       {showReviewModal && reviewRequest && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4"
           onClick={() => {
             if (!reviewProcessing) closeReviewModal();
           }}
@@ -629,8 +629,8 @@ export function AdminStatusOverride() {
             {reviewDone ? (
               /* Success view */
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8 text-green-500" />
+                <div className="w-16 h-16 rounded-full bg-status-positive-bg flex items-center justify-center">
+                  <CheckCircle2 className="w-8 h-8 text-status-positive" />
                 </div>
                 <div>
                   <h3 className="text-xl font-bold mb-2">Request Approved</h3>
@@ -646,7 +646,7 @@ export function AdminStatusOverride() {
             ) : reviewProcessing ? (
               /* Processing view */
               <div className="flex-1 flex flex-col items-center justify-center p-8 gap-4">
-                <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
                 <p className="text-[var(--text-muted)]">Applying status change...</p>
               </div>
             ) : (
@@ -725,7 +725,7 @@ export function AdminStatusOverride() {
                       <label className="text-sm font-medium">
                         Decision Message{" "}
                         {reviewRequest.requestStatus === "Pending Review" && (
-                          <span className="text-red-500">*</span>
+                          <span className="text-status-negative">*</span>
                         )}
                       </label>
                       {reviewRequest.requestStatus !== "Pending Review" && (
@@ -746,16 +746,16 @@ export function AdminStatusOverride() {
                           className="w-full px-3 py-2 border rounded-md border-[var(--border-main)] bg-[var(--bg-main)] text-sm min-h-[80px]"
                         />
                         {reviewDecisionError && (
-                          <p className="text-xs text-red-500">{reviewDecisionError}</p>
+                          <p className="text-xs text-status-negative">{reviewDecisionError}</p>
                         )}
                       </>
                     ) : (
                       <div
                         className={`p-3 rounded-lg text-sm ${
-                          reviewRequest.requestStatus === "Rejected"
-                            ? "bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800"
-                            : "bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800"
-                        }`}
+ reviewRequest.requestStatus === "Rejected"
+ ? "bg-status-negative-bg border border-transparent "
+ : "bg-status-positive-bg border border-transparent "
+ }`}
                       >
                         {reviewRequest.decisionMessage || (
                           <span className="italic text-[var(--text-muted)]">
@@ -773,14 +773,14 @@ export function AdminStatusOverride() {
 
                   {/* Approve confirmation step */}
                   {showApproveConfirmStep && (
-                    <div className="p-4 bg-amber-50 dark:bg-yellow-900/10 border border-amber-200 dark:border-yellow-700 rounded-lg space-y-3">
+                    <div className="p-4 bg-status-waiting-bg border border-transparent rounded-lg space-y-3">
                       <div className="flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-yellow-600 shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 text-status-waiting shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-sm font-semibold text-amber-800 dark:text-yellow-400">
+                          <p className="text-sm font-semibold text-status-waiting">
                             Confirm Approval
                           </p>
-                          <p className="text-sm text-amber-700 dark:text-yellow-500 mt-0.5">
+                          <p className="text-sm text-status-waiting mt-0.5">
                             Approving will change{" "}
                             <strong>{reviewRequest.studentName}</strong>'s status from{" "}
                             <strong>{reviewRequest.currentStatus}</strong> to{" "}
@@ -799,7 +799,7 @@ export function AdminStatusOverride() {
                         </Button>
                         <Button
                           size="sm"
-                          className="bg-green-600 hover:bg-green-700"
+                          className="bg-status-positive hover:bg-status-positive"
                           onClick={handleApproveRequest}
                         >
                           Confirm Approval
@@ -819,13 +819,13 @@ export function AdminStatusOverride() {
                       <div className="flex gap-2">
                         <Button
                           variant="outline"
-                          className="text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
+                          className="text-danger border-transparent hover:bg-danger-tint"
                           onClick={handleRejectRequest}
                         >
                           Reject Request
                         </Button>
                         <Button
-                          className="bg-green-600 hover:bg-green-700"
+                          className="bg-status-positive hover:bg-status-positive"
                           onClick={() => {
                             if (!reviewDecision.trim()) {
                               setReviewDecisionError(
@@ -849,18 +849,18 @@ export function AdminStatusOverride() {
 
       {/* Confirmation Modal */}
       {showConfirmModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-[var(--border-main)]">
-              <h2 className="text-2xl font-bold text-red-600 dark:text-red-400">
+              <h2 className="text-2xl font-bold text-status-negative">
                 Confirm Status Override?
               </h2>
             </div>
 
             <div className="p-6 space-y-6">
-              <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-lg flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-                <p className="text-sm text-red-600 dark:text-red-400">
+              <div className="p-4 bg-status-negative-bg border border-status-negative rounded-lg flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-status-negative shrink-0 mt-0.5" />
+                <p className="text-sm text-status-negative">
                   You are about to override this student's workflow status. This action
                   may change whether the student can apply to opportunities or appear in
                   company searches.
@@ -895,7 +895,7 @@ export function AdminStatusOverride() {
                     </p>
                     <Badge
                       variant="warning"
-                      className="bg-amber-50 border-amber-200 text-amber-800"
+                      className="bg-status-waiting-bg border-transparent text-status-waiting"
                     >
                       {currentStatus}
                     </Badge>
@@ -917,7 +917,7 @@ export function AdminStatusOverride() {
                       key={idx}
                       className="text-sm text-[var(--text-muted)] flex items-start gap-2"
                     >
-                      <span className="text-blue-500 mt-1">•</span>
+                      <span className="text-foreground mt-1">•</span>
                       <span>{effect}</span>
                     </li>
                   ))}
@@ -987,7 +987,7 @@ export function AdminStatusOverride() {
 
       {/* Loading Modal */}
       {showLoadingModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold mb-6 text-center">
               Updating Student Status
@@ -996,18 +996,18 @@ export function AdminStatusOverride() {
               {loadingSteps.map((step, idx) => (
                 <div key={idx} className="flex items-center gap-3">
                   {idx < currentStep ? (
-                    <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center shrink-0">
-                      <Check className="w-4 h-4 text-white" />
+                    <div className="w-6 h-6 rounded-full bg-status-positive flex items-center justify-center shrink-0">
+                      <Check className="w-4 h-4 text-primary-foreground" />
                     </div>
                   ) : idx === currentStep ? (
-                    <div className="w-6 h-6 rounded-full border-2 border-blue-500 border-t-transparent animate-spin shrink-0" />
+                    <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin shrink-0" />
                   ) : (
                     <div className="w-6 h-6 rounded-full border-2 border-[var(--border-main)] shrink-0" />
                   )}
                   <span
                     className={`text-sm ${
-                      idx <= currentStep ? "text-white" : "text-[var(--text-muted)]"
-                    }`}
+ idx <= currentStep ? "text-primary-foreground" : "text-[var(--text-muted)]"
+ }`}
                   >
                     {step}
                   </span>
@@ -1020,11 +1020,11 @@ export function AdminStatusOverride() {
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                <Check className="w-6 h-6 text-green-500" />
+              <div className="w-12 h-12 rounded-full bg-status-positive-bg flex items-center justify-center">
+                <Check className="w-6 h-6 text-status-positive" />
               </div>
               <h2 className="text-xl font-bold">Status Override Completed</h2>
             </div>
@@ -1037,19 +1037,19 @@ export function AdminStatusOverride() {
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
                   <span className="text-[var(--text-muted)]">Availability:</span>
-                  <p className="font-medium text-green-600">Available Now</p>
+                  <p className="font-medium text-status-positive">Available Now</p>
                 </div>
                 <div>
                   <span className="text-[var(--text-muted)]">Search visibility:</span>
-                  <p className="font-medium text-green-600">Restored</p>
+                  <p className="font-medium text-status-positive">Restored</p>
                 </div>
                 <div>
                   <span className="text-[var(--text-muted)]">Applications:</span>
-                  <p className="font-medium text-green-600">Enabled</p>
+                  <p className="font-medium text-status-positive">Enabled</p>
                 </div>
                 <div>
                   <span className="text-[var(--text-muted)]">Audit log:</span>
-                  <p className="font-medium text-blue-600">Recorded</p>
+                  <p className="font-medium text-foreground">Recorded</p>
                 </div>
               </div>
             </div>
@@ -1062,7 +1062,7 @@ export function AdminStatusOverride() {
                 View Audit Log
               </Button>
               <Button
-                className="bg-blue-600 hover:bg-blue-700"
+                className="bg-primary hover:bg-primary-hover"
                 onClick={() => setShowSuccessModal(false)}
               >
                 Back to Status Override

@@ -100,14 +100,14 @@ export function CompanyInsights() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <Users className="w-5 h-5 text-blue-600" />
+              <div className="p-3 bg-muted rounded-lg">
+                <Users className="w-5 h-5 text-foreground" />
               </div>
               <div className="flex-1">
                 <p className="text-sm text-[var(--text-muted)]">Total Applicants</p>
                 <div className="flex items-baseline gap-2">
                   <p className="text-2xl font-bold">{recommendationApplied ? 165 : 109}</p>
-                  <span className="text-xs text-green-600 dark:text-green-400">↑ {recommendationApplied ? 51 : 23}%</span>
+                  <span className="text-xs text-status-positive">↑ {recommendationApplied ? 51 : 23}%</span>
                 </div>
               </div>
             </div>
@@ -117,14 +117,14 @@ export function CompanyInsights() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                <Target className="w-5 h-5 text-green-600" />
+              <div className="p-3 bg-status-positive-bg rounded-lg">
+                <Target className="w-5 h-5 text-status-positive" />
               </div>
               <div className="flex-1">
                 <p className="text-sm text-[var(--text-muted)]">Avg Match Score</p>
                 <div className="flex items-baseline gap-2">
                   <p className="text-2xl font-bold">{recommendationApplied ? 89 : 76}%</p>
-                  <span className="text-xs text-green-600 dark:text-green-400">↑ {recommendationApplied ? 17 : 8}%</span>
+                  <span className="text-xs text-status-positive">↑ {recommendationApplied ? 17 : 8}%</span>
                 </div>
               </div>
             </div>
@@ -134,14 +134,14 @@ export function CompanyInsights() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-                <UserCheck className="w-5 h-5 text-purple-600" />
+              <div className="p-3 bg-muted rounded-lg">
+                <UserCheck className="w-5 h-5 text-foreground" />
               </div>
               <div className="flex-1">
                 <p className="text-sm text-[var(--text-muted)]">Interview Rate</p>
                 <div className="flex items-baseline gap-2">
                   <p className="text-2xl font-bold">42%</p>
-                  <span className="text-xs text-green-600 dark:text-green-400">↑ 12%</span>
+                  <span className="text-xs text-status-positive">↑ 12%</span>
                 </div>
               </div>
             </div>
@@ -151,14 +151,14 @@ export function CompanyInsights() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-amber-100 dark:bg-yellow-900/30 rounded-lg">
-                <Clock className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+              <div className="p-3 bg-status-waiting-bg rounded-lg">
+                <Clock className="w-5 h-5 text-status-waiting" />
               </div>
               <div className="flex-1">
                 <p className="text-sm text-[var(--text-muted)]">Avg Time to Hire</p>
                 <div className="flex items-baseline gap-2">
                   <p className="text-2xl font-bold">18d</p>
-                  <span className="text-xs text-green-600 dark:text-green-400">↓ 3d</span>
+                  <span className="text-xs text-status-positive">↓ 3d</span>
                 </div>
               </div>
             </div>
@@ -168,10 +168,10 @@ export function CompanyInsights() {
 
       {/* AI Recommendations */}
       {recommendationApplied ? (
-        <Card className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-green-200 dark:border-green-800">
+        <Card className="bg-muted border-transparent">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <CheckCircle2 className="w-5 h-5 text-status-positive" />
               Recommendation Applied
             </CardTitle>
           </CardHeader>
@@ -182,15 +182,15 @@ export function CompanyInsights() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-blue-200 dark:border-blue-800">
+        <Card className="bg-muted border-card-border">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-blue-600" />
+              <BarChart3 className="w-5 h-5 text-foreground" />
               Top AI Recommendation
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="p-4 bg-card dark:bg-gray-800 rounded-lg border border-blue-100 dark:border-blue-800">
+            <div className="p-4 bg-card rounded-lg border border-card-border">
               <h4 className="font-semibold mb-2">Adjust Required Skills for Better Matches</h4>
               <p className="text-sm text-[var(--text-muted)] mb-3">
                 Your Frontend Engineering role requires <strong>SQL</strong> as a must-have skill, but 78% of high-quality
@@ -198,7 +198,7 @@ export function CompanyInsights() {
                 candidate pool by <strong>56 qualified applicants (avg match 89%)</strong>.
               </p>
               <div className="flex gap-2">
-                <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setShowUpdateRequirementsModal(true)}>
+                <Button size="sm" className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={() => setShowUpdateRequirementsModal(true)}>
                   Update Requirements
                 </Button>
                 <Button size="sm" variant="outline">View Analysis</Button>
@@ -213,7 +213,7 @@ export function CompanyInsights() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-blue-600" />
+              <Briefcase className="w-5 h-5 text-foreground" />
               Opportunity Performance
             </CardTitle>
           </CardHeader>
@@ -235,7 +235,7 @@ export function CompanyInsights() {
                   <Progress value={82} className="h-2" />
                   <div className="flex justify-between text-xs">
                     <span className="text-[var(--text-muted)]">Avg Match Score</span>
-                    <span className="font-semibold text-green-600">{recommendationApplied ? 89 : 76}%</span>
+                    <span className="font-semibold text-status-positive">{recommendationApplied ? 89 : 76}%</span>
                   </div>
                 </div>
               </div>
@@ -260,7 +260,7 @@ export function CompanyInsights() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-blue-600" />
+              <TrendingUp className="w-5 h-5 text-foreground" />
               Candidate Quality Trends
             </CardTitle>
           </CardHeader>
@@ -268,7 +268,7 @@ export function CompanyInsights() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="text-sm font-semibold">Match Score 90%+</span>
-                <span className="text-lg font-bold text-green-600">{recommendationApplied ? 32 : 8}</span>
+                <span className="text-lg font-bold text-status-positive">{recommendationApplied ? 32 : 8}</span>
               </div>
               <Progress value={recommendationApplied ? 33 : 19} className="h-2" />
               <p className="text-xs text-[var(--text-muted)] mt-1">{recommendationApplied ? 33 : 19}% of total applicants</p>
@@ -277,7 +277,7 @@ export function CompanyInsights() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="text-sm font-semibold">Match Score 80-89%</span>
-                <span className="text-lg font-bold text-blue-600">{recommendationApplied ? 45 : 21}</span>
+                <span className="text-lg font-bold text-foreground">{recommendationApplied ? 45 : 21}</span>
               </div>
               <Progress value={50} className="h-2" />
               <p className="text-xs text-[var(--text-muted)] mt-1">50% of total applicants</p>
@@ -286,7 +286,7 @@ export function CompanyInsights() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="text-sm font-semibold">Match Score 70-79%</span>
-                <span className="text-lg font-bold text-amber-700 dark:text-yellow-600">13</span>
+                <span className="text-lg font-bold text-status-waiting">13</span>
               </div>
               <Progress value={31} className="h-2" />
               <p className="text-xs text-[var(--text-muted)] mt-1">31% of total applicants</p>
@@ -299,7 +299,7 @@ export function CompanyInsights() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Target className="w-5 h-5 text-blue-600" />
+            <Target className="w-5 h-5 text-foreground" />
             Most In-Demand Skills (Missing from Candidates)
           </CardTitle>
         </CardHeader>
@@ -353,14 +353,14 @@ export function CompanyInsights() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Eye className="w-5 h-5 text-blue-600" />
+            <Eye className="w-5 h-5 text-foreground" />
             Competitive Intelligence
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+          <div className="p-4 bg-muted rounded-lg border border-card-border">
             <div className="flex items-start gap-3">
-              <BarChart3 className="w-5 h-5 text-blue-600 mt-0.5" />
+              <BarChart3 className="w-5 h-5 text-foreground mt-0.5" />
               <div className="flex-1">
                 <h4 className="font-semibold mb-1">Market Demand Rising</h4>
                 <p className="text-sm text-[var(--text-muted)]">
@@ -376,7 +376,7 @@ export function CompanyInsights() {
             <div className="p-3 border rounded-lg border-[var(--border-main)]">
               <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">YOUR AVG RESPONSE TIME</p>
               <p className="text-2xl font-bold">2.4 days</p>
-              <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+              <p className="text-xs text-status-positive mt-1">
                 ↓ 18% faster than industry
               </p>
             </div>
@@ -389,8 +389,8 @@ export function CompanyInsights() {
                     <Star
                       key={star}
                       className={`w-4 h-4 ${
-                        star <= 4 ? "text-yellow-500 fill-yellow-500" : "text-gray-300"
-                      }`}
+ star <= 4 ? "text-status-waiting fill-status-waiting" : "text-muted-foreground"
+ }`}
                     />
                   ))}
                 </div>
@@ -404,7 +404,7 @@ export function CompanyInsights() {
 
       {/* Update Requirements Modal */}
       {showUpdateRequirementsModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4 overflow-y-auto">
           <Card className="w-full max-w-4xl my-8">
             <CardContent className="p-6 space-y-6">
               <div className="flex items-start justify-between">
@@ -412,7 +412,7 @@ export function CompanyInsights() {
                   <h2 className="text-2xl font-bold">Update Opportunity Requirements</h2>
                   <p className="text-[var(--text-muted)]">Apply AI recommendations to improve candidate match quality.</p>
                 </div>
-                <button onClick={() => setShowUpdateRequirementsModal(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <button onClick={() => setShowUpdateRequirementsModal(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -432,11 +432,11 @@ export function CompanyInsights() {
                 </div>
                 <div>
                   <div className="text-sm text-[var(--text-muted)] mb-1">Predicted After Update</div>
-                  <div className="font-semibold text-green-600">89%</div>
+                  <div className="font-semibold text-status-positive">89%</div>
                 </div>
               </div>
 
-              <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+              <Card className="bg-muted border-card-border">
                 <CardContent className="p-4">
                   <h3 className="font-bold mb-2 flex items-center gap-2">
                     <Badge variant="blue">AI Recommended</Badge>
@@ -447,11 +447,11 @@ export function CompanyInsights() {
                     78% of high-quality React candidates on the platform do not list SQL, but they strongly match the frontend requirements. Making SQL nice-to-have can increase the candidate pool without reducing frontend fit.
                   </p>
                   <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div className="p-3 bg-card dark:bg-gray-800 rounded-lg">
+                    <div className="p-3 bg-card rounded-lg">
                       <div className="text-[var(--text-muted)] mb-1">Qualified Applicants</div>
-                      <div className="text-2xl font-bold text-green-600">+56</div>
+                      <div className="text-2xl font-bold text-status-positive">+56</div>
                     </div>
-                    <div className="p-3 bg-card dark:bg-gray-800 rounded-lg">
+                    <div className="p-3 bg-card rounded-lg">
                       <div className="text-[var(--text-muted)] mb-1">Avg Match Score</div>
                       <div className="text-xl font-bold">76% → 89%</div>
                     </div>
@@ -510,25 +510,25 @@ export function CompanyInsights() {
                     <div className="text-center">
                       <div className="text-sm text-[var(--text-muted)] mb-1">Candidate Pool</div>
                       <div className="text-xs text-[var(--text-muted)]">Before: 128</div>
-                      <div className="text-2xl font-bold text-blue-600">184</div>
-                      <div className="text-xs text-green-600">+56</div>
+                      <div className="text-2xl font-bold text-foreground">184</div>
+                      <div className="text-xs text-status-positive">+56</div>
                     </div>
                     <div className="text-center">
                       <div className="text-sm text-[var(--text-muted)] mb-1">Avg Match Score</div>
                       <div className="text-xs text-[var(--text-muted)]">Before: 76%</div>
-                      <div className="text-2xl font-bold text-blue-600">89%</div>
-                      <div className="text-xs text-green-600">+13%</div>
+                      <div className="text-2xl font-bold text-foreground">89%</div>
+                      <div className="text-xs text-status-positive">+13%</div>
                     </div>
                     <div className="text-center">
                       <div className="text-sm text-[var(--text-muted)] mb-1">High-Match Candidates</div>
                       <div className="text-xs text-[var(--text-muted)]">Before: 18</div>
-                      <div className="text-2xl font-bold text-blue-600">42</div>
-                      <div className="text-xs text-green-600">+24</div>
+                      <div className="text-2xl font-bold text-foreground">42</div>
+                      <div className="text-xs text-status-positive">+24</div>
                     </div>
                     <div className="text-center">
                       <div className="text-sm text-[var(--text-muted)] mb-1">Requirement Strictness</div>
                       <div className="text-xs text-[var(--text-muted)]">Before: High</div>
-                      <div className="text-lg font-bold text-green-600">Balanced</div>
+                      <div className="text-lg font-bold text-status-positive">Balanced</div>
                     </div>
                   </div>
                 </CardContent>
@@ -546,12 +546,12 @@ export function CompanyInsights() {
 
       {/* Preview Candidates Modal */}
       {showPreviewCandidates && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-2xl">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">
                 <h3 className="text-xl font-bold">New Potential Matches</h3>
-                <button onClick={() => setShowPreviewCandidates(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <button onClick={() => setShowPreviewCandidates(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -564,7 +564,7 @@ export function CompanyInsights() {
                         <h4 className="font-semibold">{candidate.name}</h4>
                         <div className="flex gap-2 text-sm">
                           <span className="text-[var(--text-muted)]">Current: {candidate.currentMatch}%</span>
-                          <span className="text-green-600 font-semibold">→ After: {candidate.afterMatch}%</span>
+                          <span className="text-status-positive font-semibold">→ After: {candidate.afterMatch}%</span>
                         </div>
                       </div>
                       <p className="text-sm text-[var(--text-muted)]">{candidate.reason}</p>
@@ -587,7 +587,7 @@ export function CompanyInsights() {
 
       {/* Confirm Modal */}
       {showConfirmModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-4">Apply AI Recommendation?</h3>
@@ -624,7 +624,7 @@ export function CompanyInsights() {
 
       {/* Loading Modal */}
       {showLoadingModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h3 className="text-xl font-bold mb-6 text-center">Updating Requirements</h3>
@@ -632,11 +632,11 @@ export function CompanyInsights() {
                 {recalculationSteps.map((step, index) => (
                   <div key={index} className="flex items-center gap-3">
                     {index < currentStep ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-status-positive shrink-0" />
                     ) : index === currentStep ? (
-                      <Loader2 className="w-5 h-5 text-blue-600 animate-spin shrink-0" />
+                      <Loader2 className="w-5 h-5 text-foreground animate-spin shrink-0" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full border-2 border-border dark:border-gray-600 shrink-0"></div>
+                      <div className="w-5 h-5 rounded-full border-2 border-border shrink-0"></div>
                     )}
                     <span className={index <= currentStep ? "font-medium" : "text-[var(--text-muted)]"}>{step}</span>
                   </div>
@@ -649,11 +649,11 @@ export function CompanyInsights() {
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-8 h-8 text-status-positive" />
               </div>
               <h3 className="text-xl font-bold mb-2">Requirements Updated Successfully</h3>
               <p className="text-[var(--text-muted)] mb-6">
@@ -668,11 +668,11 @@ export function CompanyInsights() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Qualified Applicants:</span>
-                    <span className="font-semibold text-green-600">+56</span>
+                    <span className="font-semibold text-status-positive">+56</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">High-Match Candidates:</span>
-                    <span className="font-semibold text-green-600">+24</span>
+                    <span className="font-semibold text-status-positive">+24</span>
                   </div>
                 </CardContent>
               </Card>

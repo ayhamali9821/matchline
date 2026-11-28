@@ -34,9 +34,9 @@ type TabType = "discover" | "saved" | "applied";
 function EligibilityIndicator({ result }: { result: EligibilityResult }) {
   if (result.status === "already_applied") return null;
   const cfg = {
-    eligible:    { dot: "bg-green-500",  text: "Eligible to apply",  cls: "text-green-700 dark:text-green-400" },
-    ineligible:  { dot: "bg-red-500",    text: "Not currently eligible", cls: "text-red-600 dark:text-red-400" },
-    policy_unset:{ dot: "bg-amber-600 dark:bg-amber-500",  text: "Applications paused", cls: "text-amber-700 dark:text-amber-400" },
+    eligible:    { dot: "bg-status-positive",  text: "Eligible to apply",  cls: "text-status-positive" },
+    ineligible:  { dot: "bg-status-negative",    text: "Not currently eligible", cls: "text-status-negative" },
+    policy_unset:{ dot: "bg-status-waiting",  text: "Applications paused", cls: "text-status-waiting" },
   } as const;
   const c = cfg[result.status];
   return (
@@ -50,9 +50,9 @@ function EligibilityIndicator({ result }: { result: EligibilityResult }) {
 function EligibilityBanner({ result }: { result: EligibilityResult }) {
   if (result.status === "eligible") {
     return (
-      <div className="flex items-start gap-3 p-4 rounded-xl border border-green-300 bg-green-50/60 dark:bg-green-900/10 dark:border-green-700">
-        <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
-        <p className="text-sm text-green-800 dark:text-green-300 font-medium">
+      <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-positive-bg">
+        <CheckCircle2 className="w-4 h-4 text-status-positive shrink-0 mt-0.5" />
+        <p className="text-sm text-status-positive font-medium">
           You meet the application requirements for this opportunity.
         </p>
       </div>
@@ -60,9 +60,9 @@ function EligibilityBanner({ result }: { result: EligibilityResult }) {
   }
   if (result.status === "already_applied") {
     return (
-      <div className="flex items-start gap-3 p-4 rounded-xl border border-blue-300 bg-blue-50/60 dark:bg-blue-900/10 dark:border-blue-700">
-        <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-        <p className="text-sm text-blue-800 dark:text-blue-300 font-medium">
+      <div className="flex items-start gap-3 p-4 rounded-xl border border-card-border bg-muted">
+        <CheckCircle2 className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
+        <p className="text-sm text-foreground font-medium">
           You have already applied to this opportunity. Track your application in My Activity.
         </p>
       </div>
@@ -70,15 +70,15 @@ function EligibilityBanner({ result }: { result: EligibilityResult }) {
   }
   if (result.status === "ineligible") {
     return (
-      <div className="flex items-start gap-3 p-4 rounded-xl border border-red-300 bg-red-50/60 dark:bg-red-900/10 dark:border-red-700">
-        <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-negative-bg">
+        <ShieldAlert className="w-4 h-4 text-status-negative shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm text-red-800 dark:text-red-300 font-semibold mb-1.5">
+          <p className="text-sm text-status-negative font-semibold mb-1.5">
             {"You're not currently eligible to apply."}
           </p>
           <ul className="space-y-1">
             {result.reasons.map((r, i) => (
-              <li key={i} className="text-xs text-red-700 dark:text-red-400 flex items-start gap-1.5">
+              <li key={i} className="text-xs text-status-negative flex items-start gap-1.5">
                 <AlertCircle className="w-3 h-3 shrink-0 mt-0.5" />
                 {r}
               </li>
@@ -90,13 +90,13 @@ function EligibilityBanner({ result }: { result: EligibilityResult }) {
   }
   // policy_unset
   return (
-    <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-900/10 dark:border-amber-700">
-      <Info className="w-4 h-4 text-amber-700 dark:text-amber-600 shrink-0 mt-0.5" />
+    <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-waiting-bg">
+      <Info className="w-4 h-4 text-status-waiting shrink-0 mt-0.5" />
       <div>
-        <p className="text-sm text-amber-800 dark:text-amber-300 font-semibold mb-0.5">
+        <p className="text-sm text-status-waiting font-semibold mb-0.5">
           Application eligibility is not available yet.
         </p>
-        <p className="text-xs text-amber-700 dark:text-amber-400">
+        <p className="text-xs text-status-waiting">
           Applications are temporarily unavailable while eligibility requirements are being finalized.
         </p>
       </div>
@@ -277,7 +277,7 @@ export function StudentOpportunities() {
     });
 
     return (
-      <Card key={opp.id} className="hover:border-blue-300 transition-colors">
+      <Card key={opp.id} className="hover:border-card-border transition-colors">
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-6">
             {/* Main content */}
@@ -288,7 +288,7 @@ export function StudentOpportunities() {
                     <button
                       type="button"
                       onClick={() => openDetail(opp)}
-                      className="text-xl font-bold text-left hover:text-blue-600 focus:outline-none focus-visible:underline"
+                      className="text-xl font-bold text-left hover:text-foreground focus:outline-none focus-visible:underline"
                     >
                       {opp.title}
                     </button>
@@ -307,7 +307,7 @@ export function StudentOpportunities() {
                   <div className="flex items-center gap-4 text-sm text-[var(--text-muted)] flex-wrap">
                     <Link
                       to={`/student/companies/${opp.companyId}`}
-                      className="font-medium text-[var(--text-main)] hover:text-blue-600 hover:underline transition-colors"
+                      className="font-medium text-[var(--text-main)] hover:text-foreground hover:underline transition-colors"
                     >
                       {opp.companyName}
                     </Link>
@@ -325,9 +325,9 @@ export function StudentOpportunities() {
               </div>
 
               {/* AI Match Analysis */}
-              <div className="bg-background dark:bg-gray-800/50 rounded-lg p-4 border border-[var(--border-main)]">
+              <div className="bg-background rounded-lg p-4 border border-[var(--border-main)]">
                 <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  <BrainCircuit className="w-4 h-4 text-blue-600" />
+                  <BrainCircuit className="w-4 h-4 text-foreground" />
                   AI Match Analysis
                 </h4>
                 <p className="text-sm text-[var(--text-muted)] mb-3">
@@ -335,7 +335,7 @@ export function StudentOpportunities() {
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <span className="text-xs font-semibold text-green-600 uppercase tracking-wider mb-1 block">
+                    <span className="text-xs font-semibold text-status-positive uppercase tracking-wider mb-1 block">
                       Strong Match
                     </span>
                     <div className="flex flex-wrap gap-1">
@@ -348,7 +348,7 @@ export function StudentOpportunities() {
                   </div>
                   {opp.matchDetails.missing.length > 0 && (
                     <div>
-                      <span className="text-xs font-semibold text-red-600 uppercase tracking-wider mb-1 block">
+                      <span className="text-xs font-semibold text-status-negative uppercase tracking-wider mb-1 block">
                         Missing Skills
                       </span>
                       <div className="flex flex-wrap gap-1">
@@ -443,8 +443,8 @@ export function StudentOpportunities() {
 
       {/* Company filter banner */}
       {companyFilter && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-blue-300 bg-blue-50/60 dark:bg-blue-900/10 dark:border-blue-700">
-          <div className="flex items-center gap-2 text-sm text-blue-800 dark:text-blue-300 font-medium min-w-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-card-border bg-muted">
+          <div className="flex items-center gap-2 text-sm text-foreground font-medium min-w-0">
             <Building2 className="w-4 h-4 shrink-0" />
             <span className="truncate">Showing opportunities from {companyFilter.name}</span>
           </div>
@@ -452,14 +452,14 @@ export function StudentOpportunities() {
             <button
               type="button"
               onClick={() => navigate(`/student/companies/${companyFilterId}`)}
-              className="text-xs font-medium text-blue-600 hover:underline focus:outline-none focus:underline"
+              className="text-xs font-medium text-foreground hover:underline focus:outline-none focus:underline"
             >
               View profile
             </button>
             <button
               type="button"
               onClick={clearCompanyFilter}
-              className="p-1 rounded hover:bg-blue-100 dark:hover:bg-blue-800/40 text-blue-600 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
+              className="p-1 rounded hover:bg-muted text-foreground transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               aria-label="Clear company filter"
             >
               <X className="w-3.5 h-3.5" />
@@ -481,10 +481,10 @@ export function StudentOpportunities() {
             key={id}
             onClick={() => setActiveTab(id)}
             className={`px-4 py-2 font-medium transition-colors border-b-2 ${
-              activeTab === id
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
+ activeTab === id
+ ? "border-primary text-foreground"
+ : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+ }`}
           >
             {label}
           </button>
@@ -502,7 +502,7 @@ export function StudentOpportunities() {
                   <input
                     type="text"
                     placeholder="Search by role, company, or skills…"
-                    className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -512,16 +512,16 @@ export function StudentOpportunities() {
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[var(--border-main)]">
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary dark:hover:bg-gray-800">
+                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
                   Match &gt; 80%
                 </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary dark:hover:bg-gray-800">
+                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
                   Frontend
                 </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary dark:hover:bg-gray-800">
+                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
                   Remote
                 </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary dark:hover:bg-gray-800">
+                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
                   Internships
                 </Badge>
               </div>
@@ -547,7 +547,7 @@ export function StudentOpportunities() {
                     <button
                       type="button"
                       onClick={clearCompanyFilter}
-                      className="text-sm font-medium text-blue-600 hover:underline focus:outline-none focus:underline"
+                      className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:underline"
                     >
                       View all companies
                     </button>
@@ -596,7 +596,7 @@ export function StudentOpportunities() {
                           </div>
                           <Link
                             to={`/student/companies/${opp.companyId}`}
-                            className="text-[var(--text-muted)] hover:text-blue-600 hover:underline transition-colors"
+                            className="text-[var(--text-muted)] hover:text-foreground hover:underline transition-colors"
                           >
                             {opp.companyName}
                           </Link>
@@ -621,25 +621,25 @@ export function StudentOpportunities() {
                         </div>
                       </div>
 
-                      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
+                      <div className="bg-muted p-4 rounded-lg border border-card-border">
                         <h4 className="text-sm font-semibold mb-2">Application Status Timeline</h4>
                         <div className="flex items-center gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                            <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
                               1
                             </div>
                             <span className="text-sm font-medium">Applied</span>
                           </div>
-                          <div className="flex-1 h-0.5 bg-gray-300 dark:bg-gray-600 min-w-[24px]" />
+                          <div className="flex-1 h-0.5 bg-divider min-w-[24px]" />
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-gray-300 dark:bg-gray-600 text-[var(--text-muted)] flex items-center justify-center text-xs font-bold">
+                            <div className="w-8 h-8 rounded-full bg-divider text-[var(--text-muted)] flex items-center justify-center text-xs font-bold">
                               2
                             </div>
                             <span className="text-sm text-[var(--text-muted)]">Shortlisted</span>
                           </div>
-                          <div className="flex-1 h-0.5 bg-gray-300 dark:bg-gray-600 min-w-[24px]" />
+                          <div className="flex-1 h-0.5 bg-divider min-w-[24px]" />
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-gray-300 dark:bg-gray-600 text-[var(--text-muted)] flex items-center justify-center text-xs font-bold">
+                            <div className="w-8 h-8 rounded-full bg-divider text-[var(--text-muted)] flex items-center justify-center text-xs font-bold">
                               3
                             </div>
                             <span className="text-sm text-[var(--text-muted)]">Interview</span>
@@ -654,7 +654,7 @@ export function StudentOpportunities() {
                       </Button>
                       <Button
                         variant="outline"
-                        className="flex-1 text-red-600 border-red-200 hover:bg-red-50"
+                        className="flex-1 text-danger border-transparent hover:bg-danger-tint"
                       >
                         Withdraw
                       </Button>
@@ -681,7 +681,7 @@ export function StudentOpportunities() {
       {/* ── Detail + Apply Modal ── */}
       {showDetailModal && selectedOpportunity && modalEligibility && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4"
           onClick={closeDetail}
         >
           <Card
@@ -696,7 +696,7 @@ export function StudentOpportunities() {
                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                     <Link
                       to={`/student/companies/${selectedOpportunity.companyId}`}
-                      className="text-[var(--text-muted)] hover:text-blue-600 hover:underline transition-colors text-sm"
+                      className="text-[var(--text-muted)] hover:text-foreground hover:underline transition-colors text-sm"
                       onClick={closeDetail}
                     >
                       {selectedOpportunity.companyName}
@@ -708,7 +708,7 @@ export function StudentOpportunities() {
                           closeDetail();
                           navigate(`/student/companies/${selectedOpportunity.companyId}`);
                         }}
-                        className="text-xs text-blue-600 hover:underline focus:outline-none focus:underline"
+                        className="text-xs text-foreground hover:underline focus:outline-none focus:underline"
                       >
                         ← Back to {companyFilter.name}
                       </button>
@@ -763,7 +763,7 @@ export function StudentOpportunities() {
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <div className="text-xs font-semibold text-green-600 mb-2">Strong Match</div>
+                    <div className="text-xs font-semibold text-status-positive mb-2">Strong Match</div>
                     <div className="flex flex-wrap gap-1">
                       {selectedOpportunity.matchDetails.strong.map((skill: string) => (
                         <Badge key={skill} variant="success" className="text-xs">{skill}</Badge>
@@ -772,7 +772,7 @@ export function StudentOpportunities() {
                   </div>
                   {selectedOpportunity.matchDetails.missing.length > 0 && (
                     <div>
-                      <div className="text-xs font-semibold text-red-600 mb-2">Missing Skills</div>
+                      <div className="text-xs font-semibold text-status-negative mb-2">Missing Skills</div>
                       <div className="flex flex-wrap gap-1">
                         {selectedOpportunity.matchDetails.missing.map((skill: string) => (
                           <Badge key={skill} variant="danger" className="text-xs">{skill}</Badge>
@@ -792,7 +792,7 @@ export function StudentOpportunities() {
                       <span className="text-[var(--text-muted)]">(optional)</span>
                     </label>
                     <textarea
-                      className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                       rows={3}
                       placeholder="Write a short message to introduce yourself…"
                       value={applicationMessage}
@@ -800,7 +800,7 @@ export function StudentOpportunities() {
                     />
                   </div>
 
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800 text-sm">
+                  <div className="bg-muted p-4 rounded-lg border border-card-border text-sm">
                     <h4 className="font-semibold mb-1">Application Visibility</h4>
                     <p className="text-[var(--text-muted)]">
                       Your profile, assessment-based skills, match score, and public student
@@ -826,9 +826,9 @@ export function StudentOpportunities() {
 
               {/* Submit error */}
               {submitError && (
-                <div className="flex items-start gap-2 p-3 rounded-lg border border-red-300 bg-red-50 dark:bg-red-900/10 dark:border-red-700">
-                  <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-700 dark:text-red-400">{submitError}</p>
+                <div className="flex items-start gap-2 p-3 rounded-lg border border-transparent bg-status-negative-bg">
+                  <AlertCircle className="w-4 h-4 text-status-negative shrink-0 mt-0.5" />
+                  <p className="text-sm text-status-negative">{submitError}</p>
                 </div>
               )}
 
@@ -861,11 +861,11 @@ export function StudentOpportunities() {
 
       {/* ── Success Modal ── */}
       {showSuccessModal && successOpportunity && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-8 h-8 text-status-positive" />
               </div>
               <h3 className="text-xl font-bold mb-2">Application Submitted</h3>
               <p className="text-[var(--text-muted)] mb-6">

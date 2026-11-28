@@ -332,10 +332,10 @@ function OpportunitySelector({
         onClick={() => { setOpen((o) => !o); }}
         onKeyDown={handleKeyDown}
         className={`w-full min-h-[48px] flex items-center gap-3 px-4 py-2 rounded-lg border text-left transition-colors bg-[var(--bg-main)] ${
-          open
-            ? "border-blue-500 ring-2 ring-blue-500/20"
-            : "border-[var(--border-main)] hover:border-blue-400"
-        }`}
+ open
+ ? "border-primary ring-2 ring-ring"
+ : "border-[var(--border-main)] hover:border-card-border"
+ }`}
       >
         <span className="flex-1 min-w-0">
           {selected ? (
@@ -378,7 +378,7 @@ function OpportunitySelector({
                 onChange={(e) => { setQuery(e.target.value); setFocusedIndex(0); }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search your opportunities…"
-                className="w-full pl-9 pr-3 py-2 text-sm bg-[var(--bg-secondary)] rounded-md border border-[var(--border-main)] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-[var(--text-muted)]"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-[var(--bg-secondary)] rounded-md border border-[var(--border-main)] focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
               />
             </div>
           </div>
@@ -412,12 +412,12 @@ function OpportunitySelector({
                     }}
                     onMouseEnter={() => setFocusedIndex(idx)}
                     className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors ${
-                      isFocused && !isSelected
-                        ? "bg-[var(--hover-bg)]"
-                        : isSelected
-                        ? "bg-blue-50 dark:bg-blue-900/20"
-                        : ""
-                    }`}
+ isFocused && !isSelected
+ ? "bg-[var(--hover-bg)]"
+ : isSelected
+ ? "bg-muted "
+ : ""
+ }`}
                   >
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5 min-w-0">
@@ -425,7 +425,7 @@ function OpportunitySelector({
                           {opp.title}
                         </span>
                         {isSelected && (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-foreground shrink-0" />
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--text-muted)]">
@@ -522,7 +522,7 @@ export function RecruitmentPipeline() {
 
       {/* ── Selected opportunity summary ── */}
       {opportunity && (
-        <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20">
+        <Card className="border-card-border bg-muted">
           <CardContent className="p-6">
             <div className="mb-4">
               <h3 className="text-lg font-bold mb-1">
@@ -540,22 +540,22 @@ export function RecruitmentPipeline() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-              <div className="p-3 bg-card dark:bg-gray-800 rounded-lg">
+              <div className="p-3 bg-card rounded-lg">
                 <p className="text-xs text-[var(--text-muted)] mb-1">Applicants</p>
                 <p className="text-xl font-bold">{opportunity.applicants}</p>
               </div>
-              <div className="p-3 bg-card dark:bg-gray-800 rounded-lg">
+              <div className="p-3 bg-card rounded-lg">
                 <p className="text-xs text-[var(--text-muted)] mb-1">Interested</p>
                 {/* Use live count from candidate records when available; fall back to stored value */}
                 <p className="text-xl font-bold">
                   {candidates.length > 0 ? interestedCount : opportunity.interested}
                 </p>
               </div>
-              <div className="p-3 bg-card dark:bg-gray-800 rounded-lg">
+              <div className="p-3 bg-card rounded-lg">
                 <p className="text-xs text-[var(--text-muted)] mb-1">Interviews</p>
                 <p className="text-xl font-bold">{opportunity.interviews}</p>
               </div>
-              <div className="p-3 bg-card dark:bg-gray-800 rounded-lg">
+              <div className="p-3 bg-card rounded-lg">
                 <p className="text-xs text-[var(--text-muted)] mb-1">Avg Match</p>
                 <p className="text-xl font-bold">{opportunity.avgMatch}%</p>
               </div>
@@ -598,7 +598,7 @@ export function RecruitmentPipeline() {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
-            <Lightbulb className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <Lightbulb className="w-5 h-5 text-foreground flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold mb-1">AI Suggestion</p>
               <p className="text-sm text-[var(--text-muted)]">
@@ -627,7 +627,7 @@ export function RecruitmentPipeline() {
                   </Badge>
                 </div>
 
-                <div className="bg-background dark:bg-gray-800/50 rounded-lg p-3 min-h-[400px] border-2 border-dashed border-[var(--border-main)]">
+                <div className="bg-background rounded-lg p-3 min-h-[400px] border-2 border-dashed border-[var(--border-main)]">
                   {stageCandidates.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-40 text-center">
                       <Users className="w-8 h-8 text-[var(--text-muted)] mb-2" />
@@ -645,12 +645,12 @@ export function RecruitmentPipeline() {
                       {stageCandidates.map((candidate) => (
                         <Card
                           key={candidate.id}
-                          className="hover:border-blue-300 transition-colors cursor-pointer"
+                          className="hover:border-card-border transition-colors cursor-pointer"
                         >
                           <CardContent className="p-4 space-y-3">
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center text-foreground font-bold text-sm">
                                   {candidate.name
                                     .split(" ")
                                     .map((n) => n[0])
@@ -690,8 +690,8 @@ export function RecruitmentPipeline() {
                               </div>
                             </div>
 
-                            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded text-xs">
-                              <p className="text-blue-900 dark:text-blue-100">
+                            <div className="p-2 bg-muted rounded text-xs">
+                              <p className="text-foreground">
                                 <strong>AI:</strong> {candidate.aiReason}
                               </p>
                             </div>
@@ -746,14 +746,14 @@ export function RecruitmentPipeline() {
 
       {/* ── Mark Interested modal ── */}
       {showMarkInterestedModal && selectedCandidate && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold">Mark Student as Interesting?</h3>
                 <button
                   onClick={() => setShowMarkInterestedModal(false)}
-                  className="p-1 hover:bg-muted dark:hover:bg-gray-800 rounded"
+                  className="p-1 hover:bg-muted rounded"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -764,9 +764,9 @@ export function RecruitmentPipeline() {
                 team can review them later.
               </p>
 
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 mb-4">
+              <div className="p-4 bg-muted rounded-lg border border-card-border mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold">
+                  <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center text-foreground font-bold">
                     {selectedCandidate.name
                       .split(" ")
                       .map((n) => n[0])
@@ -801,14 +801,14 @@ export function RecruitmentPipeline() {
 
       {/* ── Move Stage modal ── */}
       {showMoveModal && selectedCandidate && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold">Move Candidate</h3>
                 <button
                   onClick={() => setShowMoveModal(false)}
-                  className="p-1 hover:bg-muted dark:hover:bg-gray-800 rounded"
+                  className="p-1 hover:bg-muted rounded"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -832,14 +832,14 @@ export function RecruitmentPipeline() {
                 </div>
 
                 {moveToStage === "In Training" && (
-                  <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+                  <div className="p-4 bg-status-negative-bg rounded-lg border border-transparent">
                     <div className="flex items-start gap-2">
-                      <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-5 h-5 text-status-negative flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm font-semibold text-red-900 dark:text-red-100 mb-1">
+                        <p className="text-sm font-semibold text-status-negative mb-1">
                           Warning
                         </p>
-                        <p className="text-xs text-red-800 dark:text-red-200">
+                        <p className="text-xs text-status-negative">
                           This will hard-lock the student. They will no longer appear in other
                           company searches and cannot apply to new opportunities.
                         </p>
@@ -879,7 +879,7 @@ export function RecruitmentPipeline() {
       {/* ── View Opportunity drawer ── */}
       {showViewOpportunityDrawer && opportunity && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex justify-end"
+          className="fixed inset-0 bg-overlay z-50 flex justify-end"
           onClick={() => setShowViewOpportunityDrawer(false)}
         >
           <div
@@ -897,7 +897,7 @@ export function RecruitmentPipeline() {
                 </div>
                 <button
                   onClick={() => setShowViewOpportunityDrawer(false)}
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg"
+                  className="p-2 hover:bg-muted rounded-lg"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -946,7 +946,7 @@ export function RecruitmentPipeline() {
                     </div>
                     <div>
                       <div className="text-[var(--text-muted)] mb-1">Avg Match Score</div>
-                      <div className="font-semibold text-blue-600">{opportunity.avgMatch}%</div>
+                      <div className="font-semibold text-foreground">{opportunity.avgMatch}%</div>
                     </div>
                   </div>
                 </CardContent>
@@ -1015,9 +1015,9 @@ export function RecruitmentPipeline() {
                         <span>{label}</span>
                         <span className="font-semibold">{pct}%</span>
                       </div>
-                      <div className="w-full bg-muted dark:bg-gray-700 rounded-full h-2">
+                      <div className="w-full bg-muted rounded-full h-2">
                         <div
-                          className="bg-blue-600 h-2 rounded-full"
+                          className="bg-primary h-2 rounded-full"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -1027,23 +1027,23 @@ export function RecruitmentPipeline() {
               </Card>
 
               {/* AI Match Analysis */}
-              <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+              <Card className="bg-muted border-card-border">
                 <CardContent className="p-6">
                   <h3 className="font-bold text-lg mb-4">AI Match Analysis</h3>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
                       <div className="text-[var(--text-muted)] mb-1">Estimated Candidate Pool</div>
-                      <div className="text-2xl font-bold text-blue-600">184</div>
+                      <div className="text-2xl font-bold text-foreground">184</div>
                     </div>
                     <div>
                       <div className="text-[var(--text-muted)] mb-1">Strong Matches</div>
-                      <div className="text-2xl font-bold text-blue-600">
+                      <div className="text-2xl font-bold text-foreground">
                         {opportunity.applicants}
                       </div>
                     </div>
                     <div>
                       <div className="text-[var(--text-muted)] mb-1">Average Match Score</div>
-                      <div className="text-2xl font-bold text-blue-600">{opportunity.avgMatch}%</div>
+                      <div className="text-2xl font-bold text-foreground">{opportunity.avgMatch}%</div>
                     </div>
                     <div>
                       <div className="text-[var(--text-muted)] mb-1">Top Matching Factors</div>
@@ -1066,11 +1066,11 @@ export function RecruitmentPipeline() {
                   <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
                     {[
                       { label: "Applied",     count: 12,                   color: "text-[var(--text-body)]" },
-                      { label: "Interested",  count: candidates.length > 0 ? interestedCount : opportunity.interested, color: "text-blue-600" },
-                      { label: "Interview",   count: opportunity.interviews, color: "text-yellow-600" },
-                      { label: "Matched",     count: opportunity.matched,   color: "text-green-600" },
-                      { label: "In Training", count: 0,                    color: "text-teal-600" },
-                      { label: "Rejected",    count: 3,                    color: "text-red-600" },
+                      { label: "Interested",  count: candidates.length > 0 ? interestedCount : opportunity.interested, color: "text-status-neutral" },
+                      { label: "Interview",   count: opportunity.interviews, color: "text-status-progress" },
+                      { label: "Matched",     count: opportunity.matched,   color: "text-status-progress" },
+                      { label: "In Training", count: 0,                    color: "text-status-positive" },
+                      { label: "Rejected",    count: 3,                    color: "text-status-negative" },
                     ].map((stage) => (
                       <div key={stage.label} className="text-center">
                         <div className={`text-2xl font-bold ${stage.color}`}>{stage.count}</div>
@@ -1102,7 +1102,7 @@ export function RecruitmentPipeline() {
                 </Button>
                 <Button
                   variant="outline"
-                  className="text-red-600 border-red-200 hover:bg-red-50"
+                  className="text-danger border-transparent hover:bg-danger-tint"
                   onClick={() => {
                     setShowViewOpportunityDrawer(false);
                     setShowCloseOpportunityModal(true);
@@ -1124,14 +1124,14 @@ export function RecruitmentPipeline() {
 
       {/* ── Close Opportunity modal ── */}
       {showCloseOpportunityModal && opportunity && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold">Close Opportunity?</h3>
                 <button
                   onClick={() => setShowCloseOpportunityModal(false)}
-                  className="p-1 hover:bg-muted dark:hover:bg-gray-800 rounded"
+                  className="p-1 hover:bg-muted rounded"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1170,7 +1170,7 @@ export function RecruitmentPipeline() {
                   Cancel
                 </Button>
                 <Button
-                  className="flex-1 bg-red-600 hover:bg-red-700"
+                  className="flex-1 bg-danger hover:bg-danger"
                   onClick={() => {
                     setShowCloseOpportunityModal(false);
                     alert("Opportunity closed successfully");
@@ -1186,7 +1186,7 @@ export function RecruitmentPipeline() {
 
       {/* ── Edit Opportunity modal ── */}
       {showEditOpportunityModal && opportunity && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4 overflow-y-auto">
           <Card className="w-full max-w-4xl my-8">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6">
@@ -1199,7 +1199,7 @@ export function RecruitmentPipeline() {
                 </div>
                 <button
                   onClick={() => setShowEditOpportunityModal(false)}
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg"
+                  className="p-2 hover:bg-muted rounded-lg"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1211,20 +1211,20 @@ export function RecruitmentPipeline() {
                     <div key={step} className="flex items-center flex-1">
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                          editStep >= step
-                            ? "bg-blue-600 text-white"
-                            : "bg-muted dark:bg-gray-700 text-[var(--text-muted)]"
-                        }`}
+ editStep >= step
+ ? "bg-primary text-primary-foreground"
+ : "bg-muted text-[var(--text-muted)]"
+ }`}
                       >
                         {step}
                       </div>
                       {step < 5 && (
                         <div
                           className={`flex-1 h-1 mx-2 ${
-                            editStep > step
-                              ? "bg-blue-600"
-                              : "bg-muted dark:bg-gray-700"
-                          }`}
+ editStep > step
+ ? "bg-primary"
+ : "bg-muted "
+ }`}
                         />
                       )}
                     </div>
@@ -1235,7 +1235,7 @@ export function RecruitmentPipeline() {
               {editStep === 5 ? (
                 <div className="space-y-4">
                   <h3 className="font-bold">Review & Save Changes</h3>
-                  <Card className="bg-blue-50 dark:bg-blue-900/20">
+                  <Card className="bg-muted">
                     <CardContent className="p-4">
                       <h4 className="font-semibold mb-2">Summary of Changes</h4>
                       <ul className="text-sm space-y-1 text-[var(--text-muted)]">
@@ -1281,7 +1281,7 @@ export function RecruitmentPipeline() {
 
       {/* ── Edit Confirmation modal ── */}
       {showEditConfirmModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-4">Save Opportunity Changes?</h3>
@@ -1315,11 +1315,11 @@ export function RecruitmentPipeline() {
 
       {/* ── Edit Success modal ── */}
       {showEditSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-8 h-8 text-status-positive" />
               </div>
               <h3 className="text-xl font-bold mb-2">Opportunity Updated Successfully</h3>
               <p className="text-[var(--text-muted)] mb-4">
@@ -1338,7 +1338,7 @@ export function RecruitmentPipeline() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Recalculation:</span>
-                    <span className="font-semibold text-blue-600">In Progress</span>
+                    <span className="font-semibold text-foreground">In Progress</span>
                   </div>
                 </CardContent>
               </Card>

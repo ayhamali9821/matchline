@@ -75,10 +75,10 @@ export function RateCompany() {
         >
           <Star
             className={`w-6 h-6 ${
-              star <= (hover || value)
-                ? "text-yellow-500 fill-yellow-500"
-                : "text-gray-300 dark:text-gray-600"
-            }`}
+ star <= (hover || value)
+ ? "text-status-waiting fill-status-waiting"
+ : "text-muted-foreground "
+ }`}
           />
         </button>
       ))}
@@ -90,7 +90,7 @@ export function RateCompany() {
       <div className="flex items-center justify-center min-h-[500px]">
         <Card className="max-w-md">
           <CardContent className="p-8 text-center">
-            <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+            <CheckCircle2 className="w-16 h-16 text-status-positive mx-auto mb-4" />
             <h2 className="text-2xl font-bold mb-2">شكراً على تقييمك!</h2>
             <p className="text-[var(--text-muted)] mb-4">
               تم إرسال تقييمك بنجاح. سيساعد رأيك الطلاب الآخرين في اتخاذ قرارات أفضل.
@@ -113,9 +113,9 @@ export function RateCompany() {
         </p>
       </div>
 
-      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800 flex items-start gap-3">
-        <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-        <div className="text-sm text-blue-800 dark:text-blue-300">
+      <div className="bg-muted p-4 rounded-lg border border-card-border flex items-start gap-3">
+        <AlertCircle className="w-5 h-5 text-foreground shrink-0 mt-0.5" />
+        <div className="text-sm text-foreground">
           <p className="font-semibold mb-1">Your feedback matters</p>
           <p>Your review will be visible to other students and will help them make informed decisions. Please be honest and constructive.</p>
         </div>
@@ -126,7 +126,7 @@ export function RateCompany() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-blue-600" />
+              <Briefcase className="w-5 h-5 text-foreground" />
               Select Company to Rate
             </CardTitle>
           </CardHeader>
@@ -137,10 +137,10 @@ export function RateCompany() {
                 type="button"
                 onClick={() => setSelectedCompany(opp.company)}
                 className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
-                  selectedCompany === opp.company
-                    ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                    : "border-[var(--border-main)] hover:border-blue-300"
-                }`}
+ selectedCompany === opp.company
+ ? "border-primary bg-muted "
+ : "border-[var(--border-main)] hover:border-card-border"
+ }`}
               >
                 <div className="flex items-center gap-3">
                   <div className="text-3xl">{opp.logo}</div>
@@ -150,7 +150,7 @@ export function RateCompany() {
                     <p className="text-xs text-[var(--text-muted)]">Completed: {opp.endDate}</p>
                   </div>
                   {selectedCompany === opp.company && (
-                    <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                    <CheckCircle2 className="w-5 h-5 text-foreground" />
                   )}
                 </div>
               </button>
@@ -215,10 +215,10 @@ export function RateCompany() {
                   type="button"
                   onClick={() => setWouldRecommend(true)}
                   className={`flex-1 p-4 rounded-lg border-2 font-semibold transition-all ${
-                    wouldRecommend === true
-                      ? "border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400"
-                      : "border-[var(--border-main)] hover:border-green-300"
-                  }`}
+ wouldRecommend === true
+ ? "border-status-positive bg-status-positive-bg text-status-positive "
+ : "border-[var(--border-main)] hover:border-transparent"
+ }`}
                 >
                   ✓ Yes, I recommend
                 </button>
@@ -226,10 +226,10 @@ export function RateCompany() {
                   type="button"
                   onClick={() => setWouldRecommend(false)}
                   className={`flex-1 p-4 rounded-lg border-2 font-semibold transition-all ${
-                    wouldRecommend === false
-                      ? "border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400"
-                      : "border-[var(--border-main)] hover:border-red-300"
-                  }`}
+ wouldRecommend === false
+ ? "border-danger bg-danger-tint text-danger "
+ : "border-[var(--border-main)] hover:border-transparent"
+ }`}
                 >
                   ✗ No, I don't recommend
                 </button>
@@ -250,7 +250,7 @@ export function RateCompany() {
                     value={review}
                     onChange={(e) => setReview(e.target.value)}
                     placeholder="Describe your overall experience with this company..."
-                    className="w-full min-h-[120px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-blue-500 focus:outline-none"
+                    className="w-full min-h-[120px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
                     required
                   />
                 </div>
@@ -262,7 +262,7 @@ export function RateCompany() {
                     value={strengths}
                     onChange={(e) => setStrengths(e.target.value)}
                     placeholder="What did this company do well?"
-                    className="w-full min-h-[80px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-blue-500 focus:outline-none"
+                    className="w-full min-h-[80px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div>
@@ -273,7 +273,7 @@ export function RateCompany() {
                     value={improvements}
                     onChange={(e) => setImprovements(e.target.value)}
                     placeholder="Constructive feedback on areas for improvement..."
-                    className="w-full min-h-[80px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-blue-500 focus:outline-none"
+                    className="w-full min-h-[80px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
                   />
                 </div>
               </CardContent>

@@ -306,8 +306,8 @@ export function AdminVerification() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-amber-100 dark:bg-yellow-900/30 rounded-lg">
-                <Clock className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+              <div className="p-3 bg-status-waiting-bg rounded-lg">
+                <Clock className="w-5 h-5 text-status-waiting" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Pending Reviews</p>
@@ -320,8 +320,8 @@ export function AdminVerification() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <div className="p-3 bg-status-positive-bg rounded-lg">
+                <CheckCircle2 className="w-5 h-5 text-status-positive" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Approved Companies</p>
@@ -334,8 +334,8 @@ export function AdminVerification() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg">
-                <XCircle className="w-5 h-5 text-red-600" />
+              <div className="p-3 bg-status-negative-bg rounded-lg">
+                <XCircle className="w-5 h-5 text-status-negative" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Rejected Companies</p>
@@ -348,8 +348,8 @@ export function AdminVerification() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-amber-100 dark:bg-orange-900/30 rounded-lg">
-                <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-orange-600" />
+              <div className="p-3 bg-status-waiting-bg rounded-lg">
+                <AlertTriangle className="w-5 h-5 text-status-waiting" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">High Risk Requests</p>
@@ -401,18 +401,18 @@ export function AdminVerification() {
       {/* Pending Reviews */}
       <div className="space-y-4">
         <h3 className="font-bold flex items-center gap-2">
-          <Clock className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+          <Clock className="w-5 h-5 text-status-waiting" />
           Pending Review ({filteredPendingCompanies.length})
         </h3>
 
         {filteredPendingCompanies.map((company) => (
-          <Card key={company.id} className="border-amber-200 dark:border-yellow-800">
+          <Card key={company.id} className="border-transparent">
             <CardContent className="p-6">
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                      <Building2 className="w-6 h-6 text-blue-600" />
+                    <div className="p-3 bg-muted rounded-lg">
+                      <Building2 className="w-6 h-6 text-foreground" />
                     </div>
                     <div>
                       <h4 className="font-bold text-lg">{company.name}</h4>
@@ -423,7 +423,7 @@ export function AdminVerification() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Globe className="w-4 h-4" />
-                          <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                          <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline">
                             {company.website}
                           </a>
                         </div>
@@ -437,7 +437,7 @@ export function AdminVerification() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background dark:bg-gray-800/50 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background rounded-lg">
                   <div>
                     <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">INDUSTRY</p>
                     <p className="text-sm">{company.industry}</p>
@@ -482,7 +482,7 @@ export function AdminVerification() {
       {/* Verified Companies */}
       <div className="space-y-4">
         <h3 className="font-bold flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-green-600" />
+          <ShieldCheck className="w-5 h-5 text-status-positive" />
           Verified Companies ({verifiedCompanies.length})
         </h3>
 
@@ -518,13 +518,13 @@ export function AdminVerification() {
       {rejectedCompanies.length > 0 && (
         <div className="space-y-4">
           <h3 className="font-bold flex items-center gap-2">
-            <XCircle className="w-5 h-5 text-red-600" />
+            <XCircle className="w-5 h-5 text-status-negative" />
             Rejected ({rejectedCompanies.length})
           </h3>
 
           <div className="grid grid-cols-1 gap-4">
             {rejectedCompanies.map((company) => (
-              <Card key={company.id} className="border-red-200 dark:border-red-800">
+              <Card key={company.id} className="border-transparent">
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1">
@@ -533,8 +533,8 @@ export function AdminVerification() {
                         <Badge variant="danger">Rejected</Badge>
                       </div>
                       <p className="text-sm text-[var(--text-muted)] mb-2">{company.industry}</p>
-                      <div className="p-2 bg-red-50 dark:bg-red-900/20 rounded border border-red-200 dark:border-red-800">
-                        <p className="text-xs font-semibold text-red-700 dark:text-red-400">
+                      <div className="p-2 bg-status-negative-bg rounded border border-transparent">
+                        <p className="text-xs font-semibold text-status-negative">
                           Reason: {company.reason}
                         </p>
                       </div>
@@ -560,7 +560,7 @@ export function AdminVerification() {
 
       {/* Review Drawer */}
       {showDetails && selectedCompany && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowDetails(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowDetails(false)}>
           <div className="w-full max-w-3xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -613,7 +613,7 @@ export function AdminVerification() {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-[var(--text-muted)]">Website</span>
-                          <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{company.website}</a>
+                          <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline">{company.website}</a>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-[var(--text-muted)]">Contact Email</span>
@@ -728,9 +728,9 @@ export function AdminVerification() {
                             <div key={idx} className="flex items-center justify-between p-2 bg-[var(--bg-secondary)] rounded">
                               <span className="text-sm">{indicator.label}</span>
                               {indicator.status ? (
-                                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                                <CheckCircle2 className="w-4 h-4 text-status-positive" />
                               ) : (
-                                <XCircle className="w-4 h-4 text-red-600" />
+                                <XCircle className="w-4 h-4 text-status-negative" />
                               )}
                             </div>
                           ))}
@@ -831,7 +831,7 @@ export function AdminVerification() {
 
                     {/* Action Buttons */}
                     <div className="flex gap-3 pt-4">
-                      <Button onClick={() => setShowApproveModal(true)} className="bg-green-600 hover:bg-green-700">
+                      <Button onClick={() => setShowApproveModal(true)} className="bg-status-positive hover:bg-status-positive">
                         <CheckCircle2 className="w-4 h-4 mr-2" />
                         Approve & Verify
                       </Button>
@@ -839,7 +839,7 @@ export function AdminVerification() {
                         <Mail className="w-4 h-4 mr-2" />
                         Request More Info
                       </Button>
-                      <Button variant="outline" onClick={() => setShowRejectModal(true)} className="text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20">
+                      <Button variant="outline" onClick={() => setShowRejectModal(true)} className="text-danger border-transparent hover:bg-danger-tint">
                         <XCircle className="w-4 h-4 mr-2" />
                         Reject
                       </Button>
@@ -857,11 +857,11 @@ export function AdminVerification() {
 
       {/* Approve Modal */}
       {showApproveModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowApproveModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowApproveModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 rounded-full bg-status-positive-bg flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 className="w-5 h-5 text-status-positive" />
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-bold">Approve Company?</h3>
@@ -876,7 +876,7 @@ export function AdminVerification() {
               <Button variant="outline" onClick={() => setShowApproveModal(false)} className="flex-1">
                 Cancel
               </Button>
-              <Button onClick={handleApprove} className="flex-1 bg-green-600 hover:bg-green-700">
+              <Button onClick={handleApprove} className="flex-1 bg-status-positive hover:bg-status-positive">
                 Approve & Verify
               </Button>
             </div>
@@ -886,14 +886,14 @@ export function AdminVerification() {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowRejectModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowRejectModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
-                <XCircle className="w-5 h-5 text-red-600" />
+              <div className="w-10 h-10 rounded-full bg-status-negative-bg flex items-center justify-center flex-shrink-0">
+                <XCircle className="w-5 h-5 text-status-negative" />
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-red-600">Reject Company?</h3>
+                <h3 className="text-xl font-bold text-status-negative">Reject Company?</h3>
                 <p className="text-sm text-[var(--text-muted)] mt-1">This company will not be verified and cannot post opportunities.</p>
               </div>
               <button onClick={() => setShowRejectModal(false)} className="p-1 hover:bg-[var(--hover-bg)] rounded h-fit">
@@ -905,7 +905,7 @@ export function AdminVerification() {
               <Button variant="outline" onClick={() => setShowRejectModal(false)} className="flex-1">
                 Cancel
               </Button>
-              <Button onClick={handleReject} className="flex-1 bg-red-600 hover:bg-red-700">
+              <Button onClick={handleReject} className="flex-1 bg-danger hover:bg-danger">
                 Reject Company
               </Button>
             </div>
@@ -915,11 +915,11 @@ export function AdminVerification() {
 
       {/* Request Info Modal */}
       {showRequestInfoModal && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4" onClick={() => setShowRequestInfoModal(false)}>
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowRequestInfoModal(false)}>
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                <Mail className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                <Mail className="w-5 h-5 text-foreground" />
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-bold">Request More Information?</h3>
@@ -951,7 +951,7 @@ export function AdminVerification() {
         if (!company) return null;
         return (
           <div
-            className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4"
+            className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4"
             onClick={closeViewDetails}
           >
             <div
@@ -964,7 +964,7 @@ export function AdminVerification() {
             >
               {/* Modal Header */}
               <div className="flex items-start gap-4 px-6 py-5 border-b border-[var(--border-main)] shrink-0">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shrink-0 select-none">
+                <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center text-foreground font-bold text-lg shrink-0 select-none">
                   {company.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1020,7 +1020,7 @@ export function AdminVerification() {
                       <div>
                         <dt className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1">Website</dt>
                         <dd>
-                          <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline truncate block">
+                          <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-sm text-foreground hover:underline truncate block">
                             {company.website}
                           </a>
                         </dd>
@@ -1030,7 +1030,7 @@ export function AdminVerification() {
                       <div>
                         <dt className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1">LinkedIn</dt>
                         <dd>
-                          <a href={company.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline truncate block">
+                          <a href={company.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-foreground hover:underline truncate block">
                             {company.linkedinUrl}
                           </a>
                         </dd>
@@ -1094,7 +1094,7 @@ export function AdminVerification() {
                     {company.reason && (
                       <div className="col-span-full">
                         <dt className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1">Rejection Reason</dt>
-                        <dd className="text-sm text-red-600 dark:text-red-400">{company.reason}</dd>
+                        <dd className="text-sm text-status-negative">{company.reason}</dd>
                       </div>
                     )}
                   </dl>
@@ -1115,8 +1115,8 @@ export function AdminVerification() {
                             className="flex items-center justify-between p-3 border border-[var(--border-main)] rounded-lg bg-[var(--bg-secondary)]"
                           >
                             <div className="flex items-center gap-3">
-                              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded">
-                                <FileText className="w-4 h-4 text-blue-600" />
+                              <div className="p-2 bg-muted rounded">
+                                <FileText className="w-4 h-4 text-foreground" />
                               </div>
                               <div>
                                 <p className="text-sm font-medium flex items-center gap-2">

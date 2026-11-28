@@ -66,10 +66,10 @@ export function MyActivity() {
               onClick={() => selectTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
               className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 whitespace-nowrap ${
-                isActive
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
-              }`}
+ isActive
+ ? "border-primary text-foreground"
+ : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+ }`}
             >
               {tab.label}
             </button>

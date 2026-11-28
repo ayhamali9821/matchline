@@ -102,8 +102,8 @@ export function CompanyRegister() {
         <main className="flex flex-1 items-start justify-center px-4 py-8 sm:px-6 sm:py-10">
         <Card className="mx-auto w-full max-w-2xl">
           <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle2 className="w-8 h-8 text-green-600" />
+            <div className="w-16 h-16 bg-status-positive-bg rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 className="w-8 h-8 text-status-positive" />
             </div>
 
             <h1 className="text-2xl font-bold mb-2">Company Registration Submitted</h1>
@@ -115,7 +115,7 @@ export function CompanyRegister() {
             <Badge variant="warning" className="mb-6">Pending Review</Badge>
 
             <div className="flex gap-3 justify-center">
-              <Button onClick={() => navigate("/company/login")} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Button onClick={() => navigate("/company/login")} className="bg-primary hover:bg-primary-hover text-primary-foreground">
                 Go to Login
               </Button>
               <Button variant="outline">Contact Support</Button>
@@ -147,10 +147,10 @@ export function CompanyRegister() {
                 <div className="flex flex-col items-center">
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                      currentStep >= step.number
-                        ? "bg-blue-600 text-white"
-                        : "bg-muted text-muted-foreground"
-                    }`}
+ currentStep >= step.number
+ ? "bg-primary text-primary-foreground"
+ : "bg-muted text-muted-foreground"
+ }`}
                   >
                     {currentStep > step.number ? <CheckCircle2 className="w-5 h-5" /> : step.number}
                   </div>
@@ -159,8 +159,8 @@ export function CompanyRegister() {
                 {index < steps.length - 1 && (
                   <div
                     className={`mx-1.5 h-1 flex-1 sm:mx-2 ${
-                      currentStep > step.number ? "bg-blue-600" : "bg-muted"
-                    }`}
+ currentStep > step.number ? "bg-primary" : "bg-muted"
+ }`}
                   />
                 )}
               </React.Fragment>
@@ -191,7 +191,7 @@ export function CompanyRegister() {
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           placeholder="hr@company.com"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                       <div>
@@ -201,7 +201,7 @@ export function CompanyRegister() {
                           value={formData.contactName}
                           onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
                           placeholder="John Doe"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                     </div>
@@ -213,7 +213,7 @@ export function CompanyRegister() {
                           type="password"
                           value={formData.password}
                           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                       <div>
@@ -222,7 +222,7 @@ export function CompanyRegister() {
                           type="password"
                           value={formData.confirmPassword}
                           onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                     </div>
@@ -235,7 +235,7 @@ export function CompanyRegister() {
                           value={formData.jobTitle}
                           onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
                           placeholder="HR Manager"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                       <div>
@@ -245,7 +245,7 @@ export function CompanyRegister() {
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           placeholder="+1 234 567 8900"
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         />
                       </div>
                     </div>
@@ -262,7 +262,7 @@ export function CompanyRegister() {
                         value={formData.companyName}
                         onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
                         placeholder="InnovateLabs Inc."
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -273,7 +273,7 @@ export function CompanyRegister() {
                         value={formData.website}
                         onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                         placeholder="https://innovatelabs.com"
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -283,7 +283,7 @@ export function CompanyRegister() {
                         <select
                           value={formData.industry}
                           onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         >
                           <option value="">Select Industry</option>
                           {industries.map((ind) => (
@@ -296,7 +296,7 @@ export function CompanyRegister() {
                         <select
                           value={formData.companySize}
                           onChange={(e) => setFormData({ ...formData, companySize: e.target.value })}
-                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                          className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                         >
                           <option value="">Select Size</option>
                           {companySizes.map((size) => (
@@ -313,7 +313,7 @@ export function CompanyRegister() {
                         value={formData.location}
                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                         placeholder="San Francisco, CA"
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -324,7 +324,7 @@ export function CompanyRegister() {
                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                         placeholder="Describe your company..."
                         rows={4}
-                        className="min-h-24 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 py-2 focus:border-blue-500 focus:outline-none"
+                        className="min-h-24 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 py-2 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -335,7 +335,7 @@ export function CompanyRegister() {
                         value={formData.linkedIn}
                         onChange={(e) => setFormData({ ...formData, linkedIn: e.target.value })}
                         placeholder="https://linkedin.com/company/..."
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
 
@@ -346,7 +346,7 @@ export function CompanyRegister() {
                         value={formData.registrationNumber}
                         onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
                         placeholder="123456789"
-                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-lg border border-[var(--border-main)] bg-transparent px-3 focus:border-primary focus:outline-none"
                       />
                     </div>
                   </div>
@@ -355,8 +355,8 @@ export function CompanyRegister() {
                 {/* Step 3: Verification Documents */}
                 {currentStep === 3 && (
                   <div className="space-y-6">
-                    <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <p className="text-sm text-blue-800 dark:text-blue-300">
+                    <div className="bg-muted p-4 rounded-lg border border-card-border">
+                      <p className="text-sm text-foreground">
                         Your company account will remain under "Pending Review" until an admin verifies the submitted information and documents.
                       </p>
                     </div>
@@ -449,20 +449,20 @@ export function CompanyRegister() {
                       </CardHeader>
                       <CardContent className="space-y-2 text-sm">
                         <div className="flex items-center gap-2">
-                          {formData.businessLicense ? <CheckCircle2 className="w-4 h-4 text-green-600" /> : <X className="w-4 h-4 text-red-600" />}
+                          {formData.businessLicense ? <CheckCircle2 className="w-4 h-4 text-status-positive" /> : <X className="w-4 h-4 text-status-negative" />}
                           <span>Business License</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          {formData.taxId ? <CheckCircle2 className="w-4 h-4 text-green-600" /> : <X className="w-4 h-4 text-red-600" />}
+                          {formData.taxId ? <CheckCircle2 className="w-4 h-4 text-status-positive" /> : <X className="w-4 h-4 text-status-negative" />}
                           <span>Tax ID</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          {formData.companyProfile ? <CheckCircle2 className="w-4 h-4 text-green-600" /> : <X className="w-4 h-4 text-red-600" />}
+                          {formData.companyProfile ? <CheckCircle2 className="w-4 h-4 text-status-positive" /> : <X className="w-4 h-4 text-status-negative" />}
                           <span>Company Profile</span>
                         </div>
                         {formData.companyLogo && (
                           <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                            <CheckCircle2 className="w-4 h-4 text-status-positive" />
                             <span>Company Logo</span>
                           </div>
                         )}
@@ -534,7 +534,7 @@ export function CompanyRegister() {
                   {currentStep < 4 ? (
                     <Button
                       onClick={() => setCurrentStep(currentStep + 1)}
-                      className="flex min-h-11 items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                      className="flex min-h-11 items-center gap-2 bg-primary text-primary-foreground hover:bg-primary-hover"
                     >
                       Continue
                       <ArrowRight className="w-4 h-4" />
@@ -543,7 +543,7 @@ export function CompanyRegister() {
                     <Button
                       onClick={handleSubmit}
                       disabled={!formData.accuracyConfirmed || !formData.termsAgreed || !formData.verificationUnderstood}
-                      className="min-h-11 bg-blue-600 text-white hover:bg-blue-700"
+                      className="min-h-11 bg-primary text-primary-foreground hover:bg-primary-hover"
                     >
                       Submit for Verification
                     </Button>
@@ -561,7 +561,7 @@ export function CompanyRegister() {
           )}
         </div>
         <div className="mt-4 text-center">
-          <button onClick={() => navigate("/company/login")} className="text-sm text-blue-600 hover:underline">
+          <button onClick={() => navigate("/company/login")} className="text-sm text-foreground hover:underline">
             Already have an account? Sign in
           </button>
         </div>
@@ -578,7 +578,7 @@ function CompanyPreview({ formData }: { formData: {
 } }) {
   const documents = [formData.businessLicense, formData.taxId, formData.companyProfile, formData.companyLogo].filter((file): file is File => Boolean(file));
   return (
-    <Card className="border-purple-200 dark:border-purple-500/30">
+    <Card className="border-card-border">
       <CardHeader className="px-5 pt-5">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">Preview</CardTitle>
@@ -588,7 +588,7 @@ function CompanyPreview({ formData }: { formData: {
       </CardHeader>
       <CardContent className="space-y-4 px-5 pb-5 text-sm">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-purple-100 text-lg font-bold text-purple-700 dark:bg-purple-500/15 dark:text-purple-300">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted text-lg font-bold text-foreground">
             {(formData.companyName.trim()[0] || "C").toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -599,7 +599,7 @@ function CompanyPreview({ formData }: { formData: {
         <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2">
           <span className="text-[var(--text-muted)]">Company size</span><span className="truncate text-right">{formData.companySize || "Company size"}</span>
           <span className="text-[var(--text-muted)]">Location</span><span className="truncate text-right">{formData.location || "Location"}</span>
-          <span className="text-[var(--text-muted)]">Website</span><span className="truncate text-right text-purple-700 dark:text-purple-300">{formData.website || "Website"}</span>
+          <span className="text-[var(--text-muted)]">Website</span><span className="truncate text-right text-foreground">{formData.website || "Website"}</span>
           <span className="text-[var(--text-muted)]">Contact</span><span className="truncate text-right">{formData.contactName || "Contact person"}</span>
           <span className="text-[var(--text-muted)]">Job title</span><span className="truncate text-right">{formData.jobTitle || "Job title"}</span>
         </div>
@@ -623,10 +623,10 @@ function FileUploadBox({ file, onUpload }: { file: File | null; onUpload: (file:
 
   if (file) {
     return (
-      <div className="border-2 border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+      <div className="border-2 border-transparent bg-status-positive-bg rounded-lg p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-green-600" />
+            <CheckCircle2 className="w-5 h-5 text-status-positive" />
             <div>
               <p className="font-semibold text-sm">{file.name}</p>
               <p className="text-xs text-[var(--text-muted)]">{(file.size / 1024).toFixed(1)} KB</p>
@@ -634,7 +634,7 @@ function FileUploadBox({ file, onUpload }: { file: File | null; onUpload: (file:
           </div>
           <button
             onClick={() => onUpload(null)}
-            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg text-red-600"
+            className="p-2 hover:bg-danger-tint rounded-lg text-danger"
           >
             <X className="w-4 h-4" />
           </button>
@@ -644,7 +644,7 @@ function FileUploadBox({ file, onUpload }: { file: File | null; onUpload: (file:
   }
 
   return (
-    <div className="border-2 border-dashed border-[var(--border-main)] rounded-lg p-6 hover:border-blue-300 transition-colors cursor-pointer">
+    <div className="border-2 border-dashed border-[var(--border-main)] rounded-lg p-6 hover:border-card-border transition-colors cursor-pointer">
       <label className="flex flex-col items-center gap-2 cursor-pointer">
         <Upload className="w-8 h-8 text-[var(--text-muted)]" />
         <span className="text-sm font-semibold">Click to upload</span>

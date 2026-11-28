@@ -342,7 +342,7 @@ export function CompanyCandidates() {
           <Card>
             <CardContent className="p-12 text-center">
               <div className="flex flex-col items-center gap-4">
-                <div className="p-4 bg-muted dark:bg-gray-800 rounded-full">
+                <div className="p-4 bg-muted rounded-full">
                   <Search className="w-12 h-12 text-[var(--text-muted)]" />
                 </div>
                 <div>
@@ -362,11 +362,11 @@ export function CompanyCandidates() {
           </Card>
         ) : (
           candidates.map((candidate) => (
-          <Card key={candidate.id} className="hover:border-blue-300 transition-colors">
+          <Card key={candidate.id} className="hover:border-card-border transition-colors">
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
                 {/* Avatar */}
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl font-bold shrink-0">
+                <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-foreground text-xl font-bold shrink-0">
                   {candidate.name.split(" ").map(n => n[0]).join("")}
                 </div>
 
@@ -423,10 +423,10 @@ export function CompanyCandidates() {
                         ))}
                       </div>
                     </div>
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="p-3 bg-muted rounded-lg border border-card-border">
                       <p className="text-sm flex items-start gap-2">
-                        <Lightbulb className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                        <span className="text-blue-900 dark:text-blue-100">{candidate.matchReason}</span>
+                        <Lightbulb className="w-4 h-4 text-foreground mt-0.5 flex-shrink-0" />
+                        <span className="text-foreground">{candidate.matchReason}</span>
                       </p>
                     </div>
                   </div>
@@ -435,11 +435,11 @@ export function CompanyCandidates() {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-[var(--border-main)]">
                     <div className="flex items-center gap-4 text-sm">
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500" />
+                        <Star className="w-4 h-4 text-status-waiting" />
                         <span className="font-semibold">Profile: {candidate.profileStrength}%</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4 text-blue-600" />
+                        <Calendar className="w-4 h-4 text-foreground" />
                         <span className="text-[var(--text-muted)]">{candidate.availability}</span>
                       </div>
                     </div>
@@ -452,7 +452,7 @@ export function CompanyCandidates() {
                       >
                         View Profile
                       </Button>
-                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1">
+                      <Button size="sm" className="bg-primary hover:bg-primary-hover text-primary-foreground flex items-center gap-1">
                         <Mail className="w-4 h-4" />
                         Invite to Interview
                       </Button>
@@ -470,7 +470,7 @@ export function CompanyCandidates() {
       {showFilterDrawer && (
         <div className="fixed inset-0 z-50 flex">
           <div
-            className="flex-1 bg-black/50"
+            className="flex-1 bg-overlay"
             onClick={() => setShowFilterDrawer(false)}
           />
           <div className="w-full max-w-md bg-[var(--bg-main)] shadow-xl overflow-y-auto">
@@ -479,7 +479,7 @@ export function CompanyCandidates() {
                 <h2 className="text-xl font-bold">Advanced Candidate Filters</h2>
                 <button
                   onClick={() => setShowFilterDrawer(false)}
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg transition-colors"
+                  className="p-2 hover:bg-muted rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -531,8 +531,8 @@ export function CompanyCandidates() {
                         <span>95%</span>
                       </div>
                     </div>
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                      <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">
+                    <div className="p-3 bg-muted rounded-lg">
+                      <p className="text-sm font-semibold text-foreground">
                         Current filter: {filters.matchScore}% and above
                       </p>
                       <p className="text-xs text-[var(--text-muted)] mt-1">
@@ -686,7 +686,7 @@ export function CompanyCandidates() {
                         <span className="text-sm">{status}</span>
                       </label>
                     ))}
-                    <p className="text-xs text-[var(--text-muted)] mt-3 p-2 bg-amber-50 dark:bg-yellow-900/20 rounded border border-amber-200 dark:border-yellow-800">
+                    <p className="text-xs text-[var(--text-muted)] mt-3 p-2 bg-status-waiting-bg rounded border border-transparent">
                       Students marked "In Training" are hidden from candidate discovery by default.
                     </p>
                   </div>
@@ -819,8 +819,8 @@ export function CompanyCandidates() {
                         <span>95%</span>
                       </div>
                     </div>
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                      <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">
+                    <div className="p-3 bg-muted rounded-lg">
+                      <p className="text-sm font-semibold text-foreground">
                         Current filter: {filters.profileStrength}% and above
                       </p>
                     </div>

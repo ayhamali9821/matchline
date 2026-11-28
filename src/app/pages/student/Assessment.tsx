@@ -42,9 +42,9 @@ export function StudentAssessment() {
   };
   const strength = formData.password.length === 0 ? 0 : passwordValid ? 3 : formData.password.length >= 8 || (/[A-Za-z]/.test(formData.password) && /\d/.test(formData.password)) ? 2 : 1;
   const strengthClasses = [
-    strength === 1 ? "bg-red-500" : "bg-muted",
-    strength === 2 ? "bg-amber-500" : "bg-muted",
-    strength === 3 ? "bg-green-500" : "bg-muted",
+    strength === 1 ? "bg-status-negative" : "bg-muted",
+    strength === 2 ? "bg-status-waiting" : "bg-muted",
+    strength === 3 ? "bg-status-positive" : "bg-muted",
   ];
   const updateField = (field: keyof typeof formData, value: string) => setFormData((current) => ({ ...current, [field]: value }));
 
@@ -110,7 +110,7 @@ export function StudentAssessment() {
                 className="w-full rounded-md border border-[var(--border-main)] bg-[var(--bg-main)] px-3 py-2"
                 placeholder="name@university.edu"
               />
-              {shouldShowError("email") && errors.email && <p id="student-email-error" aria-live="polite" className="text-sm text-red-700 dark:text-red-300">{errors.email}</p>}
+              {shouldShowError("email") && errors.email && <p id="student-email-error" aria-live="polite" className="text-sm text-status-negative">{errors.email}</p>}
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -138,7 +138,7 @@ export function StudentAssessment() {
                 <div id="student-password-strength" role="meter" aria-label="Password strength" aria-valuemin={0} aria-valuemax={3} aria-valuenow={strength} aria-valuetext={strength === 0 ? "No password" : strength === 1 ? "Weak" : strength === 2 ? "Medium" : "Strong"} className="flex h-1 gap-1">
                   {strengthClasses.map((className, index) => <span key={index} className={`flex-1 rounded-full ${className}`} />)}
                 </div>
-                {shouldShowError("password") && errors.password && <p id="student-password-error" aria-live="polite" className="text-sm text-red-700 dark:text-red-300">{errors.password}</p>}
+                {shouldShowError("password") && errors.password && <p id="student-password-error" aria-live="polite" className="text-sm text-status-negative">{errors.password}</p>}
               </div>
 
               <div className="space-y-1">
@@ -161,7 +161,7 @@ export function StudentAssessment() {
                     {confirmPasswordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                {shouldShowError("confirmPassword") && errors.confirmPassword && <p id="student-confirm-password-error" aria-live="polite" className="text-sm text-red-700 dark:text-red-300">{errors.confirmPassword}</p>}
+                {shouldShowError("confirmPassword") && errors.confirmPassword && <p id="student-confirm-password-error" aria-live="polite" className="text-sm text-status-negative">{errors.confirmPassword}</p>}
               </div>
             </div>
 
@@ -185,7 +185,7 @@ export function StudentAssessment() {
                   <span className="font-medium">{skill}</span>
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map(level => (
-                      <button key={level} className={`w-8 h-8 rounded-full ${level <= 4 ? "bg-blue-600 text-white" : "bg-muted dark:bg-gray-700 text-muted-foreground"}`}>
+                      <button key={level} className={`w-8 h-8 rounded-full ${level <= 4 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                         {level}
                       </button>
                     ))}
@@ -203,7 +203,7 @@ export function StudentAssessment() {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Behavioral Scenario</h3>
             <p className="text-sm text-[var(--text-muted)]">How would you respond to this situation?</p>
-            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800 text-sm mb-4">
+            <div className="bg-muted p-4 rounded-lg border border-card-border text-sm mb-4">
               "You are assigned a task but realize halfway through that the proposed solution won't scale. What do you do?"
             </div>
             <textarea 
@@ -233,13 +233,13 @@ export function StudentAssessment() {
     return (
       <div className="min-h-screen bg-[var(--bg-main)]">
       <main className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-8 text-center sm:px-6 sm:py-12">
-        <BrainCircuit className="w-16 h-16 text-blue-600 animate-pulse mb-6" />
+        <BrainCircuit className="w-16 h-16 text-foreground animate-pulse mb-6" />
         <h2 className="text-2xl font-bold mb-2">Analyzing Profile...</h2>
         <p className="text-[var(--text-muted)] max-w-md text-center">
           Our AI is mapping your skills, behavioral traits, and interests to thousands of active opportunities.
         </p>
-        <div className="w-64 bg-muted dark:bg-gray-700 rounded-full h-2 mt-8 overflow-hidden">
-          <div className="bg-blue-600 h-2 rounded-full w-2/3 animate-pulse"></div>
+        <div className="w-64 bg-muted rounded-full h-2 mt-8 overflow-hidden">
+          <div className="bg-primary h-2 rounded-full w-2/3 animate-pulse"></div>
         </div>
       </main>
       </div>
@@ -257,17 +257,17 @@ export function StudentAssessment() {
         <div className="flex justify-between mt-8 relative">
           <div className="absolute top-1/2 left-0 w-full h-1 bg-muted -translate-y-1/2 z-0"></div>
           <div 
-            className="absolute top-1/2 left-0 h-1 bg-blue-600 -translate-y-1/2 z-0 transition-all duration-300"
+            className="absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-300"
             style={{ width: `${(currentStep / (STEPS.length - 1)) * 100}%` }}
           ></div>
           
           {STEPS.map((step, i) => (
             <div key={step} className="relative z-10 flex flex-col items-center gap-2">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
-                i < currentStep ? "bg-blue-600 text-white" : 
-                i === currentStep ? "bg-blue-100 text-blue-700 border-2 border-blue-600 dark:bg-blue-900 dark:text-blue-300" : 
-                "bg-muted text-muted-foreground"
-              }`}>
+ i < currentStep ? "bg-primary text-primary-foreground" : 
+ i === currentStep ? "bg-muted text-foreground border-2 border-primary " : 
+ "bg-muted text-muted-foreground"
+ }`}>
                 {i < currentStep ? <CheckCircle2 className="w-5 h-5" /> : i + 1}
               </div>
             </div>
@@ -303,21 +303,21 @@ export function ProfileGenerated() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <main className="w-full flex-1 px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
-      <Card className="w-full max-w-2xl text-center shadow-lg border-green-200 dark:border-green-900/50 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 z-0"></div>
+      <Card className="w-full max-w-2xl text-center shadow-lg border-transparent relative overflow-hidden">
+        <div className="absolute inset-0 bg-muted z-0"></div>
         <CardContent className="relative z-10 p-8 flex flex-col items-center">
-          <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6">
+          <div className="w-20 h-20 bg-status-positive-bg text-status-positive rounded-full flex items-center justify-center mb-6">
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <h1 className="text-3xl font-bold mb-4">Profile Generated Successfully!</h1>
           <p className="text-[var(--text-muted)] mb-8">
-            Our AI has processed your assessment. Your profile strength is <strong className="text-green-600">92%</strong>. 
+            Our AI has processed your assessment. Your profile strength is <strong className="text-status-positive">92%</strong>. 
             You are ready to be matched with top companies.
           </p>
           
           <div className="w-full bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border-main)] shadow-sm mb-8 text-left space-y-4">
             <div className="flex justify-between items-center pb-4 border-b border-[var(--border-main)]">
-              <span className="font-semibold text-lg flex items-center gap-2"><BrainCircuit className="w-5 h-5 text-blue-600" /> AI Summary</span>
+              <span className="font-semibold text-lg flex items-center gap-2"><BrainCircuit className="w-5 h-5 text-foreground" /> AI Summary</span>
             </div>
             <p className="text-sm">
               "Strong technical foundation in modern web technologies. Excellent team collaborator based on behavioral scenario responses. Best suited for fast-paced agile environments."

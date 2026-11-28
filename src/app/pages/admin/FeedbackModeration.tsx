@@ -146,9 +146,9 @@ export function AdminFeedbackModeration() {
       </div>
 
       {/* Info Alert */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800 flex items-start gap-3">
-        <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-        <p className="text-sm text-blue-800 dark:text-blue-300">
+      <div className="bg-muted p-4 rounded-lg border border-card-border flex items-start gap-3">
+        <AlertCircle className="w-5 h-5 text-foreground shrink-0 mt-0.5" />
+        <p className="text-sm text-foreground">
           Student feedback submitted after training must be reviewed by admin to prevent inappropriate, unfair, offensive, or misleading public reviews.
         </p>
       </div>
@@ -158,8 +158,8 @@ export function AdminFeedbackModeration() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <MessageSquare className="w-5 h-5 text-blue-600" />
+              <div className="p-3 bg-muted rounded-lg">
+                <MessageSquare className="w-5 h-5 text-foreground" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Pending Reviews</p>
@@ -172,8 +172,8 @@ export function AdminFeedbackModeration() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <div className="p-3 bg-status-positive-bg rounded-lg">
+                <CheckCircle2 className="w-5 h-5 text-status-positive" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Approved This Month</p>
@@ -186,8 +186,8 @@ export function AdminFeedbackModeration() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg">
-                <X className="w-5 h-5 text-red-600" />
+              <div className="p-3 bg-status-negative-bg rounded-lg">
+                <X className="w-5 h-5 text-status-negative" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Rejected</p>
@@ -200,7 +200,7 @@ export function AdminFeedbackModeration() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-muted dark:bg-gray-800 rounded-lg">
+              <div className="p-3 bg-muted rounded-lg">
                 <EyeOff className="w-5 h-5 text-[var(--text-body)]" />
               </div>
               <div>
@@ -214,8 +214,8 @@ export function AdminFeedbackModeration() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-amber-100 dark:bg-amber-500/10 rounded-lg">
-                <AlertCircle className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+              <div className="p-3 bg-status-waiting-bg rounded-lg">
+                <AlertCircle className="w-5 h-5 text-status-waiting" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Flagged</p>
@@ -234,7 +234,7 @@ export function AdminFeedbackModeration() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
               <input
                 placeholder="Search feedback by student, company, opportunity, or keywords..."
-                className="w-full pl-10 pr-3 py-2 border rounded-md bg-transparent border-[var(--border-main)] focus:border-blue-500 focus:outline-none"
+                className="w-full pl-10 pr-3 py-2 border rounded-md bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
               />
             </div>
             <select className="border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]">
@@ -265,7 +265,7 @@ export function AdminFeedbackModeration() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b border-[var(--border-main)] bg-background dark:bg-gray-800/50">
+              <thead className="border-b border-[var(--border-main)] bg-background">
                 <tr>
                   <th className="text-left p-4 text-sm font-semibold">Feedback ID</th>
                   <th className="text-left p-4 text-sm font-semibold">Student</th>
@@ -279,13 +279,13 @@ export function AdminFeedbackModeration() {
               </thead>
               <tbody>
                 {feedbackList.map((feedback) => (
-                  <tr key={feedback.id} className="border-b border-[var(--border-main)] hover:bg-secondary dark:hover:bg-gray-800/30">
+                  <tr key={feedback.id} className="border-b border-[var(--border-main)] hover:bg-secondary">
                     <td className="p-4 font-semibold text-sm">{feedback.id}</td>
                     <td className="p-4 text-sm">{feedback.studentName}</td>
                     <td className="p-4 text-sm">{feedback.companyName}</td>
                     <td className="p-4">
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="w-4 h-4 text-status-waiting fill-status-waiting" />
                         <span className="font-semibold">{feedback.rating}</span>
                       </div>
                     </td>
@@ -327,13 +327,13 @@ export function AdminFeedbackModeration() {
 
       {/* Details Modal/Drawer */}
       {showDetails && selectedFeedbackData && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-card dark:bg-gray-900 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-[var(--border-main)] flex justify-between items-center sticky top-0 bg-card dark:bg-gray-900">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
+          <div className="bg-card rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-[var(--border-main)] flex justify-between items-center sticky top-0 bg-card">
               <h2 className="text-xl font-bold">Feedback Review Details</h2>
               <button
                 onClick={() => setShowDetails(false)}
-                className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg"
+                className="p-2 hover:bg-muted rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -377,35 +377,35 @@ export function AdminFeedbackModeration() {
                     <div>
                       <p className="text-xs text-[var(--text-muted)] mb-1">Overall</p>
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="w-4 h-4 text-status-waiting fill-status-waiting" />
                         <span className="font-bold">{selectedFeedbackData.fullFeedback.overallRating}</span>
                       </div>
                     </div>
                     <div>
                       <p className="text-xs text-[var(--text-muted)] mb-1">Training Quality</p>
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="w-4 h-4 text-status-waiting fill-status-waiting" />
                         <span className="font-bold">{selectedFeedbackData.fullFeedback.trainingQuality}</span>
                       </div>
                     </div>
                     <div>
                       <p className="text-xs text-[var(--text-muted)] mb-1">Mentorship</p>
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="w-4 h-4 text-status-waiting fill-status-waiting" />
                         <span className="font-bold">{selectedFeedbackData.fullFeedback.mentorship}</span>
                       </div>
                     </div>
                     <div>
                       <p className="text-xs text-[var(--text-muted)] mb-1">Task Clarity</p>
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="w-4 h-4 text-status-waiting fill-status-waiting" />
                         <span className="font-bold">{selectedFeedbackData.fullFeedback.taskClarity}</span>
                       </div>
                     </div>
                     <div>
                       <p className="text-xs text-[var(--text-muted)] mb-1">Learning Value</p>
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="w-4 h-4 text-status-waiting fill-status-waiting" />
                         <span className="font-bold">{selectedFeedbackData.fullFeedback.learningValue}</span>
                       </div>
                     </div>
@@ -413,7 +413,7 @@ export function AdminFeedbackModeration() {
 
                   <div>
                     <p className="text-xs text-[var(--text-muted)] mb-2">WRITTEN FEEDBACK</p>
-                    <p className="p-4 bg-background dark:bg-gray-800/50 rounded-lg">
+                    <p className="p-4 bg-background rounded-lg">
                       {selectedFeedbackData.fullFeedback.writtenFeedback}
                     </p>
                   </div>
@@ -421,13 +421,13 @@ export function AdminFeedbackModeration() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <p className={`text-xs uppercase tracking-wide mb-2 ${feedbackSectionLabelStyles.strengths}`}>STRENGTHS</p>
-                      <p className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg text-sm">
+                      <p className="p-3 bg-status-positive-bg rounded-lg text-sm">
                         {selectedFeedbackData.fullFeedback.strengths}
                       </p>
                     </div>
                     <div>
                       <p className={`text-xs uppercase tracking-wide mb-2 ${feedbackSectionLabelStyles.areas}`}>IMPROVEMENTS</p>
-                      <p className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-sm">
+                      <p className="p-3 bg-status-waiting-bg rounded-lg text-sm">
                         {selectedFeedbackData.fullFeedback.improvements}
                       </p>
                     </div>
@@ -443,16 +443,16 @@ export function AdminFeedbackModeration() {
               </Card>
 
               {/* Public Preview */}
-              <Card className="border-2 border-blue-200 dark:border-blue-800">
+              <Card className="border-2 border-card-border">
                 <CardHeader>
-                  <CardTitle className="text-blue-600">Public Preview</CardTitle>
+                  <CardTitle className="text-foreground">Public Preview</CardTitle>
                   <p className="text-sm text-[var(--text-muted)]">How this feedback will appear on the company profile</p>
                 </CardHeader>
                 <CardContent>
-                  <div className="p-4 bg-background dark:bg-gray-800/50 rounded-lg space-y-3">
+                  <div className="p-4 bg-background rounded-lg space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold">
                           {selectedFeedbackData.studentName.split(' ')[0][0]}
                         </div>
                         <div>
@@ -467,10 +467,10 @@ export function AdminFeedbackModeration() {
                         <Star
                           key={star}
                           className={`w-4 h-4 ${
-                            star <= selectedFeedbackData.rating
-                              ? "text-yellow-500 fill-yellow-500"
-                              : "text-gray-300"
-                          }`}
+ star <= selectedFeedbackData.rating
+ ? "text-status-waiting fill-status-waiting"
+ : "text-muted-foreground"
+ }`}
                         />
                       ))}
                       <span className="ml-2 font-bold">{selectedFeedbackData.rating}</span>
@@ -514,7 +514,7 @@ export function AdminFeedbackModeration() {
                     <label className="block text-sm font-semibold mb-2">Admin Comment</label>
                     <textarea
                       placeholder="Explain the moderation decision..."
-                      className="w-full min-h-[100px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-blue-500 focus:outline-none"
+                      className="w-full min-h-[100px] p-3 border rounded-lg bg-transparent border-[var(--border-main)] focus:border-primary focus:outline-none"
                     />
                   </div>
 
@@ -536,10 +536,10 @@ export function AdminFeedbackModeration() {
                 <Button variant="outline" onClick={() => setShowDetails(false)}>
                   Cancel
                 </Button>
-                <Button variant="outline" className="text-red-600">
+                <Button variant="outline" className="text-status-negative">
                   Reject
                 </Button>
-                <Button className="bg-green-600 hover:bg-green-700 text-white">
+                <Button className="bg-status-positive-bg hover:bg-status-positive-bg text-status-positive">
                   Approve & Publish
                 </Button>
               </div>

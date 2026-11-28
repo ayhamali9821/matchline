@@ -219,7 +219,7 @@ export function AdminQuestions() {
   const skillOptions = ["React", "Python", "SQL", "Communication", "Teamwork", "Problem Solving", "Leadership", "Adaptability", "Fast Learner"];
 
   const QuestionFormModal = ({ isEdit }: { isEdit: boolean }) => (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
       <div className="bg-[var(--bg-card)] rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start">
           <div>
@@ -228,7 +228,7 @@ export function AdminQuestions() {
               Create a question used to build student AI profiles and improve match accuracy.
             </p>
           </div>
-          <button onClick={() => isEdit ? setShowEditModal(false) : setShowAddModal(false)} className="text-[var(--text-muted)] hover:text-white">
+          <button onClick={() => isEdit ? setShowEditModal(false) : setShowAddModal(false)} className="text-[var(--text-muted)] hover:text-primary-foreground">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -243,7 +243,7 @@ export function AdminQuestions() {
               value={formData.question}
               onChange={(e) => setFormData({ ...formData, question: e.target.value })}
             />
-            {errors.question && <p className="text-sm text-red-500">{errors.question}</p>}
+            {errors.question && <p className="text-sm text-status-negative">{errors.question}</p>}
             <p className="text-xs text-[var(--text-muted)]">Example: Which frontend tools are you most comfortable using?</p>
           </div>
 
@@ -264,7 +264,7 @@ export function AdminQuestions() {
                 <option>Career Direction</option>
                 <option>Problem Solving</option>
               </select>
-              {errors.category && <p className="text-sm text-red-500">{errors.category}</p>}
+              {errors.category && <p className="text-sm text-status-negative">{errors.category}</p>}
             </div>
 
             <div className="space-y-2">
@@ -281,7 +281,7 @@ export function AdminQuestions() {
                 <option>Scenario Based</option>
                 <option>Yes / No</option>
               </select>
-              {errors.type && <p className="text-sm text-red-500">{errors.type}</p>}
+              {errors.type && <p className="text-sm text-status-negative">{errors.type}</p>}
             </div>
           </div>
 
@@ -320,7 +320,7 @@ export function AdminQuestions() {
                 <option>Draft</option>
                 <option>Archived</option>
               </select>
-              {errors.status && <p className="text-sm text-red-500">{errors.status}</p>}
+              {errors.status && <p className="text-sm text-status-negative">{errors.status}</p>}
             </div>
           </div>
 
@@ -347,7 +347,7 @@ export function AdminQuestions() {
               <Button size="sm" variant="outline" onClick={addOption} className="mt-2">
                 <Plus className="w-4 h-4 mr-1" /> Add Option
               </Button>
-              {errors.options && <p className="text-sm text-red-500">{errors.options}</p>}
+              {errors.options && <p className="text-sm text-status-negative">{errors.options}</p>}
             </div>
           )}
 
@@ -417,10 +417,10 @@ export function AdminQuestions() {
                   key={skill}
                   onClick={() => toggleSkill(skill)}
                   className={`px-3 py-1 rounded-full text-sm border ${
-                    formData.relatedSkills.includes(skill)
-                      ? "bg-blue-600 border-blue-600 text-white"
-                      : "border-[var(--border-main)] text-[var(--text-muted)] hover:border-blue-500"
-                  }`}
+ formData.relatedSkills.includes(skill)
+ ? "bg-primary border-primary text-primary-foreground"
+ : "border-[var(--border-main)] text-[var(--text-muted)] hover:border-primary"
+ }`}
                 >
                   {skill}
                 </button>
@@ -442,7 +442,7 @@ export function AdminQuestions() {
             <p className="text-xs text-[var(--text-muted)]">
               This weight affects how much the question influences student profile analysis and match score calculation.
             </p>
-            {errors.weight && <p className="text-sm text-red-500">{errors.weight}</p>}
+            {errors.weight && <p className="text-sm text-status-negative">{errors.weight}</p>}
           </div>
 
           {/* Preview Section */}
@@ -499,7 +499,7 @@ export function AdminQuestions() {
           <Button variant="outline" onClick={handleSaveQuestion}>
             Save as Draft
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleSaveQuestion}>
+          <Button className="bg-primary hover:bg-primary-hover" onClick={handleSaveQuestion}>
             {isEdit ? "Save Changes" : "Add Question"}
           </Button>
         </div>
@@ -514,7 +514,7 @@ export function AdminQuestions() {
           <h1 className="text-2xl font-bold">Assessment Questions</h1>
           <p className="text-[var(--text-muted)]">Manage student profiling assessment questions.</p>
         </div>
-        <Button onClick={handleAddQuestion} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white">
+        <Button onClick={handleAddQuestion} className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground">
           <Plus className="w-4 h-4" />
           Add New Question
         </Button>
@@ -538,11 +538,11 @@ export function AdminQuestions() {
                     )}
                   </div>
                   {q.options && (
-                    <div className="p-3 bg-background dark:bg-gray-800/50 rounded-lg">
+                    <div className="p-3 bg-background rounded-lg">
                       <p className="text-xs font-semibold text-[var(--text-muted)] mb-2">OPTIONS:</p>
                       <div className="flex flex-wrap gap-1">
                         {q.options.map((opt, idx) => (
-                          <span key={idx} className="text-xs bg-card dark:bg-gray-700 px-2 py-1 rounded border border-[var(--border-main)]">
+                          <span key={idx} className="text-xs bg-card px-2 py-1 rounded border border-[var(--border-main)]">
                             {opt}
                           </span>
                         ))}
@@ -572,7 +572,7 @@ export function AdminQuestions() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold mb-4">Delete Question?</h2>
             <p className="text-[var(--text-muted)] mb-6">
@@ -592,11 +592,11 @@ export function AdminQuestions() {
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                <Check className="w-6 h-6 text-green-500" />
+              <div className="w-12 h-12 rounded-full bg-status-positive-bg flex items-center justify-center">
+                <Check className="w-6 h-6 text-status-positive" />
               </div>
               <h2 className="text-xl font-bold">Question Added Successfully</h2>
             </div>
@@ -607,7 +607,7 @@ export function AdminQuestions() {
               <Button variant="outline" onClick={() => { setShowSuccessModal(false); handleAddQuestion(); }}>
                 Add Another Question
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setShowSuccessModal(false)}>
+              <Button className="bg-primary hover:bg-primary-hover" onClick={() => setShowSuccessModal(false)}>
                 Back to Questions
               </Button>
             </div>

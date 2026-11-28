@@ -22,6 +22,56 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Matchline tokens (values in theme.css, both themes) */
+  --color-signal: var(--signal);
+  --color-signal-tint: var(--signal-tint);
+  --color-on-signal: var(--on-signal);
+  --color-card-border: var(--card-border);
+  --color-divider: var(--divider);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary-border: var(--secondary-border);
+  --color-secondary-border-hover: var(--secondary-border-hover);
+  --color-quiet-hover: var(--quiet-hover);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-disabled-bg: var(--disabled-bg);
+  --color-overlay: var(--overlay);
+  --color-score-high: var(--score-high);
+  --color-score-low: var(--score-low);
+  --color-score-track: var(--score-track);
+  --color-status-neutral: var(--status-neutral-fg);
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-status-waiting: var(--status-waiting-fg);
+  --color-status-waiting-bg: var(--status-waiting-bg);
+  --color-status-progress: var(--status-progress-fg);
+  --color-status-progress-bg: var(--status-progress-bg);
+  --color-status-positive: var(--status-positive-fg);
+  --color-status-positive-bg: var(--status-positive-bg);
+  --color-status-negative: var(--status-negative-fg);
+  --color-status-negative-bg: var(--status-negative-bg);
+
+  --shadow-soft: var(--elevation-soft);
+  --ease-m2: var(--motion-ease-m2);
+  --ease-m3: var(--motion-ease-m3);
+}
+
+/* Fonts and radii (R1.5: 6px cards and dialogs, 4px buttons and inputs, 3px chips and badges).
+   Existing radius utilities collapse onto these three values. */
+@theme {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+
+  --radius-xs: 3px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-card: 6px;
+  --radius-control: 4px;
+  --radius-chip: 3px;
 }
 
 @custom-variant dark (&:is(.dark *));

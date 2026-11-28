@@ -189,7 +189,7 @@ export function StudentApplications() {
           Status Guide
         </Button>
         <div className="flex flex-wrap gap-3 ml-auto">
-          <select className="px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+          <select className="px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring text-sm">
             <option>Recently Updated</option>
             <option>Highest Match</option>
             <option>Interview Date</option>
@@ -207,14 +207,14 @@ export function StudentApplications() {
             <div key={col.id} className="w-80 shrink-0 flex flex-col gap-3">
               <div className="flex items-center justify-between font-semibold text-sm text-[var(--text-muted)] px-1">
                 <span>{col.label}</span>
-                <span className="bg-muted dark:bg-gray-800 px-2 py-0.5 rounded-full text-xs">
+                <span className="bg-muted px-2 py-0.5 rounded-full text-xs">
                   {columnApps.length}
                 </span>
               </div>
 
-              <div className="flex-1 rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-3 min-h-[200px] dark:bg-gray-800/20 dark:border-dashed dark:border-[var(--border-main)]">
+              <div className="flex-1 rounded-xl border border-border bg-muted p-2 space-y-3 min-h-[200px] dark:border-dashed dark:border-[var(--border-main)]">
                 {col.id === "Interview" && columnApps.length > 0 && (
-                  <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg text-xs text-blue-700 dark:text-blue-300 font-medium mb-2">
+                  <div className="bg-muted p-2 rounded-lg text-xs text-foreground font-medium mb-2">
                     You can attend multiple interviews before accepting one training opportunity.
                   </div>
                 )}
@@ -225,7 +225,7 @@ export function StudentApplications() {
                     if (!opp) return null;
 
                     return (
-                      <Card key={app.id} className="bg-white border-slate-200 dark:bg-card dark:border-border shadow-sm cursor-pointer hover:border-blue-300 transition-colors" onClick={() => handleViewDetails(app)}>
+                      <Card key={app.id} className="bg-card border-border dark:bg-card dark:border-border shadow-sm cursor-pointer hover:border-card-border transition-colors" onClick={() => handleViewDetails(app)}>
                         <CardContent className="p-4 space-y-3">
                           <div className="flex justify-between items-start">
                             <div className="font-semibold text-sm leading-tight flex-1">{opp.title}</div>
@@ -253,20 +253,20 @@ export function StudentApplications() {
                           </Badge>
 
                           {app.interviewDate && (
-                            <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded-md border border-blue-100 dark:border-blue-800 flex items-center gap-2 text-xs text-blue-700 dark:text-blue-300 font-medium">
+                            <div className="bg-muted p-2 rounded-md border border-card-border flex items-center gap-2 text-xs text-foreground font-medium">
                               <Calendar className="w-3.5 h-3.5" />
                               {app.interviewDate}
                             </div>
                           )}
 
                           {app.status === "Matched" && app.trainingStartDate && (
-                            <div className="bg-amber-50 dark:bg-orange-900/30 p-2 rounded-md border border-amber-200 dark:border-orange-800 text-xs text-amber-800 dark:text-orange-300 font-medium">
+                            <div className="bg-status-waiting-bg p-2 rounded-md border border-transparent text-xs text-status-waiting font-medium">
                               Training starts: {app.trainingStartDate}
                             </div>
                           )}
 
                           {app.status === "In Training" && (
-                            <div className="bg-red-50 dark:bg-red-900/30 p-2 rounded-md border border-red-100 dark:border-red-800 text-xs text-red-700 dark:text-red-300 font-semibold">
+                            <div className="bg-status-negative-bg p-2 rounded-md border border-transparent text-xs text-status-negative font-semibold">
                               🔒 Locked while in training
                             </div>
                           )}
@@ -294,12 +294,12 @@ export function StudentApplications() {
 
       {/* Application Details Drawer */}
       {showDetailsDrawer && selectedApp && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowDetailsDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowDetailsDrawer(false)}>
           <div className="bg-[var(--bg-main)] w-full max-w-2xl h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="p-6 space-y-6">
               <div className="flex items-start justify-between">
                 <h2 className="text-2xl font-bold">Application Details</h2>
-                <button onClick={() => setShowDetailsDrawer(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <button onClick={() => setShowDetailsDrawer(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -377,11 +377,11 @@ export function StudentApplications() {
                           {selectedApp.history.map((item, index) => (
                             <div key={index} className="flex gap-3">
                               <div className="flex flex-col items-center">
-                                <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">
                                   {index + 1}
                                 </div>
                                 {index < selectedApp.history.length - 1 && (
-                                  <div className="w-0.5 h-full bg-blue-300 dark:bg-blue-700 my-1"></div>
+                                  <div className="w-0.5 h-full bg-divider my-1"></div>
                                 )}
                               </div>
                               <div className="flex-1 pb-4">
@@ -389,7 +389,7 @@ export function StudentApplications() {
                                 <div className="text-xs text-[var(--text-muted)]">{item.date}</div>
                                 <div className="text-xs text-[var(--text-muted)]">By: {item.actor}</div>
                                 {item.note && (
-                                  <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">{item.note}</div>
+                                  <div className="text-xs text-foreground mt-1">{item.note}</div>
                                 )}
                               </div>
                             </div>
@@ -420,7 +420,7 @@ export function StudentApplications() {
                         <Button variant="outline" className="w-full">Request Reschedule</Button>
                       )}
                       {selectedApp.status !== "In Training" && selectedApp.status !== "Rejected" && (
-                        <Button variant="outline" className="w-full text-red-600 border-red-200 hover:bg-red-50">
+                        <Button variant="outline" className="w-full text-danger border-transparent hover:bg-danger-tint">
                           Withdraw Application
                         </Button>
                       )}
@@ -435,12 +435,12 @@ export function StudentApplications() {
 
       {/* Status Guide Modal */}
       {showStatusGuide && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-6">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-foreground">Status Guide</h3>
-                <button onClick={() => setShowStatusGuide(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <h3 className="text-xl font-bold text-foreground dark:text-foreground">Status Guide</h3>
+                <button onClick={() => setShowStatusGuide(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -450,46 +450,46 @@ export function StudentApplications() {
                   {
                     status: "Applied",
                     description: "Your application was submitted. You are still available.",
-                    badgeClass: "bg-green-100 border-green-300 text-green-800 dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-400"
+                    badgeClass: "bg-status-positive-bg border-transparent text-status-positive"
                   },
                   {
                     status: "Shortlisted",
                     description: "The company marked you as promising. You are still available.",
-                    badgeClass: "bg-green-100 border-green-300 text-green-800 dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-400"
+                    badgeClass: "bg-status-positive-bg border-transparent text-status-positive"
                   },
                   {
                     status: "Interview",
                     description: "An interview is scheduled or in progress. You can have multiple interviews.",
-                    badgeClass: "bg-blue-100 border-blue-300 text-blue-800 dark:bg-blue-500/10 dark:border-blue-500/40 dark:text-blue-400"
+                    badgeClass: "bg-muted border-card-border text-foreground"
                   },
                   {
                     status: "Matched",
                     description: "You accepted an offer or reached initial agreement. You are still not locked until training officially starts.",
-                    badgeClass: "bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-400"
+                    badgeClass: "bg-status-waiting-bg border-transparent text-status-waiting"
                   },
                   {
                     status: "In Training",
                     description: "Training officially started. You cannot apply to new opportunities and you will not appear in company searches.",
-                    badgeClass: "bg-red-100 border-red-300 text-red-800 dark:bg-red-500/10 dark:border-red-500/40 dark:text-red-400"
+                    badgeClass: "bg-status-negative-bg border-transparent text-status-negative"
                   },
                   {
                     status: "Rejected",
                     description: "The company did not continue with your application.",
-                    badgeClass: "bg-slate-100 border-slate-300 text-slate-700 dark:bg-transparent dark:border-border dark:text-foreground"
+                    badgeClass: "bg-muted border-card-border text-foreground dark:bg-transparent dark:border-border dark:text-foreground"
                   },
                   {
                     status: "Released",
                     description: "Admin or company released you from training/hold status.",
-                    badgeClass: "bg-slate-100 border-slate-300 text-slate-700 dark:bg-transparent dark:border-border dark:text-foreground"
+                    badgeClass: "bg-muted border-card-border text-foreground dark:bg-transparent dark:border-border dark:text-foreground"
                   }
                 ].map((item) => (
-                  <div key={item.status} className="p-4 bg-white border border-slate-200 dark:bg-background/60 dark:border-border rounded-xl">
+                  <div key={item.status} className="p-4 bg-card border border-border dark:bg-background/60 dark:border-border rounded-xl">
                     <div className="flex items-center gap-3 mb-2">
                       <span className={`inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${item.badgeClass}`}>
                         {item.status}
                       </span>
                     </div>
-                    <p className="text-sm text-slate-600 dark:text-[var(--text-muted)]">{item.description}</p>
+                    <p className="text-sm text-muted-foreground dark:text-[var(--text-muted)]">{item.description}</p>
                   </div>
                 ))}
               </div>
