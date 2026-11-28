@@ -55,7 +55,7 @@ function ThemeToggle() {
 const GAP = 16;
 const Y = 12;
 const BEAT = "M-18 0 L-12 0 L-9 -2.5 L-6 0 L-3 0 L-2 2 L0 -9 L2 5 L4 0 L8 0 L11 -3 L14 0 L18 0";
-const SPEED = 520; // px per second, the beat keeps this pace while hidden behind the summary
+const SPEED = 520; // px per second along the visible lines
 
 function HeaderLine({
   boxRef, titleRef, summaryRef, actionsRef, replayKey,
@@ -85,8 +85,15 @@ function HeaderLine({
   }, [boxRef, titleRef, summaryRef, actionsRef, replayKey]);
 
   if (!segs.length) return null;
-  const start = segs[0][0] - 20;
-  const end = segs[segs.length - 1][1] + 20;
+  // The beat runs along each visible line, leaves it, and starts again right at the
+  // beginning of the next one (no time spent behind the summary).
+  const xs: number[] = [];
+  const lens: number[] = [];
+  segs.forEach(([x1, x2]) => { xs.push(x1 - 20, x2 + 20); lens.push(x2 - x1 + 40); });
+  const total = lens.reduce((a, b) => a + b, 0);
+  const times: number[] = [];
+  let acc = 0;
+  lens.forEach((l) => { times.push(acc / total); acc += l; times.push(acc / total); });
   const clipId = `hdr-clip-${replayKey.length}`;
   return (
     <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-visible" width="100%" height={Y * 2}>
@@ -100,9 +107,9 @@ function HeaderLine({
         <g clipPath={`url(#${clipId})`}>
           <motion.g
             key={replayKey}
-            initial={{ x: start }}
-            animate={{ x: end }}
-            transition={{ duration: (end - start) / SPEED, ease: "linear", delay: 0.2 }}
+            initial={{ x: xs[0] }}
+            animate={{ x: xs }}
+            transition={{ duration: total / SPEED, times, ease: "linear", delay: 0.2 }}
           >
             <path d={BEAT} transform={`translate(0 ${Y})`} fill="none" stroke="var(--signal)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
           </motion.g>
@@ -126,8 +133,10 @@ export function PortalHeader({
   const actionsRef = useRef<HTMLDivElement>(null);
   const summaryText = summary.map((s) => `${s.value} ${s.label}`).join(" · ");
 
-  const summaryEl = summary.length > 0 && (
-    <p ref={summaryRef} className="flex flex-wrap items-center gap-y-1 text-sm text-muted-foreground">
+  // Rendered twice (centred on large screens, own line on small ones); only the
+  // large-screen copy is measured for the header line.
+  const summaryEl = (measured: boolean) => summary.length > 0 && (
+    <p ref={measured ? summaryRef : undefined} className="flex flex-wrap items-center gap-y-1 text-sm text-muted-foreground">
       {summary.map((s, i) => (
         <span key={s.label} className={i ? "border-l border-divider px-3" : "pr-3"}>
           <b className="font-semibold tabular-nums text-foreground">{s.value}</b> {s.label}
@@ -141,7 +150,7 @@ export function PortalHeader({
       <div ref={boxRef} className="relative flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
         <HeaderLine boxRef={boxRef} titleRef={titleRef} summaryRef={summaryRef} actionsRef={actionsRef} replayKey={pageTitle + summaryText} />
         <h1 ref={titleRef} className="relative w-fit min-w-0 truncate text-2xl font-bold sm:text-3xl">{pageTitle}</h1>
-        <div className="relative hidden lg:block">{summaryEl}</div>
+        <div className="relative hidden lg:block">{summaryEl(true)}</div>
         <div ref={actionsRef} className="relative flex items-center justify-end gap-1 lg:justify-self-end">
           <div className="mr-1 hidden md:block"><HeaderSearch userType={userType} /></div>
           {showBell && <BellButton bellRef={bellRef} bellOpen={bellOpen} onBellToggle={onBellToggle} unreadCount={unreadCount} />}
@@ -150,7 +159,7 @@ export function PortalHeader({
         </div>
       </div>
       {/* Small screens (S1): the summary moves to its own line under the title */}
-      {summary.length > 0 && <div className="mt-2 lg:hidden">{summaryEl}</div>}
+      {summary.length > 0 && <div className="mt-2 lg:hidden">{summaryEl(false)}</div>}
     </header>
   );
 }
