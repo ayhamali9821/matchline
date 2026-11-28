@@ -161,7 +161,7 @@ function StudentAccountMenuContent({
         </button>
         <button
           role="menuitem"
-          className="flex items-center gap-3 w-full px-4 h-11 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          className="flex items-center gap-3 w-full px-4 h-11 text-sm text-danger hover:bg-danger-tint transition-colors"
           onClick={() => onAction(() => navigate("/"))}
         >
           <LogOut className="w-5 h-5 shrink-0" />
@@ -227,7 +227,7 @@ function CompanyAccountMenuContent({
         <div className="mx-4 my-1 h-px bg-[var(--border-main)]" />
         <button
           role="menuitem"
-          className="flex items-center gap-3 w-full px-4 h-11 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          className="flex items-center gap-3 w-full px-4 h-11 text-sm text-danger hover:bg-danger-tint transition-colors"
           onClick={() => onAction(() => navigate("/"))}
         >
           <LogOut className="w-5 h-5 shrink-0" />
@@ -267,7 +267,7 @@ function AdminAccountMenuContent({
         <div className="mx-4 my-1 h-px bg-[var(--border-main)]" />
         <button
           role="menuitem"
-          className="flex items-center gap-3 w-full px-4 h-11 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          className="flex items-center gap-3 w-full px-4 h-11 text-sm text-danger hover:bg-danger-tint transition-colors"
           onClick={() => onAction(() => navigate("/"))}
         >
           <LogOut className="w-5 h-5 shrink-0" />
@@ -403,7 +403,7 @@ function NotificationsPopover({
             <div className="flex items-center gap-2">
               <h2 className="text-base font-semibold text-[var(--text-main)]">Notifications</h2>
               {unreadCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full border border-blue-500/40 bg-blue-500/10 text-xs font-bold text-blue-400">
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-status-neutral-bg text-xs font-bold text-status-neutral tabular-nums">
                   {unreadCount}
                 </span>
               )}
@@ -413,7 +413,7 @@ function NotificationsPopover({
               type="button"
               onClick={onClose}
               aria-label="Close notifications"
-              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-4 h-4" />
             </button>
@@ -424,7 +424,7 @@ function NotificationsPopover({
               ref={closeBtnRef}
               type="button"
               onClick={backToList}
-              className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline focus:outline-none focus-visible:underline"
+              className="flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline focus:outline-none focus-visible:underline"
             >
               <ChevronLeft className="w-4 h-4" />
               Back to notifications
@@ -433,7 +433,7 @@ function NotificationsPopover({
               type="button"
               onClick={onClose}
               aria-label="Close notifications"
-              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-4 h-4" />
             </button>
@@ -468,26 +468,26 @@ function NotificationsPopover({
                       type="button"
                       onClick={() => openAdminDetail(msg)}
                       className={cn(
-                        "w-full text-left p-3 rounded-xl border transition-colors hover:bg-[var(--hover-bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+                        "w-full text-left p-3 rounded-xl border transition-colors hover:bg-[var(--hover-bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isUnread
-                          ? "border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/10"
+                          ? "border-transparent bg-status-waiting-bg"
                           : "border-[var(--border-main)]"
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="p-2 bg-amber-100 dark:bg-amber-900/40 rounded-lg shrink-0">
-                          <Shield className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                        <div className="p-2 bg-status-waiting-bg rounded-lg shrink-0">
+                          <Shield className="w-4 h-4 text-status-waiting" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                             <p className={cn("text-sm", isUnread ? "font-semibold" : "font-medium")}>
                               {msg.subject}
                             </p>
-                            <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                            <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-full bg-status-waiting-bg text-xs font-medium text-status-waiting">
                               Important
                             </span>
                           </div>
-                          <p className="text-xs text-amber-700 dark:text-amber-400 mb-0.5">
+                          <p className="text-xs text-status-waiting mb-0.5">
                             Platform Administration
                           </p>
                           <p className="text-xs text-[var(--text-muted)] line-clamp-1">{msg.body}</p>
@@ -497,7 +497,7 @@ function NotificationsPopover({
                         </div>
                         {isUnread && (
                           <div
-                            className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-500 shrink-0 mt-1"
+                            className="w-2 h-2 rounded-full bg-status-waiting shrink-0 mt-1"
                             aria-label="Unread"
                           />
                         )}
@@ -516,15 +516,15 @@ function NotificationsPopover({
                     type="button"
                     onClick={() => openStaticDetail(notif.id)}
                     className={cn(
-                      "w-full text-left p-3 rounded-xl border transition-colors hover:bg-[var(--hover-bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+                      "w-full text-left p-3 rounded-xl border transition-colors hover:bg-[var(--hover-bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isUnread
-                        ? "border-blue-200 dark:border-blue-800"
+                        ? "border-card-border"
                         : "border-[var(--border-main)]"
                     )}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg shrink-0">
-                        <Icon className="w-4 h-4 text-blue-600" />
+                      <div className="p-2 bg-muted rounded-lg shrink-0">
+                        <Icon className="w-4 h-4 text-foreground" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={cn("text-sm mb-0.5", isUnread ? "font-semibold" : "font-medium")}>
@@ -537,7 +537,7 @@ function NotificationsPopover({
                       </div>
                       {isUnread && (
                         <div
-                          className="w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-1"
+                          className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1"
                           aria-label="Unread"
                         />
                       )}
@@ -553,9 +553,9 @@ function NotificationsPopover({
         {view === "detail-static" && detailStatic && (
           <div className="p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg shrink-0">
+              <div className="p-2.5 bg-muted rounded-lg shrink-0">
                 {React.createElement(detailStatic.icon as React.ElementType, {
-                  className: "w-5 h-5 text-blue-600",
+                  className: "w-5 h-5 text-foreground",
                 })}
               </div>
               <div>
@@ -573,19 +573,19 @@ function NotificationsPopover({
         {view === "detail-admin" && detailAdmin && (
           <div className="p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 bg-amber-100 dark:bg-amber-900/40 rounded-lg shrink-0">
-                <Shield className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+              <div className="p-2.5 bg-status-waiting-bg rounded-lg shrink-0">
+                <Shield className="w-5 h-5 text-status-waiting" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <p className="font-semibold text-[var(--text-main)] text-base leading-snug">
                     {detailAdmin.subject}
                   </p>
-                  <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                  <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-full bg-status-waiting-bg text-xs font-medium text-status-waiting">
                     Important
                   </span>
                 </div>
-                <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                <p className="text-xs text-status-waiting mt-0.5">
                   Platform Administration
                 </p>
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -606,7 +606,7 @@ function NotificationsPopover({
         <button
           type="button"
           onClick={onNavigateToFull}
-          className="w-full flex items-center justify-center gap-2 h-10 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="w-full flex items-center justify-center gap-2 h-10 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           View All Notifications & Settings
           <ArrowRight className="w-4 h-4" />
@@ -637,11 +637,11 @@ function BellButton({
       aria-expanded={bellOpen}
       aria-controls="notifications-popover"
       onClick={onBellToggle}
-      className="relative flex items-center justify-center w-10 h-10 rounded-lg hover:bg-[var(--hover-bg)] transition-colors text-[var(--text-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      className="relative flex items-center justify-center w-10 h-10 rounded-lg hover:bg-[var(--hover-bg)] transition-colors text-[var(--text-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Bell className="w-[18px] h-[18px]" />
       {unreadCount > 0 && (
-        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-[var(--bg-topbar)]" />
+        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full border-2 border-[var(--bg-topbar)]" />
       )}
     </button>
   );
@@ -743,7 +743,7 @@ function StudentSidebar({
         )}
       >
         <div
-          className="w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-white shrink-0"
+          className="w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-primary-foreground shrink-0"
           style={{ backgroundColor: "var(--primary)" }}
           aria-hidden="true"
         >
@@ -843,7 +843,7 @@ function StudentSidebar({
       {collapsedDesktop && fixedTooltip && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed z-[200] px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-gray-700 text-white text-xs whitespace-nowrap -translate-y-1/2"
+          className="pointer-events-none fixed z-[200] px-2.5 py-1.5 rounded-lg bg-primary text-primary-foreground shadow-soft text-xs whitespace-nowrap -translate-y-1/2"
           style={{ left: 86, top: fixedTooltip.y }}
         >
           {fixedTooltip.label}
@@ -998,7 +998,7 @@ function CompanySidebar({
         )}
       >
         <div
-          className="w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-white shrink-0"
+          className="w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-primary-foreground shrink-0"
           style={{ backgroundColor: "var(--primary)" }}
           aria-hidden="true"
         >
@@ -1098,7 +1098,7 @@ function CompanySidebar({
       {collapsedDesktop && fixedTooltip && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed z-[200] px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-gray-700 text-white text-xs whitespace-nowrap -translate-y-1/2"
+          className="pointer-events-none fixed z-[200] px-2.5 py-1.5 rounded-lg bg-primary text-primary-foreground shadow-soft text-xs whitespace-nowrap -translate-y-1/2"
           style={{ left: 86, top: fixedTooltip.y }}
         >
           {fixedTooltip.label}
@@ -1263,7 +1263,7 @@ function AdminSidebar({
         )}
       >
         <div
-          className="w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-white shrink-0"
+          className="w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-primary-foreground shrink-0"
           style={{ backgroundColor: "var(--primary)" }}
           aria-hidden="true"
         >
@@ -1363,7 +1363,7 @@ function AdminSidebar({
       {collapsedDesktop && fixedTooltip && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed z-[200] px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-gray-700 text-white text-xs whitespace-nowrap -translate-y-1/2"
+          className="pointer-events-none fixed z-[200] px-2.5 py-1.5 rounded-lg bg-primary text-primary-foreground shadow-soft text-xs whitespace-nowrap -translate-y-1/2"
           style={{ left: 86, top: fixedTooltip.y }}
         >
           {fixedTooltip.label}
@@ -1661,7 +1661,7 @@ export function DashboardLayout({
       <div className="flex h-screen bg-[var(--bg-main)] text-[var(--text-main)] overflow-hidden">
         {isMobileOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-40 md:hidden"
+            className="fixed inset-0 bg-overlay z-40 md:hidden"
             onClick={() => setIsMobileOpen(false)}
             aria-hidden="true"
           />
@@ -1697,7 +1697,7 @@ export function DashboardLayout({
       <div className="flex h-screen bg-[var(--bg-main)] text-[var(--text-main)] overflow-hidden">
         {isMobileOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-40 md:hidden"
+            className="fixed inset-0 bg-overlay z-40 md:hidden"
             onClick={() => setIsMobileOpen(false)}
             aria-hidden="true"
           />
@@ -1731,7 +1731,7 @@ export function DashboardLayout({
     <div className="flex h-screen bg-[var(--bg-main)] text-[var(--text-main)] overflow-hidden">
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          className="fixed inset-0 bg-overlay z-40 md:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />

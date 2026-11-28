@@ -3,30 +3,30 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "../ui/utils";
 
 export const feedbackBadgeStyles = {
-  interview: "bg-blue-100 border-blue-300 text-blue-800 dark:bg-blue-500/10 dark:border-blue-500/40 dark:text-blue-400",
-  training: "bg-purple-100 border-purple-300 text-purple-800 dark:bg-purple-500/10 dark:border-purple-500/40 dark:text-purple-400",
-  private: "bg-teal-100 border-teal-300 text-teal-800 dark:bg-teal-500/10 dark:border-teal-500/40 dark:text-teal-400",
-  public: "bg-indigo-100 border-indigo-300 text-indigo-800 dark:bg-indigo-500/10 dark:border-indigo-500/40 dark:text-indigo-400",
-  published: "bg-green-100 border-green-300 text-green-800 dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-400",
-  pending: "bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-400",
-  rejected: "bg-red-100 border-red-300 text-red-800 dark:bg-red-500/10 dark:border-red-500/30 dark:text-red-400",
-  neutral: "bg-slate-100 border-slate-300 text-slate-700 dark:bg-slate-500/10 dark:border-slate-500/30 dark:text-slate-300",
-  strength: "bg-green-100 border-green-300 text-green-800 dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-400",
-  areas: "bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-400",
+  interview: "border-transparent bg-status-progress-bg text-status-progress",
+  training: "border-transparent bg-status-positive-bg text-status-positive",
+  private: "border-transparent bg-status-neutral-bg text-status-neutral",
+  public: "border-transparent bg-status-neutral-bg text-status-neutral",
+  published: "border-transparent bg-status-positive-bg text-status-positive",
+  pending: "border-transparent bg-status-waiting-bg text-status-waiting",
+  rejected: "border-transparent bg-status-negative-bg text-status-negative",
+  neutral: "border-transparent bg-status-neutral-bg text-status-neutral",
+  strength: "border-transparent bg-status-positive-bg text-status-positive",
+  areas: "border-transparent bg-status-waiting-bg text-status-waiting",
 } as const;
 
 export type FeedbackBadgeTone = keyof typeof feedbackBadgeStyles;
 
 export const feedbackSectionLabelStyles = {
-  strengths: "text-green-700 dark:text-green-400",
-  areas: "text-amber-700 dark:text-amber-400",
+  strengths: "text-status-positive",
+  areas: "text-status-waiting",
 } as const;
 
 export const feedbackSelectableChipStyles = {
-  strengthSelected: "border-green-300 bg-green-100 text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400",
-  strengthIdle: "border-[var(--border-main)] hover:border-green-300 dark:hover:border-green-500/40",
-  areasSelected: "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400",
-  areasIdle: "border-[var(--border-main)] hover:border-amber-300 dark:hover:border-amber-500/40",
+  strengthSelected: "border-transparent bg-status-positive-bg text-status-positive",
+  strengthIdle: "border-[var(--border-main)] hover:border-secondary-border-hover",
+  areasSelected: "border-transparent bg-status-waiting-bg text-status-waiting",
+  areasIdle: "border-[var(--border-main)] hover:border-secondary-border-hover",
 } as const;
 
 export function getFeedbackCategoryTone(category: string): FeedbackBadgeTone {

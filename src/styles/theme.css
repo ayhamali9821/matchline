@@ -42,6 +42,7 @@
     --danger: #B42318;
     --danger-tint: #F5E5E5;
     --disabled-bg: #E4E4E7;
+    --overlay: rgb(24 24 27 / .5);
 
     /* Match score gauge (M4d) */
     --score-high: #0B6B6E;
@@ -151,6 +152,7 @@
     --danger: #F29A9A;
     --danger-tint: #2E1F1F;
     --disabled-bg: #26262B;
+    --overlay: rgb(0 0 0 / .6);
 
     --score-high: #A9C8E0;
     --score-low: #7C7C85;
@@ -222,6 +224,12 @@
 
   * {
     border-color: var(--border-main);
+  }
+
+  /* Keyboard focus everywhere: 2px signal outline, 2px offset (H3) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   /* Headings */
