@@ -181,7 +181,7 @@ Top to bottom:
 
 **Page titles:** the page title lives only in the header h1; pages drop their own duplicate large title and keep their short description.
 
-**Search (C3):** searches the current portal's mock data (student: opportunities and companies; company: candidates and opportunities; admin: users and companies) and lists results under the field as links.
+**Search (C3):** searches the current portal's mock data (student: opportunities and companies; company: candidates and opportunities; admin: users and companies) and lists results under the field as links. Shown on screens 768px and wider only (owner's choice).
 
 **Dock groups:** Student: Dashboard | Companies, Opportunities | My activity, Feedback. Company: Dashboard | Opportunities, Candidates | Pipeline, Interviews, Feedback, Insights. Admin: Dashboard | Verification, Users | Questions, Skills, Status override, Moderation, Audit logs. Mobile bottom bar: the first 4 links plus "More" (opens the rest) where a portal has more than 5.
 
@@ -338,3 +338,4 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Header: line in the gaps with a small heartbeat that travels once (H2, P1), hidden behind text for the matching time | Owner |
 | 2026-11-28 | Header summaries per page approved; titles only in the header; search over portal mock data; dock groups; mobile More menu | Owner |
 | 2026-11-28 | Theme switch animates outward from the toggle icon (View Transitions); instant with reduced motion | Owner |
+| 2026-11-28 | Header search on larger screens only, not on mobile | Owner |
