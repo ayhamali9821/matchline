@@ -639,3 +639,20 @@ select:focus-visible {
   --auth-accent: var(--primary);
   --auth-center-accent: var(--primary);
 }
+
+/* Network diagram in the signal colour (teal in light, ice blue in dark): spokes,
+   orbit, travelling dot, centre ring and the active node. The centre stays ink. */
+.network-spoke { stroke: color-mix(in srgb, var(--signal) 35%, var(--border)); }
+.network-line-blue.is-active,
+.network-line-green.is-active,
+.network-line-orange.is-active,
+.network-line-purple.is-active,
+.network-spoke.is-active { stroke: var(--signal); }
+.network-orbit { border-color: color-mix(in srgb, var(--signal) 40%, transparent); }
+.network-center-ring,
+.auth-network-container .network-center-ring { border-color: color-mix(in srgb, var(--signal) 55%, transparent); }
+.network-node.is-active,
+.network-compact-node.is-active,
+.auth-network-container .network-node.is-active { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal), var(--elevation-soft); }
+.network-compact-link span { background: var(--signal); }
+:root:not(.dark) .auth-network-container .network-node.is-active { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal), var(--elevation-soft); }
