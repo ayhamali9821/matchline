@@ -1,207 +1,100 @@
-import React, { useState, useEffect } from "react";
-import { useSearchParams, useNavigate, Link } from "react-router";
-import { Card, CardContent } from "../../components/ui/Card";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Bookmark, Building2, CheckCircle2, Search, SearchX, X } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/Badge";
-import { SkillChip, SkillChips } from "../../components/ui/SkillChip";
 import { MatchScore } from "../../components/ui/MatchScore";
-import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "../../data/mockData";
+import { MOCK_STUDENTS } from "../../data/mockData";
 import { getCompanyById } from "../../data/companyData";
-import {
-  evaluateEligibility,
-  ELIGIBILITY_POLICY,
-  type EligibilityResult,
-} from "../../data/eligibilityPolicy";
-import {
-  Search,
-  Filter,
-  MapPin,
-  Clock,
-  BrainCircuit,
-  CheckCircle2,
-  AlertCircle,
-  Bookmark,
-  BookmarkCheck,
-  X,
-  Building2,
-  Info,
-  ShieldAlert,
-} from "lucide-react";
+import { evaluateEligibility, ELIGIBILITY_POLICY } from "../../data/eligibilityPolicy";
+import { OPPORTUNITIES, daysLeft, type Opportunity } from "../../data/opportunityDetails";
+import { cn } from "../../utils/cn";
+import { OpportunityCard } from "./opportunities/OpportunityCard";
+import { OpportunityDetails } from "./opportunities/OpportunityDetails";
 
 type TabType = "discover" | "saved" | "applied";
+type SortKey = "match" | "newest" | "closing";
+type FilterKey = "remote" | "match70" | "closing" | "Engineering" | "Data" | "Design";
 
-// ── Eligibility UI helpers ─────────────────────────────────────────────────
+const FILTERS: { key: FilterKey; label: string; test: (o: Opportunity) => boolean }[] = [
+  { key: "remote", label: "Remote", test: (o) => o.workModel === "Remote" },
+  { key: "match70", label: "Match 70%+", test: (o) => o.matchScore >= 70 },
+  { key: "closing", label: "Closing this week", test: (o) => daysLeft(o) >= 0 && daysLeft(o) <= 7 },
+  { key: "Engineering", label: "Engineering", test: (o) => o.field === "Engineering" },
+  { key: "Data", label: "Data", test: (o) => o.field === "Data" },
+  { key: "Design", label: "Design", test: (o) => o.field === "Design" },
+];
 
-function EligibilityIndicator({ result }: { result: EligibilityResult }) {
-  if (result.status === "already_applied") return null;
-  const cfg = {
-    eligible:    { dot: "bg-status-positive",  text: "Eligible to apply",  cls: "text-status-positive" },
-    ineligible:  { dot: "bg-status-negative",    text: "Not currently eligible", cls: "text-status-negative" },
-    policy_unset:{ dot: "bg-status-waiting",  text: "Applications paused", cls: "text-status-waiting" },
-  } as const;
-  const c = cfg[result.status];
-  return (
-    <div className={`flex items-center gap-1.5 text-xs font-medium ${c.cls}`}>
-      <div className={`w-2 h-2 rounded-full shrink-0 ${c.dot}`} />
-      {c.text}
-    </div>
-  );
-}
-
-function EligibilityBanner({ result }: { result: EligibilityResult }) {
-  if (result.status === "eligible") {
-    return (
-      <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-positive-bg">
-        <CheckCircle2 className="w-4 h-4 text-status-positive shrink-0 mt-0.5" />
-        <p className="text-sm text-status-positive font-medium">
-          You meet the application requirements for this opportunity.
-        </p>
-      </div>
-    );
-  }
-  if (result.status === "already_applied") {
-    return (
-      <div className="flex items-start gap-3 p-4 rounded-xl border border-card-border bg-muted">
-        <CheckCircle2 className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
-        <p className="text-sm text-foreground font-medium">
-          You have already applied to this opportunity. Track your application in My Activity.
-        </p>
-      </div>
-    );
-  }
-  if (result.status === "ineligible") {
-    return (
-      <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-negative-bg">
-        <ShieldAlert className="w-4 h-4 text-status-negative shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm text-status-negative font-semibold mb-1.5">
-            {"You're not currently eligible to apply."}
-          </p>
-          <ul className="space-y-1">
-            {result.reasons.map((r, i) => (
-              <li key={i} className="text-xs text-status-negative flex items-start gap-1.5">
-                <AlertCircle className="w-3 h-3 shrink-0 mt-0.5" />
-                {r}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    );
-  }
-  // policy_unset
-  return (
-    <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-waiting-bg">
-      <Info className="w-4 h-4 text-status-waiting shrink-0 mt-0.5" />
-      <div>
-        <p className="text-sm text-status-waiting font-semibold mb-0.5">
-          Application eligibility is not available yet.
-        </p>
-        <p className="text-xs text-status-waiting">
-          Applications are temporarily unavailable while eligibility requirements are being finalized.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-// ── Main Component ─────────────────────────────────────────────────────────
+const SORTS: Record<SortKey, { label: string; cmp: (a: Opportunity, b: Opportunity) => number }> = {
+  match: { label: "Best match", cmp: (a, b) => b.matchScore - a.matchScore },
+  newest: { label: "Newest", cmp: (a, b) => b.postedAt.localeCompare(a.postedAt) },
+  closing: { label: "Closing soon", cmp: (a, b) => a.deadline.localeCompare(b.deadline) },
+};
 
 export function StudentOpportunities() {
   const student = MOCK_STUDENTS[0];
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-
-  // URL parameters
   const companyFilterId = searchParams.get("company");
   const opportunityFilterId = searchParams.get("opportunity");
-
-  // Tabs and search
-  const [activeTab, setActiveTab] = useState<TabType>("discover");
-  const [search, setSearch] = useState("");
-
-  // Saved / applied tracking
-  const [savedOpportunities, setSavedOpportunities] = useState<string[]>([]);
-  const [appliedOpportunities, setAppliedOpportunities] = useState<string[]>([]);
-
-  // Detail + apply modal (unified)
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [selectedOpportunity, setSelectedOpportunity] = useState<
-    (typeof MOCK_OPPORTUNITIES)[number] | null
-  >(null);
-  const [applicationMessage, setApplicationMessage] = useState("");
-  const [confirmChecked, setConfirmChecked] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  // Success modal
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [successOpportunity, setSuccessOpportunity] = useState<
-    (typeof MOCK_OPPORTUNITIES)[number] | null
-  >(null);
-
-  // Derived: company filter info for the banner
   const companyFilter = companyFilterId ? getCompanyById(companyFilterId) : null;
 
-  // Auto-open specific opportunity from URL param
-  useEffect(() => {
-    if (!opportunityFilterId) return;
-    const opp = MOCK_OPPORTUNITIES.find((o) => o.id === opportunityFilterId);
-    if (opp) {
-      setSelectedOpportunity(opp);
-      setApplicationMessage("");
-      setConfirmChecked(false);
-      setSubmitError(null);
-      setShowDetailModal(true);
-    }
-  }, [opportunityFilterId]);
+  const [activeTab, setActiveTab] = useState<TabType>("discover");
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<FilterKey[]>([]);
+  const [sort, setSort] = useState<SortKey>("match");
+  const [saved, setSaved] = useState<string[]>([]);
+  const [applied, setApplied] = useState<string[]>([]);
 
-  // ── Helpers ──────────────────────────────────────────────────────────────
+  // Details panel + apply form
+  const [selected, setSelected] = useState<Opportunity | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<Opportunity | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
-  const isOpportunitySaved   = (id: string) => savedOpportunities.includes(id);
-  const isOpportunityApplied = (id: string) => appliedOpportunities.includes(id);
+  const isSaved = (id: string) => saved.includes(id);
+  const isApplied = (id: string) => applied.includes(id);
+  const eligibilityFor = (o: Opportunity) =>
+    evaluateEligibility({
+      studentStatus: student.status,
+      opportunityStatus: o.status,
+      matchScore: o.matchScore,
+      alreadyApplied: isApplied(o.id),
+      policy: ELIGIBILITY_POLICY,
+    });
 
-  const discoverOpportunities = MOCK_OPPORTUNITIES.filter((opp) => {
-    if (companyFilterId && opp.companyId !== companyFilterId) return false;
-    if (search) {
-      const q = search.toLowerCase();
-      return (
-        opp.title.toLowerCase().includes(q) ||
-        opp.companyName.toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
-
-  const savedList   = MOCK_OPPORTUNITIES.filter((o) => isOpportunitySaved(o.id));
-  const appliedList = MOCK_OPPORTUNITIES.filter((o) => isOpportunityApplied(o.id));
-
-  // ── Event handlers ────────────────────────────────────────────────────────
-
-  const openDetail = (opp: (typeof MOCK_OPPORTUNITIES)[number]) => {
-    setSelectedOpportunity(opp);
-    setApplicationMessage("");
-    setConfirmChecked(false);
+  const openDetails = (o: Opportunity, trigger?: HTMLElement) => {
+    triggerRef.current = trigger ?? null;
+    setSelected(o);
+    setMessage("");
+    setConfirmed(false);
     setSubmitError(null);
-    setShowDetailModal(true);
+    setDetailsOpen(true);
   };
 
-  const closeDetail = () => {
-    setShowDetailModal(false);
-    if (opportunityFilterId) {
+  // Open a specific opportunity from the URL (?opportunity=o1)
+  useEffect(() => {
+    if (!opportunityFilterId) return;
+    const o = OPPORTUNITIES.find((x) => x.id === opportunityFilterId);
+    if (o) openDetails(o);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opportunityFilterId]);
+
+  const onDetailsOpenChange = (open: boolean) => {
+    setDetailsOpen(open);
+    if (!open && opportunityFilterId) {
       const next = new URLSearchParams(searchParams);
       next.delete("opportunity");
       setSearchParams(next, { replace: true });
     }
   };
 
-  const handleSaveClick = (opp: (typeof MOCK_OPPORTUNITIES)[number]) => {
-    setSavedOpportunities((prev) =>
-      isOpportunitySaved(opp.id)
-        ? prev.filter((id) => id !== opp.id)
-        : [...prev, opp.id]
-    );
-  };
+  const toggleSave = (o: Opportunity) =>
+    setSaved((prev) => (prev.includes(o.id) ? prev.filter((id) => id !== o.id) : [...prev, o.id]));
 
   const clearCompanyFilter = () => {
     const next = new URLSearchParams(searchParams);
@@ -209,706 +102,197 @@ export function StudentOpportunities() {
     setSearchParams(next, { replace: true });
   };
 
-  const handleSubmitApplication = async () => {
-    if (!selectedOpportunity || isSubmitting) return;
-
-    // Re-validate with the latest state before submitting
-    const recheck = evaluateEligibility({
-      studentStatus: student.status,
-      opportunityStatus: selectedOpportunity.status,
-      matchScore: selectedOpportunity.matchScore,
-      alreadyApplied: isOpportunityApplied(selectedOpportunity.id),
-      policy: ELIGIBILITY_POLICY,
-    });
-
+  const submit = async () => {
+    if (!selected || submitting) return;
+    const recheck = eligibilityFor(selected);
     if (recheck.status !== "eligible") {
-      setSubmitError(
-        recheck.status === "already_applied"
-          ? "You have already applied to this opportunity."
-          : recheck.reasons[0] ?? "You are not currently eligible to apply."
-      );
+      setSubmitError(recheck.status === "already_applied" ? "You have already applied to this role." : recheck.reasons[0] ?? "You can't apply to this role yet.");
       return;
     }
-
-    if (!confirmChecked) return;
-
-    setIsSubmitting(true);
+    if (!confirmed) return;
+    setSubmitting(true);
     setSubmitError(null);
-
     try {
       await new Promise<void>((res) => setTimeout(res, 900));
-      const submitted = selectedOpportunity;
-      setAppliedOpportunities((prev) => [...prev, submitted.id]);
-      setShowDetailModal(false);
-      setSuccessOpportunity(submitted);
-      setShowSuccessModal(true);
+      setApplied((prev) => [...prev, selected.id]);
+      setDetailsOpen(false);
+      setSuccess(selected);
     } catch {
-      setSubmitError(
-        "Something went wrong. Your application was not submitted. Please try again."
-      );
+      setSubmitError("Something went wrong and your application was not sent. Please try again.");
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
-  // ── Live eligibility for the selected opportunity in the modal ────────────
+  const discover = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return OPPORTUNITIES.filter((o) => {
+      if (companyFilterId && o.companyId !== companyFilterId) return false;
+      if (q && !`${o.title} ${o.companyName} ${o.matchDetails.strong.join(" ")} ${o.matchDetails.missing.join(" ")}`.toLowerCase().includes(q)) return false;
+      return filters.every((k) => FILTERS.find((f) => f.key === k)!.test(o));
+    }).sort(SORTS[sort].cmp);
+  }, [search, filters, sort, companyFilterId]);
 
-  const modalEligibility = selectedOpportunity
-    ? evaluateEligibility({
-        studentStatus: student.status,
-        opportunityStatus: selectedOpportunity.status,
-        matchScore: selectedOpportunity.matchScore,
-        alreadyApplied: isOpportunityApplied(selectedOpportunity.id),
-        policy: ELIGIBILITY_POLICY,
-      })
-    : null;
+  const list =
+    activeTab === "discover" ? discover
+    : activeTab === "saved" ? OPPORTUNITIES.filter((o) => isSaved(o.id))
+    : OPPORTUNITIES.filter((o) => isApplied(o.id));
 
-  // ── Opportunity card renderer ─────────────────────────────────────────────
+  const toggleFilter = (k: FilterKey) => setFilters((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+  const clearAll = () => { setFilters([]); setSearch(""); };
 
-  const renderOpportunityCard = (
-    opp: (typeof MOCK_OPPORTUNITIES)[number],
-    showRemoveButton = false
-  ) => {
-    const eligibility = evaluateEligibility({
-      studentStatus: student.status,
-      opportunityStatus: opp.status,
-      matchScore: opp.matchScore,
-      alreadyApplied: isOpportunityApplied(opp.id),
-      policy: ELIGIBILITY_POLICY,
-    });
-
-    return (
-      <Card key={opp.id} className="hover:border-secondary-border-hover transition-colors">
-        <CardContent className="p-6">
-          <div className="flex flex-col md:flex-row gap-6">
-            {/* Main content */}
-            <div className="flex-1 space-y-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => openDetail(opp)}
-                      className="text-xl font-bold text-left hover:text-foreground focus:outline-none focus-visible:underline"
-                    >
-                      {opp.title}
-                    </button>
-                    <Badge variant="blue">{opp.type}</Badge>
-                    {isOpportunitySaved(opp.id) && (
-                      <Badge variant="outline" className="gap-1 text-xs">
-                        <BookmarkCheck className="w-3 h-3" /> Saved
-                      </Badge>
-                    )}
-                    {isOpportunityApplied(opp.id) && (
-                      <Badge variant="success" className="gap-1 text-xs">
-                        <CheckCircle2 className="w-3 h-3" /> Applied
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-4 text-sm text-[var(--text-muted)] flex-wrap">
-                    <Link
-                      to={`/student/companies/${opp.companyId}`}
-                      className="font-medium text-[var(--text-main)] hover:text-foreground hover:underline transition-colors"
-                    >
-                      {opp.companyName}
-                    </Link>
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5" /> {opp.location}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" /> Posted {opp.postedAt}
-                    </span>
-                  </div>
-                </div>
-                <div className="hidden md:block">
-                  <MatchScore score={opp.matchScore} />
-                </div>
-              </div>
-
-              {/* AI Match Analysis */}
-              <div className="bg-background rounded-lg p-4 border border-[var(--border-main)]">
-                <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  <BrainCircuit className="w-4 h-4 text-foreground" />
-                  AI Match Analysis
-                </h4>
-                <p className="text-sm text-[var(--text-muted)] mb-3">
-                  {opp.matchDetails.explanation}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <span className="text-xs font-semibold text-status-positive uppercase tracking-wider mb-1 block">
-                      Strong Match
-                    </span>
-                    <div className="flex flex-wrap gap-1">
-                      {opp.matchDetails.strong.map((skill: string) => (
-                        <SkillChip key={skill} skill={skill} matched />
-                      ))}
-                    </div>
-                  </div>
-                  {opp.matchDetails.missing.length > 0 && (
-                    <div>
-                      <span className="text-xs font-semibold text-status-negative uppercase tracking-wider mb-1 block">
-                        Missing Skills
-                      </span>
-                      <div className="flex flex-wrap gap-1">
-                        {opp.matchDetails.missing.map((skill: string) => (
-                          <SkillChip key={skill} skill={skill} matched={false} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Action sidebar */}
-            <div className="flex md:flex-col justify-between md:justify-start items-center md:items-end gap-3 min-w-[160px] border-t md:border-t-0 md:border-l border-[var(--border-main)] pt-4 md:pt-0 md:pl-6">
-              <div className="md:hidden">
-                <MatchScore score={opp.matchScore} showLabel={false} />
-              </div>
-
-              <div className="flex flex-col gap-2 w-full">
-                {/* Eligibility status line */}
-                <EligibilityIndicator result={eligibility} />
-
-                {/* Primary action */}
-                {eligibility.status === "already_applied" ? (
-                  <Button className="w-full gap-2" disabled>
-                    <CheckCircle2 className="w-4 h-4" /> Applied
-                  </Button>
-                ) : eligibility.status === "eligible" ? (
-                  <Button className="w-full" onClick={() => openDetail(opp)}>
-                    Apply Now
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => openDetail(opp)}
-                  >
-                    View Details
-                  </Button>
-                )}
-
-                {/* Save */}
-                {showRemoveButton ? (
-                  <Button
-                    variant="outline"
-                    className="w-full gap-2"
-                    onClick={() => handleSaveClick(opp)}
-                  >
-                    <X className="w-4 h-4" /> Remove Saved
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    className="w-full gap-2"
-                    onClick={() => handleSaveClick(opp)}
-                  >
-                    {isOpportunitySaved(opp.id) ? (
-                      <><BookmarkCheck className="w-4 h-4" /> Saved</>
-                    ) : (
-                      <><Bookmark className="w-4 h-4" /> Save Role</>
-                    )}
-                  </Button>
-                )}
-              </div>
-
-              <div className="text-xs text-[var(--text-muted)] mt-auto md:text-right w-full">
-                {opp.applicantsCount} applicants
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  };
-
-  // ── Render ────────────────────────────────────────────────────────────────
+  const tabs: { id: TabType; label: string; count: number }[] = [
+    { id: "discover", label: "Discover", count: OPPORTUNITIES.length },
+    { id: "saved", label: "Saved", count: saved.length },
+    { id: "applied", label: "Applied", count: applied.length },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <p className="text-[var(--text-muted)]">
-            AI-matched internships and training programs based on your profile.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <p className="max-w-prose text-muted-foreground">Internships and training that fit your skills, with the reason for each match.</p>
 
-      {/* Company filter banner */}
       {companyFilter && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-card-border bg-muted">
-          <div className="flex items-center gap-2 text-sm text-foreground font-medium min-w-0">
-            <Building2 className="w-4 h-4 shrink-0" />
-            <span className="truncate">Showing opportunities from {companyFilter.name}</span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate(`/student/companies/${companyFilterId}`)}
-              className="text-xs font-medium text-foreground hover:underline focus:outline-none focus:underline"
-            >
-              View profile
-            </button>
-            <button
-              type="button"
-              onClick={clearCompanyFilter}
-              className="p-1 rounded hover:bg-muted text-foreground transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label="Clear company filter"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-quiet-hover px-4 py-3 text-sm">
+          <span className="flex min-w-0 items-center gap-2 font-medium"><Building2 className="size-4 shrink-0" />Showing roles from {companyFilter.name}</span>
+          <span className="flex items-center gap-2">
+            <Button variant="quiet" size="sm" onClick={() => navigate(`/student/companies/${companyFilterId}`)}>View company</Button>
+            <Button variant="quiet" size="sm" onClick={clearCompanyFilter} aria-label="Show roles from all companies"><X className="size-4" /></Button>
+          </span>
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-[var(--border-main)]">
-        {(
-          [
-            { id: "discover", label: "Discover" },
-            { id: "saved",    label: `Saved Roles (${savedOpportunities.length})` },
-            { id: "applied",  label: `Applied (${appliedOpportunities.length})` },
-          ] as { id: TabType; label: string }[]
-        ).map(({ id, label }) => (
+      <div role="tablist" aria-label="Opportunity lists" className="flex gap-6 border-b border-divider text-sm">
+        {tabs.map((t) => (
           <button
-            key={id}
-            onClick={() => setActiveTab(id)}
-            className={`px-4 py-2 font-medium transition-colors border-b-2 ${
- activeTab === id
- ? "border-primary text-foreground"
- : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
- }`}
+            key={t.id}
+            role="tab"
+            aria-selected={activeTab === t.id}
+            onClick={() => setActiveTab(t.id)}
+            className={cn("-mb-px border-b-2 pb-2", activeTab === t.id ? "border-foreground font-semibold text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
           >
-            {label}
+            {t.label} <span className="tabular-nums text-muted-foreground">{t.count}</span>
           </button>
         ))}
       </div>
 
-      {/* ── Discover ── */}
       {activeTab === "discover" && (
-        <>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="relative flex-1">
-                  <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                  <input
-                    type="text"
-                    placeholder="Search by role, company, or skills…"
-                    className="w-full pl-10 pr-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-                <Button variant="outline" className="gap-2">
-                  <Filter className="w-4 h-4" /> Filters
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[var(--border-main)]">
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
-                  Match &gt; 80%
-                </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
-                  Frontend
-                </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
-                  Remote
-                </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-secondary">
-                  Internships
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="space-y-4">
-            {discoverOpportunities.length > 0 ? (
-              discoverOpportunities.map((opp) => renderOpportunityCard(opp))
-            ) : (
-              <Card>
-                <CardContent className="p-12 text-center">
-                  <Building2 className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-3" />
-                  <p className="font-semibold text-[var(--text-main)] mb-1">
-                    No opportunities found
-                  </p>
-                  <p className="text-sm text-[var(--text-muted)] mb-4">
-                    {companyFilter
-                      ? `${companyFilter.name} has no listed opportunities matching your search.`
-                      : "Try a different search term."}
-                  </p>
-                  {companyFilter && (
-                    <button
-                      type="button"
-                      onClick={clearCompanyFilter}
-                      className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:underline"
-                    >
-                      View all companies
-                    </button>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        </>
-      )}
-
-      {/* ── Saved ── */}
-      {activeTab === "saved" && (
-        <div className="space-y-4">
-          {savedList.length > 0 ? (
-            savedList.map((opp) => renderOpportunityCard(opp, true))
-          ) : (
-            <Card>
-              <CardContent className="p-12 text-center">
-                <Bookmark className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-4" />
-                <h3 className="text-xl font-bold mb-2">No saved roles yet</h3>
-                <p className="text-[var(--text-muted)] mb-6">
-                  Save opportunities you are interested in so you can apply later.
-                </p>
-                <Button onClick={() => setActiveTab("discover")}>Browse Opportunities</Button>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
-
-      {/* ── Applied ── */}
-      {activeTab === "applied" && (
-        <div className="space-y-4">
-          {appliedList.length > 0 ? (
-            appliedList.map((opp) => (
-              <Card key={opp.id}>
-                <CardContent className="p-6">
-                  <div className="flex flex-col md:flex-row gap-6">
-                    <div className="flex-1 space-y-4">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="text-xl font-bold">{opp.title}</h3>
-                            <Badge variant="success">Applied</Badge>
-                          </div>
-                          <Link
-                            to={`/student/companies/${opp.companyId}`}
-                            className="text-[var(--text-muted)] hover:text-foreground hover:underline transition-colors"
-                          >
-                            {opp.companyName}
-                          </Link>
-                        </div>
-                        <MatchScore score={opp.matchScore} />
-                      </div>
-
-                      <div className="bg-[var(--bg-secondary)] p-4 rounded-lg">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Status</div>
-                            <Badge variant="blue">Applied</Badge>
-                          </div>
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Submitted</div>
-                            <div className="font-medium">Today</div>
-                          </div>
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Next Step</div>
-                            <div className="font-medium">Waiting for company review</div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="bg-muted p-4 rounded-lg border border-card-border">
-                        <h4 className="text-sm font-semibold mb-2">Application Status Timeline</h4>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
-                              1
-                            </div>
-                            <span className="text-sm font-medium">Applied</span>
-                          </div>
-                          <div className="flex-1 h-0.5 bg-divider min-w-[24px]" />
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-divider text-[var(--text-muted)] flex items-center justify-center text-xs font-bold">
-                              2
-                            </div>
-                            <span className="text-sm text-[var(--text-muted)]">Shortlisted</span>
-                          </div>
-                          <div className="flex-1 h-0.5 bg-divider min-w-[24px]" />
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-divider text-[var(--text-muted)] flex items-center justify-center text-xs font-bold">
-                              3
-                            </div>
-                            <span className="text-sm text-[var(--text-muted)]">Interview</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex md:flex-col gap-2 min-w-[140px]">
-                      <Button variant="outline" className="flex-1" onClick={() => openDetail(opp)}>
-                        View Details
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="flex-1 text-danger border-transparent hover:bg-danger-tint"
-                      >
-                        Withdraw
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          ) : (
-            <Card>
-              <CardContent className="p-12 text-center">
-                <CheckCircle2 className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-4" />
-                <h3 className="text-xl font-bold mb-2">No applications yet</h3>
-                <p className="text-[var(--text-muted)] mb-6">
-                  Start applying to opportunities that match your profile.
-                </p>
-                <Button onClick={() => setActiveTab("discover")}>Browse Opportunities</Button>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
-
-      {/* ── Detail + Apply Modal ── */}
-      {showDetailModal && selectedOpportunity && modalEligibility && (
-        <div
-          className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4"
-          onClick={closeDetail}
-        >
-          <Card
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <CardContent className="p-6 space-y-6">
-              {/* Header */}
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl font-bold">{selectedOpportunity.title}</h2>
-                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                    <Link
-                      to={`/student/companies/${selectedOpportunity.companyId}`}
-                      className="text-[var(--text-muted)] hover:text-foreground hover:underline transition-colors text-sm"
-                      onClick={closeDetail}
-                    >
-                      {selectedOpportunity.companyName}
-                    </Link>
-                    {companyFilterId === selectedOpportunity.companyId && companyFilter && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeDetail();
-                          navigate(`/student/companies/${selectedOpportunity.companyId}`);
-                        }}
-                        className="text-xs text-foreground hover:underline focus:outline-none focus:underline"
-                      >
-                        ← Back to {companyFilter.name}
-                      </button>
-                    )}
-                  </div>
-                </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex h-9 w-full items-center gap-2 rounded-md border border-input bg-card px-3 text-sm sm:w-72">
+              <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by role, company or skill"
+                aria-label="Search opportunities"
+                className="min-w-0 flex-1 border-0 bg-transparent p-0 outline-none focus:outline-none"
+              />
+            </label>
+            {FILTERS.map((f) => {
+              const on = filters.includes(f.key);
+              return (
                 <button
-                  onClick={closeDetail}
-                  className="p-2 hover:bg-[var(--hover-bg)] rounded-lg transition-colors shrink-0"
-                  aria-label="Close"
+                  key={f.key}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleFilter(f.key)}
+                  className={cn("inline-flex h-8 items-center gap-1 rounded-sm px-2.5 text-sm", on ? "bg-primary text-primary-foreground hover:bg-primary-hover" : "border border-secondary-border text-foreground hover:border-secondary-border-hover")}
                 >
-                  <X className="w-5 h-5" />
+                  {f.label}{on && <X className="size-3.5" aria-hidden="true" />}
                 </button>
-              </div>
-
-              {/* Eligibility banner */}
-              <EligibilityBanner result={modalEligibility} />
-
-              {/* Opportunity summary */}
-              <Card className="bg-[var(--bg-secondary)]">
-                <CardContent className="p-4 space-y-3">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Type</div>
-                      <Badge variant="blue">{selectedOpportunity.type}</Badge>
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Location</div>
-                      <div className="font-semibold">{selectedOpportunity.location}</div>
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Applicants</div>
-                      <div className="font-semibold">{selectedOpportunity.applicantsCount}</div>
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Posted</div>
-                      <div className="font-semibold">{selectedOpportunity.postedAt}</div>
-                    </div>
-                  </div>
-                  <div className="pt-3 border-t border-[var(--border-main)]">
-                    <div className="text-[var(--text-muted)] text-sm mb-2">Your Match Score</div>
-                    <MatchScore score={selectedOpportunity.matchScore} />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* AI Match Summary */}
-              <div>
-                <h3 className="font-semibold mb-2">AI Match Analysis</h3>
-                <p className="text-sm text-[var(--text-muted)] mb-3">
-                  {selectedOpportunity.matchDetails.explanation}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-xs font-semibold text-status-positive mb-2">Strong Match</div>
-                    <div className="flex flex-wrap gap-1">
-                      {selectedOpportunity.matchDetails.strong.map((skill: string) => (
-                        <SkillChip key={skill} skill={skill} matched />
-                      ))}
-                    </div>
-                  </div>
-                  {selectedOpportunity.matchDetails.missing.length > 0 && (
-                    <div>
-                      <div className="text-xs font-semibold text-status-negative mb-2">Missing Skills</div>
-                      <div className="flex flex-wrap gap-1">
-                        {selectedOpportunity.matchDetails.missing.map((skill: string) => (
-                          <SkillChip key={skill} skill={skill} matched={false} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Application form — only shown when eligible */}
-              {modalEligibility.status === "eligible" && (
-                <>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Message to Company{" "}
-                      <span className="text-[var(--text-muted)]">(optional)</span>
-                    </label>
-                    <textarea
-                      className="w-full px-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
-                      rows={3}
-                      placeholder="Write a short message to introduce yourself…"
-                      value={applicationMessage}
-                      onChange={(e) => setApplicationMessage(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="bg-muted p-4 rounded-lg border border-card-border text-sm">
-                    <h4 className="font-semibold mb-1">Application Visibility</h4>
-                    <p className="text-[var(--text-muted)]">
-                      Your profile, assessment-based skills, match score, and public student
-                      information will be visible to {selectedOpportunity.companyName}.
-                    </p>
-                  </div>
-
-                  <label className="flex items-start gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="w-4 h-4 mt-1 shrink-0"
-                      checked={confirmChecked}
-                      onChange={(e) => setConfirmChecked(e.target.checked)}
-                    />
-                    <span className="text-sm">
-                      I confirm that my profile is up to date and I agree to share my AI-generated
-                      profile, match score, and application information with{" "}
-                      {selectedOpportunity.companyName}.
-                    </span>
-                  </label>
-                </>
-              )}
-
-              {/* Submit error */}
-              {submitError && (
-                <div className="flex items-start gap-2 p-3 rounded-lg border border-transparent bg-status-negative-bg">
-                  <AlertCircle className="w-4 h-4 text-status-negative shrink-0 mt-0.5" />
-                  <p className="text-sm text-status-negative">{submitError}</p>
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="flex gap-3 pt-2">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={closeDetail}
-                  disabled={isSubmitting}
-                >
-                  {modalEligibility.status === "eligible" ? "Cancel" : "Close"}
-                </Button>
-                {modalEligibility.status === "eligible" && (
-                  <Button
-                    className="flex-1"
-                    onClick={handleSubmitApplication}
-                    disabled={!confirmChecked || isSubmitting}
-                  >
-                    {isSubmitting
-                      ? "Submitting…"
-                      : `Submit Application to ${selectedOpportunity.companyName}`}
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+              );
+            })}
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Sort</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-9 rounded-md border border-input bg-card px-2 text-sm">
+              {(Object.keys(SORTS) as SortKey[]).map((k) => <option key={k} value={k}>{SORTS[k].label}</option>)}
+            </select>
+          </label>
         </div>
       )}
 
-      {/* ── Success Modal ── */}
-      {showSuccessModal && successOpportunity && (
-        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-md">
-            <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-8 h-8 text-status-positive" />
-              </div>
-              <h3 className="text-xl font-bold mb-2">Application Submitted</h3>
-              <p className="text-[var(--text-muted)] mb-6">
-                Your application has been sent to {successOpportunity.companyName}. You can track
-                its progress in My Activity.
+      {activeTab === "discover" && list.length > 0 && (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          Showing <span className="tabular-nums">{list.length}</span> of <span className="tabular-nums">{OPPORTUNITIES.length}</span> roles · sorted by {SORTS[sort].label.toLowerCase()}
+        </p>
+      )}
+
+      {list.length > 0 ? (
+        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((o) => (
+            <OpportunityCard
+              key={o.id}
+              opp={o}
+              saved={isSaved(o.id)}
+              applied={isApplied(o.id)}
+              onSave={() => toggleSave(o)}
+              onOpen={(el) => openDetails(o, el)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft">
+          {activeTab === "discover" ? (
+            <>
+              <SearchX className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+              <h2 className="mt-3 text-lg font-semibold">No roles match these filters</h2>
+              <p className="mx-auto mt-1 max-w-prose text-sm text-muted-foreground">
+                {companyFilter ? `${companyFilter.name} has no open roles that fit this search.` : "Remove a filter or try another search."}
               </p>
-
-              <Card className="bg-[var(--bg-secondary)] mb-6">
-                <CardContent className="p-4 space-y-2 text-sm text-left">
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Opportunity:</span>
-                    <span className="font-semibold">{successOpportunity.title}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Company:</span>
-                    <span className="font-semibold">{successOpportunity.companyName}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Status:</span>
-                    <Badge variant="success">Applied</Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[var(--text-muted)]">Match Score:</span>
-                    <MatchScore score={successOpportunity.matchScore} showLabel={false} />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    setShowSuccessModal(false);
-                    setActiveTab("applied");
-                  }}
-                >
-                  View Application
-                </Button>
-                <Button className="flex-1" onClick={() => setShowSuccessModal(false)}>
-                  Continue Browsing
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              <Button variant="secondary" className="mt-4" onClick={companyFilter ? clearCompanyFilter : clearAll}>
+                {companyFilter ? "Show all companies" : "Clear filters"}
+              </Button>
+            </>
+          ) : activeTab === "saved" ? (
+            <>
+              <Bookmark className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+              <h2 className="mt-3 text-lg font-semibold">No saved roles yet</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Save roles from Discover to compare them and apply later.</p>
+              <Button className="mt-4" onClick={() => setActiveTab("discover")}>Browse roles</Button>
+            </>
+          ) : (
+            <>
+              <CheckCircle2 className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+              <h2 className="mt-3 text-lg font-semibold">No applications yet</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Open a role in Discover and apply from its details.</p>
+              <Button className="mt-4" onClick={() => setActiveTab("discover")}>Browse roles</Button>
+            </>
+          )}
         </div>
       )}
+
+      <OpportunityDetails
+        opp={selected}
+        open={detailsOpen}
+        onOpenChange={onDetailsOpenChange}
+        saved={selected ? isSaved(selected.id) : false}
+        onSave={() => selected && toggleSave(selected)}
+        eligibility={selected ? eligibilityFor(selected) : null}
+        apply={{ message, setMessage, confirmed, setConfirmed, submitting, error: submitError, submit }}
+        returnFocusTo={triggerRef}
+      />
+
+      <DialogPrimitive.Root open={!!success} onOpenChange={(o) => !o && setSuccess(null)}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay" />
+          <DialogPrimitive.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-card p-6 text-center shadow-soft">
+            {success && (
+              <>
+                <CheckCircle2 className="mx-auto size-10 text-status-positive" aria-hidden="true" />
+                <DialogPrimitive.Title className="mt-3 font-display text-xl font-semibold">Application sent to {success.companyName}</DialogPrimitive.Title>
+                <p className="mt-1 text-sm text-muted-foreground">{success.title}. Follow its progress in My activity.</p>
+                <div className="mx-auto mt-4 w-fit"><MatchScore score={success.matchScore} /></div>
+                <div className="mt-6 flex gap-2">
+                  <Button variant="secondary" className="flex-1" onClick={() => { setSuccess(null); setActiveTab("applied"); }}>See my applications</Button>
+                  <Button className="flex-1" onClick={() => setSuccess(null)}>Keep browsing</Button>
+                </div>
+              </>
+            )}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </div>
   );
 }

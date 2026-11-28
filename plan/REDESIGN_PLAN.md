@@ -160,7 +160,7 @@ Top to bottom:
 - Any danger action that asks for confirmation names the object (for example "Reject Alex Chen?").
 
 ### Navigation and header (portals)
-**Dock (option X4d):** a floating vertical dock on the left, detached from the screen edge (6px radius, soft shadow, no border), full height with a small margin.
+**Dock (option X4d):** a floating vertical dock on the left, detached from the screen edge (6px radius, soft shadow, no border). Option C (owner's choice): as tall as its content and centred vertically in the space below the header. The header starts at the page's left edge, so the title sits in the top-left corner, aligned with the dock's left edge.
 - Top: the Matchline mark (L4c), without the wordmark.
 - Links grouped by spacing only (no lines): Home (Dashboard), Find (Companies, Opportunities), Track (My activity, Feedback). Company and admin portals group their links the same way; exact groups to be listed per portal.
 - Bottom of the dock: notifications bell, then the account avatar (opens Profile, Settings, Log out).
@@ -343,3 +343,4 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Stage 7 picks: Student option 2; Company option 1 with 8 equal KPI cards in two rows of four; Admin to be redesigned with more KPIs | Owner |
 | 2026-11-28 | Heartbeat no longer waits behind the summary; it restarts at the second line. Star colour #DC7900 | Owner |
 | 2026-11-28 | Stage 7 confirmed: Company second-round image 2, Admin second-round image 1. Star colour #B05E00 | Owner |
+| 2026-11-28 | Dock option C: short (fits its content) and centred vertically | Owner |

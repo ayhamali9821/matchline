@@ -146,7 +146,7 @@ export function PortalHeader({
   );
 
   return (
-    <header className="px-4 pt-5 pb-2 sm:px-6 lg:px-8">
+    <header className="px-4 pt-5 pb-2 sm:px-6 md:pl-3 lg:pr-8">
       <div ref={boxRef} className="relative flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
         <HeaderLine boxRef={boxRef} titleRef={titleRef} summaryRef={summaryRef} actionsRef={actionsRef} replayKey={pageTitle + summaryText} />
         <h1 ref={titleRef} className="relative w-fit min-w-0 truncate text-2xl font-bold sm:text-3xl">{pageTitle}</h1>
