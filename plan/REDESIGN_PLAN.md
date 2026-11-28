@@ -280,7 +280,7 @@ Each stage is verified before the next starts: `vite build` passes; `bash script
 | 4 · Company | Candidates (card W2), then Pipeline, Interviews, Opportunities | Depends on stage 1 and on the best-match logic |
 | 5 · Admin | Tables at density S1 (Verification, Users, and the rest) | Quietest portal; reuses everything above |
 | 6 · Landing and auth pages | After the landing plan is agreed | Must reflect the finished product |
-| 7 · Dashboards | Redesign the Dashboard page of each role. Process: one role at a time (Student, then Company, then Admin); for each, Claude presents design options as images and the owner picks before anything is built. Content is not limited to what the current dashboards show: add what each user needs, drop what does not help. Layout on a strict grid: blocks in a row share top, bottom and side edges; no empty gaps under shorter columns. KPI layout C with style A number cards is the starting point | Owner's request: current dashboards are weak |
+| 7 · Dashboards | Redesign the Dashboard page of each role. Process: one role at a time (Student, then Company, then Admin); for each, Claude presents design options as images and the owner picks before anything is built. Content is not limited to what the current dashboards show: add what each user needs, drop what does not help. Layout on a strict grid: blocks in a row share top, bottom and side edges; no empty gaps under shorter columns. Owner's picks (2026-11-28): Student = option 2 "Your path" (journey stepper with next step, 7-day week strip, new matches as D5 cards). Company = option 1 "Needs your decision" but KPIs are two rows of four equal style A number cards (8 in total, no large lead card), then best candidates (W2) and today's interviews. Admin = none of the three; needs many KPIs, new options to be drawn at stage 7 | Owner's request: current dashboards are weak |
 
 - Rename to Matchline: logo and name in stage 2; remaining text per page as each page is redesigned.
 - AI wording: removed from each page as it is redesigned; landing page in stage 6.
@@ -340,3 +340,4 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Theme switch animates outward from the toggle icon (View Transitions); instant with reduced motion | Owner |
 | 2026-11-28 | Header search on larger screens only, not on mobile | Owner |
 | 2026-11-28 | Rating stars on the student profile use #F8941B (rating token, both themes) | Owner |
+| 2026-11-28 | Stage 7 picks: Student option 2; Company option 1 with 8 equal KPI cards in two rows of four; Admin to be redesigned with more KPIs | Owner |
