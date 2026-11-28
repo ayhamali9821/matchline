@@ -78,7 +78,7 @@ export function Landing() {
 
       <main>
         {/* Hero */}
-        <section id="home" className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16 text-center lg:px-10">
+        <section id="home" className="relative flex min-h-[100svh] flex-col items-center justify-start overflow-hidden px-6 pt-[max(7rem,14vh)] pb-16 text-center lg:px-10">
           <HorizonLive />
           <h1 tabIndex={-1} className="relative max-w-[18ch] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.04] tracking-tight text-brand-accent">
             {words.map((w, i) => (
