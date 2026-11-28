@@ -2,6 +2,7 @@
 export const STUDENT_TITLES: Record<string, string> = {
   "/student/dashboard":      "Dashboard",
   "/student/opportunities":  "Opportunities",
+  "/student/companies":      "Companies",
   "/student/my-activity":    "My Activity",
   "/student/feedback":       "Feedback",
   "/student/profile":        "My Profile",

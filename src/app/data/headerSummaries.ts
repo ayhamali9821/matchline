@@ -1,7 +1,7 @@
 // Header summary numbers per page (plan: "Header summary per page").
 // Counts that the mock data can answer are computed; the rest are fixed mock values
 // shaped like the backend response, so only the data source changes later.
-import { MOCK_OPPORTUNITIES, MOCK_STUDENTS, MOCK_APPLICATIONS } from "./mockData";
+import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "./mockData";
 import { COMPANY_PROFILES } from "./companyData";
 
 export interface SummaryItem {
@@ -12,14 +12,13 @@ export interface SummaryItem {
 const s = (value: string | number, label: string): SummaryItem => ({ value: String(value), label });
 
 const published = MOCK_OPPORTUNITIES.filter((o) => o.status === "Published");
-const studentApps = MOCK_APPLICATIONS.filter((a) => a.studentId === "s1");
 
 const SUMMARIES: Record<string, SummaryItem[]> = {
-  "/student/dashboard": [s(2, "replies needed"), s(published.length, "matches"), s(1, "interview this week")],
+  "/student/dashboard": [s(2, "replies needed"), s(published.length, "matches"), s(2, "interviews this week")],
   "/student/opportunities": [s(published.length, "matches"), s(3, "new this week"), s(2, "closing soon")],
-  "/student/companies": [s(COMPANY_PROFILES.length, "companies"), s(COMPANY_PROFILES.filter((c) => c.verified).length, "hiring now")],
-  "/student/my-activity": [s(studentApps.length, "applications"), s(2, "under review"), s(1, "interview")],
-  "/student/feedback": [s(3, "new feedback"), s(1, "company to rate")],
+  "/student/companies": [s(COMPANY_PROFILES.length, "companies"), s(COMPANY_PROFILES.filter((c) => c.openOpportunityCount > 0).length, "hiring now")],
+  "/student/my-activity": [s(5, "active applications"), s(2, "interviews"), s(2, "invites to answer")],
+  "/student/feedback": [s(3, "from companies"), s(1, "waiting for review")],
   "/student/profile": [s("92%", "profile"), s(2, "steps left")],
   "/company/dashboard": [s(7, "waiting for a decision"), s(2, "interviews today")],
   "/company/opportunities": [s(4, "published"), s(1, "draft"), s(1, "closes this week")],

@@ -9,6 +9,8 @@ export interface StaticNotification {
   message: string;
   time: string;
   initiallyRead: boolean;
+  /** Page the notification opens. */
+  to?: string;
 }
 
 export type NotifUserType = "Student" | "Company" | "Admin";
@@ -22,14 +24,16 @@ const STATIC_NOTIFICATIONS: Record<NotifUserType, StaticNotification[]> = {
       message: "Stellar Cloud invited you to interview for Frontend Engineering Intern",
       time: "2 hours ago",
       initiallyRead: false,
+      to: "/student/my-activity?tab=invitations",
     },
     {
       id: 2,
       icon: Briefcase,
-      title: "New High Match",
-      message: "You have a 94% match with InnovateLabs - Full Stack Developer role",
+      title: "New high match",
+      message: "You have a 78% match with BrightLabs, EdTech Product Intern",
       time: "5 hours ago",
       initiallyRead: false,
+      to: "/student/opportunities?opportunity=o7",
     },
   ],
   Company: [

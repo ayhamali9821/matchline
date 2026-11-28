@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Ca
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { MOCK_STUDENTS } from "../../data/mockData";
+import { toast } from "sonner";
+import { CenterDialog } from "../../components/ui/SidePanel";
 import {
   User, Bell, LogOut, AlertCircle, RefreshCw,
   Clock, CheckCircle2, XCircle, Plus, X, ArrowRight,
@@ -53,6 +55,27 @@ function getPermittedStatuses(displayStatus: string, requestType: string): strin
 export function Settings({ userType }: SettingsProps) {
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  // Account dialogs (email, password, delete). Mock only: the backend will do the real change.
+  const [dialog, setDialog] = useState<null | "email" | "password" | "delete">(null);
+  const [field, setField] = useState({ email: "", current: "", next: "", confirm: "", typed: "" });
+  const [fieldError, setFieldError] = useState("");
+  const closeDialog = () => { setDialog(null); setField({ email: "", current: "", next: "", confirm: "", typed: "" }); setFieldError(""); };
+  const saveDialog = () => {
+    if (dialog === "email") {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.email)) return setFieldError("Enter a valid email address.");
+      toast.success(`We sent a confirmation link to ${field.email}.`);
+    } else if (dialog === "password") {
+      if (!field.current) return setFieldError("Enter your current password.");
+      if (field.next.length < 8 || !/[A-Za-z]/.test(field.next) || !/\d/.test(field.next)) return setFieldError("Use at least 8 characters with a letter and a number.");
+      if (field.next !== field.confirm) return setFieldError("The new passwords don't match.");
+      toast.success("Password updated.");
+    } else if (dialog === "delete") {
+      if (field.typed !== "DELETE") return setFieldError('Type DELETE to confirm.');
+      toast("Account deletion requested. An admin will confirm it within 2 working days.");
+    }
+    closeDialog();
+  };
+  const input = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm";
 
   // Student-specific
   const student = MOCK_STUDENTS[0];
@@ -135,12 +158,7 @@ export function Settings({ userType }: SettingsProps) {
     : null;
 
   return (
-    <div className="mx-auto w-full max-w-none space-y-6 py-6 pb-10 sm:py-8 sm:pb-10">
-      <div>
-        <p className="text-[var(--text-muted)]">
-          Manage your account preferences and settings.
-        </p>
-      </div>
+    <div className="space-y-6">
 
       <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-2">
       {/* Account Settings */}
@@ -161,7 +179,7 @@ export function Settings({ userType }: SettingsProps) {
                 {userType === "Admin" && "admin@internmatch.ai"}
               </p>
             </div>
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="outline" onClick={() => setDialog("email")}>
               Change
             </Button>
           </div>
@@ -172,7 +190,7 @@ export function Settings({ userType }: SettingsProps) {
                 Last changed 30 days ago
               </p>
             </div>
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="outline" onClick={() => setDialog("password")}>
               Update
             </Button>
           </div>
@@ -368,7 +386,7 @@ export function Settings({ userType }: SettingsProps) {
                 Permanently delete your account and all data
               </p>
             </div>
-            <Button size="sm" variant="outline" className="text-status-negative">
+            <Button size="sm" variant="danger" onClick={() => setDialog("delete")}>
               Delete
             </Button>
           </div>
@@ -657,6 +675,35 @@ export function Settings({ userType }: SettingsProps) {
           </div>
         </div>
       )}
+      <CenterDialog
+        open={dialog !== null}
+        onOpenChange={(o) => !o && closeDialog()}
+        title={dialog === "email" ? "Change email" : dialog === "password" ? "Update password" : "Delete account?"}
+        footer={<>
+          <Button variant="secondary" onClick={closeDialog}>Cancel</Button>
+          <Button variant={dialog === "delete" ? "danger" : "primary"} onClick={saveDialog}>{dialog === "delete" ? "Delete account" : "Save"}</Button>
+        </>}
+      >
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); saveDialog(); }}>
+          {dialog === "email" && (
+            <label className="block space-y-1"><span className="font-medium">New email</span>
+              <input type="email" autoFocus className={input} value={field.email} onChange={(e) => setField({ ...field, email: e.target.value })} /></label>
+          )}
+          {dialog === "password" && (["current", "next", "confirm"] as const).map((k) => (
+            <label key={k} className="block space-y-1"><span className="font-medium">{k === "current" ? "Current password" : k === "next" ? "New password" : "Confirm new password"}</span>
+              <input type="password" autoFocus={k === "current"} className={input} value={field[k]} onChange={(e) => setField({ ...field, [k]: e.target.value })} /></label>
+          ))}
+          {dialog === "delete" && (
+            <>
+              <p className="text-muted-foreground">Your profile, applications and feedback will be removed. This can't be undone.</p>
+              <label className="block space-y-1"><span className="font-medium">Type DELETE to confirm</span>
+                <input autoFocus className={input} value={field.typed} onChange={(e) => setField({ ...field, typed: e.target.value })} /></label>
+            </>
+          )}
+          {fieldError && <p role="alert" className="text-status-negative">{fieldError}</p>}
+          <button type="submit" hidden />
+        </form>
+      </CenterDialog>
     </div>
   );
 }

@@ -1,40 +1,41 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Bookmark, Building2, CheckCircle2, ChevronDown, ChevronUp, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { Bookmark, Building2, CheckCircle2, SearchX, X } from "lucide-react";
+import { FilterSelect, PageTabs, ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { MOCK_STUDENTS } from "../../data/mockData";
 import { getCompanyById } from "../../data/companyData";
 import { evaluateEligibility, ELIGIBILITY_POLICY } from "../../data/eligibilityPolicy";
 import { OPPORTUNITIES, daysLeft, type Opportunity } from "../../data/opportunityDetails";
-import { cn } from "../../utils/cn";
 import { OpportunityCard } from "./opportunities/OpportunityCard";
 import { OpportunityDetails } from "./opportunities/OpportunityDetails";
 
 type TabType = "discover" | "saved" | "applied";
 type SortKey = "match" | "newest" | "closing";
-type FilterKey = "remote" | "hybrid" | "match70" | "closing" | "Engineering" | "Data" | "Design";
+type FilterKey = string;
+const student0 = MOCK_STUDENTS[0];
 
-// Quick filters (centred row)
+// Quick filters (centred row): work model, score, deadline, then the student's own
+// registration interests, so the chips change with each student.
 const FILTERS: { key: FilterKey; label: string; test: (o: Opportunity) => boolean }[] = [
   { key: "remote", label: "Remote", test: (o) => o.workModel === "Remote" },
   { key: "hybrid", label: "Hybrid", test: (o) => o.workModel === "Hybrid" },
   { key: "match70", label: "Match 70%+", test: (o) => o.matchScore >= 70 },
   { key: "closing", label: "Closing this week", test: (o) => daysLeft(o) >= 0 && daysLeft(o) <= 7 },
-  { key: "Engineering", label: "Engineering", test: (o) => o.field === "Engineering" },
-  { key: "Data", label: "Data", test: (o) => o.field === "Data" },
-  { key: "Design", label: "Design", test: (o) => o.field === "Design" },
+  ...student0.interests.map((i) => ({ key: `i:${i}`, label: i, test: (o: Opportunity) => o.interests.includes(i) })),
 ];
 
-// More filters (drop-downs, shown under the quick filters)
-type More = { duration: string; pay: string; start: string; company: string; hours: string };
-const MORE_DEFAULT: More = { duration: "any", pay: "any", start: "any", company: "any", hours: "any" };
+// Filters panel (drop-downs). No "verified" filter: only verified companies can post.
+type More = { duration: string; pay: string; start: string; city: string; hours: string };
+const MORE_DEFAULT: More = { duration: "any", pay: "any", start: "any", city: "any", hours: "any" };
+const CITIES = Array.from(new Set(OPPORTUNITIES.map((o) => o.city))).sort();
 const MORE_FIELDS: { key: keyof More; label: string; options: [string, string][]; test: (o: Opportunity, v: string) => boolean }[] = [
   { key: "duration", label: "Duration", options: [["any", "Any"], ["8", "8 weeks or less"], ["12", "12 weeks or less"], ["16", "16 weeks or less"]], test: (o, v) => o.durationWeeks <= Number(v) },
   { key: "pay", label: "Pay", options: [["any", "Any"], ["paid", "Paid"], ["unpaid", "Unpaid"]], test: (o, v) => (v === "paid" ? o.paid : !o.paid) },
   { key: "start", label: "Start", options: [["any", "Any time"], ["2026-06", "June 2026"], ["2026-07", "July 2026"]], test: (o, v) => o.startDate.startsWith(v) },
-  { key: "company", label: "Company", options: [["any", "Any"], ["verified", "Verified only"]], test: (o) => o.companyVerified },
+  { key: "city", label: "City", options: [["any", "Any"], ...CITIES.map((c) => [c, c] as [string, string])], test: (o, v) => o.city === v },
   { key: "hours", label: "Hours", options: [["any", "Any"], ["Full-time", "Full-time"], ["Part-time", "Part-time"]], test: (o, v) => o.hours === v },
 ];
 
@@ -144,14 +145,17 @@ export function StudentOpportunities() {
     const q = search.trim().toLowerCase();
     return OPPORTUNITIES.filter((o) => {
       if (companyFilterId && o.companyId !== companyFilterId) return false;
-      if (q && !`${o.title} ${o.companyName} ${o.matchDetails.strong.join(" ")} ${o.matchDetails.missing.join(" ")}`.toLowerCase().includes(q)) return false;
-      if (!filters.every((k) => FILTERS.find((f) => f.key === k)!.test(o))) return false;
+      if (q && !`${o.title} ${o.companyName} ${o.interests.join(" ")} ${o.matchDetails.strong.join(" ")} ${o.matchDetails.missing.join(" ")}`.toLowerCase().includes(q)) return false;
       return MORE_FIELDS.every((f) => more[f.key] === "any" || f.test(o, more[f.key]));
-    }).sort(SORTS[sort].cmp);
-  }, [search, filters, sort, companyFilterId, more]);
+    });
+  }, [search, companyFilterId, more]);
+  const passes = (o: Opportunity, keys: FilterKey[]) => keys.every((k) => FILTERS.find((f) => f.key === k)!.test(o));
+  const discoverList = useMemo(() => discover.filter((o) => passes(o, filters)).sort(SORTS[sort].cmp), [discover, filters, sort]);
+  // Each chip shows how many roles you would see with it turned on.
+  const chips = FILTERS.map((f) => ({ key: f.key, label: f.label, count: discover.filter((o) => passes(o, filters.includes(f.key) ? filters : [...filters, f.key])).length }));
 
   const list =
-    activeTab === "discover" ? discover
+    activeTab === "discover" ? discoverList
     : activeTab === "saved" ? OPPORTUNITIES.filter((o) => isSaved(o.id))
     : OPPORTUNITIES.filter((o) => isApplied(o.id));
 
@@ -176,82 +180,25 @@ export function StudentOpportunities() {
         </div>
       )}
 
-      {/* Toolbar box: tabs, search, sort, more filters; quick filters centred below */}
-      <div className="space-y-4 rounded-lg border border-card-border bg-card p-4 shadow-soft">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="tablist" aria-label="Opportunity lists" className="inline-flex rounded-md bg-muted p-1">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={activeTab === t.id}
-                onClick={() => setActiveTab(t.id)}
-                className={cn("rounded-sm px-5 py-1.5 text-sm", activeTab === t.id ? "bg-card font-semibold text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
-              >
-                {t.label} <span className="tabular-nums">{t.count}</span>
-              </button>
-            ))}
-          </div>
-          {activeTab === "discover" && (
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="flex h-10 w-full items-center gap-2 rounded-md border border-input bg-card px-3 text-sm sm:w-80 xl:w-96">
-                <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by role, company or skill" aria-label="Search opportunities" className="min-w-0 flex-1 border-0 bg-transparent p-0 outline-none focus:outline-none" />
-              </label>
-              <label className="flex h-10 items-center gap-2 rounded-md border border-input bg-card px-3 text-sm">
-                <span className="text-muted-foreground">Sort</span>
-                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="border-0 bg-transparent p-0 text-sm outline-none">
-                  {(Object.keys(SORTS) as SortKey[]).map((k) => <option key={k} value={k}>{SORTS[k].label}</option>)}
-                </select>
-              </label>
-              <button
-                type="button"
-                aria-expanded={moreOpen}
-                aria-controls="more-filters"
-                onClick={() => setMoreOpen((o) => !o)}
-                className={cn("inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm", moreOpen ? "border-foreground bg-quiet-hover font-medium" : "border-input bg-card hover:border-secondary-border-hover")}
-              >
-                <SlidersHorizontal className="size-4" aria-hidden="true" />More filters
-                {moreCount > 0 && <span className="rounded-sm bg-primary px-1.5 text-xs tabular-nums text-primary-foreground">{moreCount}</span>}
-                {moreOpen ? <ChevronUp className="size-4" aria-hidden="true" /> : <ChevronDown className="size-4" aria-hidden="true" />}
-              </button>
-            </div>
-          )}
-        </div>
+      <PageTabs label="Opportunity lists" tabs={tabs} value={activeTab} onChange={setActiveTab} />
 
-        {activeTab === "discover" && (
-          <div className="flex flex-wrap justify-center gap-2 border-t border-divider pt-4">
-            {FILTERS.map((f) => {
-              const on = filters.includes(f.key);
-              return (
-                <button key={f.key} type="button" aria-pressed={on} onClick={() => toggleFilter(f.key)}
-                  className={cn("inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-sm", on ? "bg-primary text-primary-foreground hover:bg-primary-hover" : "bg-muted text-foreground hover:bg-quiet-hover")}>
-                  {f.label}{on && <X className="size-3.5" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {activeTab === "discover" && moreOpen && (
-          <div id="more-filters" className="flex flex-wrap justify-center gap-3 rounded-md bg-quiet-hover p-3">
+      {activeTab === "discover" && (
+        <ToolbarBox
+          search={search} onSearch={setSearch} searchLabel="Search opportunities" placeholder="Search by role, company or skill"
+          sort={sort} sorts={(Object.keys(SORTS) as SortKey[]).map((k) => ({ key: k, label: SORTS[k].label }))} onSort={setSort}
+          chips={chips} active={filters} onToggle={toggleFilter}
+          filterCount={moreCount} filtersOpen={moreOpen} onFiltersOpen={setMoreOpen}
+          panel={<>
             {MORE_FIELDS.map((f) => (
-              <label key={f.key} className="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-card px-3 text-sm">
-                <span className="text-muted-foreground">{f.label}</span>
-                <select value={more[f.key]} onChange={(e) => setMore((m) => ({ ...m, [f.key]: e.target.value }))} className="border-0 bg-transparent p-0 text-sm font-medium outline-none">
-                  {f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
-              </label>
+              <FilterSelect key={f.key} label={f.label} value={more[f.key]} options={f.options} onChange={(v) => setMore((m) => ({ ...m, [f.key]: v }))} />
             ))}
-            {moreCount > 0 && <Button variant="quiet" size="sm" onClick={() => setMore(MORE_DEFAULT)}>Reset</Button>}
-          </div>
-        )}
-      </div>
+            {moreCount > 0 && <Button variant="quiet" size="sm" className="h-9" onClick={() => setMore(MORE_DEFAULT)}>Reset</Button>}
+          </>}
+        />
+      )}
 
       {activeTab === "discover" && list.length > 0 && (
-        <p className="text-center text-sm text-muted-foreground" aria-live="polite">
-          Showing <span className="tabular-nums">{list.length}</span> of <span className="tabular-nums">{OPPORTUNITIES.length}</span> roles · sorted by {SORTS[sort].label.toLowerCase()}
-        </p>
+        <ResultsLine shown={list.length} total={OPPORTUNITIES.length} noun="roles" extra={`sorted by ${SORTS[sort].label.toLowerCase()}`} />
       )}
 
       {list.length > 0 ? (
@@ -318,7 +265,7 @@ export function StudentOpportunities() {
                 <CheckCircle2 className="mx-auto size-10 text-status-positive" aria-hidden="true" />
                 <DialogPrimitive.Title className="mt-3 font-display text-xl font-semibold">Application sent to {success.companyName}</DialogPrimitive.Title>
                 <p className="mt-1 text-sm text-muted-foreground">{success.title}. Follow its progress in My activity.</p>
-                <div className="mx-auto mt-4 w-fit"><MatchScore score={success.matchScore} /></div>
+                <div className="mx-auto mt-4 w-fit"><MatchScore score={success.matchScore} variant="pill" /></div>
                 <div className="mt-6 flex gap-2">
                   <Button variant="secondary" className="flex-1" onClick={() => { setSuccess(null); setActiveTab("applied"); }}>See my applications</Button>
                   <Button className="flex-1" onClick={() => setSuccess(null)}>Keep browsing</Button>

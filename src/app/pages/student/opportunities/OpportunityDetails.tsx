@@ -53,7 +53,7 @@ export function OpportunityDetails({
               returnFocusTo.current.focus();
             }
           }}
-          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col bg-card shadow-soft data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none"
+          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col bg-card shadow-soft sm:inset-y-auto sm:right-4 sm:top-1/2 sm:-translate-y-1/2 sm:max-h-[calc(100dvh-2rem)] sm:rounded-lg sm:border sm:border-card-border data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none"
         >
           {opp && eligibility && (
             <>
@@ -70,9 +70,9 @@ export function OpportunityDetails({
                 </SheetPrimitive.Close>
               </div>
 
-              <div className="flex-1 space-y-6 overflow-y-auto p-6">
+              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
                 <section className="flex items-center gap-4">
-                  <MatchScore score={opp.matchScore} size="lg" />
+                  <MatchScore score={opp.matchScore} variant="pill" />
                   <div className="text-sm">
                     <h3 className="font-semibold">Why this match</h3>
                     <p className="text-muted-foreground">{reasonLine(opp.matchDetails.strong, opp.matchDetails.missing)}</p>

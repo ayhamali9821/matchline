@@ -139,16 +139,7 @@ export function StudentProfile() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <Button
-          className="flex items-center gap-2"
-          onClick={() => navigate("/student/update-profile")}
-        >
-          <Edit className="w-4 h-4" />
-          Edit Profile
-        </Button>
-      </div>
+    <div className="space-y-6">
 
       {/* Profile Header */}
       <Card>
@@ -194,6 +185,9 @@ export function StudentProfile() {
                 </div>
               </div>
             </div>
+            <Button className="shrink-0" onClick={() => navigate("/student/update-profile")}>
+              <Edit className="size-4" />Edit profile
+            </Button>
           </div>
         </CardContent>
       </Card>

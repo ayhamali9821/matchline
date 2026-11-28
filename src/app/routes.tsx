@@ -16,7 +16,6 @@ import { CompanyRegister } from "./pages/CompanyRegister";
 import { StudentAssessment, ProfileGenerated } from "./pages/student/Assessment";
 
 import { StudentFeedback } from "./pages/student/Feedback";
-import { RateCompany } from "./pages/student/RateCompany";
 import { StudentProfile } from "./pages/student/Profile";
 import { StudentInvitations } from "./pages/student/Invitations";
 import { MyActivity } from "./pages/student/MyActivity";
@@ -29,7 +28,6 @@ import { StudentOpportunities } from "./pages/student/Opportunities";
 import { StudentCompanies } from "./pages/student/Companies";
 import { StudentCompanyProfile } from "./pages/student/CompanyProfile";
 import { StudentApplications } from "./pages/student/Applications";
-import { AIMatches } from "./pages/student/AIMatches";
 import { UpdateProfile } from "./pages/student/UpdateProfile";
 
 // Company Pages
@@ -104,12 +102,12 @@ export const router = createBrowserRouter([
       { path: "companies", element: <StudentCompanies /> },
       { path: "companies/:id", element: <StudentCompanyProfile /> },
       { path: "applications", element: <Navigate to="/student/my-activity?tab=applications" replace /> },
-      { path: "ai-matches", element: <AIMatches /> },
+      { path: "ai-matches", element: <Navigate to="/student/opportunities" replace /> },
       { path: "update-profile", element: <UpdateProfile /> },
       { path: "invitations", element: <Navigate to="/student/my-activity?tab=invitations" replace /> },
       { path: "my-activity", element: <MyActivity /> },
       { path: "feedback", element: <StudentFeedback /> },
-      { path: "rate-company", element: <RateCompany /> },
+      { path: "rate-company", element: <Navigate to="/student/feedback" replace /> },
       { path: "profile", element: <StudentProfile /> },
       { path: "insights", element: <Navigate to="/student/dashboard" replace /> },
       { path: "notifications", element: <StudentNotifications /> },

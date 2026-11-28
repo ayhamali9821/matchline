@@ -1,506 +1,274 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
+import React, { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { toast } from "sonner";
+import { CalendarDays, Check, HelpCircle } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
-import { MatchScore } from "../../components/ui/MatchScore";
 import { Button } from "../../components/ui/button";
-import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "../../data/mockData";
-import { Calendar, MessageSquare, AlertCircle, Star, CheckCircle2, X, Clock, MapPin } from "lucide-react";
+import { MatchScore } from "../../components/ui/MatchScore";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
+import { KpiCard, KpiRow } from "../../components/ui/KpiCard";
+import { ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
+import { CenterDialog, SidePanel } from "../../components/ui/SidePanel";
+import { MOCK_STUDENTS } from "../../data/mockData";
+import { OPPORTUNITIES } from "../../data/opportunityDetails";
+import { getCompanyById } from "../../data/companyData";
+import { cn } from "../../utils/cn";
 
-type AppStatus = "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected";
+type AppStatus = "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected" | "Withdrawn";
 
 interface Application {
   id: string;
   opportunityId: string;
   status: AppStatus;
   matchScore: number;
-  appliedAt: string;
+  appliedAt: string; // ISO
+  updatedAt: string; // ISO
   interviewDate?: string;
-  offerDate?: string;
   trainingStartDate?: string;
   nextAction: string;
-  history: StatusHistoryItem[];
+  history: { date: string; action: string; actor: string; note?: string }[];
 }
 
-interface StatusHistoryItem {
-  date: string;
-  action: string;
-  actor: string;
-  note?: string;
-}
+const STEPS: AppStatus[] = ["Applied", "Shortlisted", "Interview", "Matched", "In Training"];
 
-const MOCK_APPLICATIONS: Application[] = [
-  {
-    id: "app1",
-    opportunityId: "opp1",
-    status: "Applied",
-    matchScore: 65,
-    appliedAt: "May 12, 2026",
-    nextAction: "Waiting for review",
-    history: [
-      { date: "May 12, 2026, 10:00 AM", action: "Application submitted", actor: "Student" }
-    ]
-  },
-  {
-    id: "app2",
-    opportunityId: "opp2",
-    status: "Shortlisted",
-    matchScore: 89,
-    appliedAt: "May 10, 2026",
-    nextAction: "Waiting for interview invite",
-    history: [
-      { date: "May 10, 2026, 2:00 PM", action: "Application submitted", actor: "Student" },
-      { date: "May 11, 2026, 9:30 AM", action: "Company reviewed profile", actor: "Company" },
-      { date: "May 12, 2026, 3:00 PM", action: "Shortlisted", actor: "Company" }
-    ]
-  },
-  {
-    id: "app3",
-    opportunityId: "opp3",
-    status: "Interview",
-    matchScore: 94,
-    appliedAt: "May 08, 2026",
-    interviewDate: "May 18, 10:00 AM",
-    nextAction: "Attend interview",
-    history: [
-      { date: "May 08, 2026, 11:00 AM", action: "Application submitted", actor: "Student" },
-      { date: "May 09, 2026, 10:00 AM", action: "Company reviewed profile", actor: "Company" },
-      { date: "May 10, 2026, 2:00 PM", action: "Shortlisted", actor: "Company" },
-      { date: "May 12, 2026, 4:00 PM", action: "Interview invited", actor: "Company" },
-      { date: "May 12, 2026, 5:00 PM", action: "Interview accepted", actor: "Student" },
-      { date: "May 13, 2026, 9:00 AM", action: "Interview scheduled", actor: "System" }
-    ]
-  },
-  {
-    id: "app4",
-    opportunityId: "opp4",
-    status: "Interview",
-    matchScore: 82,
-    appliedAt: "May 06, 2026",
-    interviewDate: "May 22, 11:30 AM",
-    nextAction: "Attend interview",
-    history: [
-      { date: "May 06, 2026, 3:00 PM", action: "Application submitted", actor: "Student" },
-      { date: "May 07, 2026, 11:00 AM", action: "Company reviewed profile", actor: "Company" },
-      { date: "May 08, 2026, 1:00 PM", action: "Shortlisted", actor: "Company" },
-      { date: "May 14, 2026, 10:00 AM", action: "Interview invited", actor: "Company" },
-      { date: "May 14, 2026, 2:00 PM", action: "Interview accepted", actor: "Student" }
-    ]
-  },
-  {
-    id: "app5",
-    opportunityId: "opp5",
-    status: "Matched",
-    matchScore: 86,
-    appliedAt: "April 28, 2026",
-    offerDate: "May 21, 2026",
-    trainingStartDate: "June 01, 2026",
-    nextAction: "Training starts June 1",
-    history: [
-      { date: "April 28, 2026", action: "Application submitted", actor: "Student" },
-      { date: "April 29, 2026", action: "Company reviewed profile", actor: "Company" },
-      { date: "May 01, 2026", action: "Shortlisted", actor: "Company" },
-      { date: "May 05, 2026", action: "Interview scheduled", actor: "Company" },
-      { date: "May 08, 2026", action: "Interview completed", actor: "Student" },
-      { date: "May 20, 2026", action: "Offer received", actor: "Company" },
-      { date: "May 21, 2026", action: "Offer accepted", actor: "Student", note: "Training starts June 1" }
-    ]
-  }
+const STATUS_TEXT: Record<AppStatus, string> = {
+  Applied: "Your application was sent. You are still available.",
+  Shortlisted: "The company marked you as a strong fit. You are still available.",
+  Interview: "An interview is set. You can have several interviews at once and keep applying.",
+  Matched: "You accepted an offer. You stay available until training starts.",
+  "In Training": "Training has started. You can't apply to new roles and don't appear in company searches.",
+  Rejected: "The company did not continue with your application.",
+  Withdrawn: "You withdrew this application.",
+};
+
+const BADGE: Record<AppStatus, "status-neutral" | "status-waiting" | "status-progress" | "status-positive" | "status-negative"> = {
+  Applied: "status-neutral", Shortlisted: "status-progress", Interview: "status-progress",
+  Matched: "status-positive", "In Training": "status-positive", Rejected: "status-negative", Withdrawn: "status-neutral",
+};
+
+const INITIAL: Application[] = [
+  { id: "app1", opportunityId: "o4", status: "Applied", matchScore: 65, appliedAt: "2026-05-12", updatedAt: "2026-05-12", nextAction: "Waiting for the company to review",
+    history: [{ date: "May 12, 10:00 AM", action: "Application sent", actor: "You" }] },
+  { id: "app2", opportunityId: "o2", status: "Shortlisted", matchScore: 89, appliedAt: "2026-05-10", updatedAt: "2026-05-12", nextAction: "Waiting for an interview invite",
+    history: [{ date: "May 10, 2:00 PM", action: "Application sent", actor: "You" }, { date: "May 11, 9:30 AM", action: "Profile reviewed", actor: "DataPulse" }, { date: "May 12, 3:00 PM", action: "Shortlisted", actor: "DataPulse" }] },
+  { id: "app3", opportunityId: "o1", status: "Interview", matchScore: 94, appliedAt: "2026-05-08", updatedAt: "2026-05-13", interviewDate: "2026-05-18T10:00", nextAction: "Attend the interview",
+    history: [{ date: "May 8, 11:00 AM", action: "Application sent", actor: "You" }, { date: "May 10, 2:00 PM", action: "Shortlisted", actor: "Stellar Cloud" }, { date: "May 12, 4:00 PM", action: "Interview invite", actor: "Stellar Cloud" }, { date: "May 13, 9:00 AM", action: "Interview scheduled", actor: "Matchline" }] },
+  { id: "app4", opportunityId: "o3", status: "Interview", matchScore: 82, appliedAt: "2026-05-06", updatedAt: "2026-05-14", interviewDate: "2026-05-22T11:30", nextAction: "Attend the interview",
+    history: [{ date: "May 6, 3:00 PM", action: "Application sent", actor: "You" }, { date: "May 8, 1:00 PM", action: "Shortlisted", actor: "Stellar Cloud" }, { date: "May 14, 10:00 AM", action: "Interview invite accepted", actor: "You" }] },
+  { id: "app5", opportunityId: "o5", status: "Matched", matchScore: 86, appliedAt: "2026-04-28", updatedAt: "2026-05-15", trainingStartDate: "2026-06-01", nextAction: "Training starts June 1",
+    history: [{ date: "Apr 28", action: "Application sent", actor: "You" }, { date: "May 1", action: "Shortlisted", actor: "DataPulse" }, { date: "May 8", action: "Interview done", actor: "You" }, { date: "May 15", action: "Offer accepted", actor: "You", note: "Training starts June 1" }] },
+  { id: "app6", opportunityId: "o6", status: "Rejected", matchScore: 58, appliedAt: "2026-04-20", updatedAt: "2026-05-02", nextAction: "No action needed",
+    history: [{ date: "Apr 20", action: "Application sent", actor: "You" }, { date: "May 2", action: "Not selected", actor: "TechNova" }] },
 ];
+
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const fmtTime = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+type ChipKey = AppStatus;
+type SortKey = "updated" | "match" | "applied";
+const SORTS: Record<SortKey, { label: string; cmp: (a: Application, b: Application) => number }> = {
+  updated: { label: "Recently updated", cmp: (a, b) => b.updatedAt.localeCompare(a.updatedAt) },
+  match: { label: "Highest match", cmp: (a, b) => b.matchScore - a.matchScore },
+  applied: { label: "Date applied", cmp: (a, b) => b.appliedAt.localeCompare(a.appliedAt) },
+};
+
+// The pipeline for one application: five steps on a line, the current one in the signal colour.
+function Stepper({ status }: { status: AppStatus }) {
+  const closed = status === "Rejected" || status === "Withdrawn";
+  const at = closed ? -1 : STEPS.indexOf(status);
+  return (
+    <ol className="grid grid-cols-5 gap-1" aria-label={`Progress: ${status}`}>
+      {STEPS.map((s, i) => {
+        const done = i < at, now = i === at;
+        return (
+          <li key={s} className="min-w-0">
+            <div className={cn("h-1.5 rounded-full", done ? "bg-foreground" : now ? "bg-signal" : "bg-muted")} />
+            <span className={cn("mt-1.5 block truncate text-xs", now ? "font-semibold text-signal" : done ? "text-foreground" : "text-muted-foreground")}>
+              {now && <span className="sr-only">Current step: </span>}{s}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export function StudentApplications() {
   const navigate = useNavigate();
   const student = MOCK_STUDENTS[0];
-  const [selectedApp, setSelectedApp] = useState<Application | null>(null);
-  const [showDetailsDrawer, setShowDetailsDrawer] = useState(false);
-  const [showStatusGuide, setShowStatusGuide] = useState(false);
+  const [apps, setApps] = useState<Application[]>(INITIAL);
+  const [search, setSearch] = useState("");
+  const [chips, setChips] = useState<ChipKey[]>([]);
+  const [sort, setSort] = useState<SortKey>("updated");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [guide, setGuide] = useState(false);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const selected = apps.find((a) => a.id === openId) ?? null;
 
-  const studentStatus = student.status; // "Active", "Interview", "Matched", "In Training"
-  const isInTraining = studentStatus === "In Training";
+  const oppOf = (a: Application) => OPPORTUNITIES.find((o) => o.id === a.opportunityId)!;
 
-  const columns: { id: AppStatus; label: string; emptyMessage: string }[] = [
-    { id: "Applied", label: "Applied", emptyMessage: "No active applications." },
-    { id: "Shortlisted", label: "Shortlisted", emptyMessage: "No shortlisted opportunities yet." },
-    { id: "Interview", label: "Interview", emptyMessage: "No interviews scheduled." },
-    { id: "Matched", label: "Matched", emptyMessage: "No accepted offers yet." },
-    { id: "In Training", label: "In Training", emptyMessage: "No active training." },
-    { id: "Rejected", label: "Rejected / Archived", emptyMessage: "No rejected or archived applications." }
-  ];
+  const base = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return apps.filter((a) => !q || `${oppOf(a).title} ${oppOf(a).companyName}`.toLowerCase().includes(q));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apps, search]);
+  const list = base.filter((a) => chips.length === 0 || chips.includes(a.status)).sort(SORTS[sort].cmp);
+  const chipStatuses: ChipKey[] = ["Applied", "Shortlisted", "Interview", "Matched", "Rejected"];
+  const chipList = chipStatuses.map((s) => ({ key: s, label: s, count: base.filter((a) => a.status === s).length }));
+  const toggle = (k: ChipKey) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
 
-  const handleViewDetails = (app: Application) => {
-    setSelectedApp(app);
-    setShowDetailsDrawer(true);
+  const active = apps.filter((a) => STEPS.includes(a.status) && a.status !== "In Training");
+  const interviews = apps.filter((a) => a.status === "Interview" && a.interviewDate).sort((a, b) => a.interviewDate!.localeCompare(b.interviewDate!));
+  const matched = apps.find((a) => a.status === "Matched");
+  const waiting = apps.filter((a) => a.status === "Applied").length;
+  const avgMatch = active.length ? Math.round(active.reduce((n, a) => n + a.matchScore, 0) / active.length) : 0;
+
+  const withdraw = () => {
+    if (!selected) return;
+    setApps((p) => p.map((a) => (a.id === selected.id ? { ...a, status: "Withdrawn", updatedAt: "2026-05-17", nextAction: "No action needed", history: [...a.history, { date: "Today", action: "Application withdrawn", actor: "You" }] } : a)));
+    setConfirmWithdraw(false);
+    toast.success(`Application to ${oppOf(selected).companyName} withdrawn`);
   };
 
-  const interviewCount = MOCK_APPLICATIONS.filter(a => a.status === "Interview").length;
-  const activeAppCount = MOCK_APPLICATIONS.filter(a => a.status !== "Rejected" && a.status !== "In Training").length;
+  const sel = selected ? oppOf(selected) : null;
 
   return (
-    <div className="h-full flex flex-col gap-6">
-      {/* Top Status Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 shrink-0">
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-[var(--text-muted)] text-xs mb-1 uppercase tracking-wider font-semibold">Current Availability</div>
-            <Badge variant={
-              studentStatus === "In Training" ? "danger" :
-              studentStatus === "Matched" ? "warning" : "success"
-            } className="text-sm">
-              {studentStatus === "In Training" ? "In Training" :
-               studentStatus === "Matched" ? "Matched" : "Available Now"}
-            </Badge>
-          </CardContent>
-        </Card>
+    <div className="space-y-5">
+      <KpiRow>
+        <KpiCard label="Active applications" value={active.length} hint={waiting ? `${waiting} waiting for review` : "All reviewed"} onClick={() => setChips([])} />
+        <KpiCard
+          label="Upcoming interviews" value={interviews.length} accent={interviews.length > 0}
+          hint={interviews[0] ? `Next: ${fmtTime(interviews[0].interviewDate!)}` : "None scheduled"}
+          onClick={() => setChips(["Interview"])}
+        />
+        <KpiCard label="Matched" value={matched ? 1 : 0} hint={matched?.trainingStartDate ? `Training starts ${fmtDay(matched.trainingStartDate)}` : "No offer yet"} onClick={() => setChips(["Matched"])} />
+        <KpiCard label="Average match" value={`${avgMatch}%`} hint={student.status === "In Training" ? "In training" : "You can still apply"} />
+      </KpiRow>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-[var(--text-muted)] text-xs mb-1 uppercase tracking-wider font-semibold">Active Applications</div>
-            <div className="font-bold text-2xl">{activeAppCount}</div>
-          </CardContent>
-        </Card>
+      <ToolbarBox
+        search={search} onSearch={setSearch} searchLabel="Search applications" placeholder="Search by role or company"
+        sort={sort} sorts={(Object.keys(SORTS) as SortKey[]).map((k) => ({ key: k, label: SORTS[k].label }))} onSort={setSort}
+        chips={chipList} active={chips} onToggle={toggle}
+      >
+        <button type="button" onClick={() => setGuide(true)} className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover">
+          <HelpCircle className="size-4" aria-hidden="true" />Status guide
+        </button>
+      </ToolbarBox>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-[var(--text-muted)] text-xs mb-1 uppercase tracking-wider font-semibold">Interviews Scheduled</div>
-            <div className="font-bold text-2xl">{interviewCount}</div>
-          </CardContent>
-        </Card>
+      {list.length > 0 && <ResultsLine shown={list.length} total={apps.length} noun="applications" extra={`sorted by ${SORTS[sort].label.toLowerCase()}`} />}
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-[var(--text-muted)] text-xs mb-1 uppercase tracking-wider font-semibold">Current Main Status</div>
-            <Badge variant="blue">{studentStatus}</Badge>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-[var(--text-muted)] text-xs mb-1 uppercase tracking-wider font-semibold">Next Action</div>
-            <div className="text-sm font-medium">
-              {interviewCount > 0 ? `Attend ${interviewCount} scheduled interview${interviewCount > 1 ? 's' : ''}` : "Continue browsing opportunities"}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Compact Controls Row */}
-      <div className="flex flex-wrap items-center gap-3 shrink-0">
-        <Button size="sm" variant="outline" onClick={() => setShowStatusGuide(true)}>
-          Status Guide
-        </Button>
-        <div className="flex flex-wrap gap-3 ml-auto">
-          <select className="px-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring text-sm">
-            <option>Recently Updated</option>
-            <option>Highest Match</option>
-            <option>Interview Date</option>
-            <option>Application Date</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Kanban Board */}
-      <div className="flex-1 flex gap-4 overflow-x-auto pb-4 pr-2">
-        {columns.map(col => {
-          const columnApps = MOCK_APPLICATIONS.filter(a => a.status === col.id);
-
-          return (
-            <div key={col.id} className="w-80 shrink-0 flex flex-col gap-3">
-              <div className="flex items-center justify-between font-semibold text-sm text-[var(--text-muted)] px-1">
-                <span>{col.label}</span>
-                <span className="bg-muted px-2 py-0.5 rounded-full text-xs">
-                  {columnApps.length}
-                </span>
-              </div>
-
-              <div className="flex-1 rounded-xl border border-border bg-muted p-2 space-y-3 min-h-[200px] dark:border-dashed dark:border-[var(--border-main)]">
-                {col.id === "Interview" && columnApps.length > 0 && (
-                  <div className="bg-muted p-2 rounded-lg text-xs text-foreground font-medium mb-2">
-                    You can attend multiple interviews before accepting one training opportunity.
-                  </div>
-                )}
-
-                {columnApps.length > 0 ? (
-                  columnApps.map(app => {
-                    const opp = MOCK_OPPORTUNITIES.find(o => o.id === app.opportunityId);
-                    if (!opp) return null;
-
-                    return (
-                      <Card key={app.id} className="bg-card border-border dark:bg-card dark:border-border shadow-sm cursor-pointer hover:border-secondary-border-hover transition-colors" onClick={() => handleViewDetails(app)}>
-                        <CardContent className="p-4 space-y-3">
-                          <div className="flex justify-between items-start">
-                            <div className="font-semibold text-sm leading-tight flex-1">{opp.title}</div>
-                            <MatchScore score={app.matchScore} showLabel={false} />
-                          </div>
-
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                              <span className="font-medium text-[var(--text-main)]">{opp.companyName}</span>
-                              <Badge variant="success"><CheckCircle2 /> Verified</Badge>
-                            </div>
-                            <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                              <MapPin className="w-3 h-3" />
-                              {opp.workMode}
-                            </div>
-                          </div>
-
-                          <Badge variant={
-                            app.status === "Interview" ? "blue" :
-                            app.status === "Matched" ? "warning" :
-                            app.status === "In Training" ? "training" :
-                            app.status === "Rejected" ? "outline" : "success"
-                          } className="text-xs">
-                            {app.status}
-                          </Badge>
-
-                          {app.interviewDate && (
-                            <div className="bg-muted p-2 rounded-md border border-card-border flex items-center gap-2 text-xs text-foreground font-medium">
-                              <Calendar className="w-3.5 h-3.5" />
-                              {app.interviewDate}
-                            </div>
-                          )}
-
-                          {app.status === "Matched" && app.trainingStartDate && (
-                            <div className="bg-status-waiting-bg p-2 rounded-md border border-transparent text-xs text-status-waiting font-medium">
-                              Training starts: {app.trainingStartDate}
-                            </div>
-                          )}
-
-                          {app.status === "In Training" && (
-                            <div className="bg-status-negative-bg p-2 rounded-md border border-transparent text-xs text-status-negative font-semibold">
-                              🔒 Locked while in training
-                            </div>
-                          )}
-
-                          <div className="text-xs text-[var(--text-muted)] pt-2 border-t border-[var(--border-main)]">
-                            <div className="flex justify-between items-center">
-                              <span>Applied: {app.appliedAt}</span>
-                            </div>
-                            <div className="mt-1">Next: {app.nextAction}</div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })
-                ) : (
-                  <div className="flex items-center justify-center h-32 text-center p-4">
-                    <p className="text-sm text-[var(--text-muted)]">{col.emptyMessage}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Application Details Drawer */}
-      {showDetailsDrawer && selectedApp && (
-        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowDetailsDrawer(false)}>
-          <div className="bg-[var(--bg-main)] w-full max-w-2xl h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="p-6 space-y-6">
-              <div className="flex items-start justify-between">
-                <h2 className="text-2xl font-bold">Application Details</h2>
-                <button onClick={() => setShowDetailsDrawer(false)} className="p-2 hover:bg-muted rounded-lg">
-                  <X className="w-5 h-5" />
+      {list.length > 0 ? (
+        <ul className="space-y-3">
+          {list.map((a) => {
+            const o = oppOf(a);
+            return (
+              <li key={a.id}>
+                <button type="button" onClick={() => setOpenId(a.id)} className="grid w-full gap-4 rounded-lg border border-card-border bg-card p-4 text-left shadow-soft transition-colors hover:border-secondary-border-hover md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto] md:items-center">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <InitialsAvatar name={o.companyName} src={getCompanyById(o.companyId)?.logo} kind="company" size="sm" className="size-10" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{o.title}</span>
+                      <span className="block truncate text-sm text-muted-foreground">{o.companyName} · Applied {fmtDay(a.appliedAt)}</span>
+                    </span>
+                  </span>
+                  {a.status === "Rejected" || a.status === "Withdrawn" ? (
+                    <span className="flex items-center gap-2 text-sm text-muted-foreground"><Badge variant={BADGE[a.status]}>{a.status}</Badge>{a.status === "Rejected" ? "Not selected" : "You withdrew"} · {fmtDay(a.updatedAt)}</span>
+                  ) : (
+                    <span className="block">
+                      <Stepper status={a.status} />
+                      <span className="mt-2 flex items-center gap-1.5 text-sm">
+                        {a.interviewDate && <CalendarDays className="size-4 text-signal" aria-hidden="true" />}
+                        {a.interviewDate ? `Interview ${fmtTime(a.interviewDate)}` : a.nextAction}
+                      </span>
+                    </span>
+                  )}
+                  <MatchScore score={a.matchScore} variant="pill" className="justify-self-start md:justify-self-end" />
                 </button>
-              </div>
-
-              {(() => {
-                const opp = MOCK_OPPORTUNITIES.find(o => o.id === selectedApp.opportunityId);
-                if (!opp) return null;
-
-                return (
-                  <>
-                    {/* Opportunity Summary */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-base">Opportunity Summary</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Opportunity</div>
-                            <div className="font-semibold">{opp.title}</div>
-                          </div>
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Company</div>
-                            <div className="font-semibold">{opp.companyName}</div>
-                          </div>
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Work Mode</div>
-                            <div className="font-semibold">{opp.workMode}</div>
-                          </div>
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Type</div>
-                            <Badge variant="blue">{opp.type}</Badge>
-                          </div>
-                          <div>
-                            <div className="text-[var(--text-muted)] mb-1">Match Score</div>
-                            <MatchScore score={selectedApp.matchScore} showLabel={false} />
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    {/* Current Workflow Status */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-base">Current Workflow Status</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="flex items-center gap-3 mb-2">
-                          <Badge variant={
-                            selectedApp.status === "Interview" ? "blue" :
-                            selectedApp.status === "Matched" ? "warning" :
-                            selectedApp.status === "In Training" ? "training" : "success"
-                          }>
-                            {selectedApp.status}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-[var(--text-muted)]">
-                          {selectedApp.status === "Applied" && "Your application was submitted. You are still available."}
-                          {selectedApp.status === "Shortlisted" && "The company marked you as promising. You are still available."}
-                          {selectedApp.status === "Interview" && "An interview is scheduled or in progress. You can have multiple interviews. You are still available and can continue applying to other opportunities."}
-                          {selectedApp.status === "Matched" && "You accepted an offer or reached initial agreement. You are still not locked until training officially starts."}
-                          {selectedApp.status === "In Training" && "Training officially started. You cannot apply to new opportunities and you will not appear in company searches."}
-                          {selectedApp.status === "Rejected" && "The company did not continue with your application."}
-                        </p>
-                      </CardContent>
-                    </Card>
-
-                    {/* Status Timeline */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-base">Status Timeline</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          {selectedApp.history.map((item, index) => (
-                            <div key={index} className="flex gap-3">
-                              <div className="flex flex-col items-center">
-                                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">
-                                  {index + 1}
-                                </div>
-                                {index < selectedApp.history.length - 1 && (
-                                  <div className="w-0.5 h-full bg-divider my-1"></div>
-                                )}
-                              </div>
-                              <div className="flex-1 pb-4">
-                                <div className="font-semibold text-sm">{item.action}</div>
-                                <div className="text-xs text-[var(--text-muted)]">{item.date}</div>
-                                <div className="text-xs text-[var(--text-muted)]">By: {item.actor}</div>
-                                {item.note && (
-                                  <div className="text-xs text-foreground mt-1">{item.note}</div>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    {/* Next Action */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-base">Next Action</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm font-medium">{selectedApp.nextAction}</p>
-                      </CardContent>
-                    </Card>
-
-                    {/* Actions */}
-                    <div className="space-y-2">
-                      <Button className="w-full" onClick={() => navigate(`/student/opportunities`)}>
-                        View Opportunity
-                      </Button>
-                      <Button variant="outline" className="w-full gap-2">
-                        <MessageSquare className="w-4 h-4" /> Message Company
-                      </Button>
-                      {selectedApp.status === "Interview" && (
-                        <Button variant="outline" className="w-full">Request Reschedule</Button>
-                      )}
-                      {selectedApp.status !== "In Training" && selectedApp.status !== "Rejected" && (
-                        <Button variant="outline" className="w-full text-danger border-transparent hover:bg-danger-tint">
-                          Withdraw Application
-                        </Button>
-                      )}
-                    </div>
-                  </>
-                );
-              })()}
-            </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft">
+          <h2 className="text-lg font-semibold">No applications match</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Remove a filter, or find a role to apply to.</p>
+          <div className="mt-4 flex justify-center gap-2">
+            <Button variant="secondary" onClick={() => { setChips([]); setSearch(""); }}>Clear filters</Button>
+            <Button onClick={() => navigate("/student/opportunities")}>Browse roles</Button>
           </div>
         </div>
       )}
 
-      {/* Status Guide Modal */}
-      {showStatusGuide && (
-        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-6">
-                <h3 className="text-xl font-bold text-foreground dark:text-foreground">Status Guide</h3>
-                <button onClick={() => setShowStatusGuide(false)} className="p-2 hover:bg-muted rounded-lg">
-                  <X className="w-5 h-5" />
-                </button>
+      <SidePanel
+        open={!!selected} onOpenChange={(o) => !o && setOpenId(null)}
+        title={sel?.title} subtitle={sel && <><Link to={`/student/companies/${sel.companyId}`} className="hover:underline">{sel.companyName}</Link> · {sel.city}</>}
+        leading={sel && <InitialsAvatar name={sel.companyName} src={getCompanyById(sel.companyId)?.logo} kind="company" />}
+        footer={selected && sel && <>
+          <Button variant="secondary" onClick={() => navigate(`/student/opportunities?opportunity=${sel.id}`)}>View role</Button>
+          <Button variant="secondary" onClick={() => navigate(`/student/companies/${sel.companyId}`)}>View company</Button>
+          {selected.status === "Interview" && (
+            <Button variant="secondary" onClick={() => toast.success(`Reschedule request sent to ${sel.companyName}`)}>Ask to reschedule</Button>
+          )}
+          {!["In Training", "Rejected", "Withdrawn"].includes(selected.status) && (
+            <Button variant="danger" className="ml-auto" onClick={() => setConfirmWithdraw(true)}>Withdraw</Button>
+          )}
+        </>}
+      >
+        {selected && (
+          <>
+            <section className="flex items-center gap-4">
+              <MatchScore score={selected.matchScore} variant="pill" />
+              <div className="min-w-0 text-sm">
+                <Badge variant={BADGE[selected.status]}>{selected.status}</Badge>
+                <p className="mt-1 text-muted-foreground">{STATUS_TEXT[selected.status]}</p>
               </div>
-
-              <div className="space-y-3">
-                {[
-                  {
-                    status: "Applied",
-                    description: "Your application was submitted. You are still available.",
-                    badgeClass: "bg-status-positive-bg border-transparent text-status-positive"
-                  },
-                  {
-                    status: "Shortlisted",
-                    description: "The company marked you as promising. You are still available.",
-                    badgeClass: "bg-status-positive-bg border-transparent text-status-positive"
-                  },
-                  {
-                    status: "Interview",
-                    description: "An interview is scheduled or in progress. You can have multiple interviews.",
-                    badgeClass: "bg-muted border-card-border text-foreground"
-                  },
-                  {
-                    status: "Matched",
-                    description: "You accepted an offer or reached initial agreement. You are still not locked until training officially starts.",
-                    badgeClass: "bg-status-waiting-bg border-transparent text-status-waiting"
-                  },
-                  {
-                    status: "In Training",
-                    description: "Training officially started. You cannot apply to new opportunities and you will not appear in company searches.",
-                    badgeClass: "bg-status-negative-bg border-transparent text-status-negative"
-                  },
-                  {
-                    status: "Rejected",
-                    description: "The company did not continue with your application.",
-                    badgeClass: "bg-muted border-card-border text-foreground dark:bg-transparent dark:border-border dark:text-foreground"
-                  },
-                  {
-                    status: "Released",
-                    description: "Admin or company released you from training/hold status.",
-                    badgeClass: "bg-muted border-card-border text-foreground dark:bg-transparent dark:border-border dark:text-foreground"
-                  }
-                ].map((item) => (
-                  <div key={item.status} className="p-4 bg-card border border-border dark:bg-background/60 dark:border-border rounded-xl">
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className={`inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${item.badgeClass}`}>
-                        {item.status}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground dark:text-[var(--text-muted)]">{item.description}</p>
-                  </div>
+            </section>
+            {STEPS.includes(selected.status) && <Stepper status={selected.status} />}
+            {(selected.interviewDate || selected.trainingStartDate) && (
+              <p className="flex items-center gap-2 rounded-md bg-signal-tint px-3 py-2.5 text-sm font-medium text-signal">
+                <CalendarDays className="size-4" aria-hidden="true" />
+                {selected.interviewDate ? `Interview on ${fmtTime(selected.interviewDate)}` : `Training starts ${fmtDay(selected.trainingStartDate!)}`}
+              </p>
+            )}
+            <section>
+              <h3 className="mb-3 text-sm font-semibold">History</h3>
+              <ol className="space-y-3">
+                {selected.history.map((h, i) => (
+                  <li key={i} className="flex gap-3 text-sm">
+                    <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full", i === selected.history.length - 1 ? "bg-signal text-on-signal" : "bg-muted")}>
+                      <Check className="size-3" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="font-medium">{h.action}</span>
+                      <span className="block text-xs text-muted-foreground">{h.date} · {h.actor}</span>
+                      {h.note && <span className="block text-xs">{h.note}</span>}
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ol>
+            </section>
+          </>
+        )}
+      </SidePanel>
 
-              <Button className="w-full mt-6" onClick={() => setShowStatusGuide(false)}>
-                Close
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      <CenterDialog
+        open={confirmWithdraw} onOpenChange={setConfirmWithdraw}
+        title={sel ? `Withdraw from ${sel.companyName}?` : "Withdraw?"}
+        footer={<><Button variant="secondary" onClick={() => setConfirmWithdraw(false)}>Keep application</Button><Button variant="danger" onClick={withdraw}>Withdraw</Button></>}
+      >
+        <p className="text-muted-foreground">The company will no longer see this application. You can apply again later if the role is still open.</p>
+      </CenterDialog>
+
+      <CenterDialog open={guide} onOpenChange={setGuide} title="Status guide" width="max-w-lg">
+        <dl className="space-y-3">
+          {(["Applied", "Shortlisted", "Interview", "Matched", "In Training", "Rejected"] as AppStatus[]).map((s) => (
+            <div key={s} className="flex items-start gap-3">
+              <dt className="w-24 shrink-0"><Badge variant={BADGE[s]}>{s}</Badge></dt>
+              <dd className="text-muted-foreground">{STATUS_TEXT[s]}</dd>
+            </div>
+          ))}
+        </dl>
+      </CenterDialog>
     </div>
   );
 }

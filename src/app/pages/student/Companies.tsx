@@ -12,17 +12,14 @@ import {
   type CompanyFullProfile,
 } from "../../data/companyData";
 import {
-  Search,
   Building2,
   MapPin,
-  CheckCircle2,
   Clock,
   Star,
   Briefcase,
   ArrowRight,
-  SlidersHorizontal,
-  X,
 } from "lucide-react";
+import { FilterSelect, ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -56,14 +53,6 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
               <h3 className="text-base font-semibold text-[var(--text-main)] leading-snug truncate">
                 {company.name}
               </h3>
-              {company.verified ? (
-                <Badge variant="success" className="shrink-0">
-                  <CheckCircle2 />
-                  Verified
-                </Badge>
-              ) : (
-                <Badge variant="warning" className="text-[10px] shrink-0">Pending</Badge>
-              )}
             </div>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">{company.industry}</p>
           </div>
@@ -127,200 +116,79 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
 }
 
 // ── Main Component ─────────────────────────────────────────────────────────────
+// Every company listed here is verified: unverified companies can't post, so there is
+// no "verified" filter or badge.
 
-const ALL_INDUSTRIES = Array.from(new Set(COMPANY_PROFILES.map((c) => c.industry))).sort();
+type ChipKey = "hiring" | "remote" | "hybrid" | "rated4";
+type SortKey = "roles" | "rating" | "name";
+type More = { industry: string; city: string; size: string };
+const MORE_DEFAULT: More = { industry: "any", city: "any", size: "any" };
+const uniq = (xs: string[]) => Array.from(new Set(xs)).sort();
+const MORE_FIELDS: { key: keyof More; label: string; options: [string, string][] }[] = [
+  { key: "industry", label: "Industry", options: [["any", "Any"], ...uniq(COMPANY_PROFILES.map((c) => c.industry)).map((v) => [v, v] as [string, string])] },
+  { key: "city", label: "City", options: [["any", "Any"], ...uniq(COMPANY_PROFILES.map((c) => c.city)).map((v) => [v, v] as [string, string])] },
+  { key: "size", label: "Size", options: [["any", "Any"], ...uniq(COMPANY_PROFILES.map((c) => c.size)).map((v) => [v, v] as [string, string])] },
+];
+const CHIPS: { key: ChipKey; label: string; test: (c: CompanyFullProfile) => boolean }[] = [
+  { key: "hiring", label: "Hiring now", test: (c) => getOpportunitiesForCompany(c.id).length > 0 },
+  { key: "remote", label: "Remote", test: (c) => c.workModel === "Remote" },
+  { key: "hybrid", label: "Hybrid", test: (c) => c.workModel === "Hybrid" },
+  { key: "rated4", label: "Rated 4+", test: (c) => getAverageRating(c.id) >= 4 },
+];
+const SORTS: Record<SortKey, { label: string; cmp: (a: CompanyFullProfile, b: CompanyFullProfile) => number }> = {
+  roles: { label: "Most open roles", cmp: (a, b) => getOpportunitiesForCompany(b.id).length - getOpportunitiesForCompany(a.id).length },
+  rating: { label: "Top rated", cmp: (a, b) => getAverageRating(b.id) - getAverageRating(a.id) },
+  name: { label: "Name A to Z", cmp: (a, b) => a.name.localeCompare(b.name) },
+};
 
 export function StudentCompanies() {
   const [search, setSearch] = useState("");
-  const [industryFilter, setIndustryFilter] = useState<string | null>(null);
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
+  const [chips, setChips] = useState<ChipKey[]>([]);
+  const [sort, setSort] = useState<SortKey>("roles");
+  const [more, setMore] = useState<More>(MORE_DEFAULT);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreCount = (Object.keys(more) as (keyof More)[]).filter((k) => more[k] !== "any").length;
 
-  const filtered = useMemo(() => {
+  const base = useMemo(() => {
     const q = search.trim().toLowerCase();
     return COMPANY_PROFILES.filter((c) => {
-      if (verifiedOnly && !c.verified) return false;
-      if (industryFilter && c.industry !== industryFilter) return false;
-      if (q) {
-        return (
-          c.name.toLowerCase().includes(q) ||
-          c.industry.toLowerCase().includes(q) ||
-          c.tagline.toLowerCase().includes(q) ||
-          c.specialties.some((s) => s.toLowerCase().includes(q)) ||
-          c.city.toLowerCase().includes(q)
-        );
-      }
-      return true;
+      if ((Object.keys(more) as (keyof More)[]).some((k) => more[k] !== "any" && c[k] !== more[k])) return false;
+      if (!q) return true;
+      return [c.name, c.industry, c.tagline, c.city, ...c.specialties].some((v) => v.toLowerCase().includes(q));
     });
-  }, [search, industryFilter, verifiedOnly]);
-
-  const activeFilterCount = (verifiedOnly ? 1 : 0) + (industryFilter ? 1 : 0);
-
-  function clearFilters() {
-    setVerifiedOnly(false);
-    setIndustryFilter(null);
-  }
+  }, [search, more]);
+  const passes = (c: CompanyFullProfile, keys: ChipKey[]) => keys.every((k) => CHIPS.find((x) => x.key === k)!.test(c));
+  const filtered = base.filter((c) => passes(c, chips)).sort(SORTS[sort].cmp);
+  const chipList = CHIPS.map((x) => ({ key: x.key, label: x.label, count: base.filter((c) => passes(c, chips.includes(x.key) ? chips : [...chips, x.key])).length }));
+  const toggle = (k: ChipKey) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+  const clearAll = () => { setSearch(""); setChips([]); setMore(MORE_DEFAULT); };
 
   return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div>
-        <p className="text-sm text-[var(--text-muted)] mt-0.5">
-          Discover companies posting on InternMatch and explore their opportunities.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <ToolbarBox
+        search={search} onSearch={setSearch} searchLabel="Search companies" placeholder="Search by name, industry or skill"
+        sort={sort} sorts={(Object.keys(SORTS) as SortKey[]).map((k) => ({ key: k, label: SORTS[k].label }))} onSort={setSort}
+        chips={chipList} active={chips} onToggle={toggle}
+        filterCount={moreCount} filtersOpen={moreOpen} onFiltersOpen={setMoreOpen}
+        panel={<>
+          {MORE_FIELDS.map((f) => <FilterSelect key={f.key} label={f.label} value={more[f.key]} options={f.options} onChange={(v) => setMore((m) => ({ ...m, [f.key]: v }))} />)}
+          {moreCount > 0 && <Button variant="quiet" size="sm" className="h-9" onClick={() => setMore(MORE_DEFAULT)}>Reset</Button>}
+        </>}
+      />
 
-      {/* Search + filter bar */}
-      <Card>
-        <CardContent className="p-4 space-y-3">
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="text"
-                placeholder="Search companies, industries, or skills…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowFilters((p) => !p)}
-              className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-ring ${
- activeFilterCount > 0 || showFilters
- ? "border-primary bg-muted text-foreground "
- : "border-[var(--border-main)] hover:bg-[var(--hover-bg)] text-[var(--text-main)]"
- }`}
-              aria-expanded={showFilters}
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-              Filters
-              {activeFilterCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </div>
+      {filtered.length > 0 && <ResultsLine shown={filtered.length} total={COMPANY_PROFILES.length} noun="companies" extra={`sorted by ${SORTS[sort].label.toLowerCase()}`} />}
 
-          {/* Filter panel */}
-          {showFilters && (
-            <div className="pt-3 border-t border-[var(--border-main)] space-y-3">
-              {/* Verification filter */}
-              <div>
-                <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-2">
-                  Verification
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { label: "All Companies", value: false },
-                    { label: "Verified Only", value: true },
-                  ].map(({ label, value }) => (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => setVerifiedOnly(value)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-ring ${
- verifiedOnly === value
- ? "bg-primary text-primary-foreground border-primary"
- : "border-[var(--border-main)] hover:bg-[var(--hover-bg)] text-[var(--text-main)]"
- }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Industry filter */}
-              <div>
-                <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-2">
-                  Industry
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIndustryFilter(null)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-ring ${
- industryFilter === null
- ? "bg-primary text-primary-foreground border-primary"
- : "border-[var(--border-main)] hover:bg-[var(--hover-bg)] text-[var(--text-main)]"
- }`}
-                  >
-                    All
-                  </button>
-                  {ALL_INDUSTRIES.map((ind) => (
-                    <button
-                      key={ind}
-                      type="button"
-                      onClick={() => setIndustryFilter(ind === industryFilter ? null : ind)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-ring ${
- industryFilter === ind
- ? "bg-primary text-primary-foreground border-primary"
- : "border-[var(--border-main)] hover:bg-[var(--hover-bg)] text-[var(--text-main)]"
- }`}
-                    >
-                      {ind}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {activeFilterCount > 0 && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="text-xs text-foreground hover:underline focus:outline-none focus:underline"
-                >
-                  Clear all filters
-                </button>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Result count */}
-      <p className="text-sm text-[var(--text-muted)]">
-        {filtered.length} compan{filtered.length !== 1 ? "ies" : "y"}
-        {search || activeFilterCount > 0 ? " found" : " on InternMatch"}
-      </p>
-
-      {/* Grid */}
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4">
-          {filtered.map((company) => (
-            <CompanyCard key={company.id} company={company} />
-          ))}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {filtered.map((company) => <CompanyCard key={company.id} company={company} />)}
         </div>
       ) : (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <Building2 className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-3" />
-            <p className="font-semibold text-[var(--text-main)] mb-1">No companies found</p>
-            <p className="text-sm text-[var(--text-muted)] mb-4">
-              Try a different search or adjust your filters.
-            </p>
-            <button
-              type="button"
-              onClick={() => { setSearch(""); clearFilters(); }}
-              className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:underline"
-            >
-              Clear search and filters
-            </button>
-          </CardContent>
-        </Card>
+        <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft">
+          <Building2 className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+          <h2 className="mt-3 text-lg font-semibold">No companies match these filters</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Remove a filter or try another search.</p>
+          <Button variant="secondary" className="mt-4" onClick={clearAll}>Clear filters</Button>
+        </div>
       )}
     </div>
   );

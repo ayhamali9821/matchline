@@ -132,7 +132,7 @@ export const COMPANY_PROFILES: CompanyFullProfile[] = [
     yearFounded: "2021",
     workModel: "Remote",
     logo: "https://images.unsplash.com/photo-1572044162444-ad60f128bdea?auto=format&fit=crop&w=128&h=128&q=80",
-    verified: false,
+    verified: true,
     description:
       "TechNova builds mobile-first consumer apps for health, productivity, and social connection. We focus obsessively on craft and UX — our apps have been featured in both the App Store and Google Play's \"Editor's Choice\" sections.\n\nSmall team, big ambitions. We move quickly, cut scope ruthlessly, and ship things people talk about.",
     website: "https://technova.example.com",
@@ -162,7 +162,7 @@ export const COMPANY_PROFILES: CompanyFullProfile[] = [
     yearFounded: "2019",
     workModel: "Hybrid",
     logo: "",
-    verified: false,
+    verified: true,
     description:
       "BrightLabs builds adaptive learning tools used by K-12 schools and community colleges across the country. Our platform personalizes curriculum delivery based on each student's pace, gaps, and learning style — helping educators focus time where it matters most.\n\nWe're a mission-driven company: our team includes former teachers, curriculum designers, and engineers who believe technology should amplify great instruction, not replace it.",
     website: "https://brightlabs.example.com",
