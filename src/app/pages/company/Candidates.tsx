@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { Input } from "../../components/ui/input";
@@ -366,9 +367,7 @@ export function CompanyCandidates() {
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
                 {/* Avatar */}
-                <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-foreground text-xl font-bold shrink-0">
-                  {candidate.name.split(" ").map(n => n[0]).join("")}
-                </div>
+                <InitialsAvatar name={candidate.name} size="lg" />
 
                 {/* Info */}
                 <div className="flex-1 space-y-4">
