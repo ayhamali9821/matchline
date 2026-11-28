@@ -8,10 +8,11 @@ import { Button } from "../components/ui/button";
 import { NetworkDiagram, authNetworkConfigs } from "../components/landing/NetworkDiagram";
 import { HorizonIntro, shouldPlayIntro } from "../components/landing/HorizonIntro";
 import { SpineSection } from "../components/landing/Spine";
+import { HorizonLive, Constellation } from "../components/landing/Backgrounds";
 import { CandidatePreview, CvVersusProfile, HorizonStepper, ScoreBreakdown, StatusRail, WordCloud } from "../components/landing/Visuals";
 
 const EASE = [0.22, 1, 0.36, 1] as const; // M3, landing only
-const HEADLINE = "Internships matched on what you can do, not on your CV.";
+const HEADLINE = "Your skills get you in. Not your CV.";
 
 function List({ items, mark = "check" }: { items: string[]; mark?: "check" | "cross" }) {
   return (
@@ -71,14 +72,15 @@ export function Landing() {
   const words = HEADLINE.split(" ");
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="landing-scope min-h-screen bg-background text-foreground">
       {intro && <HorizonIntro onDone={onIntroDone} targetId="nav-logo-mark" />}
       <PublicNavbar logoHidden={intro} />
 
       <main>
         {/* Hero */}
-        <section id="home" className="relative flex min-h-[100svh] flex-col items-center justify-center px-6 pt-24 pb-16 text-center lg:px-10">
-          <h1 tabIndex={-1} className="max-w-[18ch] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.04] tracking-tight">
+        <section id="home" className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16 text-center lg:px-10">
+          <HorizonLive />
+          <h1 tabIndex={-1} className="relative max-w-[18ch] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.04] tracking-tight text-brand-accent">
             {words.map((w, i) => (
               <motion.span
                 key={i}
@@ -92,7 +94,7 @@ export function Landing() {
             ))}
           </h1>
           <motion.p
-            className="mt-6 max-w-[56ch] text-lg text-muted-foreground"
+            className="relative mt-6 max-w-[56ch] text-lg text-muted-foreground"
             initial={reduce ? false : { opacity: 0 }}
             animate={ready ? { opacity: 1 } : undefined}
             transition={{ delay: words.length * 0.06 + 0.1, duration: 0.62 }}
@@ -100,7 +102,7 @@ export function Landing() {
             Matchline builds a skills profile for every student and shows companies who fits each role, with the reason behind every score.
           </motion.p>
           <motion.div
-            className="mt-8 flex flex-wrap justify-center gap-3"
+            className="relative mt-8 flex flex-wrap justify-center gap-3"
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ delay: words.length * 0.06 + 0.2, duration: 0.62, ease: EASE }}
@@ -108,7 +110,7 @@ export function Landing() {
             <Button size="lg" onClick={() => navigate("/student/assessment")}>Start your profile<ArrowRight className="size-4" /></Button>
             <Button size="lg" variant="secondary" onClick={() => navigate("/register/company")}>I'm hiring interns</Button>
           </motion.div>
-          <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground"><Check className="size-4 text-foreground" aria-hidden="true" />No CV needed for students.</p>
+          <p className="relative mt-5 flex items-center gap-2 text-sm text-muted-foreground"><Check className="size-4 text-foreground" aria-hidden="true" />No CV needed for students.</p>
           {/* Start of the spine */}
           <div aria-hidden="true" className="absolute bottom-0 left-1/2 hidden h-24 w-0.5 -translate-x-1/2 bg-foreground lg:block" />
         </section>
@@ -210,12 +212,13 @@ export function Landing() {
         />
 
         {/* Final CTA: the line arrives and draws the mark around the button */}
-        <section id="get-started" className="relative scroll-mt-20 px-6 pt-32 pb-24 text-center lg:px-10">
+        <section id="get-started" className="dark relative scroll-mt-20 overflow-hidden bg-background px-6 pt-32 pb-24 text-center text-foreground lg:px-10">
+          <Constellation />
           <div aria-hidden="true" className="absolute left-1/2 top-0 hidden h-24 w-0.5 -translate-x-1/2 bg-foreground lg:block" />
-          <h2 tabIndex={-1} className="mx-auto max-w-[20ch] text-3xl font-bold lg:text-5xl">Ready to find your match?</h2>
-          <p className="mx-auto mt-4 max-w-[56ch] text-lg text-muted-foreground">Students build a profile from a short assessment. Companies register, get verified and post their first role.</p>
+          <h2 tabIndex={-1} className="relative mx-auto max-w-[20ch] text-3xl font-bold text-brand-accent lg:text-5xl">Ready to find your match?</h2>
+          <p className="relative mx-auto mt-4 max-w-[56ch] text-lg text-muted-foreground">Students build a profile from a short assessment. Companies register, get verified and post their first role.</p>
           <LogoAroundButton onClick={() => navigate("/student/assessment")} />
-          <p className="text-sm text-muted-foreground">Hiring? <Link to="/register/company" className="font-medium text-foreground underline underline-offset-4">Register your company</Link></p>
+          <p className="relative text-sm text-muted-foreground">Hiring? <Link to="/register/company" className="font-medium text-foreground underline underline-offset-4">Register your company</Link></p>
         </section>
       </main>
 

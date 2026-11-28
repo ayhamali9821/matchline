@@ -43,6 +43,7 @@
     --danger-tint: #F5E5E5;
     --disabled-bg: #E4E4E7;
     --overlay: rgb(24 24 27 / .5);
+    --brand-accent: #F15A24;
     --rating: #B05E00;
 
     /* Match score gauge (M4d) */
@@ -154,6 +155,7 @@
     --danger-tint: #2E1F1F;
     --disabled-bg: #26262B;
     --overlay: rgb(0 0 0 / .6);
+    --brand-accent: #F15A24;
     --rating: #B05E00;
 
     --score-high: #A9C8E0;
@@ -348,4 +350,15 @@ html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
+}
+
+/* Landing page only: two colours, ink and the red-orange brand accent (owner's choice).
+   Inside the landing, the signal colour is replaced by the accent; portals keep teal. */
+.landing-scope,
+.landing-scope .dark {
+  --signal: var(--brand-accent);
+  --signal-tint: color-mix(in srgb, var(--brand-accent) 14%, var(--card));
+  --on-signal: #18181B;
+  --score-high: var(--brand-accent);
+  --ring: var(--brand-accent);
 }
