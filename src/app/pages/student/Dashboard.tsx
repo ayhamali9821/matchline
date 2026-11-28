@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
+import { SkillChip, SkillChips } from "../../components/ui/SkillChip";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { MOCK_STUDENTS, MOCK_OPPORTUNITIES } from "../../data/mockData";
 import { TrendingUp, Award, Calendar, AlertCircle, ArrowRight, BrainCircuit, CheckCircle2, Building2 } from "lucide-react";
@@ -92,11 +93,7 @@ export function StudentDashboard() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="success" className="gap-1"><CheckCircle2 className="w-3 h-3"/> React</Badge>
-                  <Badge variant="success" className="gap-1"><CheckCircle2 className="w-3 h-3"/> TypeScript</Badge>
-                  <Badge variant="danger" className="gap-1"><AlertCircle className="w-3 h-3"/> SQL (Missing)</Badge>
-                </div>
+                <SkillChips matched={["React", "TypeScript"]} missing={["SQL"]} />
 
                 <div className="pt-2">
                   <Button size="sm">Apply Now</Button>

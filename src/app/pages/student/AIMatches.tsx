@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
+import { SkillChip, SkillChips } from "../../components/ui/SkillChip";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "../../data/mockData";
 import { Search, Filter, MapPin, Clock, BrainCircuit, CheckCircle2, AlertCircle, X, ChevronDown, ChevronUp, Bookmark, TrendingUp, Users, Target } from "lucide-react";
@@ -450,7 +451,7 @@ export function AIMatches() {
                     <h4 className="font-semibold mb-2">Required Skills</h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedOpportunity.matchDetails.strong.map((skill: string) => (
-                        <Badge key={skill} variant="success">{skill}</Badge>
+                        <SkillChip key={skill} skill={skill} matched />
                       ))}
                     </div>
                   </div>
@@ -460,7 +461,7 @@ export function AIMatches() {
                       <h4 className="font-semibold mb-2">Missing Skills</h4>
                       <div className="flex flex-wrap gap-2">
                         {selectedOpportunity.matchDetails.missing.map((skill: string) => (
-                          <Badge key={skill} variant="danger">{skill}</Badge>
+                          <SkillChip key={skill} skill={skill} matched={false} />
                         ))}
                       </div>
                       <p className="text-sm text-[var(--text-muted)] mt-3">

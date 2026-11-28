@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, Link } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
+import { SkillChip, SkillChips } from "../../components/ui/SkillChip";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "../../data/mockData";
 import { getCompanyById } from "../../data/companyData";
@@ -340,9 +341,7 @@ export function StudentOpportunities() {
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {opp.matchDetails.strong.map((skill: string) => (
-                        <Badge key={skill} variant="success" className="font-normal">
-                          <CheckCircle2 className="w-3 h-3 mr-1" /> {skill}
-                        </Badge>
+                        <SkillChip key={skill} skill={skill} matched />
                       ))}
                     </div>
                   </div>
@@ -353,9 +352,7 @@ export function StudentOpportunities() {
                       </span>
                       <div className="flex flex-wrap gap-1">
                         {opp.matchDetails.missing.map((skill: string) => (
-                          <Badge key={skill} variant="danger" className="font-normal">
-                            <AlertCircle className="w-3 h-3 mr-1" /> {skill}
-                          </Badge>
+                          <SkillChip key={skill} skill={skill} matched={false} />
                         ))}
                       </div>
                     </div>
@@ -766,7 +763,7 @@ export function StudentOpportunities() {
                     <div className="text-xs font-semibold text-status-positive mb-2">Strong Match</div>
                     <div className="flex flex-wrap gap-1">
                       {selectedOpportunity.matchDetails.strong.map((skill: string) => (
-                        <Badge key={skill} variant="success" className="text-xs">{skill}</Badge>
+                        <SkillChip key={skill} skill={skill} matched />
                       ))}
                     </div>
                   </div>
@@ -775,7 +772,7 @@ export function StudentOpportunities() {
                       <div className="text-xs font-semibold text-status-negative mb-2">Missing Skills</div>
                       <div className="flex flex-wrap gap-1">
                         {selectedOpportunity.matchDetails.missing.map((skill: string) => (
-                          <Badge key={skill} variant="danger" className="text-xs">{skill}</Badge>
+                          <SkillChip key={skill} skill={skill} matched={false} />
                         ))}
                       </div>
                     </div>
