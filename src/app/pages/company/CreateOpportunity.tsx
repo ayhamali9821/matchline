@@ -115,7 +115,7 @@ export function CreateOpportunity() {
     { num: 1, label: "Basic Information", icon: Briefcase },
     { num: 2, label: "Requirements", icon: Settings },
     { num: 3, label: "Training Details", icon: Calendar },
-    { num: 4, label: "AI Match Preview", icon: Brain },
+    { num: 4, label: "Match preview", icon: Brain },
     { num: 5, label: "Review & Publish", icon: FileCheck }
   ];
 
@@ -179,7 +179,7 @@ export function CreateOpportunity() {
     <div className="space-y-6">
       <div>
         <p className="text-[var(--text-muted)]">
-          Create an internship or training opportunity and define the ideal student profile for AI-assisted matching.
+          Create an internship or training opportunity and define the ideal student profile for skills-based matching.
         </p>
       </div>
 
@@ -360,7 +360,7 @@ export function CreateOpportunity() {
             </div>
 
             <div>
-              <label className="text-sm font-semibold mb-2 block">Preferred Soft Skills</label>
+              <label className="text-sm font-semibold mb-2 block">Preferred behavioural traits</label>
               <div className="flex flex-wrap gap-2">
                 {SOFT_SKILLS.map(skill => (
                   <Badge
@@ -466,7 +466,7 @@ export function CreateOpportunity() {
               <div className="space-y-4">
                 {[
                   { key: "technical", label: "Technical Skills" },
-                  { key: "soft", label: "Soft Skills" },
+                  { key: "soft", label: "Behavioural traits" },
                   { key: "interests", label: "Interests" },
                   { key: "behavioral", label: "Behavioral Fit" }
                 ].map(({ key, label }) => (
@@ -671,14 +671,14 @@ export function CreateOpportunity() {
         </Card>
       )}
 
-      {/* Step 4: AI Match Preview */}
+      {/* Step 4: Match preview */}
       {currentStep === 4 && (
         <div className="space-y-6">
           <Card>
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                 <Brain className="w-5 h-5 text-foreground" />
-                AI Match Preview
+                Match preview
               </h3>
               <p className="text-sm text-[var(--text-muted)] mb-6">
                 See how the system will understand your opportunity and estimate matching quality.
@@ -764,7 +764,7 @@ export function CreateOpportunity() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
                   { label: "Technical clarity", value: "Strong", color: "text-status-positive" },
-                  { label: "Soft skills clarity", value: "Medium", color: "text-status-waiting" },
+                  { label: "Behavioural traits clarity", value: "Medium", color: "text-status-waiting" },
                   { label: "Description clarity", value: "Strong", color: "text-status-positive" },
                   { label: "Timeline clarity", value: formData.startDate ? "Strong" : "Needs attention", color: formData.startDate ? "text-status-positive" : "text-status-negative" }
                 ].map(({ label, value, color }) => (
@@ -781,7 +781,7 @@ export function CreateOpportunity() {
             <CardContent className="p-6">
               <h4 className="font-bold mb-4 flex items-center gap-2">
                 <Lightbulb className="w-5 h-5 text-foreground" />
-                AI Suggestions
+                Suggestions
               </h4>
               <ul className="space-y-2 text-sm">
                 {formData.technicalSkills.length < 3 && (
@@ -929,7 +929,7 @@ export function CreateOpportunity() {
               </div>
 
               <div>
-                <h4 className="font-bold mb-3">AI Match Preview</h4>
+                <h4 className="font-bold mb-3">Match preview</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-muted rounded-lg border border-card-border">
                   <div>
                     <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">CANDIDATE POOL</p>

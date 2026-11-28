@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { toast } from "sonner";
+import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
@@ -6,7 +8,7 @@ import { Button } from "../../components/ui/button";
 import {
   Briefcase, Plus, Users, Eye, Edit, Trash2, BarChart3, Search, Filter, Download, X,
   XCircle, RotateCcw, Archive, MapPin, Calendar, Clock, TrendingUp, BrainCircuit,
-  CheckCircle2, AlertCircle, ExternalLink, Check
+  CheckCircle2, AlertCircle, ExternalLink, Check, Copy
 } from "lucide-react";
 
 interface Opportunity {
@@ -76,7 +78,7 @@ export function CompanyOpportunities() {
     behavioralWeight: 20
   });
 
-  const opportunities: Opportunity[] = [
+  const SEED: Opportunity[] = [
     {
       id: 1,
       title: "Frontend Engineering Intern",
@@ -182,6 +184,24 @@ export function CompanyOpportunities() {
       behavioralWeight: 15
     }
   ];
+  const [opportunities, setOpportunities] = useState<Opportunity[]>(SEED);
+  const [statusTab, setStatusTab] = useState<"All" | "Active" | "Draft" | "Closed">("All");
+  const [oppSearch, setOppSearch] = useState("");
+  const [oppChips, setOppChips] = useState<string[]>([]);
+  const [oppSort, setOppSort] = useState<"posted" | "deadline" | "applicants" | "match">("posted");
+  const OPP_SORTS = { posted: "Newest", deadline: "Deadline", applicants: "Most applicants", match: "Highest match" } as const;
+  const duplicate = (o: Opportunity) => {
+    const copy = { ...o, id: Math.max(...opportunities.map((x) => x.id)) + 1, title: `${o.title} (copy)`, status: "Draft", applicants: 0, interviews: 0, avgMatchScore: 0, postedDate: "Not posted" };
+    setOpportunities((p) => [copy, ...p]);
+    toast.success(`Draft created from ${o.title}. Edit it, then publish.`);
+  };
+  const visibleOpps = opportunities
+    .filter((o) => statusTab === "All" || o.status === statusTab)
+    .filter((o) => !oppSearch.trim() || `${o.title} ${o.field}`.toLowerCase().includes(oppSearch.trim().toLowerCase()))
+    .filter((o) => oppChips.every((c) => o.type === c || o.field === c))
+    .sort((a, b) => oppSort === "applicants" ? b.applicants - a.applicants : oppSort === "match" ? b.avgMatchScore - a.avgMatchScore
+      : oppSort === "deadline" ? new Date(a.deadline).getTime() - new Date(b.deadline).getTime() : new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+
 
   const loadingSteps = [
     "Updating opportunity",
@@ -321,60 +341,14 @@ export function CompanyOpportunities() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <p className="text-[var(--text-muted)]">View, edit, close, or reactivate your internship and training opportunities.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="flex items-center gap-2">
-            <Download className="w-4 h-4" />
-            Export CSV
-          </Button>
-          <Button
-            className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground"
-            onClick={() => navigate("/company/opportunities/create")}
-          >
-            <Plus className="w-4 h-4" />
-            Post New Opportunity
-          </Button>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="md:col-span-2">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
-                <input
-                  type="text"
-                  placeholder="Search by title..."
-                  className="w-full pl-10 pr-4 py-2 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-            </div>
-            <select className="p-2 border border-input rounded-md bg-[var(--bg-main)]">
-              <option value="">All Status</option>
-              <option>Active</option>
-              <option>Draft</option>
-              <option>Closed</option>
-              <option>Archived</option>
-            </select>
-            <select className="p-2 border border-input rounded-md bg-[var(--bg-main)]">
-              <option value="">All Types</option>
-              <option>Internship</option>
-              <option>Training</option>
-            </select>
-            <select className="p-2 border border-input rounded-md bg-[var(--bg-main)]">
-              <option value="">All Fields</option>
-              <option>Software Development</option>
-              <option>Data Science</option>
-              <option>UI/UX Design</option>
-            </select>
-          </div>
-        </CardContent>
-      </Card>
+      <PageTabs label="Opportunity status" value={statusTab} onChange={setStatusTab}
+        tabs={(["All", "Active", "Draft", "Closed"] as const).map((t) => ({ id: t, label: t, count: t === "All" ? opportunities.length : opportunities.filter((o) => o.status === t).length }))} />
+      <ToolbarBox search={oppSearch} onSearch={setOppSearch} searchLabel="Search opportunities" placeholder="Search by title or field"
+        sort={oppSort} sorts={(Object.keys(OPP_SORTS) as (keyof typeof OPP_SORTS)[]).map((k) => ({ key: k, label: OPP_SORTS[k] }))} onSort={setOppSort}
+        chips={["Internship", "Training", ...Array.from(new Set(opportunities.map((o) => o.field)))].map((k) => ({ key: k, label: k, count: opportunities.filter((o) => (statusTab === "All" || o.status === statusTab) && (o.type === k || o.field === k)).length }))}
+        active={oppChips} onToggle={(k) => setOppChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}>
+        <Button size="sm" className="h-10" onClick={() => navigate("/company/opportunities/create")}><Plus className="size-4" />Post a role</Button>
+      </ToolbarBox>
 
       {/* Opportunities Table */}
       <Card>
@@ -396,7 +370,7 @@ export function CompanyOpportunities() {
                 </tr>
               </thead>
               <tbody>
-                {opportunities.map((opp) => (
+                {visibleOpps.map((opp) => (
                   <tr key={opp.id} className="border-b border-[var(--border-main)] hover:bg-secondary">
                     <td className="p-4">
                       <p className="font-semibold">{opp.title}</p>
@@ -426,13 +400,10 @@ export function CompanyOpportunities() {
                       </p>
                     </td>
                     <td className="p-4">
-                      <Button
-                        size="sm"
-                        className="bg-primary hover:bg-primary-hover text-primary-foreground"
-                        onClick={() => handleViewDetails(opp)}
-                      >
-                        View Details
-                      </Button>
+                      <span className="flex gap-1">
+                        <Button size="sm" variant="quiet" title="Duplicate as a draft" aria-label={`Duplicate ${opp.title}`} onClick={() => duplicate(opp)}><Copy className="size-4" /></Button>
+                        <Button size="sm" onClick={() => handleViewDetails(opp)}>View details</Button>
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -444,8 +415,8 @@ export function CompanyOpportunities() {
 
       {/* Opportunity Details Drawer */}
       {showDetailsDrawer && selectedOpportunity && (
-        <div className="fixed inset-0 bg-overlay flex items-end justify-end z-50">
-          <div className="w-full max-w-3xl h-full bg-[var(--bg-card)] overflow-y-auto shadow-xl">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-end z-50 sm:p-4">
+          <div className="w-full max-w-3xl h-full sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-lg sm:border sm:border-card-border bg-[var(--bg-card)] overflow-y-auto shadow-xl">
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
                 <h2 className="text-2xl font-bold">Opportunity Details</h2>
@@ -557,7 +528,7 @@ export function CompanyOpportunities() {
                     </div>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold mb-2">Soft Skills</p>
+                    <p className="text-sm font-semibold mb-2">Behavioural traits</p>
                     <div className="flex flex-wrap gap-2">
                       {selectedOpportunity.softSkills?.map((skill, idx) => (
                         <Badge key={idx} variant="blue" className="text-xs">{skill}</Badge>
@@ -571,13 +542,13 @@ export function CompanyOpportunities() {
                 </CardContent>
               </Card>
 
-              {/* AI Match Overview */}
+              {/* Match overview */}
               {selectedOpportunity.status !== "Draft" && (
                 <Card className="bg-[var(--ai-bg)] border-[var(--ai-border)]">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-[var(--ai-text)]">
                       <BrainCircuit className="w-5 h-5" />
-                      AI Match Overview
+                      Match overview
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="grid grid-cols-2 gap-4">
@@ -751,8 +722,8 @@ export function CompanyOpportunities() {
 
       {/* Edit Opportunity Drawer */}
       {showEditDrawer && selectedOpportunity && (
-        <div className="fixed inset-0 bg-overlay flex items-end justify-end z-[60]">
-          <div className="w-full max-w-3xl h-full bg-[var(--bg-card)] overflow-y-auto shadow-xl">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-end z-[60] sm:p-4">
+          <div className="w-full max-w-3xl h-full sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-lg sm:border sm:border-card-border bg-[var(--bg-card)] overflow-y-auto shadow-xl">
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
                 <h2 className="text-2xl font-bold">Edit Opportunity</h2>
@@ -880,7 +851,7 @@ export function CompanyOpportunities() {
                     <p className="text-xs text-[var(--text-muted)]">Current: {editFormData.preferredSkills.join(", ")}</p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Soft Skills</label>
+                    <label className="text-sm font-medium mb-2 block">Behavioural traits</label>
                     <div className="flex flex-wrap gap-2 mb-2">
                       {editFormData.softSkills.map((skill, idx) => (
                         <Badge key={idx} variant="blue" className="text-xs">{skill}</Badge>
@@ -909,7 +880,7 @@ export function CompanyOpportunities() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Soft Skills: {editFormData.softSkillsWeight}%</label>
+                    <label className="text-sm font-medium mb-2 block">Behavioural traits: {editFormData.softSkillsWeight}%</label>
                     <input
                       type="range"
                       min="0"

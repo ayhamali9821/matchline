@@ -1,179 +1,111 @@
 import React from "react";
 import { Link, useNavigate } from "react-router";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
+import { ArrowRight, MapPin, Plus, Video } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/Badge";
 import { MatchScore } from "../../components/ui/MatchScore";
-import { MOCK_COMPANIES, MOCK_STUDENTS } from "../../data/mockData";
-import { Users, Briefcase, Calendar, CheckCircle2, ArrowRight, Activity, Zap } from "lucide-react";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
+import { KpiCard } from "../../components/ui/KpiCard";
+import { NextActions, WaitingTag, fmtAt, roleTitle, TZ } from "../../components/company/HiringActions";
+import { COMPANY_ID, COMPANY_ROLES, candidateById, needsDecision, useHiring, type Entry } from "../../data/hiring";
+import { OPPORTUNITIES, MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
+import { getReplyHours } from "../../data/companyData";
+
+// Company dashboard, owner's pick: the large "Needs your decision" card spanning two rows,
+// six style A number cards, then two to-do lists (decide after interview, screen new
+// applicants) with the coming interviews on the right.
+
+function Row({ e }: { e: Entry }) {
+  const navigate = useNavigate();
+  const c = candidateById(e.candidateId);
+  return (
+    <li className="flex cursor-pointer flex-wrap items-center gap-3 p-4 hover:bg-quiet-hover" onClick={() => navigate(`/company/candidates?role=${e.opportunityId}&c=${e.id}`)}>
+      <InitialsAvatar name={c.name} size="sm" className="size-10" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{c.name}</span>
+        <span className="block truncate text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</span>
+        <WaitingTag e={e} />
+      </span>
+      <MatchScore score={e.match} variant="pill" />
+      <NextActions e={e} />
+    </li>
+  );
+}
+
+function List({ title, link, to, items, empty }: { title: string; link: string; to: string; items: Entry[]; empty: string }) {
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between"><h2 className="text-xl font-semibold">{title}</h2><Link to={to} className="text-sm underline underline-offset-4">{link}</Link></div>
+      {items.length ? (
+        <ul className="divide-y divide-divider overflow-hidden rounded-lg border border-card-border bg-card shadow-soft">{items.map((e) => <Row key={e.id} e={e} />)}</ul>
+      ) : <p className="rounded-lg border border-card-border bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">{empty}</p>}
+    </section>
+  );
+}
 
 export function CompanyDashboard() {
   const navigate = useNavigate();
-  const company = MOCK_COMPANIES[0];
-  const topCandidate = MOCK_STUDENTS[0];
+  const { entries } = useHiring();
+  const mine = entries.filter((e) => COMPANY_ROLES.includes(e.opportunityId));
+  const decide = mine.filter(needsDecision).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+  const screen = mine.filter((e) => e.stage === "Applied").sort((a, b) => b.match - a.match);
+  const upcoming = mine.filter((e) => e.stage === "Interview" && e.interview && !e.interview.done).sort((a, b) => a.interview!.at.localeCompare(b.interview!.at));
+  const roles = OPPORTUNITIES.filter((o) => COMPANY_ROLES.includes(o.id));
+  const seats = roles.reduce((n, o) => n + o.seats, 0);
+  const filled = mine.filter((e) => e.stage === "In Training" || e.offer?.accepted).length;
+  const active = mine.filter((e) => e.stage !== "Rejected");
+  const avg = active.length ? Math.round(active.reduce((n, e) => n + e.match, 0) / active.length) : 0;
+  const closing = roles.filter((o) => { const d = daysBetween(MOCK_TODAY, o.deadline); return d >= 0 && d <= 7; });
+  const thisWeek = mine.filter((e) => e.interview && daysBetween(MOCK_TODAY, e.interview.at.slice(0, 10)) >= -6 && daysBetween(MOCK_TODAY, e.interview.at.slice(0, 10)) <= 7).length;
+  const newApplicants = mine.filter((e) => daysBetween(e.appliedAt, MOCK_TODAY) <= 6).length;
+  const reply = getReplyHours(COMPANY_ID);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            {company.verified && (
-              <Badge variant="success" className="gap-1"><CheckCircle2 /> Verified</Badge>
-            )}
+    <div className="space-y-8">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+        <section className="flex flex-col justify-between gap-4 rounded-lg border border-card-border bg-card p-5 shadow-soft lg:row-span-2">
+          <div>
+            <p className="text-sm text-muted-foreground">Needs your decision</p>
+            <p className="mt-2 text-5xl font-bold tabular-nums">{decide.length + screen.length}</p>
+            <p className="mt-2">{decide.length} interview{decide.length === 1 ? "" : "s"} done, {screen.length} new applicant{screen.length === 1 ? "" : "s"} to screen</p>
           </div>
-          <p className="text-[var(--text-muted)]">Manage your AI-matched talent pipeline.</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline">Search Candidates</Button>
-          <Button onClick={() => navigate("/company/opportunities/create")}>Post Opportunity</Button>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => navigate("/company/pipeline")}>Review now<ArrowRight className="size-4" /></Button>
+            <Button variant="secondary" onClick={() => navigate("/company/opportunities/create")}><Plus className="size-4" />Post a role</Button>
+          </div>
+        </section>
+        <KpiCard label="Open roles" value={roles.length} hint={closing.length ? `${closing.length} closes this week` : "None closing soon"} onClick={() => navigate("/company/opportunities")} />
+        <KpiCard label="Seats filled" value={`${filled} of ${seats}`} hint={`${seats - filled} still open`} />
+        <KpiCard label="Average match" value={`${avg}%`} hint="Active candidates" onClick={() => navigate("/company/insights")} />
+        <KpiCard label="New applicants" value={newApplicants} hint="In the last 7 days" onClick={() => navigate("/company/candidates")} />
+        <KpiCard label="Interviews" value={thisWeek} accent={upcoming.length > 0} hint={upcoming[0] ? `Next: ${fmtAt(upcoming[0].interview!.at)}` : "None coming up"} onClick={() => navigate("/company/interviews")} />
+        <KpiCard label="Average reply time" value={reply ? `${reply} h` : "–"} hint="Students see this on your profile" />
       </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-[var(--text-muted)]">Active Opportunities</p>
-                <h3 className="text-2xl font-bold mt-1">4</h3>
-              </div>
-              <div className="p-2 bg-muted text-foreground rounded-lg">
-                <Briefcase className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="mt-4 flex items-center text-sm">
-              <span className="text-status-positive font-medium">+1 this week</span>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-[var(--text-muted)]">Total Applicants</p>
-                <h3 className="text-2xl font-bold mt-1">128</h3>
-              </div>
-              <div className="p-2 bg-muted text-foreground rounded-lg">
-                <Users className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="mt-4 flex items-center text-sm">
-              <span className="text-[var(--text-muted)]">Across all active roles</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-[var(--text-muted)]">Avg Match Quality</p>
-                <h3 className="text-2xl font-bold mt-1 text-status-positive">84%</h3>
-              </div>
-              <div className="p-2 bg-status-positive-bg text-status-positive rounded-lg">
-                <Activity className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="mt-4 flex items-center text-sm">
-              <span className="text-[var(--text-muted)]">Based on AI profiling</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-[var(--text-muted)]">Interviews Scheduled</p>
-                <h3 className="text-2xl font-bold mt-1">12</h3>
-              </div>
-              <div className="p-2 bg-muted text-foreground rounded-lg">
-                <Calendar className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="mt-4 flex items-center text-sm text-foreground hover:underline cursor-pointer">
-              View Calendar
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Main Content Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Top Matches */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">Top AI-Matched Candidates</h3>
-            <Link to="/company/candidates" className="text-sm font-medium text-foreground hover:underline flex items-center gap-1">
-              View all <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          
-          <Card>
-            <CardContent className="p-0">
-              <div className="divide-y divide-[var(--border-main)]">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="p-4 flex flex-col sm:flex-row items-start gap-4 hover:bg-secondary transition-colors">
-                    <img 
-                      src={`https://ui-avatars.com/api/?name=${encodeURIComponent(topCandidate.name)}&background=random`} 
-                      alt="Avatar" 
-                      className="w-12 h-12 rounded-full"
-                    />
-                    <div className="flex-1">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <h4 className="font-semibold">{topCandidate.name}</h4>
-                          <p className="text-sm text-[var(--text-muted)]">{topCandidate.university} • {topCandidate.major}</p>
-                        </div>
-                        <MatchScore score={94 - (i * 3)} />
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {topCandidate.skills.technical.map(s => (
-                          <Badge key={s.name} variant="outline" className="text-xs">{s.name}</Badge>
-                        ))}
-                      </div>
-                      <div className="mt-3 flex items-center gap-2">
-                        <Button size="sm">Invite</Button>
-                        <Button size="sm" variant="outline">View Profile</Button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Action needed / Insights */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Zap className="w-4 h-4 text-foreground" />
-                Pipeline Actions
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background">
-                <div className="flex flex-col">
-                  <span className="font-semibold text-sm">Review 5 Candidates</span>
-                  <span className="text-xs text-[var(--text-muted)]">Frontend Intern role</span>
-                </div>
-                <Button size="sm" variant="ghost">Review</Button>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background">
-                <div className="flex flex-col">
-                  <span className="font-semibold text-sm">Provide Feedback</span>
-                  <span className="text-xs text-[var(--text-muted)]">For 3 rejected candidates</span>
-                </div>
-                <Button size="sm" variant="ghost">Review</Button>
-              </div>
-            </CardContent>
-          </Card>
+          <List title="Decide after interview" link="Pipeline" to="/company/pipeline" items={decide} empty="No interviews waiting for a decision." />
+          <List title="New applicants to screen" link="Candidates" to="/company/candidates" items={screen.slice(0, 4)} empty="No new applicants." />
         </div>
+        <section>
+          <div className="mb-3 flex items-baseline justify-between"><h2 className="text-xl font-semibold">Coming up</h2><Link to="/company/interviews" className="text-sm underline underline-offset-4">Interviews</Link></div>
+          <ol className="divide-y divide-divider rounded-lg border border-card-border bg-card shadow-soft">
+            {upcoming.map((e) => {
+              const c = candidateById(e.candidateId);
+              return (
+                <li key={e.id} className="flex gap-4 p-4">
+                  <span className="w-16 shrink-0 text-sm"><span className="block font-bold">{new Date(e.interview!.at).toLocaleDateString("en-US", { weekday: "short", day: "numeric" })}</span><span className="tabular-nums text-muted-foreground">{e.interview!.at.slice(11)}</span></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{c.name}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</span>
+                    <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">{e.interview!.mode === "Video call" ? <Video className="size-3.5" /> : <MapPin className="size-3.5" />}{e.interview!.mode}</span>
+                  </span>
+                </li>
+              );
+            })}
+            {upcoming.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">No interviews coming up.</li>}
+            <li className="p-3 text-center text-xs text-muted-foreground">Times in {TZ}</li>
+          </ol>
+        </section>
       </div>
     </div>
   );
