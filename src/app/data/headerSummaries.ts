@@ -2,6 +2,7 @@
 // Counts that the mock data can answer are computed; the rest are fixed mock values
 // shaped like the backend response, so only the data source changes later.
 import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "./mockData";
+import { demoStudentStrength } from "./profileStrength";
 import { COMPANY_PROFILES } from "./companyData";
 
 export interface SummaryItem {
@@ -19,7 +20,7 @@ const SUMMARIES: Record<string, SummaryItem[]> = {
   "/student/companies": [s(COMPANY_PROFILES.length, "companies"), s(COMPANY_PROFILES.filter((c) => c.openOpportunityCount > 0).length, "hiring now")],
   "/student/my-activity": [s(5, "active applications"), s(2, "interviews"), s(2, "invites to answer")],
   "/student/feedback": [s(3, "from companies"), s(1, "waiting for review")],
-  "/student/profile": [s("92%", "profile"), s(2, "steps left")],
+  "/student/profile": [s(`${demoStudentStrength().score}%`, "profile"), s(demoStudentStrength().steps.length, "steps left")],
   "/company/dashboard": [s(6, "waiting for a decision"), s(2, "interviews coming up")],
   "/company/opportunities": [s(4, "published"), s(1, "draft"), s(1, "closes this week")],
   "/company/candidates": [s(12, "candidates"), s(6, "new this week")],

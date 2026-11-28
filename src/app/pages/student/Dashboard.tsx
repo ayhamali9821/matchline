@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { CenterDialog } from "../../components/ui/SidePanel";
+import { demoStudentStrength } from "../../data/profileStrength";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "../../components/ui/button";
@@ -44,6 +46,9 @@ export function StudentDashboard() {
   const student = MOCK_STUDENTS[0];
   const [saved, setSaved] = useState<string[]>([]);
   const week = weekFrom(MOCK_TODAY);
+  const strength = demoStudentStrength();
+  const next = strength.steps[0];
+  const [how, setHow] = useState(false);
   const missingSql = OPPORTUNITIES.filter((o) => o.matchDetails.missing.includes("SQL")).length;
   const matches = [...OPPORTUNITIES].sort((a, b) => b.matchScore - a.matchScore).slice(0, 3);
 
@@ -86,21 +91,22 @@ export function StudentDashboard() {
           <div className="relative grid size-16 shrink-0 place-items-center">
             <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
               <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--muted)" strokeWidth="4" />
-              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--signal)" strokeWidth="4" strokeLinecap="round" pathLength={100} strokeDasharray={`${student.profileStrength} 100`} />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--signal)" strokeWidth="4" strokeLinecap="round" pathLength={100} strokeDasharray={`${strength.score} 100`} />
             </svg>
-            <span className="text-sm font-bold tabular-nums">{student.profileStrength}%</span>
+            <span className="text-sm font-bold tabular-nums">{strength.score}%</span>
           </div>
           <h2 id="profile-title" className="text-lg font-semibold sm:hidden">Your profile</h2>
         </div>
         <div className="min-w-0">
-          <h2 className="hidden text-lg font-semibold sm:block">Your profile is {student.profileStrength}% complete</h2>
+          <h2 className="hidden text-lg font-semibold sm:block">Your profile is {strength.score}% complete</h2>
           <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">Next: add SQL.</span> It is missing in {missingSql} of your {OPPORTUNITIES.length} matching roles.
+            {next ? <><span className="font-medium text-foreground">Next: {next.next}.</span> Worth up to {Math.round(next.weight * (1 - next.earned))} points.{next.key === "skills" && ` SQL is a good one: it is missing in ${missingSql} of your ${OPPORTUNITIES.length} matching roles.`}</> : "Your profile is complete."}
+            {" "}<button type="button" onClick={() => setHow(true)} className="underline underline-offset-2">How is this calculated?</button>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => navigate("/student/profile?preview=company")}>See it as a company</Button>
-          <Button onClick={() => navigate("/student/update-profile?tab=technical")}>Add SQL</Button>
+          {next && <Button onClick={() => navigate(next.to)}>{next.key === "skills" ? "Add skills" : "Complete it"}</Button>}
         </div>
       </section>
 
@@ -145,6 +151,18 @@ export function StudentDashboard() {
           ))}
         </div>
       </section>
+      <CenterDialog open={how} onOpenChange={setHow} title="How profile strength works" width="max-w-lg">
+        <p className="text-muted-foreground">It shows how complete your profile is, not how good a match you are. Interviews never lower it.</p>
+        <ul className="mt-3 space-y-2">
+          {strength.parts.map((x) => (
+            <li key={x.key}>
+              <div className="flex justify-between"><span className="font-medium">{x.label}</span><span className="tabular-nums text-muted-foreground">{Math.round(x.weight * x.earned)} / {x.weight}</span></div>
+              <div className="mt-1 h-1.5 rounded-full bg-muted"><div className={`h-full rounded-full ${x.earned >= 1 ? "bg-foreground" : "bg-signal"}`} style={{ width: `${x.earned * 100}%` }} /></div>
+              {x.earned < 1 && <button type="button" onClick={() => navigate(x.to)} className="mt-1 text-xs underline underline-offset-2">{x.next}</button>}
+            </li>
+          ))}
+        </ul>
+      </CenterDialog>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
-import { AlertTriangle, CalendarDays, Columns3, List as ListIcon } from "lucide-react";
+import { AlertTriangle, CalendarDays, Columns3, Download, List as ListIcon } from "lucide-react";
+import { downloadCsv } from "../../utils/csv";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
@@ -74,6 +75,9 @@ export function RecruitmentPipeline() {
         </div>
       )}
       <ToolbarBox search={search} onSearch={setSearch} searchLabel="Search the pipeline" placeholder="Search by student name">
+        <button type="button" onClick={() => downloadCsv(`pipeline-${MOCK_TODAY}.csv`, ["Student", "University", "Role", "Stage", "Match %", "Applied", "Last update", "Interview", "Waiting days"],
+          mine.map((e) => { const c = candidateById(e.candidateId); return [c.name, c.university, roleTitle(e.opportunityId), e.stage, e.match, e.appliedAt, e.updatedAt, e.interview?.at.replace("T", " "), needsDecision(e) || e.stage === "Applied" ? waitingDays(e) : ""]; }))}
+          className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export</button>
         <div role="group" aria-label="View" className="inline-flex rounded-md border border-input p-0.5">
           {([["board", "Board", Columns3], ["list", "List", ListIcon]] as const).map(([v, l, I]) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}

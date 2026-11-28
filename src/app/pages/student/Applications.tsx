@@ -14,7 +14,7 @@ import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { getCompanyById } from "../../data/companyData";
 import { cn } from "../../utils/cn";
 import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
-import { COMPANY_NAME, acceptOffer, requestReview, studentTips, useHiring } from "../../data/hiring";
+import { COMPANY_NAME, acceptOffer, requestReview, studentAcceptInterview, studentRequestReschedule, studentTips, useHiring } from "../../data/hiring";
 import { MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 
 type AppStatus = "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected" | "Withdrawn";
@@ -121,6 +121,8 @@ export function StudentApplications() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [askTime, setAskTime] = useState(false);
+  const [askNote, setAskNote] = useState("I have an exam at that time. Any time after 2 PM works.");
   // Board (Kanban, the default) or List; the choice is remembered in this browser.
   const [view, setViewState] = useState<"board" | "list">(() => {
     try { return localStorage.getItem("matchline-activity-view") === "list" ? "list" : "board"; } catch { return "board"; }
@@ -367,8 +369,11 @@ export function StudentApplications() {
               toast.success("Offer accepted. Training starts and your other applications are closed.");
             }}>Accept offer</Button>
           )}
+          {selected.status === "Interview" && entryFor(selected)?.interview?.status === "pending" && (
+            <Button size="sm" onClick={() => { studentAcceptInterview(entryFor(selected)!.id); toast.success("Interview confirmed"); }}>Accept interview</Button>
+          )}
           {selected.status === "Interview" && (
-            <Button size="sm" variant="secondary" onClick={() => toast.success(`Reschedule request sent to ${sel.companyName}`)}>Ask to reschedule</Button>
+            <Button size="sm" variant="secondary" onClick={() => setAskTime(true)}>Ask to reschedule</Button>
           )}
           {!["In Training", "Rejected", "Withdrawn"].includes(selected.status) && (
             <Button size="sm" variant="danger" className="ml-auto" onClick={() => setConfirmWithdraw(true)}>Withdraw</Button>
@@ -448,6 +453,17 @@ export function StudentApplications() {
             </div>
           ))}
         </dl>
+      </CenterDialog>
+      <CenterDialog open={askTime} onOpenChange={setAskTime} title="Ask for another time"
+        footer={<><Button variant="secondary" onClick={() => setAskTime(false)}>Cancel</Button>
+          <Button onClick={() => {
+            const e = selected && entryFor(selected);
+            if (e) studentRequestReschedule(e.id, askNote);
+            setAskTime(false);
+            toast.success(`Request sent to ${sel?.companyName}. They will propose a new time.`);
+          }}>Send request</Button></>}>
+        <label className="block space-y-1"><span className="font-medium">When works for you?</span>
+          <textarea rows={3} value={askNote} onChange={(ev) => setAskNote(ev.target.value)} className="w-full rounded-md border border-input bg-card px-3 py-2" /></label>
       </CenterDialog>
     </div>
   );

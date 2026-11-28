@@ -457,16 +457,15 @@ export function CompanyProfile() {
 
       {/* A. Page heading */}
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
-            Manage your company information and how students see your organization.
-          </p>
-        </div>
+        <span />
         {!editing ? (
-          <Button type="button" onClick={startEdit} className="shrink-0 min-h-[44px]">
-            <Edit className="w-4 h-4 mr-1.5" />
-            Edit Profile
-          </Button>
+          <div className="flex shrink-0 gap-2">
+            <Button type="button" variant="secondary" onClick={() => window.open("/student/companies/c1", "_blank", "noopener")}>See it as a student</Button>
+            <Button type="button" onClick={startEdit}>
+              <Edit className="w-4 h-4" />
+              Edit profile
+            </Button>
+          </div>
         ) : (
           <div className="flex items-center gap-2 shrink-0">
             <Button type="button" variant="outline" onClick={cancelEdit} disabled={saving} className="min-h-[44px]">
@@ -482,7 +481,7 @@ export function CompanyProfile() {
       {/* B. Cover + Identity */}
       <Card className="overflow-hidden">
         {/* Cover image */}
-        <div className="relative h-[200px] md:h-[228px] overflow-hidden">
+        {(displayCover || editing) && <div className="relative h-[200px] md:h-[228px] overflow-hidden">
           {displayCover ? (
             <img
               src={displayCover}
@@ -504,11 +503,11 @@ export function CompanyProfile() {
               Change Cover
             </button>
           )}
-        </div>
+        </div>}
 
         {/* Identity bar */}
         <CardContent className="p-6">
-          <div className="flex flex-col sm:flex-row items-start gap-5 -mt-14">
+          <div className={`flex flex-col sm:flex-row items-start gap-5 ${displayCover || editing ? "-mt-14" : ""}`}>
             {/* Logo */}
             <div className="relative shrink-0 z-10">
               <div className="w-[88px] h-[88px] rounded-xl border-2 border-[var(--bg-main)] overflow-hidden bg-[var(--bg-main)]">

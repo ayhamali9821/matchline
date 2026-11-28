@@ -2,6 +2,7 @@ import { SidePanel, CenterDialog } from "../../components/ui/SidePanel";
 import { PublicProfile, publicSlug } from "../../components/student/PublicProfile";
 import { Copy, Eye, Link2 } from "lucide-react";
 import { useSearchParams } from "react-router";
+import { demoStudentStrength } from "../../data/profileStrength";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -190,9 +191,9 @@ export function StudentProfile() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold">Profile Strength:</span>
                   <div className="flex items-center gap-2">
-                    <Progress value={student.profileStrength} className="w-32" />
+                    <Progress value={demoStudentStrength().score} className="w-32" />
                     <span className="text-sm font-bold text-foreground">
-                      {student.profileStrength}%
+                      {demoStudentStrength().score}%
                     </span>
                   </div>
                 </div>

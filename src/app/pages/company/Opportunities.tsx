@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { downloadCsv } from "../../utils/csv";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
@@ -347,6 +348,9 @@ export function CompanyOpportunities() {
         sort={oppSort} sorts={(Object.keys(OPP_SORTS) as (keyof typeof OPP_SORTS)[]).map((k) => ({ key: k, label: OPP_SORTS[k] }))} onSort={setOppSort}
         chips={["Internship", "Training", ...Array.from(new Set(opportunities.map((o) => o.field)))].map((k) => ({ key: k, label: k, count: opportunities.filter((o) => (statusTab === "All" || o.status === statusTab) && (o.type === k || o.field === k)).length }))}
         active={oppChips} onToggle={(k) => setOppChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}>
+        <button type="button" onClick={() => downloadCsv("opportunities.csv", ["Title", "Type", "Field", "Posted", "Deadline", "Status", "Applicants", "Interviews", "Average match %"],
+          visibleOpps.map((o) => [o.title, o.type, o.field, o.postedDate, o.deadline, o.status, o.applicants, o.interviews, o.avgMatchScore || ""]))}
+          className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export</button>
         <Button size="sm" className="h-10" onClick={() => navigate("/company/opportunities/create")}><Plus className="size-4" />Post a role</Button>
       </ToolbarBox>
 
