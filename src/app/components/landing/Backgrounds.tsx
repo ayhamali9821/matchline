@@ -9,7 +9,6 @@ const ACCENT = "var(--brand-accent)";
 // every few seconds one skill lights up and draws a line to a ring that descends to it.
 const SKILLS = ["React", "SQL", "Teamwork", "Python", "Figma", "Communication", "Node.js", "Research", "Testing", "Git"];
 const W = 1200;
-const H = 640;
 const Y = 470;
 
 export function HorizonLive() {
@@ -22,10 +21,10 @@ export function HorizonLive() {
     return () => window.clearInterval(id);
   }, [reduce]);
   const s = spots[hit];
-  const ring = { x: s.x + 150 > W - 60 ? s.x - 150 : s.x + 150, y: s.y - 150 };
+  const ring = { x: s.x + 110 > W - 60 ? s.x - 110 : s.x + 110, y: s.y - 62 };
 
   return (
-    <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-0 size-full">
+    <svg aria-hidden="true" viewBox={`0 190 ${W} 370`} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-x-0 bottom-0 h-[34vh] w-full">
       <line x1={0} x2={W} y1={Y} y2={Y} stroke="var(--divider)" strokeWidth={1.5} />
       {Array.from({ length: 24 }, (_, i) => (
         <line key={i} x1={i * 52} x2={i * 52} y1={Y} y2={Y + 8} stroke="var(--divider)" strokeWidth={1} />
@@ -45,11 +44,11 @@ export function HorizonLive() {
         <AnimatePresence mode="wait">
           <motion.g key={hit} initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5 } }}>
             <motion.circle cx={ring.x} cy={ring.y} r={14} fill="none" stroke="var(--foreground)" strokeWidth={6}
-              initial={{ y: -120, opacity: 0 }} animate={{ y: 0, opacity: 0.9 }} transition={{ duration: 0.9, ease: EASE, delay: 0.3 }} />
-            <motion.line x1={s.x} y1={s.y + 6} x2={ring.x + (ring.x > s.x ? -10 : 10)} y2={ring.y + 10}
+              initial={{ y: -60, opacity: 0 }} animate={{ y: 0, opacity: 0.9 }} transition={{ duration: 0.9, ease: EASE, delay: 0.3 }} />
+            <motion.line x1={s.x} y1={s.y + 14} x2={ring.x + (ring.x > s.x ? -10 : 10)} y2={ring.y + 10}
               stroke={ACCENT} strokeWidth={4} strokeLinecap="round"
               initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE, delay: 1.1 }} />
-            <motion.circle cx={s.x} cy={s.y + 6} r={6} fill="var(--foreground)"
+            <motion.circle cx={s.x} cy={s.y + 14} r={6} fill="var(--foreground)"
               initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ duration: 0.3, delay: 0.9 }}
               className="[transform-box:fill-box] [transform-origin:center]" />
           </motion.g>
