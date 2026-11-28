@@ -189,7 +189,7 @@ export function StudentApplications() {
           Status Guide
         </Button>
         <div className="flex flex-wrap gap-3 ml-auto">
-          <select className="px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring text-sm">
+          <select className="px-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring text-sm">
             <option>Recently Updated</option>
             <option>Highest Match</option>
             <option>Interview Date</option>

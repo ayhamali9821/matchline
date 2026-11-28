@@ -369,7 +369,7 @@ export function AdminDashboard() {
                     <label className="text-sm font-medium block mb-2">Risk Notes</label>
                     <textarea
                       placeholder="Add any risk assessment notes..."
-                      className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] min-h-[80px]"
+                      className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
                     />
                   </div>
                 </CardContent>
@@ -386,7 +386,7 @@ export function AdminDashboard() {
                     <select
                       value={decision}
                       onChange={(e) => setDecision(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                      className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                     >
                       <option value="">Select decision...</option>
                       <option value="approve">Approve & Verify</option>
@@ -402,7 +402,7 @@ export function AdminDashboard() {
                       <select
                         value={rejectionReason}
                         onChange={(e) => setRejectionReason(e.target.value)}
-                        className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] mb-3"
+                        className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] mb-3"
                       >
                         <option value="">Select reason...</option>
                         <option>Invalid documents</option>
@@ -416,7 +416,7 @@ export function AdminDashboard() {
                         value={decisionNote}
                         onChange={(e) => setDecisionNote(e.target.value)}
                         placeholder="Provide detailed reason for rejection..."
-                        className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] min-h-[80px]"
+                        className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
                       />
                     </div>
                   )}
@@ -428,7 +428,7 @@ export function AdminDashboard() {
                         value={requestMessage}
                         onChange={(e) => setRequestMessage(e.target.value)}
                         placeholder="Write what information or documents the company needs to provide..."
-                        className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] min-h-[100px]"
+                        className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[100px]"
                       />
                     </div>
                   )}

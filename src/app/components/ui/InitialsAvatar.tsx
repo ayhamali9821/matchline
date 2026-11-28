@@ -36,7 +36,7 @@ export function InitialsAvatar({ name, src, kind = "person", size = "md", classN
     <div
       className={cn(
         "relative flex shrink-0 items-center justify-center overflow-hidden bg-muted font-semibold text-foreground select-none",
-        kind === "person" ? "rounded-full" : "rounded-control",
+        kind === "person" ? "rounded-full" : "rounded-md",
         SIZES[size],
         className
       )}

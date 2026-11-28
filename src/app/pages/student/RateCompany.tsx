@@ -250,7 +250,7 @@ export function RateCompany() {
                     value={review}
                     onChange={(e) => setReview(e.target.value)}
                     placeholder="Describe your overall experience with this company..."
-                    className="w-full min-h-[120px] p-3 border rounded-control bg-transparent border-input focus:border-primary focus:outline-none"
+                    className="w-full min-h-[120px] p-3 border rounded-md bg-transparent border-input focus:border-primary focus:outline-none"
                     required
                   />
                 </div>
@@ -262,7 +262,7 @@ export function RateCompany() {
                     value={strengths}
                     onChange={(e) => setStrengths(e.target.value)}
                     placeholder="What did this company do well?"
-                    className="w-full min-h-[80px] p-3 border rounded-control bg-transparent border-input focus:border-primary focus:outline-none"
+                    className="w-full min-h-[80px] p-3 border rounded-md bg-transparent border-input focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div>
@@ -273,7 +273,7 @@ export function RateCompany() {
                     value={improvements}
                     onChange={(e) => setImprovements(e.target.value)}
                     placeholder="Constructive feedback on areas for improvement..."
-                    className="w-full min-h-[80px] p-3 border rounded-control bg-transparent border-input focus:border-primary focus:outline-none"
+                    className="w-full min-h-[80px] p-3 border rounded-md bg-transparent border-input focus:border-primary focus:outline-none"
                   />
                 </div>
               </CardContent>

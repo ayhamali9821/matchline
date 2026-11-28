@@ -941,7 +941,7 @@ export function StudentFeedback() {
                         value={submitCompanyId}
                         onChange={(e) => setSubmitCompanyId(e.target.value)}
                         aria-describedby={submitErrors.company ? "company-error" : undefined}
-                        className="w-full px-3 py-2 rounded-control border border-input bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full px-3 py-2 rounded-md border border-input bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         <option value="">Select an eligible company</option>
                         {ELIGIBLE_COMPANIES_DEMO.map((c) => (
@@ -992,7 +992,7 @@ export function StudentFeedback() {
                           .filter(Boolean)
                           .join(" ") || undefined
                       }
-                      className="w-full px-3 py-2 rounded-control border border-input bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                      className="w-full px-3 py-2 rounded-md border border-input bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                     />
                     <div className="flex justify-between mt-1">
                       {submitErrors.comment ? (

@@ -14,9 +14,9 @@ interface MatchScoreProps {
 }
 
 const SIZES = {
-  sm: { w: 56, stroke: 4, text: "text-xs" },
-  md: { w: 72, stroke: 5, text: "text-sm" },
-  lg: { w: 112, stroke: 7, text: "text-2xl" },
+  sm: { w: 56, stroke: 4, text: "text-xs", box: "w-14 h-8" },
+  md: { w: 72, stroke: 5, text: "text-sm", box: "w-18 h-10" },
+  lg: { w: 112, stroke: 7, text: "text-2xl", box: "w-28 h-16" },
 };
 
 export function MatchScore({ score, className, size = "md" }: MatchScoreProps) {
@@ -33,8 +33,7 @@ export function MatchScore({ score, className, size = "md" }: MatchScoreProps) {
       <div
         role="img"
         aria-label={`${value}% match`}
-        className="relative shrink-0"
-        style={{ width: s.w, height: s.w * 0.56 }}
+        className={cn("relative shrink-0", s.box)}
       >
         <svg viewBox="0 0 100 56" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
           <path d={arc} fill="none" stroke="var(--score-track)" strokeWidth={sw} strokeLinecap="round" pathLength={100} />

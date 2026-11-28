@@ -57,7 +57,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center rounded-control font-medium whitespace-nowrap",
+        "inline-flex items-center justify-center rounded-md font-medium whitespace-nowrap",
         "transition-[background-color,border-color,color] duration-[var(--dur-m2-hover)] ease-m2",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         variantClasses[variant],

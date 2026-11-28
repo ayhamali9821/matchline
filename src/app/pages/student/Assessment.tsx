@@ -86,11 +86,11 @@ export function StudentAssessment() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <label htmlFor="student-first-name" className="text-sm font-medium">First Name</label>
-                <input id="student-first-name" name="given-name" autoComplete="given-name" value={formData.firstName} onChange={(event) => updateField("firstName", event.target.value)} className="w-full rounded-control border border-input bg-[var(--bg-main)] px-3 py-2" placeholder="Alex" />
+                <input id="student-first-name" name="given-name" autoComplete="given-name" value={formData.firstName} onChange={(event) => updateField("firstName", event.target.value)} className="w-full rounded-md border border-input bg-[var(--bg-main)] px-3 py-2" placeholder="Alex" />
               </div>
               <div className="space-y-1">
                 <label htmlFor="student-last-name" className="text-sm font-medium">Last Name</label>
-                <input id="student-last-name" name="family-name" autoComplete="family-name" value={formData.lastName} onChange={(event) => updateField("lastName", event.target.value)} className="w-full rounded-control border border-input bg-[var(--bg-main)] px-3 py-2" placeholder="Chen" />
+                <input id="student-last-name" name="family-name" autoComplete="family-name" value={formData.lastName} onChange={(event) => updateField("lastName", event.target.value)} className="w-full rounded-md border border-input bg-[var(--bg-main)] px-3 py-2" placeholder="Chen" />
               </div>
             </div>
 
@@ -107,7 +107,7 @@ export function StudentAssessment() {
                 onBlur={() => setTouched((current) => ({ ...current, email: true }))}
                 aria-invalid={shouldShowError("email") && !emailValid}
                 aria-describedby={shouldShowError("email") && errors.email ? "student-email-error" : undefined}
-                className="w-full rounded-control border border-input bg-[var(--bg-main)] px-3 py-2"
+                className="w-full rounded-md border border-input bg-[var(--bg-main)] px-3 py-2"
                 placeholder="name@university.edu"
               />
               {shouldShowError("email") && errors.email && <p id="student-email-error" aria-live="polite" className="text-sm text-status-negative">{errors.email}</p>}
@@ -128,7 +128,7 @@ export function StudentAssessment() {
                     onBlur={() => setTouched((current) => ({ ...current, password: true }))}
                     aria-invalid={shouldShowError("password") && !passwordValid}
                     aria-describedby={shouldShowError("password") && errors.password ? "student-password-hint student-password-strength student-password-error" : "student-password-hint student-password-strength"}
-                    className="w-full rounded-control border border-input bg-[var(--bg-main)] px-3 py-2 pr-12"
+                    className="w-full rounded-md border border-input bg-[var(--bg-main)] px-3 py-2 pr-12"
                   />
                   <button type="button" aria-label={passwordVisible ? "Hide password" : "Show password"} aria-pressed={passwordVisible} onClick={() => setPasswordVisible((visible) => !visible)} className="absolute inset-y-0 right-0 grid h-11 w-11 place-items-center rounded-r-md text-[var(--text-muted)] hover:text-[var(--text-main)]">
                     {passwordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -155,7 +155,7 @@ export function StudentAssessment() {
                     onBlur={() => setTouched((current) => ({ ...current, confirmPassword: true }))}
                     aria-invalid={shouldShowError("confirmPassword") && !confirmPasswordValid}
                     aria-describedby={shouldShowError("confirmPassword") && errors.confirmPassword ? "student-confirm-password-error" : undefined}
-                    className="w-full rounded-control border border-input bg-[var(--bg-main)] px-3 py-2 pr-12"
+                    className="w-full rounded-md border border-input bg-[var(--bg-main)] px-3 py-2 pr-12"
                   />
                   <button type="button" aria-label={confirmPasswordVisible ? "Hide password" : "Show password"} aria-pressed={confirmPasswordVisible} onClick={() => setConfirmPasswordVisible((visible) => !visible)} className="absolute inset-y-0 right-0 grid h-11 w-11 place-items-center rounded-r-md text-[var(--text-muted)] hover:text-[var(--text-main)]">
                     {confirmPasswordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -167,7 +167,7 @@ export function StudentAssessment() {
 
             <div className="space-y-1">
               <label htmlFor="student-linkedin" className="text-sm font-medium">LinkedIn/Portfolio (Optional)</label>
-              <input id="student-linkedin" name="url" type="url" value={formData.linkedIn} onChange={(event) => updateField("linkedIn", event.target.value)} className="w-full rounded-control border border-input bg-[var(--bg-main)] px-3 py-2" placeholder="https://" />
+              <input id="student-linkedin" name="url" type="url" value={formData.linkedIn} onChange={(event) => updateField("linkedIn", event.target.value)} className="w-full rounded-md border border-input bg-[var(--bg-main)] px-3 py-2" placeholder="https://" />
             </div>
           </div>
         );
@@ -207,7 +207,7 @@ export function StudentAssessment() {
               "You are assigned a task but realize halfway through that the proposed solution won't scale. What do you do?"
             </div>
             <textarea 
-              className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] min-h-[100px]" 
+              className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[100px]" 
               placeholder="I would..."
             ></textarea>
             <div className="text-xs text-[var(--text-muted)] flex items-center gap-1">

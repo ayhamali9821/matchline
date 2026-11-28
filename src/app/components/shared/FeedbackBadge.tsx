@@ -62,7 +62,7 @@ export function FeedbackBadge({ tone, icon: Icon, className, children, ...props 
   return (
     <span
       className={cn(
-        "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-chip border px-2 py-0.5 text-xs font-medium",
+        "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-sm border px-2 py-0.5 text-xs font-medium",
         feedbackBadgeStyles[tone],
         className,
       )}

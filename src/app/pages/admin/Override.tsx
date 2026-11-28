@@ -402,7 +402,7 @@ export function AdminStatusOverride() {
             <input
               type="text"
               placeholder="Search student by name, email, or ID..."
-              className="w-full pl-10 pr-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full pl-10 pr-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -479,7 +479,7 @@ export function AdminStatusOverride() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">New Status</label>
                 <select
-                  className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as StudentStatus)}
                 >
@@ -496,7 +496,7 @@ export function AdminStatusOverride() {
                   Reason for Override (Required)
                 </label>
                 <textarea
-                  className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] min-h-[80px]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
                   placeholder="e.g. Training ended early, company dispute, etc."
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
@@ -744,7 +744,7 @@ export function AdminStatusOverride() {
                             setReviewDecisionError("");
                           }}
                           placeholder="Enter a message explaining your decision to the student..."
-                          className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] text-sm min-h-[80px]"
+                          className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] text-sm min-h-[80px]"
                         />
                         {reviewDecisionError && (
                           <p className="text-xs text-status-negative">{reviewDecisionError}</p>

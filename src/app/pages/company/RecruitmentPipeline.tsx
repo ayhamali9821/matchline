@@ -378,7 +378,7 @@ function OpportunitySelector({
                 onChange={(e) => { setQuery(e.target.value); setFocusedIndex(0); }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search your opportunities…"
-                className="w-full pl-9 pr-3 py-2 text-sm bg-[var(--bg-secondary)] rounded-control border border-input focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-[var(--bg-secondary)] rounded-md border border-input focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
               />
             </div>
           </div>
@@ -820,7 +820,7 @@ export function RecruitmentPipeline() {
                   <select
                     value={moveToStage}
                     onChange={(e) => setMoveToStage(e.target.value)}
-                    className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
+                    className="w-full p-2 border border-input rounded-md bg-[var(--bg-main)]"
                   >
                     <option value="">Select stage…</option>
                     {PIPELINE_STAGES.map((stage) => (
@@ -854,7 +854,7 @@ export function RecruitmentPipeline() {
                     value={internalNote}
                     onChange={(e) => setInternalNote(e.target.value)}
                     placeholder="Add a note about this status change..."
-                    className="w-full p-3 border border-input rounded-control bg-[var(--bg-main)] min-h-[80px] resize-y"
+                    className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] min-h-[80px] resize-y"
                   />
                 </div>
               </div>
@@ -1148,7 +1148,7 @@ export function RecruitmentPipeline() {
                   <select
                     value={closeReason}
                     onChange={(e) => setCloseReason(e.target.value)}
-                    className="w-full p-2 border border-input rounded-control bg-[var(--bg-main)]"
+                    className="w-full p-2 border border-input rounded-md bg-[var(--bg-main)]"
                   >
                     <option value="">Select reason…</option>
                     <option>Position filled</option>

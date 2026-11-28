@@ -16,7 +16,7 @@ export function SkillChip({ skill, matched, className }: SkillChipProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-chip border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         matched
           ? "border-signal bg-signal text-on-signal"
           : "border-dashed border-input bg-transparent text-muted-foreground",
@@ -60,7 +60,7 @@ export function SkillChips({ matched = [], missing = [], max = 6, editing = fals
           type="button"
           onClick={() => setExpanded(true)}
           aria-label={`Show ${hidden} more skills`}
-          className="inline-flex items-center rounded-chip bg-status-neutral-bg px-2 py-0.5 text-xs font-medium text-status-neutral tabular-nums hover:bg-quiet-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex items-center rounded-sm bg-status-neutral-bg px-2 py-0.5 text-xs font-medium text-status-neutral tabular-nums hover:bg-quiet-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           +{hidden}
         </button>

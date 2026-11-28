@@ -294,7 +294,7 @@ export function CompanyFeedback() {
                   value={comments}
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="Share specific observations, examples of good work, or constructive advice..."
-                  className="w-full min-h-[150px] p-3 border rounded-control bg-transparent border-input focus:border-primary focus:outline-none"
+                  className="w-full min-h-[150px] p-3 border rounded-md bg-transparent border-input focus:border-primary focus:outline-none"
                 />
               </CardContent>
             </Card>

@@ -154,7 +154,7 @@ export function AIMatches() {
               <input
                 type="text"
                 placeholder="Search opportunities, companies, skills..."
-                className="w-full pl-10 pr-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full pl-10 pr-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               />
@@ -163,7 +163,7 @@ export function AIMatches() {
               <Filter className="w-4 h-4" /> Filters
             </Button>
             <select
-              className="px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+              className="px-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >

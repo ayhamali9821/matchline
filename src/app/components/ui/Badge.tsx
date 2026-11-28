@@ -8,7 +8,7 @@ import { labelChildren } from "../../utils/statusLabels";
 // Status badges: calm U1 style, 3px radius, colours from the five status families only (E1, E2, A4).
 // Prefer the meaning-named variants (status-*); the colour-named ones are kept as aliases.
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-chip border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 gap-1 [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring overflow-hidden",
+  "inline-flex items-center justify-center rounded-sm border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 gap-1 [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring overflow-hidden",
   {
     variants: {
       variant: {

@@ -499,7 +499,7 @@ export function StudentOpportunities() {
                   <input
                     type="text"
                     placeholder="Search by role, company, or skills…"
-                    className="w-full pl-10 pr-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full pl-10 pr-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -789,7 +789,7 @@ export function StudentOpportunities() {
                       <span className="text-[var(--text-muted)]">(optional)</span>
                     </label>
                     <textarea
-                      className="w-full px-4 py-2 rounded-control border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="w-full px-4 py-2 rounded-md border border-input bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                       rows={3}
                       placeholder="Write a short message to introduce yourself…"
                       value={applicationMessage}

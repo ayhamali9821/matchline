@@ -238,7 +238,7 @@ export function AdminQuestions() {
           <div className="space-y-2">
             <label className="text-sm font-medium">Question Text</label>
             <textarea
-              className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] min-h-[80px]"
+              className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
               placeholder="Write the assessment question..."
               value={formData.question}
               onChange={(e) => setFormData({ ...formData, question: e.target.value })}
@@ -252,7 +252,7 @@ export function AdminQuestions() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Category</label>
               <select
-                className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value as Category })}
               >
@@ -270,7 +270,7 @@ export function AdminQuestions() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Question Type</label>
               <select
-                className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value as QuestionType })}
               >
@@ -312,7 +312,7 @@ export function AdminQuestions() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Status</label>
               <select
-                className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as Status })}
               >
@@ -332,7 +332,7 @@ export function AdminQuestions() {
                 <div key={index} className="flex gap-2">
                   <input
                     type="text"
-                    className="flex-1 px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                    className="flex-1 px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                     placeholder={`Option ${index + 1}`}
                     value={option}
                     onChange={(e) => updateOption(index, e.target.value)}
@@ -357,7 +357,7 @@ export function AdminQuestions() {
                 <label className="text-sm font-medium">Minimum Label</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                   value={formData.minLabel}
                   onChange={(e) => setFormData({ ...formData, minLabel: e.target.value })}
                 />
@@ -366,7 +366,7 @@ export function AdminQuestions() {
                 <label className="text-sm font-medium">Maximum Label</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                   value={formData.maxLabel}
                   onChange={(e) => setFormData({ ...formData, maxLabel: e.target.value })}
                 />
@@ -380,7 +380,7 @@ export function AdminQuestions() {
                 <label className="text-sm font-medium">Placeholder Text</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                   value={formData.placeholder}
                   onChange={(e) => setFormData({ ...formData, placeholder: e.target.value })}
                 />
@@ -389,7 +389,7 @@ export function AdminQuestions() {
                 <label className="text-sm font-medium">Minimum Characters (optional)</label>
                 <input
                   type="number"
-                  className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)]"
+                  className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
                   value={formData.minChars}
                   onChange={(e) => setFormData({ ...formData, minChars: e.target.value })}
                 />
@@ -401,7 +401,7 @@ export function AdminQuestions() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Scenario Description</label>
               <textarea
-                className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-main)] min-h-[80px]"
+                className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
                 value={formData.scenarioDescription}
                 onChange={(e) => setFormData({ ...formData, scenarioDescription: e.target.value })}
               />
@@ -474,7 +474,7 @@ export function AdminQuestions() {
                 </div>
               )}
               {formData.type === "Long Text" && (
-                <textarea className="w-full px-3 py-2 border rounded-control border-input bg-[var(--bg-secondary)]" placeholder={formData.placeholder || "Student response..."} disabled />
+                <textarea className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-secondary)]" placeholder={formData.placeholder || "Student response..."} disabled />
               )}
               {formData.type === "Yes / No" && (
                 <div className="flex gap-4">

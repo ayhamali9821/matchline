@@ -148,7 +148,7 @@ Values live in `src/styles/theme.css` (light in `:root`, dark in `.dark`); Tailw
 | Match score gauge | `score-high`, `score-low`, `score-track` |
 | Borders | `border-card-border` (cards), `border-divider` (inside cards), `border-input` (inputs) |
 | Shadow | `shadow-soft` (cards, menus, dialogs) |
-| Radius | `rounded-card` 6px, `rounded-control` 4px, `rounded-chip` 3px (`rounded-lg`/`xl`/`2xl` = 6px, `rounded-md` and `rounded` = 4px, `rounded-sm`/`xs` = 3px) |
+| Radius | `rounded-lg` 6px (cards, dialogs), `rounded-md` 4px (buttons, inputs), `rounded-sm` 3px (chips, badges); `xl`/`2xl` also resolve to 6px and `rounded` to 4px |
 | Fonts | `font-display` (Fraunces, h1 and h2 only), `font-sans` (Instrument Sans, default); numbers use `tabular-nums` |
 | Motion | `ease-m2` with `--dur-m2-hover/small/large` (portals), `ease-m3` with `--dur-m3-*` (landing) |
 
