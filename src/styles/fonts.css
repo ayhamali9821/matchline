@@ -1,0 +1,17 @@
+/* Self-hosted fonts, SIL Open Font License 1.1 (Google Fonts, latin subset).
+   Fraunces: h1 and h2 only. Instrument Sans: everything else. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/instrument-sans-latin.woff2') format('woff2');
+}

@@ -131,3 +131,25 @@ These rules govern every frontend change. Values (hex codes, sizes, durations) l
 - L4 **[F]** Each stage: build passes, `scripts/ui-audit.sh` does not rise, checked at 375px and 1440px in light and dark with hover and keyboard focus, and the report says honestly what was and was not tested.
 - L5 **[F]** Before each role and each page, list the planned changes and wait for the owner's go-ahead.
 - L6 **[F]** Any change to a route, permission, form behavior or matching logic is its own decision.
+
+## Token reference (stage 0)
+Values live in `src/styles/theme.css` (light in `:root`, dark in `.dark`); Tailwind names in `src/styles/tailwind.css`.
+
+| Purpose | Tailwind utility |
+|---|---|
+| Page, card, text | `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground` |
+| Primary button (ink) | `bg-primary text-primary-foreground hover:bg-primary-hover` |
+| Secondary button | `border-secondary-border hover:border-secondary-border-hover` |
+| Quiet button hover | `hover:bg-quiet-hover` |
+| Danger | `text-danger bg-danger-tint` |
+| Disabled | `bg-disabled-bg` |
+| Signal (score, matched skill, progress) | `bg-signal text-on-signal`, `text-signal`, `bg-signal-tint` |
+| Status families | `text-status-{neutral,waiting,progress,positive,negative}` with `bg-status-…-bg` |
+| Match score gauge | `score-high`, `score-low`, `score-track` |
+| Borders | `border-card-border` (cards), `border-divider` (inside cards), `border-input` (inputs) |
+| Shadow | `shadow-soft` (cards, menus, dialogs) |
+| Radius | `rounded-card` 6px, `rounded-control` 4px, `rounded-chip` 3px (`rounded-lg`/`xl`/`2xl` = 6px, `rounded-md` and `rounded` = 4px, `rounded-sm`/`xs` = 3px) |
+| Fonts | `font-display` (Fraunces, h1 and h2 only), `font-sans` (Instrument Sans, default); numbers use `tabular-nums` |
+| Motion | `ease-m2` with `--dur-m2-hover/small/large` (portals), `ease-m3` with `--dur-m3-*` (landing) |
+
+Legacy names (`--bg-main`, `--text-main`, `--success-*`, `--ai-*`, ...) point at these tokens until the pages using them are converted; new code never uses them.
