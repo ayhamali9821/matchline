@@ -266,7 +266,7 @@ function FeedbackCard({
                 record.publicStatus !== "published" && (
                   <FeedbackBadge tone={getFeedbackStatusTone(record.publicStatus)}>
                     {record.publicStatus === "pending"
-                      ? "Pending Review"
+                      ? "Pending"
                       : record.publicStatus === "hidden"
                       ? "Hidden"
                       : "Rejected"}
@@ -765,7 +765,7 @@ export function StudentFeedback() {
                         <div className="text-[var(--text-muted)] mb-1">Publication Status</div>
                         <FeedbackBadge tone={getFeedbackStatusTone(selectedRecord.publicStatus)}>
                           {selectedRecord.publicStatus === "published" ? "Published" :
-                           selectedRecord.publicStatus === "pending"   ? "Pending Review" :
+                           selectedRecord.publicStatus === "pending"   ? "Pending" :
                            selectedRecord.publicStatus === "hidden"    ? "Hidden" : "Rejected"}
                         </FeedbackBadge>
                       </div>

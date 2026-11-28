@@ -987,7 +987,7 @@ export function AdminUsers() {
                 {selectedUser.type === "Company" && (
                   <>
                     <option>Verified</option>
-                    <option>Pending Review</option>
+                    <option value="Pending Review">Pending</option>
                     <option>Suspended</option>
                     <option>Banned</option>
                   </>

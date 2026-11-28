@@ -26,7 +26,7 @@ function ReqStatusBadge({ status }: { status: StatusRequest["requestStatus"] }) 
   if (status === "Pending Review")
     return (
       <Badge variant="warning" className="text-xs gap-1 whitespace-nowrap">
-        <Clock className="w-3 h-3" /> Pending Review
+        <Clock className="w-3 h-3" /> Pending
       </Badge>
     );
   if (status === "Approved")

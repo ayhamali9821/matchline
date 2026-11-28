@@ -3,16 +3,19 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "./utils";
+import { labelChildren } from "../../utils/statusLabels";
 
+// Status badges: calm U1 style, 3px radius, colours from the five status families only (E1, E2, A4).
+// Prefer the meaning-named variants (status-*); the colour-named ones are kept as aliases.
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 gap-1 [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] transition-[color,box-shadow] overflow-hidden",
+  "inline-flex items-center justify-center rounded-chip border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 gap-1 [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring overflow-hidden",
   {
     variants: {
       variant: {
         default:
-          "border-border bg-transparent text-foreground",
+          "border-transparent bg-status-neutral-bg text-status-neutral",
         neutral:
-          "border-border bg-transparent text-foreground",
+          "border-transparent bg-status-neutral-bg text-status-neutral",
         "status-neutral": "border-transparent bg-status-neutral-bg text-status-neutral",
         "status-waiting": "border-transparent bg-status-waiting-bg text-status-waiting",
         "status-progress": "border-transparent bg-status-progress-bg text-status-progress",
@@ -33,11 +36,11 @@ const badgeVariants = cva(
         training:
           "border-transparent bg-status-positive-bg text-status-positive",
         secondary:
-          "border-border bg-transparent text-foreground",
+          "border-transparent bg-status-neutral-bg text-status-neutral",
         destructive:
           "border-transparent bg-status-negative-bg text-status-negative",
         outline:
-          "border-border bg-transparent text-foreground",
+          "border-transparent bg-status-neutral-bg text-status-neutral",
       },
     },
     defaultVariants: {
@@ -50,6 +53,7 @@ function Badge({
   className,
   variant,
   asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
@@ -60,7 +64,9 @@ function Badge({
       data-slot="badge"
       className={cn(className, badgeVariants({ variant }))}
       {...props}
-    />
+    >
+      {labelChildren(children)}
+    </Comp>
   );
 }
 

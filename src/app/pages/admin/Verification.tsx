@@ -391,7 +391,7 @@ export function AdminVerification() {
               className="border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]"
             >
               <option>All</option>
-              <option>Pending Review</option>
+              <option value="Pending Review">Pending</option>
               <option>Needs Review</option>
             </select>
           </div>
@@ -402,7 +402,7 @@ export function AdminVerification() {
       <div className="space-y-4">
         <h3 className="font-bold flex items-center gap-2">
           <Clock className="w-5 h-5 text-status-waiting" />
-          Pending Review ({filteredPendingCompanies.length})
+          Pending ({filteredPendingCompanies.length})
         </h3>
 
         {filteredPendingCompanies.map((company) => (

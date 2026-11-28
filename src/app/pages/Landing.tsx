@@ -453,7 +453,7 @@ export function Landing() {
             <div className="flex flex-wrap justify-center gap-4 mb-8">
               {["Active", "Applied", "Shortlisted", "Interview", "Matched", "In Training"].map((status, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                <Badge variant={status === "In Training" ? "warning" : status === "Active" ? "success" : "outline"} className="px-4 py-2">
+                <Badge variant={status === "In Training" ? "status-positive" : status === "Active" ? "success" : "outline"} className="px-4 py-2">
                     {status}
                   </Badge>
                   {idx < 5 && <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />}

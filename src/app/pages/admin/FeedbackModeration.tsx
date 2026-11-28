@@ -239,7 +239,7 @@ export function AdminFeedbackModeration() {
             </div>
             <select className="border rounded-md px-3 py-2 bg-transparent border-[var(--border-main)]">
               <option>All Statuses</option>
-              <option>Pending Review</option>
+              <option value="Pending Review">Pending</option>
               <option>Approved</option>
               <option>Rejected</option>
               <option>Flagged</option>

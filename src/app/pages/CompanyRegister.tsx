@@ -357,7 +357,7 @@ export function CompanyRegister() {
                   <div className="space-y-6">
                     <div className="bg-muted p-4 rounded-lg border border-card-border">
                       <p className="text-sm text-foreground">
-                        Your company account will remain under "Pending Review" until an admin verifies the submitted information and documents.
+                        Your company account will remain "Pending" until an admin verifies the submitted information and documents.
                       </p>
                     </div>
 

@@ -600,7 +600,7 @@ export function FeedbackCenter() {
                         <h4 className="font-semibold">Public Feedback About Student</h4>
                         <div className="flex gap-1.5 flex-shrink-0">
                           <FeedbackBadge tone={getFeedbackStatusTone("Pending Review")}>
-                            Public Pending Review
+                            Public, pending
                           </FeedbackBadge>
                           <FeedbackBadge tone="neutral">Optional</FeedbackBadge>
                         </div>
@@ -940,7 +940,7 @@ export function FeedbackCenter() {
             {[
               { label: "Average Company Rating", value: "4.4" },
               { label: "Public Reviews",         value: "18" },
-              { label: "Pending Admin Review",   value: "3" },
+              { label: "Under admin review",   value: "3" },
               { label: "Improvement Topics",     value: "5" },
             ].map((stat) => (
               <Card key={stat.label}>

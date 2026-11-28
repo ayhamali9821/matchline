@@ -265,10 +265,11 @@ Each stage is verified before the next starts: `vite build` passes; `bash script
 | 0 · Foundation | Colors (both themes), status families, fonts, radii, shadows in `src/styles/theme.css` and `tailwind.css`; short summary in `guidelines/Guidelines.md` | Everything else depends on these tokens |
 | 1 · Shared components | Button, status badge, skill chip, match score gauge, card, avatar fallback, inputs | Used across 30+ pages; built once |
 | 2 · Shell | Floating dock, header, mobile bottom bar, Matchline logo and name. Split the dock and header out of `layouts/DashboardLayout.tsx` (1,761 lines) into their own files; behavior unchanged | Appears on every portal page |
-| 3 · Student | Opportunities (card D5), then Dashboard, then My Activity | Core value: explained matching |
+| 3 · Student | Opportunities (card D5), then My Activity (Dashboard moves to stage 7) | Core value: explained matching |
 | 4 · Company | Candidates (card W2), then Pipeline, Interviews, Opportunities | Depends on stage 1 and on the best-match logic |
 | 5 · Admin | Tables at density S1 (Verification, Users, and the rest) | Quietest portal; reuses everything above |
 | 6 · Landing and auth pages | After the landing plan is agreed | Must reflect the finished product |
+| 7 · Dashboards | Redesign the Dashboard page of each role (Student, Company, Admin); planned with the owner before starting | Owner's request: current dashboards are weak. Stages 3 to 5 leave the dashboards for this stage |
 
 - Rename to Matchline: logo and name in stage 2; remaining text per page as each page is redesigned.
 - AI wording: removed from each page as it is redesigned; landing page in stage 6.
@@ -319,3 +320,4 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Fonts self-hosted as woff2 files in `src/assets/fonts`, no package | Owner |
 | 2026-11-28 | Stage 0 steps: 0.1 tokens and fonts, 0.2 layout and shared UI, 0.3 student, 0.4 company, 0.5 admin, 0.6 landing and auth (color replacement only) | Owner |
 | 2026-11-28 | L2 exception for stage 0: color replacement in files over 800 lines does not require extraction | Owner |
+| 2026-11-28 | New stage 7 after the landing page: redesign each role's Dashboard; dashboards are left out of stages 3 to 5 | Owner |

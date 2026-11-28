@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { statusLabel } from "../../utils/statusLabels";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
@@ -33,7 +34,7 @@ function ReqStatusBadge({ status }: { status: StatusRequest["requestStatus"] }) 
   if (status === "Pending Review")
     return (
       <Badge variant="warning" className="text-xs gap-1 whitespace-nowrap">
-        <Clock className="w-3 h-3" /> Pending Review
+        <Clock className="w-3 h-3" /> Pending
       </Badge>
     );
   if (status === "Approved")
@@ -284,7 +285,7 @@ export function AdminStatusOverride() {
                       : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   }`}
                 >
-                  {tab}
+                  {statusLabel(tab)}
                 </button>
               )
             )}
@@ -431,7 +432,7 @@ export function AdminStatusOverride() {
                       : "default"
                   }
                   className={`gap-1 ${
- currentStatus === "In Training" ? "bg-status-waiting-bg border-transparent text-status-waiting " : ""
+ currentStatus === "In Training" ? "bg-status-positive-bg border-transparent text-status-positive " : ""
  }`}
                 >
                   {currentStatus === "In Training" && (
