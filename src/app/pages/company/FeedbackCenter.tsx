@@ -253,10 +253,10 @@ function StarRatingInput({
         >
           <Star
             className={`w-6 h-6 ${
-              star <= value
-                ? "text-yellow-500 fill-yellow-500"
-                : "text-gray-300 dark:text-gray-600"
-            }`}
+ star <= value
+ ? "text-status-waiting fill-status-waiting"
+ : "text-muted-foreground "
+ }`}
           />
         </button>
       ))}
@@ -417,10 +417,10 @@ export function FeedbackCenter() {
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={`pb-3 px-2 border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap min-h-[44px] ${
-                activeTab === tab.key
-                  ? "border-blue-600 text-blue-600 font-semibold"
-                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
-              }`}
+ activeTab === tab.key
+ ? "border-primary text-foreground font-semibold"
+ : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+ }`}
             >
               <tab.icon className="w-4 h-4" />
               {tab.label}
@@ -432,9 +432,9 @@ export function FeedbackCenter() {
       {/* ── Tab 1: Provide Feedback ── */}
       {activeTab === "provide" && (
         <div className="space-y-6">
-          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-900 dark:text-blue-100">
+          <div className="p-4 bg-muted rounded-lg border border-card-border flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-foreground flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-foreground">
               Your feedback helps students improve their skills and helps the platform generate
               better future match recommendations.
             </p>
@@ -452,10 +452,10 @@ export function FeedbackCenter() {
                     key={student.id}
                     onClick={() => handleStudentSelect(student.id)}
                     className={`p-4 rounded-lg border-2 text-left transition-all ${
-                      isSelected
-                        ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20"
-                        : "border-[var(--border-main)] hover:border-blue-300"
-                    }`}
+ isSelected
+ ? "border-primary bg-muted "
+ : "border-[var(--border-main)] hover:border-card-border"
+ }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
@@ -488,7 +488,7 @@ export function FeedbackCenter() {
                         <p className="text-xs text-[var(--text-muted)] mt-1.5">Date: {student.date}</p>
                       </div>
                       {isSelected && (
-                        <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-foreground flex-shrink-0 mt-0.5" />
                       )}
                     </div>
                   </button>
@@ -510,19 +510,19 @@ export function FeedbackCenter() {
                 {selectedHasPrivate ? (() => {
                   const record = getPrivateRecord(selectedStudentData.studentId)!;
                   return (
-                    <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex items-start justify-between gap-4">
+                    <div className="p-4 bg-status-positive-bg border border-transparent rounded-lg flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3 flex-1 min-w-0">
-                        <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-status-positive flex-shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-sm font-semibold text-green-800 dark:text-green-300">
+                          <p className="text-sm font-semibold text-status-positive">
                             Private feedback submitted
                           </p>
-                          <p className="text-sm text-green-700 dark:text-green-400 mt-0.5">
+                          <p className="text-sm text-status-positive mt-0.5">
                             You have submitted the required private feedback for this student. Public
                             feedback remains optional.
                           </p>
                           {record.date && (
-                            <p className="text-xs text-green-600 dark:text-green-500 mt-1 flex items-center gap-1">
+                            <p className="text-xs text-status-positive mt-1 flex items-center gap-1">
                               <Clock className="w-3.5 h-3.5" />
                               Submitted: {record.date}
                             </p>
@@ -532,7 +532,7 @@ export function FeedbackCenter() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="flex-shrink-0 text-green-700 border-green-300 hover:bg-green-100 dark:text-green-400 dark:border-green-700 dark:hover:bg-green-900/40"
+                        className="flex-shrink-0 text-status-positive border-transparent hover:bg-status-positive-bg"
                         onClick={() => {
                           setViewedPrivateRecord(record);
                           setShowViewPrivateDrawer(true);
@@ -543,13 +543,13 @@ export function FeedbackCenter() {
                     </div>
                   );
                 })() : (
-                  <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div className="p-4 bg-status-waiting-bg border border-transparent rounded-lg flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-status-waiting flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                      <p className="text-sm font-semibold text-status-waiting">
                         Private feedback required
                       </p>
-                      <p className="text-sm text-amber-700 dark:text-amber-400 mt-0.5">
+                      <p className="text-sm text-status-waiting mt-0.5">
                         You must submit private feedback for this student. Public feedback is optional
                         and does not replace the required private feedback.
                       </p>
@@ -566,10 +566,10 @@ export function FeedbackCenter() {
                       type="button"
                       onClick={() => setFormData({ ...formData, visibility: "private" })}
                       className={`p-4 rounded-lg border-2 text-left transition-all ${
-                        formData.visibility === "private"
-                          ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20"
-                          : "border-[var(--border-main)]"
-                      }`}
+ formData.visibility === "private"
+ ? "border-primary bg-muted "
+ : "border-[var(--border-main)]"
+ }`}
                     >
                       <div className="flex items-start justify-between mb-2 gap-2">
                         <h4 className="font-semibold">Private Feedback to Student</h4>
@@ -591,10 +591,10 @@ export function FeedbackCenter() {
                       type="button"
                       onClick={() => setFormData({ ...formData, visibility: "public" })}
                       className={`p-4 rounded-lg border-2 text-left transition-all ${
-                        formData.visibility === "public"
-                          ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20"
-                          : "border-[var(--border-main)]"
-                      }`}
+ formData.visibility === "public"
+ ? "border-primary bg-muted "
+ : "border-[var(--border-main)]"
+ }`}
                     >
                       <div className="flex items-start justify-between mb-2 gap-2">
                         <h4 className="font-semibold">Public Feedback About Student</h4>
@@ -614,9 +614,9 @@ export function FeedbackCenter() {
 
                   {/* Public-selected warning when private is outstanding */}
                   {formData.visibility === "public" && !selectedHasPrivate && (
-                    <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-600 flex-shrink-0 mt-0.5" />
-                      <p className="text-sm text-amber-800 dark:text-amber-300">
+                    <div className="mt-3 p-3 bg-status-waiting-bg border border-transparent rounded-lg flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-status-waiting flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-status-waiting">
                         Submitting public feedback will not complete this student's private feedback
                         requirement.
                       </p>
@@ -637,7 +637,7 @@ export function FeedbackCenter() {
                       <label className="text-sm font-semibold mb-2 block">
                         {label}
                         {field === "overallRating" && (
-                          <span className="text-red-500 ml-1">*</span>
+                          <span className="text-status-negative ml-1">*</span>
                         )}
                       </label>
                       <StarRatingInput
@@ -702,7 +702,7 @@ export function FeedbackCenter() {
                 {/* ── Written Feedback ── */}
                 <div>
                   <label className="text-sm font-semibold mb-2 block">
-                    Written Feedback <span className="text-red-500">*</span>
+                    Written Feedback <span className="text-status-negative">*</span>
                   </label>
                   <textarea
                     value={formData.writtenFeedback}
@@ -740,9 +740,9 @@ export function FeedbackCenter() {
 
                 {/* ── Inline error ── */}
                 {submitError && (
-                  <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-red-800 dark:text-red-300">{submitError}</p>
+                  <div className="p-3 bg-status-negative-bg border border-transparent rounded-lg flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-status-negative flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-status-negative">{submitError}</p>
                   </div>
                 )}
 
@@ -792,10 +792,10 @@ export function FeedbackCenter() {
                 aria-selected={studentSecondaryTab === tab.key}
                 onClick={() => setStudentSecondaryTab(tab.key)}
                 className={`px-4 py-2 border-b-2 text-sm font-medium transition-colors whitespace-nowrap min-h-[44px] ${
-                  studentSecondaryTab === tab.key
-                    ? "border-blue-600 text-blue-600"
-                    : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                }`}
+ studentSecondaryTab === tab.key
+ ? "border-primary text-foreground"
+ : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+ }`}
               >
                 {tab.label}
               </button>
@@ -831,7 +831,7 @@ export function FeedbackCenter() {
                         </div>
                         <div className="text-right shrink-0">
                           <div className="flex items-center gap-1 mb-1">
-                            <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                            <Star className="w-5 h-5 fill-status-waiting text-status-waiting" />
                             <span className="font-bold text-lg">{feedback.rating}</span>
                           </div>
                           <FeedbackBadge tone={getFeedbackCategoryTone(feedback.feedbackType)}>{feedback.feedbackType}</FeedbackBadge>
@@ -899,7 +899,7 @@ export function FeedbackCenter() {
                         </div>
                         <div className="text-right shrink-0">
                           <div className="flex items-center gap-1">
-                            <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                            <Star className="w-5 h-5 fill-status-waiting text-status-waiting" />
                             <span className="font-bold text-lg">{feedback.rating}</span>
                           </div>
                         </div>
@@ -975,7 +975,7 @@ export function FeedbackCenter() {
                     </div>
                     <div className="text-right shrink-0">
                       <div className="flex items-center gap-1 mb-1">
-                        <Star className="w-5 h-5 fill-yellow-500 text-yellow-500" />
+                        <Star className="w-5 h-5 fill-status-waiting text-status-waiting" />
                         <span className="font-bold text-lg">{feedback.rating}</span>
                       </div>
                       {getStatusBadge(feedback.status)}
@@ -993,7 +993,7 @@ export function FeedbackCenter() {
                         {Object.entries(feedback.categories).map(([key, value]) => (
                           <div
                             key={key}
-                            className="text-center p-2 bg-background dark:bg-gray-800/50 rounded"
+                            className="text-center p-2 bg-background rounded"
                           >
                             <p className="text-xs text-[var(--text-muted)] capitalize mb-1">
                               {key.replace(/([A-Z])/g, " $1").trim()}
@@ -1020,7 +1020,7 @@ export function FeedbackCenter() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-red-600"
+                          className="text-status-negative"
                           onClick={() => setShowReportModal(true)}
                         >
                           <Flag className="w-4 h-4" />
@@ -1049,7 +1049,7 @@ export function FeedbackCenter() {
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="border-b border-[var(--border-main)] bg-background dark:bg-gray-800/50">
+                  <thead className="border-b border-[var(--border-main)] bg-background">
                     <tr>
                       {[
                         "FEEDBACK ID", "STUDENT", "OPPORTUNITY", "TYPE",
@@ -1065,7 +1065,7 @@ export function FeedbackCenter() {
                     {feedbackHistory.map((item) => (
                       <tr
                         key={item.id}
-                        className="border-b border-[var(--border-main)] hover:bg-secondary dark:hover:bg-gray-800/50"
+                        className="border-b border-[var(--border-main)] hover:bg-secondary"
                       >
                         <td className="p-4 font-mono text-sm">{item.id}</td>
                         <td className="p-4 font-semibold">{item.studentName}</td>
@@ -1099,13 +1099,13 @@ export function FeedbackCenter() {
 
       {/* ── Success modal ── */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="text-center space-y-4">
                 <div className="flex justify-center">
-                  <div className="p-4 bg-green-100 dark:bg-green-900/30 rounded-full">
-                    <CheckCircle2 className="w-12 h-12 text-green-600" />
+                  <div className="p-4 bg-status-positive-bg rounded-full">
+                    <CheckCircle2 className="w-12 h-12 text-status-positive" />
                   </div>
                 </div>
                 <div>
@@ -1148,7 +1148,7 @@ export function FeedbackCenter() {
       {/* ── View Submitted Private Feedback drawer ── */}
       {showViewPrivateDrawer && viewedPrivateRecord && (
         <div className="fixed inset-0 z-50 flex">
-          <div className="flex-1 bg-black/50" onClick={() => setShowViewPrivateDrawer(false)} />
+          <div className="flex-1 bg-overlay" onClick={() => setShowViewPrivateDrawer(false)} />
           <div className="w-full max-w-md bg-[var(--bg-main)] shadow-xl overflow-y-auto">
             <div className="sticky top-0 bg-[var(--bg-main)] border-b border-[var(--border-main)] p-6 z-10">
               <div className="flex items-center justify-between">
@@ -1158,7 +1158,7 @@ export function FeedbackCenter() {
                 </div>
                 <button
                   onClick={() => setShowViewPrivateDrawer(false)}
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg transition-colors"
+                  className="p-2 hover:bg-muted rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1191,7 +1191,7 @@ export function FeedbackCenter() {
                 <div className="flex justify-between">
                   <span className="text-[var(--text-muted)]">Rating</span>
                   <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
+                    <Star className="w-4 h-4 fill-status-waiting text-status-waiting" />
                     <span className="font-semibold">{viewedPrivateRecord.rating}</span>
                   </div>
                 </div>
@@ -1226,7 +1226,7 @@ export function FeedbackCenter() {
       {showDetailsDrawer && selectedFeedbackDetail && (
         <div className="fixed inset-0 z-50 flex">
           <div
-            className="flex-1 bg-black/50"
+            className="flex-1 bg-overlay"
             onClick={() => setShowDetailsDrawer(false)}
           />
           <div className="w-full max-w-md bg-[var(--bg-main)] shadow-xl overflow-y-auto">
@@ -1235,7 +1235,7 @@ export function FeedbackCenter() {
                 <h2 className="text-xl font-bold">Student Feedback Details</h2>
                 <button
                   onClick={() => setShowDetailsDrawer(false)}
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg transition-colors"
+                  className="p-2 hover:bg-muted rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1257,7 +1257,7 @@ export function FeedbackCenter() {
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Rating:</span>
                     <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
+                      <Star className="w-4 h-4 fill-status-waiting text-status-waiting" />
                       <span className="font-semibold">{selectedFeedbackDetail.rating}</span>
                     </div>
                   </div>
@@ -1292,7 +1292,7 @@ export function FeedbackCenter() {
               <div className="pt-4 border-t border-[var(--border-main)]">
                 <Button
                   variant="outline"
-                  className="w-full text-red-600"
+                  className="w-full text-status-negative"
                   onClick={() => {
                     setShowDetailsDrawer(false);
                     setShowReportModal(true);
@@ -1309,14 +1309,14 @@ export function FeedbackCenter() {
 
       {/* ── Report modal ── */}
       {showReportModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold">Report Feedback</h3>
                 <button
                   onClick={() => setShowReportModal(false)}
-                  className="p-1 hover:bg-muted dark:hover:bg-gray-800 rounded"
+                  className="p-1 hover:bg-muted rounded"
                 >
                   <X className="w-5 h-5" />
                 </button>

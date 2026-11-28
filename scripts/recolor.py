@@ -79,6 +79,9 @@ def fix(s):
         else: ctx['ontext']='status-'+famc if solid else 'primary-foreground'
         if 'gradient' in body or 'bg-linear-to' in body:
             lightg = g and int(g.group(2))<=200
+            # initials avatars and logo fallbacks: neutral grey, never a gradient (A6)
+            if not lightg and 'justify-center' in body and 'font-bold' in body:
+                lightg = True
             body=re.sub(r'(?<![\w-])((?:[a-z0-9-]+:)*)bg-(?:gradient|linear)-to-[a-z]+', lambda mm: '' if 'dark:' in mm.group(1) else mm.group(1)+('bg-muted' if lightg else 'bg-primary'), body)
             if lightg: ctx['ontext']='foreground'
         body=CLS.sub(lambda mm: conv(mm,ctx), body)

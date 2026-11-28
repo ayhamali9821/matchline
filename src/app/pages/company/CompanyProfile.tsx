@@ -138,54 +138,12 @@ function isValidYear(v: string) {
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 function SkyCoverPlaceholder() {
-  return (
-    <div
-      className="w-full h-full relative overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(180deg, #0369a1 0%, #0284c7 20%, #0ea5e9 50%, #38bdf8 75%, #7dd3fc 100%)",
-      }}
-    >
-      {/* Cloud 1 */}
-      <svg
-        className="absolute"
-        style={{ left: "6%", top: "28%", opacity: 0.35 }}
-        width="320" height="100" viewBox="0 0 320 100" fill="none"
-        aria-hidden="true"
-      >
-        <ellipse cx="160" cy="72" rx="160" ry="44" fill="white" />
-        <ellipse cx="100" cy="52" rx="90" ry="52" fill="white" />
-        <ellipse cx="220" cy="56" rx="80" ry="44" fill="white" />
-      </svg>
-      {/* Cloud 2 */}
-      <svg
-        className="absolute"
-        style={{ right: "12%", top: "18%", opacity: 0.28 }}
-        width="240" height="78" viewBox="0 0 240 78" fill="none"
-        aria-hidden="true"
-      >
-        <ellipse cx="120" cy="58" rx="120" ry="32" fill="white" />
-        <ellipse cx="72" cy="40" rx="66" ry="40" fill="white" />
-        <ellipse cx="172" cy="44" rx="60" ry="34" fill="white" />
-      </svg>
-      {/* Cloud 3 */}
-      <svg
-        className="absolute"
-        style={{ right: "3%", bottom: "18%", opacity: 0.22 }}
-        width="160" height="54" viewBox="0 0 160 54" fill="none"
-        aria-hidden="true"
-      >
-        <ellipse cx="80" cy="40" rx="80" ry="24" fill="white" />
-        <ellipse cx="48" cy="28" rx="46" ry="28" fill="white" />
-        <ellipse cx="116" cy="30" rx="42" ry="22" fill="white" />
-      </svg>
-    </div>
-  );
+  return <div className="w-full h-full bg-muted" aria-hidden="true" />;
 }
 
 function FieldError({ message, id }: { message: string; id: string }) {
   return (
-    <p id={id} role="alert" className="text-xs text-red-500 dark:text-red-400 mt-1">
+    <p id={id} role="alert" className="text-xs text-status-negative mt-1">
       {message}
     </p>
   );
@@ -195,7 +153,7 @@ function InfoValue({ value, href }: { value: string; href?: string }) {
   if (!value) return <span className="text-[var(--text-muted)] italic text-sm">Not provided</span>;
   if (href) return (
     <a href={href} target="_blank" rel="noopener noreferrer"
-      className="text-sm text-blue-600 hover:underline break-all"
+      className="text-sm text-foreground hover:underline break-all"
     >{value}</a>
   );
   return <span className="text-sm text-[var(--text-main)] break-words">{value}</span>;
@@ -223,7 +181,7 @@ function SectionEmpty({
       <button
         type="button"
         onClick={onAdd}
-        className="text-sm font-medium text-blue-600 hover:underline focus-visible:outline-none focus-visible:underline"
+        className="text-sm font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:underline"
       >
         {action}
       </button>
@@ -237,7 +195,7 @@ function OpportunityCard({ opp }: { opp: (typeof PROFILE_OPPORTUNITIES)[number] 
     <button
       type="button"
       onClick={() => navigate("/company/opportunities")}
-      className="w-full text-left p-4 rounded-xl border border-[var(--border-main)] hover:border-blue-400 hover:bg-[var(--hover-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      className="w-full text-left p-4 rounded-xl border border-[var(--border-main)] hover:border-card-border hover:bg-[var(--hover-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3 mb-2">
         <span className="text-sm font-semibold text-[var(--text-main)] leading-snug">{opp.title}</span>
@@ -407,7 +365,7 @@ export function CompanyProfile() {
       <div>
         <label htmlFor={id} className="block text-sm font-semibold mb-1.5">
           {label}
-          {opts.required && <span className="text-red-500 ml-0.5">*</span>}
+          {opts.required && <span className="text-status-negative ml-0.5">*</span>}
           {opts.optional && <span className="text-[var(--text-muted)] font-normal ml-1">(optional)</span>}
         </label>
         <div className={opts.icon ? "relative" : ""}>
@@ -425,9 +383,9 @@ export function CompanyProfile() {
             aria-describedby={err ? `err-${id}` : opts.hint ? `hint-${id}` : undefined}
             aria-invalid={!!err}
             {...(isFirst ? { "data-first-error": "" } : {})}
-            className={`w-full ${opts.icon ? "pl-9 pr-3" : "px-3"} py-2 text-sm border rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              err ? "border-red-500" : "border-[var(--border-main)]"
-            }`}
+            className={`w-full ${opts.icon ? "pl-9 pr-3" : "px-3"} py-2 text-sm border rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring ${
+ err ? "border-status-negative" : "border-[var(--border-main)]"
+ }`}
           />
         </div>
         {opts.hint && !err && (
@@ -452,7 +410,7 @@ export function CompanyProfile() {
           id={id}
           value={(draft[field] as string) ?? ""}
           onChange={(e) => setField(field, e.target.value as CompanyProfileData[typeof field])}
-          className="w-full px-3 py-2 text-sm border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-3 py-2 text-sm border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
         >
           <option value="">{placeholder}</option>
           {options.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -477,7 +435,7 @@ export function CompanyProfile() {
           onChange={(e) => setField(field, e.target.value as CompanyProfileData[typeof field])}
           placeholder={placeholder}
           rows={rows}
-          className="w-full px-3 py-2.5 text-sm border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] resize-y focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-[var(--text-muted)]"
+          className="w-full px-3 py-2.5 text-sm border border-[var(--border-main)] rounded-lg bg-[var(--bg-main)] resize-y focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-[var(--text-muted)]"
         />
       </div>
     );
@@ -541,7 +499,7 @@ export function CompanyProfile() {
             <button
               type="button"
               onClick={() => coverInputRef.current?.click()}
-              className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/40 text-white text-xs font-medium hover:bg-black/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white backdrop-blur-sm"
+              className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-overlay text-primary-foreground text-xs font-medium hover:bg-overlay transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-card backdrop-blur-sm"
             >
               <Upload className="w-3.5 h-3.5" />
               Change Cover
@@ -558,7 +516,7 @@ export function CompanyProfile() {
                 {displayLogo ? (
                   <img src={displayLogo} alt={displayData.name} className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold">
+                  <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-2xl font-bold">
                     {initials}
                   </div>
                 )}
@@ -567,7 +525,7 @@ export function CompanyProfile() {
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary hover:bg-primary-hover flex items-center justify-center text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Change company logo"
                 >
                   <Upload className="w-3.5 h-3.5" />
@@ -611,7 +569,7 @@ export function CompanyProfile() {
                         href={saved.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-blue-600 hover:underline"
+                        className="flex items-center gap-1 text-foreground hover:underline"
                       >
                         <Globe className="w-3.5 h-3.5" />
                         Website
@@ -684,13 +642,13 @@ export function CompanyProfile() {
                 {draft.specialties.map((s) => (
                   <span
                     key={s}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-500/40 bg-blue-500/10 text-xs font-medium text-blue-400"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-primary bg-muted text-xs font-medium text-foreground"
                   >
                     {s}
                     <button
                       type="button"
                       onClick={() => removeSpecialty(s)}
-                      className="hover:text-blue-900 dark:hover:text-blue-100 focus-visible:outline-none"
+                      className="hover:text-foreground focus-visible:outline-none"
                       aria-label={`Remove ${s}`}
                     >
                       <X className="w-3.5 h-3.5" />
@@ -711,9 +669,9 @@ export function CompanyProfile() {
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSpecialty(); } }}
                     placeholder="e.g. Machine Learning, API Design…"
                     aria-describedby={errors.specialtyInput ? "err-specialty" : undefined}
-                    className={`w-full px-3 py-2 text-sm border rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.specialtyInput ? "border-red-500" : "border-[var(--border-main)]"
-                    }`}
+                    className={`w-full px-3 py-2 text-sm border rounded-lg bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring ${
+ errors.specialtyInput ? "border-status-negative" : "border-[var(--border-main)]"
+ }`}
                   />
                   {errors.specialtyInput && (
                     <FieldError message={errors.specialtyInput} id="err-specialty" />
@@ -723,7 +681,7 @@ export function CompanyProfile() {
                   <button
                     type="button"
                     onClick={addSpecialty}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label="Add specialty"
                   >
                     <Plus className="w-5 h-5" />
@@ -812,7 +770,7 @@ export function CompanyProfile() {
             <button
               type="button"
               onClick={() => navigate("/company/opportunities")}
-              className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline focus-visible:outline-none focus-visible:underline shrink-0"
+              className="flex items-center gap-1 text-sm font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:underline shrink-0"
             >
               View All
               <ArrowRight className="w-3.5 h-3.5" />

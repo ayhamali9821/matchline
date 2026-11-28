@@ -40,12 +40,12 @@ export function CompanyDashboard() {
                 <p className="text-sm font-medium text-[var(--text-muted)]">Active Opportunities</p>
                 <h3 className="text-2xl font-bold mt-1">4</h3>
               </div>
-              <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded-lg">
+              <div className="p-2 bg-muted text-foreground rounded-lg">
                 <Briefcase className="w-5 h-5" />
               </div>
             </div>
             <div className="mt-4 flex items-center text-sm">
-              <span className="text-green-600 font-medium">+1 this week</span>
+              <span className="text-status-positive font-medium">+1 this week</span>
             </div>
           </CardContent>
         </Card>
@@ -57,7 +57,7 @@ export function CompanyDashboard() {
                 <p className="text-sm font-medium text-[var(--text-muted)]">Total Applicants</p>
                 <h3 className="text-2xl font-bold mt-1">128</h3>
               </div>
-              <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded-lg">
+              <div className="p-2 bg-muted text-foreground rounded-lg">
                 <Users className="w-5 h-5" />
               </div>
             </div>
@@ -72,9 +72,9 @@ export function CompanyDashboard() {
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-sm font-medium text-[var(--text-muted)]">Avg Match Quality</p>
-                <h3 className="text-2xl font-bold mt-1 text-green-600">84%</h3>
+                <h3 className="text-2xl font-bold mt-1 text-status-positive">84%</h3>
               </div>
-              <div className="p-2 bg-green-50 dark:bg-green-900/30 text-green-600 rounded-lg">
+              <div className="p-2 bg-status-positive-bg text-status-positive rounded-lg">
                 <Activity className="w-5 h-5" />
               </div>
             </div>
@@ -91,11 +91,11 @@ export function CompanyDashboard() {
                 <p className="text-sm font-medium text-[var(--text-muted)]">Interviews Scheduled</p>
                 <h3 className="text-2xl font-bold mt-1">12</h3>
               </div>
-              <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded-lg">
+              <div className="p-2 bg-muted text-foreground rounded-lg">
                 <Calendar className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-4 flex items-center text-sm text-blue-600 hover:underline cursor-pointer">
+            <div className="mt-4 flex items-center text-sm text-foreground hover:underline cursor-pointer">
               View Calendar
             </div>
           </CardContent>
@@ -108,7 +108,7 @@ export function CompanyDashboard() {
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold">Top AI-Matched Candidates</h3>
-            <Link to="/company/candidates" className="text-sm font-medium text-blue-600 hover:underline flex items-center gap-1">
+            <Link to="/company/candidates" className="text-sm font-medium text-foreground hover:underline flex items-center gap-1">
               View all <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -117,7 +117,7 @@ export function CompanyDashboard() {
             <CardContent className="p-0">
               <div className="divide-y divide-[var(--border-main)]">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="p-4 flex flex-col sm:flex-row items-start gap-4 hover:bg-secondary dark:hover:bg-gray-800/50 transition-colors">
+                  <div key={i} className="p-4 flex flex-col sm:flex-row items-start gap-4 hover:bg-secondary transition-colors">
                     <img 
                       src={`https://ui-avatars.com/api/?name=${encodeURIComponent(topCandidate.name)}&background=random`} 
                       alt="Avatar" 
@@ -153,19 +153,19 @@ export function CompanyDashboard() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Zap className="w-4 h-4 text-blue-600" />
+                <Zap className="w-4 h-4 text-foreground" />
                 Pipeline Actions
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background dark:bg-gray-800/50">
+              <div className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background">
                 <div className="flex flex-col">
                   <span className="font-semibold text-sm">Review 5 Candidates</span>
                   <span className="text-xs text-[var(--text-muted)]">Frontend Intern role</span>
                 </div>
                 <Button size="sm" variant="ghost">Review</Button>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background dark:bg-gray-800/50">
+              <div className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background">
                 <div className="flex flex-col">
                   <span className="font-semibold text-sm">Provide Feedback</span>
                   <span className="text-xs text-[var(--text-muted)]">For 3 rejected candidates</span>

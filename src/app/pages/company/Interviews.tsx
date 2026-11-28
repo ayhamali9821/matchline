@@ -290,7 +290,7 @@ export function CompanyInterviews() {
           <p className="text-[var(--text-muted)]">Manage and track all candidate interviews.</p>
         </div>
         <Button
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+          className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground"
           onClick={() => setShowScheduleModal(true)}
         >
           <Plus className="w-4 h-4" />
@@ -303,8 +303,8 @@ export function CompanyInterviews() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <div className="p-3 bg-status-positive-bg rounded-lg">
+                <CheckCircle2 className="w-5 h-5 text-status-positive" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Upcoming</p>
@@ -317,8 +317,8 @@ export function CompanyInterviews() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-amber-100 dark:bg-yellow-900/30 rounded-lg">
-                <Clock className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+              <div className="p-3 bg-status-waiting-bg rounded-lg">
+                <Clock className="w-5 h-5 text-status-waiting" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Pending</p>
@@ -331,8 +331,8 @@ export function CompanyInterviews() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <Calendar className="w-5 h-5 text-blue-600" />
+              <div className="p-3 bg-muted rounded-lg">
+                <Calendar className="w-5 h-5 text-foreground" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Completed</p>
@@ -359,11 +359,11 @@ export function CompanyInterviews() {
         {interviews.map((interview) => (
           <Card
             key={interview.id}
-            className={interview.status === "Scheduled" || interview.status === "Accepted" ? "border-blue-200 dark:border-blue-800" : ""}
+            className={interview.status === "Scheduled" || interview.status === "Accepted" ? "border-card-border" : ""}
           >
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
-                <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-lg font-bold shrink-0">
+                <div className="w-14 h-14 bg-muted rounded-full flex items-center justify-center text-foreground text-lg font-bold shrink-0">
                   {interview.candidate.split(" ").map(n => n[0]).join("")}
                 </div>
 
@@ -378,28 +378,28 @@ export function CompanyInterviews() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-blue-600" />
+                          <Calendar className="w-4 h-4 text-foreground" />
                           <span>{interview.date}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-blue-600" />
+                          <Clock className="w-4 h-4 text-foreground" />
                           <span>{interview.time} ({interview.duration})</span>
                         </div>
                         <div className="flex items-center gap-2">
                           {interview.type === "Video Call" ? (
                             <>
-                              <Video className="w-4 h-4 text-blue-600" />
+                              <Video className="w-4 h-4 text-foreground" />
                               <span>Video Call</span>
                             </>
                           ) : (
                             <>
-                              <MapPin className="w-4 h-4 text-blue-600" />
+                              <MapPin className="w-4 h-4 text-foreground" />
                               <span>{interview.location}</span>
                             </>
                           )}
                         </div>
                         <div className="flex items-center gap-2">
-                          <User className="w-4 h-4 text-blue-600" />
+                          <User className="w-4 h-4 text-foreground" />
                           <span>Interviewer: {interview.interviewer}</span>
                         </div>
                       </div>
@@ -413,13 +413,13 @@ export function CompanyInterviews() {
                   </div>
 
                   {interview.meetingLink && (interview.status === "Scheduled" || interview.status === "Accepted") && (
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <p className="text-xs font-semibold text-blue-800 dark:text-blue-300 mb-1">MEETING LINK</p>
+                    <div className="p-3 bg-muted rounded-lg border border-card-border">
+                      <p className="text-xs font-semibold text-foreground mb-1">MEETING LINK</p>
                       <a
                         href={interview.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-blue-600 dark:text-blue-400 hover:underline break-all"
+                        className="text-sm text-foreground hover:underline break-all"
                       >
                         {interview.meetingLink}
                       </a>
@@ -431,7 +431,7 @@ export function CompanyInterviews() {
                       <>
                         <Button size="sm" variant="outline" onClick={() => handleViewDetails(interview)}>View Details</Button>
                         {interview.type === "Video Call" && (
-                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1">
+                          <Button size="sm" className="bg-primary hover:bg-primary-hover text-primary-foreground flex items-center gap-1">
                             <Video className="w-4 h-4" />
                             Join Meeting
                           </Button>
@@ -443,7 +443,7 @@ export function CompanyInterviews() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="flex items-center gap-1 text-red-600 hover:text-red-700"
+                          className="flex items-center gap-1 text-danger hover:text-danger"
                           onClick={() => { setSelectedInterview(interview); setShowCancelModal(true); }}
                         >
                           <XCircle className="w-4 h-4" />
@@ -459,7 +459,7 @@ export function CompanyInterviews() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-red-600 hover:text-red-700"
+                          className="text-danger hover:text-danger"
                         >
                           Cancel
                         </Button>
@@ -481,7 +481,7 @@ export function CompanyInterviews() {
 
       {/* View Details Drawer */}
       {showViewDetailsDrawer && selectedInterview && candidateDetails && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowViewDetailsDrawer(false)}>
+        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowViewDetailsDrawer(false)}>
           <div className="bg-[var(--bg-main)] w-full max-w-3xl h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="p-6 space-y-6">
               <div className="flex items-start justify-between sticky top-0 bg-[var(--bg-main)] pb-4 border-b border-[var(--border-main)] z-10">
@@ -489,7 +489,7 @@ export function CompanyInterviews() {
                   <h2 className="text-2xl font-bold">Interview Details</h2>
                   <p className="text-[var(--text-muted)]">Review interview information, candidate context, response status, and next actions.</p>
                 </div>
-                <button onClick={() => setShowViewDetailsDrawer(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <button onClick={() => setShowViewDetailsDrawer(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -534,7 +534,7 @@ export function CompanyInterviews() {
                     {selectedInterview.meetingLink && (
                       <div className="col-span-2">
                         <div className="text-[var(--text-muted)] mb-1">Meeting Link</div>
-                        <a href={selectedInterview.meetingLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
+                        <a href={selectedInterview.meetingLink} target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline flex items-center gap-1">
                           {selectedInterview.meetingLink}
                           <ExternalLink className="w-3 h-3" />
                         </a>
@@ -549,7 +549,7 @@ export function CompanyInterviews() {
                 <CardContent className="p-6 space-y-4">
                   <h3 className="font-bold text-lg">Candidate Information</h3>
                   <div className="flex items-start gap-4">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl font-bold shrink-0">
+                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center text-foreground text-xl font-bold shrink-0">
                       {candidateDetails.name.split(" ").map(n => n[0]).join("")}
                     </div>
                     <div className="flex-1 grid grid-cols-2 gap-3 text-sm">
@@ -613,7 +613,7 @@ export function CompanyInterviews() {
               </Card>
 
               {/* AI Match Context */}
-              <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+              <Card className="bg-muted border-card-border">
                 <CardContent className="p-6 space-y-4">
                   <h3 className="font-bold text-lg">AI Match Context</h3>
                   <div>
@@ -625,8 +625,8 @@ export function CompanyInterviews() {
                     <div>
                       <div className="text-sm mb-1">Technical Match</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "96%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "96%" }}></div>
                         </div>
                         <span className="text-sm font-semibold">96%</span>
                       </div>
@@ -634,8 +634,8 @@ export function CompanyInterviews() {
                     <div>
                       <div className="text-sm mb-1">Soft Skills Match</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "88%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "88%" }}></div>
                         </div>
                         <span className="text-sm font-semibold">88%</span>
                       </div>
@@ -643,8 +643,8 @@ export function CompanyInterviews() {
                     <div>
                       <div className="text-sm mb-1">Interests Match</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "92%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "92%" }}></div>
                         </div>
                         <span className="text-sm font-semibold">92%</span>
                       </div>
@@ -652,22 +652,22 @@ export function CompanyInterviews() {
                     <div>
                       <div className="text-sm mb-1">Behavioral Fit</div>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-muted dark:bg-gray-700 rounded-full h-2">
-                          <div className="bg-blue-600 h-2 rounded-full" style={{ width: "90%" }}></div>
+                        <div className="flex-1 bg-muted rounded-full h-2">
+                          <div className="bg-primary h-2 rounded-full" style={{ width: "90%" }}></div>
                         </div>
                         <span className="text-sm font-semibold">90%</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-blue-200 dark:border-blue-800">
+                  <div className="pt-3 border-t border-card-border">
                     <div className="text-sm font-semibold mb-2">Why this interview was recommended:</div>
                     <p className="text-sm">
                       {candidateDetails.name} strongly matches the {selectedInterview.role} role because of {candidateDetails.skills.slice(0, 2).join(", ")}, and Web Development interest.
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-blue-200 dark:border-blue-800">
+                  <div className="pt-3 border-t border-card-border">
                     <div className="text-sm font-semibold mb-2">Possible gaps:</div>
                     <div className="flex flex-wrap gap-2">
                       <Badge variant="danger"><AlertCircle /> SQL</Badge>
@@ -729,7 +729,7 @@ export function CompanyInterviews() {
                       { label: "Feedback submitted", time: "", done: false }
                     ].map((event, i) => (
                       <div key={i} className="flex items-start gap-3">
-                        <div className={`w-3 h-3 rounded-full mt-1 ${event.done ? "bg-blue-600" : "bg-gray-300 dark:bg-gray-600"}`}></div>
+                        <div className={`w-3 h-3 rounded-full mt-1 ${event.done ? "bg-primary" : "bg-divider "}`}></div>
                         <div className="flex-1">
                           <div className={`text-sm font-medium ${event.done ? "" : "text-[var(--text-muted)]"}`}>{event.label}</div>
                           {event.time && <div className="text-xs text-[var(--text-muted)]">{event.time}</div>}
@@ -777,7 +777,7 @@ export function CompanyInterviews() {
                             {[1, 2, 3, 4, 5].map(rating => (
                               <button
                                 key={rating}
-                                className="w-10 h-10 rounded-lg border-2 border-[var(--border-main)] hover:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                                className="w-10 h-10 rounded-lg border-2 border-[var(--border-main)] hover:border-primary hover:bg-muted"
                               >
                                 {rating}
                               </button>
@@ -848,7 +848,7 @@ export function CompanyInterviews() {
                   <>
                     <Button>Provide Feedback</Button>
                     <Button variant="outline">Move to Matched</Button>
-                    <Button variant="outline" className="text-red-600">Reject Candidate</Button>
+                    <Button variant="outline" className="text-status-negative">Reject Candidate</Button>
                   </>
                 )}
               </div>
@@ -859,7 +859,7 @@ export function CompanyInterviews() {
 
       {/* Reschedule Modal */}
       {showRescheduleModal && selectedInterview && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4 overflow-y-auto">
           <Card className="w-full max-w-3xl my-8">
             <CardContent className="p-6 space-y-6">
               <div className="flex items-start justify-between">
@@ -867,7 +867,7 @@ export function CompanyInterviews() {
                   <h2 className="text-2xl font-bold">Reschedule Interview</h2>
                   <p className="text-[var(--text-muted)]">Choose a new interview time and notify the student.</p>
                 </div>
-                <button onClick={() => setShowRescheduleModal(false)} className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg">
+                <button onClick={() => setShowRescheduleModal(false)} className="p-2 hover:bg-muted rounded-lg">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -983,7 +983,7 @@ export function CompanyInterviews() {
 
       {/* Reschedule Confirm Modal */}
       {showRescheduleConfirm && selectedInterview && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-4">Send Reschedule Request?</h3>
@@ -1001,11 +1001,11 @@ export function CompanyInterviews() {
 
       {/* Reschedule Success Modal */}
       {showRescheduleSuccess && selectedInterview && (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-8 h-8 text-status-positive" />
               </div>
               <h3 className="text-xl font-bold mb-2">Reschedule Request Sent</h3>
               <p className="text-[var(--text-muted)] mb-6">
@@ -1044,7 +1044,7 @@ export function CompanyInterviews() {
 
       {/* Cancel Interview Modal */}
       {showCancelModal && selectedInterview && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-4">Cancel Interview?</h3>
@@ -1080,7 +1080,7 @@ export function CompanyInterviews() {
 
               <div className="flex gap-3 mt-6">
                 <Button variant="outline" onClick={() => setShowCancelModal(false)} className="flex-1">Keep Interview</Button>
-                <Button className="flex-1 bg-red-600 hover:bg-red-700" onClick={() => {
+                <Button className="flex-1 bg-danger hover:bg-danger" onClick={() => {
                   setShowCancelModal(false);
                   alert("Interview cancelled");
                 }}>Cancel Interview</Button>
@@ -1092,7 +1092,7 @@ export function CompanyInterviews() {
 
       {/* Mark as Completed Modal */}
       {showMarkCompletedModal && selectedInterview && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-4">Mark Interview as Completed?</h3>
@@ -1113,7 +1113,7 @@ export function CompanyInterviews() {
 
       {/* Schedule Interview Modal - keeping existing modal code */}
       {showScheduleModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-[var(--bg-main)] rounded-lg shadow-xl w-full max-w-3xl my-8">
             <div className="sticky top-0 bg-[var(--bg-main)] border-b border-[var(--border-main)] p-6 rounded-t-lg z-10">
               <div className="flex items-center justify-between">
@@ -1125,7 +1125,7 @@ export function CompanyInterviews() {
                 </div>
                 <button
                   onClick={() => { setShowScheduleModal(false); resetForm(); }}
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg transition-colors"
+                  className="p-2 hover:bg-muted rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1150,10 +1150,10 @@ export function CompanyInterviews() {
                       key={student.id}
                       onClick={() => setFormData({ ...formData, studentId: student.id })}
                       className={`p-3 rounded-lg border-2 text-left transition-all ${
-                        formData.studentId === student.id
-                          ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20"
-                          : "border-[var(--border-main)] hover:border-blue-300"
-                      }`}
+ formData.studentId === student.id
+ ? "border-primary bg-muted "
+ : "border-[var(--border-main)] hover:border-card-border"
+ }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-semibold">{student.name}</span>
@@ -1165,10 +1165,10 @@ export function CompanyInterviews() {
                 </div>
 
                 {selectedStudent && (
-                  <Card className="mt-3 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+                  <Card className="mt-3 bg-muted border-card-border">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center text-foreground font-bold">
                           {selectedStudent.name.split(" ").map(n => n[0]).join("")}
                         </div>
                         <div className="flex-1">
@@ -1216,10 +1216,10 @@ export function CompanyInterviews() {
                           type="button"
                           onClick={() => setFormData({ ...formData, interviewType: type })}
                           className={`p-3 rounded-lg border-2 text-center transition-all ${
-                            formData.interviewType === type
-                              ? "border-blue-600 bg-blue-50 dark:bg-blue-900/20"
-                              : "border-[var(--border-main)]"
-                          }`}
+ formData.interviewType === type
+ ? "border-primary bg-muted "
+ : "border-[var(--border-main)]"
+ }`}
                         >
                           {type === "Video Call" && <Video className="w-5 h-5 mx-auto mb-1" />}
                           {type === "On-site" && <MapPin className="w-5 h-5 mx-auto mb-1" />}
@@ -1414,13 +1414,13 @@ export function CompanyInterviews() {
 
       {/* Success Modal */}
       {showSuccessModal && scheduledInterview && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="text-center space-y-4">
                 <div className="flex justify-center">
-                  <div className="p-4 bg-green-100 dark:bg-green-900/30 rounded-full">
-                    <CheckCircle2 className="w-12 h-12 text-green-600" />
+                  <div className="p-4 bg-status-positive-bg rounded-full">
+                    <CheckCircle2 className="w-12 h-12 text-status-positive" />
                   </div>
                 </div>
                 <div>
@@ -1430,7 +1430,7 @@ export function CompanyInterviews() {
                   </p>
                 </div>
 
-                <div className="p-4 bg-background dark:bg-gray-800/50 rounded-lg text-left space-y-2 text-sm">
+                <div className="p-4 bg-background rounded-lg text-left space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Student:</span>
                     <span className="font-semibold">{scheduledInterview.student}</span>

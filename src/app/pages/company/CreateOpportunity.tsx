@@ -190,12 +190,12 @@ export function CreateOpportunity() {
           <React.Fragment key={step.num}>
             <div className="flex items-center gap-3 min-w-fit">
               <div className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                currentStep === step.num
-                  ? "bg-blue-600 text-white"
-                  : currentStep > step.num
-                  ? "bg-green-600 text-white"
-                  : "bg-muted dark:bg-gray-800 text-[var(--text-muted)]"
-              }`}>
+ currentStep === step.num
+ ? "bg-primary text-primary-foreground"
+ : currentStep > step.num
+ ? "bg-status-positive text-primary-foreground"
+ : "bg-muted text-[var(--text-muted)]"
+ }`}>
                 {currentStep > step.num ? (
                   <CheckCircle2 className="w-4 h-4" />
                 ) : (
@@ -343,7 +343,7 @@ export function CreateOpportunity() {
                 <div className="space-y-3 mt-4">
                   <p className="text-xs text-[var(--text-muted)]">Set required proficiency level for each skill:</p>
                   {formData.technicalSkills.map(({ skill, level }) => (
-                    <div key={skill} className="flex items-center justify-between gap-4 p-3 bg-background dark:bg-gray-800/50 rounded-lg">
+                    <div key={skill} className="flex items-center justify-between gap-4 p-3 bg-background rounded-lg">
                       <span className="text-sm font-medium">{skill}</span>
                       <select
                         value={level}
@@ -678,7 +678,7 @@ export function CreateOpportunity() {
           <Card>
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Brain className="w-5 h-5 text-blue-600" />
+                <Brain className="w-5 h-5 text-foreground" />
                 AI Match Preview
               </h3>
               <p className="text-sm text-[var(--text-muted)] mb-6">
@@ -686,11 +686,11 @@ export function CreateOpportunity() {
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Card className="border-2 border-blue-200 dark:border-blue-800">
+                <Card className="border-2 border-card-border">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                        <Users className="w-6 h-6 text-blue-600" />
+                      <div className="p-3 bg-muted rounded-lg">
+                        <Users className="w-6 h-6 text-foreground" />
                       </div>
                       <div>
                         <p className="text-sm text-[var(--text-muted)]">Estimated Candidate Pool</p>
@@ -700,11 +700,11 @@ export function CreateOpportunity() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-2 border-green-200 dark:border-green-800">
+                <Card className="border-2 border-transparent">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                        <TrendingUp className="w-6 h-6 text-green-600" />
+                      <div className="p-3 bg-status-positive-bg rounded-lg">
+                        <TrendingUp className="w-6 h-6 text-status-positive" />
                       </div>
                       <div>
                         <p className="text-sm text-[var(--text-muted)]">Predicted Match Quality</p>
@@ -737,17 +737,17 @@ export function CreateOpportunity() {
               <h4 className="font-bold mb-4">Candidate Distribution</h4>
               <div className="space-y-3">
                 {[
-                  { label: "Excellent Match (85-100%)", count: 42, color: "bg-green-600" },
-                  { label: "Good Match (70-84%)", count: 76, color: "bg-blue-600" },
-                  { label: "Moderate Match (50-69%)", count: 51, color: "bg-amber-500 dark:bg-yellow-600" },
-                  { label: "Low Match (<50%)", count: 15, color: "bg-gray-400" }
+                  { label: "Excellent Match (85-100%)", count: 42, color: "bg-status-positive" },
+                  { label: "Good Match (70-84%)", count: 76, color: "bg-primary" },
+                  { label: "Moderate Match (50-69%)", count: 51, color: "bg-status-waiting" },
+                  { label: "Low Match (<50%)", count: 15, color: "bg-divider" }
                 ].map(({ label, count, color }) => (
                   <div key={label}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm">{label}</span>
                       <span className="text-sm font-bold">{count} students</span>
                     </div>
-                    <div className="w-full bg-muted dark:bg-gray-700 rounded-full h-2">
+                    <div className="w-full bg-muted rounded-full h-2">
                       <div
                         className={`${color} h-2 rounded-full transition-all`}
                         style={{ width: `${(count / 184) * 100}%` }}
@@ -764,12 +764,12 @@ export function CreateOpportunity() {
               <h4 className="font-bold mb-4">Requirement Strength</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
-                  { label: "Technical clarity", value: "Strong", color: "text-green-600" },
-                  { label: "Soft skills clarity", value: "Medium", color: "text-amber-700 dark:text-yellow-600" },
-                  { label: "Description clarity", value: "Strong", color: "text-green-600" },
-                  { label: "Timeline clarity", value: formData.startDate ? "Strong" : "Needs attention", color: formData.startDate ? "text-green-600" : "text-red-600" }
+                  { label: "Technical clarity", value: "Strong", color: "text-status-positive" },
+                  { label: "Soft skills clarity", value: "Medium", color: "text-status-waiting" },
+                  { label: "Description clarity", value: "Strong", color: "text-status-positive" },
+                  { label: "Timeline clarity", value: formData.startDate ? "Strong" : "Needs attention", color: formData.startDate ? "text-status-positive" : "text-status-negative" }
                 ].map(({ label, value, color }) => (
-                  <div key={label} className="flex items-center justify-between p-3 bg-background dark:bg-gray-800/50 rounded-lg">
+                  <div key={label} className="flex items-center justify-between p-3 bg-background rounded-lg">
                     <span className="text-sm">{label}</span>
                     <span className={`text-sm font-bold ${color}`}>{value}</span>
                   </div>
@@ -778,34 +778,34 @@ export function CreateOpportunity() {
             </CardContent>
           </Card>
 
-          <Card className="border-2 border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20">
+          <Card className="border-2 border-card-border bg-muted">
             <CardContent className="p-6">
               <h4 className="font-bold mb-4 flex items-center gap-2">
-                <Lightbulb className="w-5 h-5 text-purple-600" />
+                <Lightbulb className="w-5 h-5 text-foreground" />
                 AI Suggestions
               </h4>
               <ul className="space-y-2 text-sm">
                 {formData.technicalSkills.length < 3 && (
                   <li className="flex gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-foreground">•</span>
                     <span>Add more technical skills to improve match accuracy.</span>
                   </li>
                 )}
                 {formData.softSkills.length === 0 && (
                   <li className="flex gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-foreground">•</span>
                     <span>Add soft skill expectations to improve behavioral matching.</span>
                   </li>
                 )}
                 {!formData.workMode && (
                   <li className="flex gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-foreground">•</span>
                     <span>Clarify whether this is remote, hybrid, or on-site.</span>
                   </li>
                 )}
                 {formData.technicalSkills.length >= 3 && formData.softSkills.length > 0 && formData.workMode && (
                   <li className="flex gap-2">
-                    <span className="text-purple-600">•</span>
+                    <span className="text-foreground">•</span>
                     <span>Your opportunity is well-defined and ready to attract strong matches!</span>
                   </li>
                 )}
@@ -835,7 +835,7 @@ export function CreateOpportunity() {
 
               <div>
                 <h4 className="font-bold mb-3">Opportunity Information</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background dark:bg-gray-800/50 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background rounded-lg">
                   <div>
                     <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">TITLE</p>
                     <p className="text-sm">{formData.title || "Not specified"}</p>
@@ -861,7 +861,7 @@ export function CreateOpportunity() {
 
               <div>
                 <h4 className="font-bold mb-3">Requirements</h4>
-                <div className="space-y-3 p-4 bg-background dark:bg-gray-800/50 rounded-lg">
+                <div className="space-y-3 p-4 bg-background rounded-lg">
                   <div>
                     <p className="text-xs font-semibold text-[var(--text-muted)] mb-2">TECHNICAL SKILLS</p>
                     <div className="flex flex-wrap gap-2">
@@ -901,7 +901,7 @@ export function CreateOpportunity() {
 
               <div>
                 <h4 className="font-bold mb-3">Training Details</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background dark:bg-gray-800/50 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background rounded-lg">
                   <div>
                     <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">LOCATION</p>
                     <p className="text-sm">{formData.city || "Not specified"}</p>
@@ -931,7 +931,7 @@ export function CreateOpportunity() {
 
               <div>
                 <h4 className="font-bold mb-3">AI Match Preview</h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-muted rounded-lg border border-card-border">
                   <div>
                     <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">CANDIDATE POOL</p>
                     <p className="text-sm font-bold">184 students</p>
@@ -974,13 +974,13 @@ export function CreateOpportunity() {
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="text-center space-y-4">
                 <div className="flex justify-center">
-                  <div className="p-4 bg-green-100 dark:bg-green-900/30 rounded-full">
-                    <CheckCircle2 className="w-12 h-12 text-green-600" />
+                  <div className="p-4 bg-status-positive-bg rounded-full">
+                    <CheckCircle2 className="w-12 h-12 text-status-positive" />
                   </div>
                 </div>
                 <div>

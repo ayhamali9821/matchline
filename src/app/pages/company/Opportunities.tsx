@@ -332,7 +332,7 @@ export function CompanyOpportunities() {
             Export CSV
           </Button>
           <Button
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+            className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground"
             onClick={() => navigate("/company/opportunities/create")}
           >
             <Plus className="w-4 h-4" />
@@ -382,7 +382,7 @@ export function CompanyOpportunities() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b border-[var(--border-main)] bg-background dark:bg-gray-800/50">
+              <thead className="border-b border-[var(--border-main)] bg-background">
                 <tr>
                   <th className="text-left p-4 text-xs font-semibold text-[var(--text-muted)]">TITLE</th>
                   <th className="text-left p-4 text-xs font-semibold text-[var(--text-muted)]">TYPE</th>
@@ -398,7 +398,7 @@ export function CompanyOpportunities() {
               </thead>
               <tbody>
                 {opportunities.map((opp) => (
-                  <tr key={opp.id} className="border-b border-[var(--border-main)] hover:bg-secondary dark:hover:bg-gray-800/50">
+                  <tr key={opp.id} className="border-b border-[var(--border-main)] hover:bg-secondary">
                     <td className="p-4">
                       <p className="font-semibold">{opp.title}</p>
                     </td>
@@ -429,7 +429,7 @@ export function CompanyOpportunities() {
                     <td className="p-4">
                       <Button
                         size="sm"
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-primary hover:bg-primary-hover text-primary-foreground"
                         onClick={() => handleViewDetails(opp)}
                       >
                         View Details
@@ -445,7 +445,7 @@ export function CompanyOpportunities() {
 
       {/* Opportunity Details Drawer */}
       {showDetailsDrawer && selectedOpportunity && (
-        <div className="fixed inset-0 bg-black/50 flex items-end justify-end z-50">
+        <div className="fixed inset-0 bg-overlay flex items-end justify-end z-50">
           <div className="w-full max-w-3xl h-full bg-[var(--bg-card)] overflow-y-auto shadow-xl">
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -456,7 +456,7 @@ export function CompanyOpportunities() {
               </div>
               <button
                 onClick={() => setShowDetailsDrawer(false)}
-                className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg"
+                className="p-2 hover:bg-muted rounded-lg"
               >
                 <X className="w-6 h-6" />
               </button>
@@ -510,15 +510,15 @@ export function CompanyOpportunities() {
                   </div>
                   <div>
                     <p className="text-sm text-[var(--text-muted)] mb-1">Applicants</p>
-                    <p className="font-semibold text-blue-600">{selectedOpportunity.applicants}</p>
+                    <p className="font-semibold text-foreground">{selectedOpportunity.applicants}</p>
                   </div>
                   <div>
                     <p className="text-sm text-[var(--text-muted)] mb-1">Interviews</p>
-                    <p className="font-semibold text-green-600">{selectedOpportunity.interviews}</p>
+                    <p className="font-semibold text-status-positive">{selectedOpportunity.interviews}</p>
                   </div>
                   <div>
                     <p className="text-sm text-[var(--text-muted)] mb-1">Avg Match Score</p>
-                    <p className="font-semibold text-purple-600">
+                    <p className="font-semibold text-foreground">
                       {selectedOpportunity.avgMatchScore > 0 ? `${selectedOpportunity.avgMatchScore}%` : "N/A"}
                     </p>
                   </div>
@@ -592,7 +592,7 @@ export function CompanyOpportunities() {
                     </div>
                     <div>
                       <p className="text-sm text-[var(--text-muted)] mb-1">Strong Matches (80%+)</p>
-                      <p className="text-2xl font-bold text-green-600">{selectedOpportunity.strongMatches}</p>
+                      <p className="text-2xl font-bold text-status-positive">{selectedOpportunity.strongMatches}</p>
                     </div>
                     <div>
                       <p className="text-sm text-[var(--text-muted)] mb-1">Top Matching Factors</p>
@@ -647,8 +647,8 @@ export function CompanyOpportunities() {
                 <CardContent>
                   <div className="space-y-3">
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center shrink-0">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                      <div className="w-8 h-8 rounded-full bg-status-positive-bg flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-4 h-4 text-status-positive" />
                       </div>
                       <div className="flex-1">
                         <p className="font-semibold text-sm">Opportunity Created</p>
@@ -657,8 +657,8 @@ export function CompanyOpportunities() {
                     </div>
                     {selectedOpportunity.status === "Active" && (
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="w-4 h-4 text-foreground" />
                         </div>
                         <div className="flex-1">
                           <p className="font-semibold text-sm">Published</p>
@@ -668,7 +668,7 @@ export function CompanyOpportunities() {
                     )}
                     {selectedOpportunity.status === "Closed" && (
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-full bg-muted dark:bg-gray-900/30 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
                           <XCircle className="w-4 h-4 text-[var(--text-body)]" />
                         </div>
                         <div className="flex-1">
@@ -694,11 +694,11 @@ export function CompanyOpportunities() {
                           <Edit className="w-4 h-4 mr-2" />
                           Edit Opportunity
                         </Button>
-                        <Button variant="outline" onClick={handleCloseOpportunity} className="text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20">
+                        <Button variant="outline" onClick={handleCloseOpportunity} className="text-danger border-transparent hover:bg-danger-tint">
                           <XCircle className="w-4 h-4 mr-2" />
                           Close Opportunity
                         </Button>
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={handleSearchCandidates}>
+                        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={handleSearchCandidates}>
                           <Search className="w-4 h-4 mr-2" />
                           Search Candidates
                         </Button>
@@ -715,11 +715,11 @@ export function CompanyOpportunities() {
                           <Edit className="w-4 h-4 mr-2" />
                           Edit Opportunity
                         </Button>
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={handlePublish}>
+                        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={handlePublish}>
                           <CheckCircle2 className="w-4 h-4 mr-2" />
                           Publish Opportunity
                         </Button>
-                        <Button variant="outline" onClick={handleDelete} className="text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20">
+                        <Button variant="outline" onClick={handleDelete} className="text-danger border-transparent hover:bg-danger-tint">
                           <Trash2 className="w-4 h-4 mr-2" />
                           Delete Draft
                         </Button>
@@ -728,11 +728,11 @@ export function CompanyOpportunities() {
 
                     {selectedOpportunity.status === "Closed" && (
                       <>
-                        <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={handleReactivate}>
+                        <Button className="bg-status-positive-bg hover:bg-status-positive-bg text-status-positive" onClick={handleReactivate}>
                           <RotateCcw className="w-4 h-4 mr-2" />
                           Reactivate Opportunity
                         </Button>
-                        <Button variant="outline" onClick={handleArchive} className="text-orange-600 border-orange-200 hover:bg-orange-50 dark:border-orange-800 dark:hover:bg-orange-900/20">
+                        <Button variant="outline" onClick={handleArchive} className="text-status-waiting border-transparent hover:bg-status-waiting-bg">
                           <Archive className="w-4 h-4 mr-2" />
                           Archive Opportunity
                         </Button>
@@ -752,7 +752,7 @@ export function CompanyOpportunities() {
 
       {/* Edit Opportunity Drawer */}
       {showEditDrawer && selectedOpportunity && (
-        <div className="fixed inset-0 bg-black/50 flex items-end justify-end z-[60]">
+        <div className="fixed inset-0 bg-overlay flex items-end justify-end z-[60]">
           <div className="w-full max-w-3xl h-full bg-[var(--bg-card)] overflow-y-auto shadow-xl">
             <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
               <div>
@@ -763,7 +763,7 @@ export function CompanyOpportunities() {
               </div>
               <button
                 onClick={() => setShowEditDrawer(false)}
-                className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg"
+                className="p-2 hover:bg-muted rounded-lg"
               >
                 <X className="w-6 h-6" />
               </button>
@@ -950,7 +950,7 @@ export function CompanyOpportunities() {
               <Button variant="outline" onClick={() => setShowEditDrawer(false)}>
                 Cancel
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={handleSaveEdit}>
+              <Button className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={handleSaveEdit}>
                 Save Changes
               </Button>
             </div>
@@ -960,7 +960,7 @@ export function CompanyOpportunities() {
 
       {/* Edit Confirmation Modal */}
       {showEditConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[70] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -972,7 +972,7 @@ export function CompanyOpportunities() {
                   <Button variant="outline" onClick={() => setShowEditConfirm(false)} className="flex-1">
                     Cancel
                   </Button>
-                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={confirmEditSave}>
+                  <Button className="flex-1 bg-primary hover:bg-primary-hover text-primary-foreground" onClick={confirmEditSave}>
                     Save & Recalculate
                   </Button>
                 </div>
@@ -984,7 +984,7 @@ export function CompanyOpportunities() {
 
       {/* Edit Loading Modal */}
       {showEditLoading && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[70] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h2 className="text-xl font-bold mb-6 text-center">Processing Changes</h2>
@@ -992,11 +992,11 @@ export function CompanyOpportunities() {
                 {loadingSteps.map((step, idx) => (
                   <div key={idx} className="flex items-center gap-3">
                     {idx < editLoadingStep ? (
-                      <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center shrink-0">
-                        <Check className="w-4 h-4 text-white" />
+                      <div className="w-6 h-6 rounded-full bg-status-positive flex items-center justify-center shrink-0">
+                        <Check className="w-4 h-4 text-primary-foreground" />
                       </div>
                     ) : idx === editLoadingStep ? (
-                      <div className="w-6 h-6 rounded-full border-2 border-blue-500 border-t-transparent animate-spin shrink-0" />
+                      <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin shrink-0" />
                     ) : (
                       <div className="w-6 h-6 rounded-full border-2 border-[var(--border-main)] shrink-0" />
                     )}
@@ -1013,13 +1013,13 @@ export function CompanyOpportunities() {
 
       {/* Edit Success Modal */}
       {showEditSuccess && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[70] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                    <Check className="w-6 h-6 text-green-500" />
+                  <div className="w-12 h-12 rounded-full bg-status-positive-bg flex items-center justify-center">
+                    <Check className="w-6 h-6 text-status-positive" />
                   </div>
                   <h3 className="text-xl font-bold">Opportunity Updated Successfully</h3>
                 </div>
@@ -1030,7 +1030,7 @@ export function CompanyOpportunities() {
                   <Button variant="outline" onClick={() => { setShowEditSuccess(false); setShowDetailsDrawer(true); }} className="flex-1">
                     Back to Details
                   </Button>
-                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={() => { setShowEditSuccess(false); handleSearchCandidates(); }}>
+                  <Button className="flex-1 bg-primary hover:bg-primary-hover text-primary-foreground" onClick={() => { setShowEditSuccess(false); handleSearchCandidates(); }}>
                     View Candidates
                   </Button>
                 </div>
@@ -1042,7 +1042,7 @@ export function CompanyOpportunities() {
 
       {/* Close Opportunity Modal */}
       {showCloseModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[60] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -1085,7 +1085,7 @@ export function CompanyOpportunities() {
                     Cancel
                   </Button>
                   <Button
-                    className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                    className="flex-1 bg-danger-tint hover:bg-danger-tint text-danger"
                     onClick={handleCloseNext}
                     disabled={!closeReason}
                   >
@@ -1100,13 +1100,13 @@ export function CompanyOpportunities() {
 
       {/* Close Confirmation Modal */}
       {showCloseConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[70] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                    <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
+                  <div className="w-12 h-12 rounded-full bg-status-negative-bg flex items-center justify-center">
+                    <AlertCircle className="w-6 h-6 text-status-negative" />
                   </div>
                   <h3 className="text-xl font-bold">Confirm Close</h3>
                 </div>
@@ -1145,7 +1145,7 @@ export function CompanyOpportunities() {
 
       {/* Close Success Modal */}
       {showCloseSuccess && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[70] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -1162,7 +1162,7 @@ export function CompanyOpportunities() {
                   <Button variant="outline" onClick={() => { setShowCloseSuccess(false); setShowDetailsDrawer(false); }} className="flex-1">
                     Back to Opportunities
                   </Button>
-                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={() => { setShowCloseSuccess(false); handleViewPipeline(); }}>
+                  <Button className="flex-1 bg-primary hover:bg-primary-hover text-primary-foreground" onClick={() => { setShowCloseSuccess(false); handleViewPipeline(); }}>
                     View Pipeline History
                   </Button>
                 </div>
@@ -1174,7 +1174,7 @@ export function CompanyOpportunities() {
 
       {/* Publish Modal */}
       {showPublishModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[60] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -1186,7 +1186,7 @@ export function CompanyOpportunities() {
                   <Button variant="outline" onClick={() => setShowPublishModal(false)} className="flex-1">
                     Cancel
                   </Button>
-                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={confirmPublish}>
+                  <Button className="flex-1 bg-primary hover:bg-primary-hover text-primary-foreground" onClick={confirmPublish}>
                     Publish Opportunity
                   </Button>
                 </div>
@@ -1198,7 +1198,7 @@ export function CompanyOpportunities() {
 
       {/* Delete Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[60] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -1222,7 +1222,7 @@ export function CompanyOpportunities() {
 
       {/* Reactivate Modal */}
       {showReactivateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[60] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -1234,7 +1234,7 @@ export function CompanyOpportunities() {
                   <Button variant="outline" onClick={() => setShowReactivateModal(false)} className="flex-1">
                     Cancel
                   </Button>
-                  <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white" onClick={confirmReactivate}>
+                  <Button className="flex-1 bg-status-positive-bg hover:bg-status-positive-bg text-status-positive" onClick={confirmReactivate}>
                     Reactivate
                   </Button>
                 </div>
@@ -1246,7 +1246,7 @@ export function CompanyOpportunities() {
 
       {/* Archive Modal */}
       {showArchiveModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-[60] p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <div className="space-y-4">
