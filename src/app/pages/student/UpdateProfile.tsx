@@ -164,19 +164,19 @@ export function UpdateProfile() {
       </div>
 
       {/* Profile Status Card */}
-      <Card className="bg-gradient-to-r from-blue-600 to-blue-800 text-white border-none">
+      <Card className="bg-primary text-primary-foreground border-none">
         <CardContent className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <div className="text-sm text-blue-100 mb-1">Profile Strength</div>
+              <div className="text-sm text-primary-foreground mb-1">Profile Strength</div>
               <div className="text-3xl font-bold">{student.profileStrength}%</div>
             </div>
             <div>
-              <div className="text-sm text-blue-100 mb-1">Last Updated</div>
+              <div className="text-sm text-primary-foreground mb-1">Last Updated</div>
               <div className="text-xl font-semibold">May 17, 2026</div>
             </div>
             <div>
-              <div className="text-sm text-blue-100 mb-1 flex items-center gap-2">
+              <div className="text-sm text-primary-foreground mb-1 flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" />
                 AI Recommendation
               </div>
@@ -193,10 +193,10 @@ export function UpdateProfile() {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${
-              activeTab === tab.id
-                ? "bg-blue-600 text-white"
-                : "bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:bg-gray-100 dark:hover:bg-gray-800"
-            }`}
+ activeTab === tab.id
+ ? "bg-primary text-primary-foreground"
+ : "bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:bg-muted "
+ }`}
           >
             {tab.label}
           </button>
@@ -213,7 +213,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Full Name</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
@@ -222,7 +222,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Email</label>
                 <input
                   type="email"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
@@ -231,7 +231,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Location</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                 />
@@ -240,7 +240,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Phone Number <span className="text-[var(--text-muted)]">(optional)</span></label>
                 <input
                   type="tel"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />
@@ -248,7 +248,7 @@ export function UpdateProfile() {
               <div>
                 <label className="block text-sm font-medium mb-1">Short Bio</label>
                 <textarea
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   rows={3}
                   value={formData.bio}
                   onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
@@ -264,7 +264,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">University</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.university}
                   onChange={(e) => setFormData({ ...formData, university: e.target.value })}
                 />
@@ -273,7 +273,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Major</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.major}
                   onChange={(e) => setFormData({ ...formData, major: e.target.value })}
                 />
@@ -282,7 +282,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">Graduation Year</label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.graduationYear}
                   onChange={(e) => setFormData({ ...formData, graduationYear: e.target.value })}
                 />
@@ -290,7 +290,7 @@ export function UpdateProfile() {
               <div>
                 <label className="block text-sm font-medium mb-1">Current Academic Level</label>
                 <select
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.academicLevel}
                   onChange={(e) => setFormData({ ...formData, academicLevel: e.target.value })}
                 >
@@ -305,7 +305,7 @@ export function UpdateProfile() {
                 <label className="block text-sm font-medium mb-1">GPA <span className="text-[var(--text-muted)]">(optional)</span></label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.gpa}
                   onChange={(e) => setFormData({ ...formData, gpa: e.target.value })}
                 />
@@ -335,7 +335,7 @@ export function UpdateProfile() {
                         </select>
                         <button
                           onClick={() => removeTechnicalSkill(skill.name)}
-                          className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-600"
+                          className="p-1 hover:bg-danger-tint rounded text-danger"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -350,7 +350,7 @@ export function UpdateProfile() {
                 <p className="text-sm text-[var(--text-muted)] mb-3">Based on your top matches, consider adding:</p>
                 <div className="space-y-2">
                   {suggestedSkills.map(skill => (
-                    <div key={skill.name} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+                    <div key={skill.name} className="flex items-center justify-between p-3 bg-muted rounded-lg border border-card-border">
                       <div>
                         <div className="font-medium">{skill.name}</div>
                         <div className="text-xs text-[var(--text-muted)]">{skill.reason}</div>
@@ -374,7 +374,7 @@ export function UpdateProfile() {
                 <div key={skill}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-medium">{skill}</span>
-                    <span className="text-sm font-semibold text-blue-600">{rating}/5</span>
+                    <span className="text-sm font-semibold text-foreground">{rating}/5</span>
                   </div>
                   <input
                     type="range"
@@ -401,10 +401,10 @@ export function UpdateProfile() {
                     key={interest}
                     onClick={() => toggleInterest(interest)}
                     className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                      formData.interests.includes(interest)
-                        ? "bg-blue-600 text-white"
-                        : "bg-[var(--bg-secondary)] text-[var(--text-main)] hover:bg-gray-100 dark:hover:bg-gray-800 border border-[var(--border-main)]"
-                    }`}
+ formData.interests.includes(interest)
+ ? "bg-primary text-primary-foreground"
+ : "bg-[var(--bg-secondary)] text-[var(--text-main)] hover:bg-muted border border-[var(--border-main)]"
+ }`}
                   >
                     {interest}
                   </button>
@@ -424,10 +424,10 @@ export function UpdateProfile() {
                     key={trait}
                     onClick={() => toggleTrait(trait)}
                     className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                      formData.behavioralTraits.includes(trait)
-                        ? "bg-blue-600 text-white"
-                        : "bg-[var(--bg-secondary)] text-[var(--text-main)] hover:bg-gray-100 dark:hover:bg-gray-800 border border-[var(--border-main)]"
-                    }`}
+ formData.behavioralTraits.includes(trait)
+ ? "bg-primary text-primary-foreground"
+ : "bg-[var(--bg-secondary)] text-[var(--text-main)] hover:bg-muted border border-[var(--border-main)]"
+ }`}
                   >
                     {trait}
                   </button>
@@ -485,7 +485,7 @@ export function UpdateProfile() {
               <div>
                 <label className="block text-sm font-medium mb-2">Preferred Duration</label>
                 <select
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] focus:outline-none focus:ring-2 focus:ring-ring"
                   value={formData.preferredDuration}
                   onChange={(e) => setFormData({ ...formData, preferredDuration: e.target.value })}
                 >
@@ -510,10 +510,10 @@ export function UpdateProfile() {
                         }
                       }}
                       className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                        formData.preferredFields.includes(field)
-                          ? "bg-blue-600 text-white"
-                          : "bg-[var(--bg-secondary)] text-[var(--text-main)] hover:bg-gray-100 dark:hover:bg-gray-800 border border-[var(--border-main)]"
-                      }`}
+ formData.preferredFields.includes(field)
+ ? "bg-primary text-primary-foreground"
+ : "bg-[var(--bg-secondary)] text-[var(--text-main)] hover:bg-muted border border-[var(--border-main)]"
+ }`}
                     >
                       {field}
                     </button>
@@ -527,13 +527,13 @@ export function UpdateProfile() {
             <div className="space-y-6">
               <h3 className="font-bold text-lg mb-4">Review & Recalculate</h3>
 
-              <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
+              <div className="bg-muted p-4 rounded-lg border border-card-border">
                 <h4 className="font-semibold mb-3">Profile Update Summary</h4>
                 {changes.length > 0 ? (
                   <ul className="space-y-1 text-sm">
                     {changes.slice(-5).map((change, i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+                        <span className="w-1.5 h-1.5 bg-primary rounded-full"></span>
                         {change}
                       </li>
                     ))}
@@ -543,7 +543,7 @@ export function UpdateProfile() {
                 )}
               </div>
 
-              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-100 dark:border-green-800">
+              <div className="bg-status-positive-bg p-4 rounded-lg border border-transparent">
                 <h4 className="font-semibold mb-3">Estimated Impact</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
@@ -556,7 +556,7 @@ export function UpdateProfile() {
                   </div>
                   <div className="flex justify-between">
                     <span>New opportunities unlocked:</span>
-                    <span className="font-semibold text-green-600">+15</span>
+                    <span className="font-semibold text-status-positive">+15</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Better matches in:</span>
@@ -576,7 +576,7 @@ export function UpdateProfile() {
 
       {/* Recalculating Modal */}
       {showRecalculateModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6">
               <h3 className="text-xl font-bold mb-6 text-center">Recalculating Your Matches</h3>
@@ -584,15 +584,15 @@ export function UpdateProfile() {
                 {recalculationSteps.map((step, index) => (
                   <div key={index} className="flex items-center gap-3">
                     {index < currentStep ? (
-                      <div className="w-5 h-5 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <div className="w-5 h-5 rounded-full bg-status-positive flex items-center justify-center shrink-0">
+                        <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
                       </div>
                     ) : index === currentStep ? (
-                      <Loader2 className="w-5 h-5 text-blue-600 animate-spin shrink-0" />
+                      <Loader2 className="w-5 h-5 text-foreground animate-spin shrink-0" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-600 shrink-0"></div>
+                      <div className="w-5 h-5 rounded-full border-2 border-card-border shrink-0"></div>
                     )}
                     <span className={index <= currentStep ? "font-medium" : "text-[var(--text-muted)]"}>{step}</span>
                   </div>
@@ -605,11 +605,11 @@ export function UpdateProfile() {
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="w-16 h-16 rounded-full bg-status-positive-bg flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-status-positive" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
@@ -623,7 +623,7 @@ export function UpdateProfile() {
                 </div>
                 <div className="flex justify-between">
                   <span>New Matches:</span>
-                  <span className="font-semibold text-green-600">+15</span>
+                  <span className="font-semibold text-status-positive">+15</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Improved Match:</span>

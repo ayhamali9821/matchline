@@ -59,8 +59,8 @@ export function StudentInvitations({ hideHeader = false }: { hideHeader?: boolea
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <Mail className="w-5 h-5 text-blue-600" />
+              <div className="p-3 bg-muted rounded-lg">
+                <Mail className="w-5 h-5 text-foreground" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Total Invitations</p>
@@ -72,8 +72,8 @@ export function StudentInvitations({ hideHeader = false }: { hideHeader?: boolea
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-amber-100 dark:bg-yellow-900/30 rounded-lg">
-                <Clock className="w-5 h-5 text-amber-700 dark:text-yellow-600" />
+              <div className="p-3 bg-status-waiting-bg rounded-lg">
+                <Clock className="w-5 h-5 text-status-waiting" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Pending</p>
@@ -85,8 +85,8 @@ export function StudentInvitations({ hideHeader = false }: { hideHeader?: boolea
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <div className="p-3 bg-status-positive-bg rounded-lg">
+                <CheckCircle2 className="w-5 h-5 text-status-positive" />
               </div>
               <div>
                 <p className="text-sm text-[var(--text-muted)]">Accepted</p>
@@ -105,10 +105,10 @@ export function StudentInvitations({ hideHeader = false }: { hideHeader?: boolea
           <Card
             key={invitation.id}
             className={`${
-              invitation.priority
-                ? "border-2 border-blue-400 dark:border-blue-600 bg-blue-50/30 dark:bg-blue-900/10"
-                : ""
-            }`}
+ invitation.priority
+ ? "border-2 border-card-border bg-muted "
+ : ""
+ }`}
           >
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
@@ -133,7 +133,7 @@ export function StudentInvitations({ hideHeader = false }: { hideHeader?: boolea
                       <p className="text-sm text-[var(--text-muted)] mb-1">{invitation.role}</p>
                       <div className="flex items-center gap-4 text-xs text-[var(--text-muted)]">
                         <span>Invited: {invitation.invitedAt}</span>
-                        <span className={invitation.status === "pending" ? "text-amber-700 dark:text-orange-400 font-semibold" : ""}>
+                        <span className={invitation.status === "pending" ? "text-status-waiting font-semibold" : ""}>
                           Expires: {invitation.expiresAt}
                         </span>
                       </div>
@@ -141,13 +141,13 @@ export function StudentInvitations({ hideHeader = false }: { hideHeader?: boolea
                     <MatchScore score={invitation.matchScore} />
                   </div>
 
-                  <div className="p-4 bg-background dark:bg-gray-800/50 rounded-lg border border-[var(--border-main)]">
+                  <div className="p-4 bg-background rounded-lg border border-[var(--border-main)]">
                     <p className="text-sm italic text-[var(--text-muted)]">"{invitation.message}"</p>
                   </div>
 
                   {invitation.status === "pending" && (
                     <div className="flex gap-3 pt-2">
-                      <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2">
+                      <Button className="flex-1 bg-primary hover:bg-primary-hover text-primary-foreground flex items-center justify-center gap-2">
                         <CheckCircle2 className="w-4 h-4" />
                         Accept Invitation
                       </Button>

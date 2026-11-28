@@ -16,20 +16,20 @@ export function StudentDashboard() {
     <div className="space-y-6">
       {/* Welcome & Status Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="md:col-span-2 bg-gradient-to-r from-blue-600 to-blue-800 text-white border-none shadow-md">
+        <Card className="md:col-span-2 bg-primary text-primary-foreground border-none shadow-md">
           <CardContent className="p-6 flex flex-col justify-between h-full">
             <div>
-              <h2 className="text-2xl font-bold mb-2 text-white">Welcome back, {student.name}!</h2>
-              <p className="text-blue-100 max-w-lg">
+              <h2 className="text-2xl font-bold mb-2 text-primary-foreground">Welcome back, {student.name}!</h2>
+              <p className="text-primary-foreground max-w-lg">
                 Your AI profile is <strong>{student.profileStrength}%</strong> complete. 
                 Based on recent industry trends, adding SQL to your profile could unlock 15+ new matching opportunities.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button variant="secondary" className="bg-white dark:bg-white text-blue-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-gray-700" onClick={() => navigate("/student/update-profile")}>
+              <Button variant="secondary" className="bg-card text-foreground hover:bg-muted" onClick={() => navigate("/student/update-profile")}>
                 Update Profile
               </Button>
-              <Button variant="outline" className="text-gray-900 bg-white hover:bg-gray-50 dark:text-white dark:bg-transparent border-white dark:border-blue-500 dark:hover:bg-blue-900 shadow-sm" onClick={() => navigate("/student/ai-matches")}>
+              <Button variant="outline" className="text-foreground bg-card hover:bg-muted border-card shadow-sm" onClick={() => navigate("/student/ai-matches")}>
                 View Matches
               </Button>
             </div>
@@ -66,7 +66,7 @@ export function StudentDashboard() {
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold">Top AI Matches</h3>
-            <Link to="/student/opportunities" className="text-sm font-medium text-blue-600 hover:underline flex items-center gap-1">
+            <Link to="/student/opportunities" className="text-sm font-medium text-foreground hover:underline flex items-center gap-1">
               View all <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -82,12 +82,12 @@ export function StudentDashboard() {
                   <MatchScore score={topMatch.matchScore} />
                 </div>
 
-                <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
+                <div className="bg-muted p-4 rounded-lg border border-card-border">
                   <div className="flex gap-2 items-start text-sm">
-                    <BrainCircuit className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                    <BrainCircuit className="w-5 h-5 text-foreground shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-blue-800 dark:text-blue-300">Why this match?</span>
-                      <p className="text-blue-700 dark:text-blue-400 mt-1">{topMatch.matchDetails.explanation}</p>
+                      <span className="font-semibold text-foreground">Why this match?</span>
+                      <p className="text-foreground mt-1">{topMatch.matchDetails.explanation}</p>
                     </div>
                   </div>
                 </div>
@@ -110,7 +110,7 @@ export function StudentDashboard() {
             <CardContent className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex items-start gap-4 flex-1 min-w-0">
-                  <div className="shrink-0 p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600">
+                  <div className="shrink-0 p-2.5 rounded-xl bg-muted text-foreground">
                     <Building2 className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
@@ -125,7 +125,7 @@ export function StudentDashboard() {
                 </div>
                 <Link
                   to="/student/companies"
-                  className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 min-h-[44px] sm:self-center"
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-[44px] sm:self-center"
                 >
                   Browse Companies
                   <ArrowRight className="w-4 h-4" />
@@ -140,7 +140,7 @@ export function StudentDashboard() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <TrendingUp className="w-4 h-4 text-blue-600" />
+                <TrendingUp className="w-4 h-4 text-foreground" />
                 Skill Gap Analysis
               </CardTitle>
             </CardHeader>
@@ -148,20 +148,20 @@ export function StudentDashboard() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="font-medium text-[var(--text-muted)]">SQL</span>
-                  <span className="text-red-500 font-medium">High Demand</span>
+                  <span className="text-status-negative font-medium">High Demand</span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div className="bg-red-500 h-2 rounded-full" style={{ width: '80%' }}></div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div className="bg-status-negative h-2 rounded-full" style={{ width: '80%' }}></div>
                 </div>
                 <p className="text-xs text-[var(--text-muted)] mt-1">Missing in 4 of your top matches.</p>
               </div>
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="font-medium text-[var(--text-muted)]">AWS / Cloud</span>
-                  <span className="text-amber-700 dark:text-yellow-500 font-medium">Med Demand</span>
+                  <span className="text-status-waiting font-medium">Med Demand</span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div className="bg-amber-500 dark:bg-yellow-500 h-2 rounded-full" style={{ width: '45%' }}></div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div className="bg-status-waiting h-2 rounded-full" style={{ width: '45%' }}></div>
                 </div>
               </div>
               <Button variant="outline" className="w-full mt-2" size="sm">Explore Learning Paths</Button>
@@ -171,16 +171,16 @@ export function StudentDashboard() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Calendar className="w-4 h-4 text-blue-600" />
+                <Calendar className="w-4 h-4 text-foreground" />
                 Upcoming Schedule
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 <div className="flex gap-3">
-                  <div className="w-12 h-12 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex flex-col items-center justify-center border border-blue-100 dark:border-blue-800 shrink-0">
-                    <span className="text-xs font-bold text-blue-600">MAY</span>
-                    <span className="text-lg font-bold text-blue-700">18</span>
+                  <div className="w-12 h-12 rounded-lg bg-muted flex flex-col items-center justify-center border border-card-border shrink-0">
+                    <span className="text-xs font-bold text-foreground">MAY</span>
+                    <span className="text-lg font-bold text-foreground">18</span>
                   </div>
                   <div>
                     <h5 className="font-semibold text-sm">Tech Interview</h5>

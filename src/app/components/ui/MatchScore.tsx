@@ -9,23 +9,13 @@ interface MatchScoreProps {
 }
 
 export function MatchScore({ score, className, showLabel = true }: MatchScoreProps) {
-  // Use CSS variables for match scores (high >= 90, medium >= 70, low < 70)
-  let colorClass = "";
-  let borderClass = "";
-
-  if (score >= 90) {
-    // High match - green
-    colorClass = "text-[var(--success-text)] bg-[var(--success-bg)]";
-    borderClass = "border border-[var(--success-border)]";
-  } else if (score >= 70) {
-    // Medium match - amber
-    colorClass = "text-[var(--warning-text)] bg-[var(--warning-bg)]";
-    borderClass = "border border-[var(--warning-border)]";
-  } else {
-    // Low match - red
-    colorClass = "text-[var(--danger-text)] bg-[var(--danger-bg)]";
-    borderClass = "border border-[var(--danger-border)]";
-  }
+  // A5: never red. 70% and above uses the signal (progress) colors; below 70% is neutral grey.
+  // The shape becomes the M4d half gauge in stage 1.
+  const colorClass =
+    score >= 70
+      ? "text-status-progress bg-status-progress-bg"
+      : "text-status-neutral bg-status-neutral-bg";
+  const borderClass = "border border-transparent";
 
   return (
     <div className={cn("inline-flex items-center gap-1.5", className)}>

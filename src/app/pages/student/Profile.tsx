@@ -155,7 +155,7 @@ export function StudentProfile() {
       <Card>
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shrink-0">
+            <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center text-foreground text-3xl font-bold shrink-0">
               {student.name.split(" ").map((n) => n[0]).join("")}
             </div>
             <div className="flex-1 space-y-4">
@@ -188,7 +188,7 @@ export function StudentProfile() {
                   <span className="text-sm font-semibold">Profile Strength:</span>
                   <div className="flex items-center gap-2">
                     <Progress value={student.profileStrength} className="w-32" />
-                    <span className="text-sm font-bold text-blue-600">
+                    <span className="text-sm font-bold text-foreground">
                       {student.profileStrength}%
                     </span>
                   </div>
@@ -215,10 +215,10 @@ export function StudentProfile() {
                       <Star
                         key={star}
                         className={`w-4 h-4 ${
-                          star <= skill.level
-                            ? "text-yellow-500 fill-yellow-500"
-                            : "text-gray-300 dark:text-gray-600"
-                        }`}
+ star <= skill.level
+ ? "text-status-waiting fill-status-waiting"
+ : "text-muted-foreground "
+ }`}
                       />
                     ))}
                   </div>
@@ -239,7 +239,7 @@ export function StudentProfile() {
               <div key={skill.name}>
                 <div className="flex justify-between items-center mb-2">
                   <span className="font-semibold text-sm">{skill.name}</span>
-                  <span className="text-sm font-bold text-blue-600">{skill.level}/5</span>
+                  <span className="text-sm font-bold text-foreground">{skill.level}/5</span>
                 </div>
                 <Progress value={skill.level * 20} />
               </div>
@@ -269,13 +269,13 @@ export function StudentProfile() {
         <CardHeader>
           <div className="flex items-center justify-between gap-4">
             <CardTitle className="flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-blue-600" />
+              <Briefcase className="w-5 h-5 text-foreground" />
               Career Interests
             </CardTitle>
             <button
               ref={editInterestsButtonRef}
               onClick={openInterestsModal}
-              className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors focus-visible:outline-none focus-visible:underline"
+              className="text-sm font-medium text-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:underline"
             >
               {careerInterests.length === 0 ? "Add interests" : "Edit interests"}
             </button>
@@ -292,7 +292,7 @@ export function StudentProfile() {
               </p>
               <button
                 onClick={openInterestsModal}
-                className="text-sm font-medium text-blue-600 hover:underline"
+                className="text-sm font-medium text-foreground hover:underline"
               >
                 Add career interests
               </button>
@@ -312,7 +312,7 @@ export function StudentProfile() {
       {/* ── Career Interests Modal ── */}
       {showInterestsModal && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4"
           onClick={closeInterestsModal}
         >
           <div
@@ -338,7 +338,7 @@ export function StudentProfile() {
                   type="button"
                   onClick={closeInterestsModal}
                   aria-label="Close"
-                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg shrink-0 transition-colors"
+                  className="p-2 hover:bg-muted rounded-lg shrink-0 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -347,10 +347,10 @@ export function StudentProfile() {
               {/* Live counter */}
               <div
                 className={`text-sm font-medium ${
-                  draftInterests.length >= MAX_INTERESTS
-                    ? "text-blue-600"
-                    : "text-[var(--text-muted)]"
-                }`}
+ draftInterests.length >= MAX_INTERESTS
+ ? "text-foreground"
+ : "text-[var(--text-muted)]"
+ }`}
                 aria-live="polite"
               >
                 {draftInterests.length} of {MAX_INTERESTS} selected
@@ -366,19 +366,19 @@ export function StudentProfile() {
                     <label
                       key={option}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border cursor-pointer transition-colors select-none ${
-                        selected
-                          ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                          : disabled
-                          ? "border-[var(--border-main)] opacity-40 cursor-not-allowed"
-                          : "border-[var(--border-main)] hover:border-blue-300 hover:bg-[var(--bg-secondary)]"
-                      }`}
+ selected
+ ? "border-primary bg-muted "
+ : disabled
+ ? "border-[var(--border-main)] opacity-40 cursor-not-allowed"
+ : "border-[var(--border-main)] hover:border-card-border hover:bg-[var(--bg-secondary)]"
+ }`}
                     >
                       <input
                         type="checkbox"
                         checked={selected}
                         disabled={disabled}
                         onChange={() => !disabled && toggleDraftInterest(option)}
-                        className="w-4 h-4 accent-blue-600 shrink-0"
+                        className="w-4 h-4 accent-foreground shrink-0"
                         aria-label={option}
                       />
                       <span className="text-sm font-medium">{option}</span>

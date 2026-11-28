@@ -145,10 +145,10 @@ function StarRating({ rating }: { rating: number }) {
         <Star
           key={star}
           className={`w-3.5 h-3.5 ${
-            star <= Math.round(rating)
-              ? "fill-yellow-500 text-yellow-500"
-              : "text-gray-300 dark:text-gray-600"
-          }`}
+ star <= Math.round(rating)
+ ? "fill-status-waiting text-status-waiting"
+ : "text-muted-foreground "
+ }`}
         />
       ))}
     </div>
@@ -185,14 +185,14 @@ function StarRatingInput({
               if (e.key === "ArrowRight" && star < 5) onChange(star + 1);
               if (e.key === "ArrowLeft" && star > 1) onChange(star - 1);
             }}
-            className="p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Star
               className={`w-7 h-7 transition-colors ${
-                star <= (hovered || value)
-                  ? "fill-yellow-500 text-yellow-500"
-                  : "text-gray-300 dark:text-gray-600"
-              }`}
+ star <= (hovered || value)
+ ? "fill-status-waiting text-status-waiting"
+ : "text-muted-foreground "
+ }`}
             />
           </button>
         ))}
@@ -203,7 +203,7 @@ function StarRatingInput({
         )}
       </div>
       {error && (
-        <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+        <p className="text-xs text-status-negative mt-1" role="alert">
           {error}
         </p>
       )}
@@ -240,7 +240,7 @@ function FeedbackCard({
     ((record.whatWorkedWell?.length ?? 0) > 0 || (record.whatCouldImprove?.length ?? 0) > 0);
 
   return (
-    <Card className="cursor-pointer hover:border-blue-300 transition-colors" onClick={onClick}>
+    <Card className="cursor-pointer hover:border-card-border transition-colors" onClick={onClick}>
       <CardContent className="p-5 sm:p-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 mb-3">
@@ -355,7 +355,7 @@ function FeedbackCard({
         {record.visibility === "public" &&
           record.publicStatus &&
           record.publicStatus !== "published" && (
-            <div className="mt-3 p-2.5 bg-amber-50 dark:bg-amber-500/10 rounded-lg border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-400">
+            <div className="mt-3 p-2.5 bg-status-waiting-bg rounded-lg border border-transparent text-xs text-status-waiting">
               {publicStatusNote(record.publicStatus)}
             </div>
           )}
@@ -511,25 +511,25 @@ export function StudentFeedback() {
       label: "Received from companies",
       value: receivedCount,
       Icon: Inbox,
-      iconClass: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
+      iconClass: "bg-muted text-foreground",
     },
     {
       label: "Given to companies",
       value: givenCount,
       Icon: Send,
-      iconClass: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
+      iconClass: "bg-status-positive-bg text-status-positive",
     },
     {
       label: "Private feedback",
       value: privateCount,
       Icon: Lock,
-      iconClass: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
+      iconClass: "bg-muted text-foreground",
     },
     {
       label: "Public feedback",
       value: publicCount,
       Icon: Globe,
-      iconClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+      iconClass: "bg-status-waiting-bg text-status-waiting",
     },
   ];
 
@@ -611,10 +611,10 @@ export function StudentFeedback() {
               onClick={openSubmitModal}
               aria-label="Add feedback"
               title="Add feedback"
-              className="shrink-0 h-11 min-h-11 w-11 px-3 sm:h-10 sm:min-h-10 sm:w-auto sm:px-4 rounded-[10px] bg-blue-600 hover:bg-blue-700 active:scale-95 flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="shrink-0 h-11 min-h-11 w-11 px-3 sm:h-10 sm:min-h-10 sm:w-auto sm:px-4 rounded-[10px] bg-primary hover:bg-primary-hover active:scale-95 flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <Plus className="w-5 h-5 text-white" aria-hidden="true" />
-              <span className="hidden sm:inline text-sm font-medium text-white">Add feedback</span>
+              <Plus className="w-5 h-5 text-primary-foreground" aria-hidden="true" />
+              <span className="hidden sm:inline text-sm font-medium text-primary-foreground">Add feedback</span>
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom">Add feedback</TooltipContent>
@@ -638,10 +638,10 @@ export function StudentFeedback() {
             onClick={() => setActiveTab(tab.id)}
             onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
             className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 whitespace-nowrap ${
-              activeTab === tab.id
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
+ activeTab === tab.id
+ ? "border-primary text-foreground"
+ : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+ }`}
           >
             {tab.label}
           </button>
@@ -653,7 +653,7 @@ export function StudentFeedback() {
         {statCards.map(({ label, value, Icon, iconClass }) => (
           <Card
             key={label}
-            className="p-5 bg-white border border-slate-200 dark:bg-card dark:border-border shadow-sm hover:-translate-y-0.5 hover:shadow-md transition motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
+            className="p-5 bg-card border border-border dark:bg-card dark:border-border shadow-sm hover:-translate-y-0.5 hover:shadow-md transition motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
           >
             <div className="flex h-full min-w-0 items-center justify-between gap-3">
               <div className="min-w-0">
@@ -712,7 +712,7 @@ export function StudentFeedback() {
       {/* ── Details drawer ── */}
       {showDrawer && selectedRecord && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex justify-end"
+          className="fixed inset-0 bg-overlay z-50 flex justify-end"
           onClick={() => setShowDrawer(false)}
         >
           <div
@@ -726,7 +726,7 @@ export function StudentFeedback() {
                   ref={drawerCloseRef}
                   onClick={() => setShowDrawer(false)}
                   aria-label="Close"
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg"
+                  className="p-2 hover:bg-muted rounded-lg"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -858,7 +858,7 @@ export function StudentFeedback() {
       {/* ── Feedback submission modal ── */}
       {showSubmitModal && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4"
           onClick={closeSubmitModal}
         >
           <div
@@ -884,7 +884,7 @@ export function StudentFeedback() {
                 <button
                   onClick={closeSubmitModal}
                   aria-label="Close"
-                  className="p-2 hover:bg-muted dark:hover:bg-gray-800 rounded-lg shrink-0 transition-colors"
+                  className="p-2 hover:bg-muted rounded-lg shrink-0 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -941,7 +941,7 @@ export function StudentFeedback() {
                         value={submitCompanyId}
                         onChange={(e) => setSubmitCompanyId(e.target.value)}
                         aria-describedby={submitErrors.company ? "company-error" : undefined}
-                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         <option value="">Select an eligible company</option>
                         {ELIGIBLE_COMPANIES_DEMO.map((c) => (
@@ -951,7 +951,7 @@ export function StudentFeedback() {
                     )}
 
                     {submitErrors.company && (
-                      <p id="company-error" className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+                      <p id="company-error" className="text-xs text-status-negative mt-1" role="alert">
                         {submitErrors.company}
                       </p>
                     )}
@@ -960,7 +960,7 @@ export function StudentFeedback() {
                   {/* Rating */}
                   <div>
                     <label className="block text-sm font-semibold mb-2">
-                      Overall rating <span className="text-red-500">*</span>
+                      Overall rating <span className="text-status-negative">*</span>
                     </label>
                     <StarRatingInput
                       value={submitRating}
@@ -975,7 +975,7 @@ export function StudentFeedback() {
                   {/* Comment */}
                   <div>
                     <label htmlFor="submit-comment" className="block text-sm font-semibold mb-2">
-                      Your feedback <span className="text-red-500">*</span>
+                      Your feedback <span className="text-status-negative">*</span>
                     </label>
                     <textarea
                       id="submit-comment"
@@ -992,11 +992,11 @@ export function StudentFeedback() {
                           .filter(Boolean)
                           .join(" ") || undefined
                       }
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                      className="w-full px-3 py-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                     />
                     <div className="flex justify-between mt-1">
                       {submitErrors.comment ? (
-                        <p id="comment-error" className="text-xs text-red-600 dark:text-red-400" role="alert">
+                        <p id="comment-error" className="text-xs text-status-negative" role="alert">
                           {submitErrors.comment}
                         </p>
                       ) : (
@@ -1014,7 +1014,7 @@ export function StudentFeedback() {
 
                   {/* Submission error */}
                   {submitError && (
-                    <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800" role="alert">
+                    <p className="text-sm text-status-negative bg-status-negative-bg p-3 rounded-lg border border-transparent" role="alert">
                       {submitError}
                     </p>
                   )}

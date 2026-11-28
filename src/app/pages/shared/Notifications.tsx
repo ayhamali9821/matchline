@@ -105,7 +105,7 @@ export function Notifications({ userType, userId }: NotificationsProps) {
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline focus:outline-none focus-visible:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline focus:outline-none focus-visible:underline"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
@@ -131,13 +131,13 @@ export function Notifications({ userType, userId }: NotificationsProps) {
           className={
             "px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors " +
             (activeTab === "all"
-              ? "border-blue-600 text-blue-600"
+              ? "border-primary text-foreground"
               : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]")
           }
         >
           All Notifications
           {unreadCount > 0 && (
-            <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full border border-blue-500/40 bg-blue-500/10 text-xs font-medium text-blue-400">
+            <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full border border-primary bg-muted text-xs font-medium text-foreground">
               {unreadCount}
             </span>
           )}
@@ -148,7 +148,7 @@ export function Notifications({ userType, userId }: NotificationsProps) {
           className={
             "flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors " +
             (activeTab === "settings"
-              ? "border-blue-600 text-blue-600"
+              ? "border-primary text-foreground"
               : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]")
           }
         >
@@ -174,14 +174,14 @@ export function Notifications({ userType, userId }: NotificationsProps) {
                   <Card
                     className={
                       isUnread
-                        ? "border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/10"
+                        ? "border-transparent bg-status-waiting-bg"
                         : "border-[var(--border-main)]"
                     }
                   >
                     <CardContent className="p-4">
                       <div className="flex items-start gap-4">
-                        <div className="p-3 bg-amber-100 dark:bg-amber-900/40 rounded-lg shrink-0">
-                          <Shield className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+                        <div className="p-3 bg-status-waiting-bg rounded-lg shrink-0">
+                          <Shield className="w-5 h-5 text-status-waiting" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -192,7 +192,7 @@ export function Notifications({ userType, userId }: NotificationsProps) {
                               Important
                             </Badge>
                           </div>
-                          <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-1">
+                          <p className="text-xs font-medium text-status-waiting mb-1">
                             Platform Administration
                           </p>
                           <p className="text-sm text-[var(--text-muted)] mb-2 line-clamp-2">
@@ -204,7 +204,7 @@ export function Notifications({ userType, userId }: NotificationsProps) {
                         </div>
                         {isUnread && (
                           <div
-                            className="w-2 h-2 bg-amber-600 dark:bg-amber-500 rounded-full mt-1.5 shrink-0"
+                            className="w-2 h-2 bg-status-waiting rounded-full mt-1.5 shrink-0"
                             aria-label="Unread"
                           />
                         )}
@@ -225,11 +225,11 @@ export function Notifications({ userType, userId }: NotificationsProps) {
                 onClick={() => handleStaticClick(notification.id)}
                 className="w-full text-left cursor-default"
               >
-                <Card className={isUnread ? "border-blue-200 dark:border-blue-800" : ""}>
+                <Card className={isUnread ? "border-card-border" : ""}>
                   <CardContent className="p-4">
                     <div className="flex items-start gap-4">
-                      <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg shrink-0">
-                        <Icon className="w-5 h-5 text-blue-600" />
+                      <div className="p-3 bg-muted rounded-lg shrink-0">
+                        <Icon className="w-5 h-5 text-foreground" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className={`mb-1 ${isUnread ? "font-semibold" : "font-medium"}`}>
@@ -239,7 +239,7 @@ export function Notifications({ userType, userId }: NotificationsProps) {
                         <span className="text-xs text-[var(--text-muted)]">{notification.time}</span>
                       </div>
                       {isUnread && (
-                        <div className="w-2 h-2 bg-blue-600 rounded-full mt-1.5 shrink-0" />
+                        <div className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0" />
                       )}
                     </div>
                   </CardContent>
@@ -280,7 +280,7 @@ export function Notifications({ userType, userId }: NotificationsProps) {
       {/* ── Admin message detail modal ── */}
       {selectedAdminMsg && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-overlay z-50 flex items-center justify-center p-4"
           onClick={closeAdminMsg}
         >
           <div
@@ -294,11 +294,11 @@ export function Notifications({ userType, userId }: NotificationsProps) {
           >
             <div className="flex items-start justify-between gap-4 p-6 border-b border-[var(--border-main)]">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-amber-100 dark:bg-amber-900/40 rounded-lg shrink-0">
-                  <Shield className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+                <div className="p-2.5 bg-status-waiting-bg rounded-lg shrink-0">
+                  <Shield className="w-5 h-5 text-status-waiting" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 mb-0.5">
+                  <p className="text-xs font-semibold text-status-waiting mb-0.5">
                     Message from Platform Administration
                   </p>
                   <Badge variant="warning">

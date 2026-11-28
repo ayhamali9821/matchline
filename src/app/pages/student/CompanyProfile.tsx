@@ -52,10 +52,10 @@ function StarRow({ rating }: { rating: number }) {
         <Star
           key={i}
           className={`w-4 h-4 ${
-            i < Math.floor(rating)
-              ? "fill-amber-400 text-amber-400"
-              : "text-gray-200 dark:text-gray-700"
-          }`}
+ i < Math.floor(rating)
+ ? "fill-status-waiting text-status-waiting"
+ : "text-muted-foreground "
+ }`}
         />
       ))}
     </span>
@@ -72,14 +72,14 @@ function OpportunityRow({
   onView: (oppId: string, trigger: HTMLButtonElement) => void;
 }) {
   return (
-    <div className="p-4 rounded-xl border border-[var(--border-main)] hover:border-blue-300 transition-colors">
+    <div className="p-4 rounded-xl border border-[var(--border-main)] hover:border-card-border transition-colors">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <button
               type="button"
               onClick={(e) => onView(opp.id, e.currentTarget)}
-              className="text-sm font-semibold text-[var(--text-main)] hover:text-blue-600 hover:underline text-left focus:outline-none focus-visible:underline"
+              className="text-sm font-semibold text-[var(--text-main)] hover:text-foreground hover:underline text-left focus:outline-none focus-visible:underline"
             >
               {opp.title}
             </button>
@@ -152,7 +152,7 @@ function OpportunityDetailModal({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-overlay backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -184,7 +184,7 @@ function OpportunityDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close opportunity details"
-            className="shrink-0 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="shrink-0 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-5 h-5" />
           </button>
@@ -198,7 +198,7 @@ function OpportunityDetailModal({
               <dt className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-0.5">
                 Match Score
               </dt>
-              <dd className="text-2xl font-bold text-blue-600">{opp.matchScore}%</dd>
+              <dd className="text-2xl font-bold text-foreground">{opp.matchScore}%</dd>
             </div>
             <div>
               <dt className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-0.5">
@@ -221,12 +221,12 @@ function OpportunityDetailModal({
           </dl>
 
           {/* AI match explanation */}
-          <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-blue-800 dark:text-blue-300">
+          <div className="rounded-xl border border-card-border bg-muted p-4 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <BrainCircuit className="w-4 h-4 shrink-0" />
               AI Match Analysis
             </div>
-            <p className="text-sm text-blue-700 dark:text-blue-400 leading-relaxed">
+            <p className="text-sm text-foreground leading-relaxed">
               {opp.matchDetails.explanation}
             </p>
             {(opp.matchDetails.strong.length > 0 || opp.matchDetails.missing.length > 0) && (
@@ -323,28 +323,7 @@ function CompanyFeedbackCard({ feedback }: { feedback: CompanyStudentFeedback })
 // ── Sky cover placeholder ──────────────────────────────────────────────────
 
 function SkyCoverPlaceholder() {
-  return (
-    <div
-      className="w-full h-full relative overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(180deg, #0369a1 0%, #0284c7 20%, #0ea5e9 50%, #38bdf8 75%, #7dd3fc 100%)",
-      }}
-    >
-      <svg className="absolute" style={{ left: "6%", top: "28%", opacity: 0.35 }}
-        width="320" height="100" viewBox="0 0 320 100" fill="none" aria-hidden="true">
-        <ellipse cx="160" cy="72" rx="160" ry="44" fill="white" />
-        <ellipse cx="100" cy="52" rx="90" ry="52" fill="white" />
-        <ellipse cx="220" cy="56" rx="80" ry="44" fill="white" />
-      </svg>
-      <svg className="absolute" style={{ right: "12%", top: "18%", opacity: 0.28 }}
-        width="240" height="78" viewBox="0 0 240 78" fill="none" aria-hidden="true">
-        <ellipse cx="120" cy="58" rx="120" ry="32" fill="white" />
-        <ellipse cx="72" cy="40" rx="66" ry="40" fill="white" />
-        <ellipse cx="172" cy="44" rx="60" ry="34" fill="white" />
-      </svg>
-    </div>
-  );
+  return <div className="w-full h-full bg-muted" aria-hidden="true" />;
 }
 
 // ── Main Component ─────────────────────────────────────────────────────────
@@ -456,13 +435,13 @@ export function StudentCompanyProfile() {
 
       {/* Unverified notice */}
       {!company.verified && (
-        <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-900/10 dark:border-amber-700">
-          <Clock className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-waiting-bg">
+          <Clock className="w-4 h-4 text-status-waiting shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+            <p className="text-sm font-semibold text-status-waiting">
               Verification Pending
             </p>
-            <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+            <p className="text-xs text-status-waiting mt-0.5">
               This company is awaiting verification by InternMatch administrators. Opportunities may
               be listed but the company's credentials have not yet been confirmed.
             </p>
@@ -482,7 +461,7 @@ export function StudentCompanyProfile() {
               {company.logo ? (
                 <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold">
+                <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-2xl font-bold">
                   {initials}
                 </div>
               )}
@@ -523,7 +502,7 @@ export function StudentCompanyProfile() {
                     href={company.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-blue-600 hover:underline"
+                    className="flex items-center gap-1 text-foreground hover:underline"
                   >
                     <Globe className="w-3 h-3" />
                     Website
@@ -554,19 +533,19 @@ export function StudentCompanyProfile() {
             type="button"
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors focus:outline-none ${
-              activeTab === tab.id
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
+ activeTab === tab.id
+ ? "border-primary text-foreground"
+ : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+ }`}
           >
             {tab.label}
             {tab.count !== undefined && (
               <span
                 className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
-                  activeTab === tab.id
-                    ? "bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
-                    : "bg-[var(--bg-secondary)] text-[var(--text-muted)]"
-                }`}
+ activeTab === tab.id
+ ? "bg-muted text-foreground "
+ : "bg-[var(--bg-secondary)] text-[var(--text-muted)]"
+ }`}
               >
                 {tab.count}
               </span>
@@ -644,7 +623,7 @@ export function StudentCompanyProfile() {
                   <button
                     type="button"
                     onClick={handleViewAllOpportunities}
-                    className="text-sm font-medium text-blue-600 hover:underline focus:outline-none focus:underline"
+                    className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:underline"
                   >
                     View all
                   </button>
@@ -680,13 +659,13 @@ export function StudentCompanyProfile() {
                   onView={openModal}
                 />
               ))}
-              <div className="p-4 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-900/10 text-sm text-blue-800 dark:text-blue-300">
+              <div className="p-4 rounded-xl border border-card-border bg-muted text-sm text-foreground">
                 Click "View Opportunity" to read details and your AI match analysis. To apply, visit
                 the{" "}
                 <button
                   type="button"
                   onClick={handleViewAllOpportunities}
-                  className="underline font-medium hover:text-blue-900 dark:hover:text-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+                  className="underline font-medium hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                 >
                   Opportunities page
                 </button>
@@ -714,7 +693,7 @@ export function StudentCompanyProfile() {
           {/* SECTION A: Student Reviews */}
           <section>
             <div className="flex items-center gap-2 mb-1">
-              <div className="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600">
+              <div className="p-1.5 rounded-lg bg-muted text-foreground">
                 <GraduationCap className="w-4 h-4" />
               </div>
               <h2 className="text-base font-semibold">Student Reviews</h2>
@@ -745,9 +724,9 @@ export function StudentCompanyProfile() {
                           return (
                             <div key={star} className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                               <span className="w-4 shrink-0 text-right">{star}</span>
-                              <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
-                              <div className="flex-1 h-2 rounded-full bg-muted dark:bg-gray-700 overflow-hidden">
-                                <div className="h-full bg-amber-400 rounded-full" style={{ width: `${pct}%` }} />
+                              <Star className="w-3 h-3 fill-status-waiting text-status-waiting shrink-0" />
+                              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                                <div className="h-full bg-status-waiting rounded-full" style={{ width: `${pct}%` }} />
                               </div>
                               <span className="w-4 shrink-0">{count}</span>
                             </div>
@@ -769,7 +748,7 @@ export function StudentCompanyProfile() {
                   <button
                     type="button"
                     onClick={() => setShowMoreStudentReviews((p) => !p)}
-                    className="mt-3 text-sm font-medium text-blue-600 hover:underline focus:outline-none focus:underline"
+                    className="mt-3 text-sm font-medium text-foreground hover:underline focus:outline-none focus:underline"
                   >
                     {showMoreStudentReviews
                       ? "Show fewer reviews"
@@ -795,7 +774,7 @@ export function StudentCompanyProfile() {
           {/* SECTION B: Company Feedback About Students */}
           <section>
             <div className="flex items-center gap-2 mb-1">
-              <div className="p-1.5 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-600">
+              <div className="p-1.5 rounded-lg bg-muted text-foreground">
                 <Building2 className="w-4 h-4" />
               </div>
               <h2 className="text-base font-semibold">Company Feedback About Students</h2>
@@ -816,7 +795,7 @@ export function StudentCompanyProfile() {
                   <button
                     type="button"
                     onClick={() => setShowMoreCompanyFeedback((p) => !p)}
-                    className="mt-3 text-sm font-medium text-blue-600 hover:underline focus:outline-none focus:underline"
+                    className="mt-3 text-sm font-medium text-foreground hover:underline focus:outline-none focus:underline"
                   >
                     {showMoreCompanyFeedback
                       ? "Show fewer"

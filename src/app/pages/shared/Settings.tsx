@@ -148,7 +148,7 @@ export function Settings({ userType }: SettingsProps) {
       <Card>
         <CardHeader className="px-5 pt-5 sm:px-6 sm:pt-6">
           <CardTitle className="flex items-center gap-2">
-            <User className="w-5 h-5 text-blue-600" />
+            <User className="w-5 h-5 text-foreground" />
             Account Settings
           </CardTitle>
         </CardHeader>
@@ -184,7 +184,7 @@ export function Settings({ userType }: SettingsProps) {
       <Card>
         <CardHeader className="px-5 pt-5 sm:px-6 sm:pt-6">
           <CardTitle className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-blue-600" />
+            <Bell className="w-5 h-5 text-foreground" />
             Notifications
           </CardTitle>
         </CardHeader>
@@ -207,7 +207,7 @@ export function Settings({ userType }: SettingsProps) {
           <CardHeader className="px-5 pt-5 sm:px-6 sm:pt-6">
             <div className="flex items-start justify-between gap-4">
               <CardTitle className="flex items-center gap-2">
-                <RefreshCw className="w-5 h-5 text-blue-600" />
+                <RefreshCw className="w-5 h-5 text-foreground" />
                 Status Change Requests
               </CardTitle>
               {!hasPending && (
@@ -258,9 +258,9 @@ export function Settings({ userType }: SettingsProps) {
             </div>
 
             {hasPending && (
-              <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 dark:bg-yellow-900/10 border border-amber-200 dark:border-yellow-800">
-                <Clock className="w-4 h-4 text-amber-700 dark:text-yellow-400 shrink-0 mt-0.5" />
-                <p className="text-sm text-amber-700 dark:text-yellow-400">
+              <div className="flex items-start gap-2.5 p-3 rounded-lg bg-status-waiting-bg border border-transparent">
+                <Clock className="w-4 h-4 text-status-waiting shrink-0 mt-0.5" />
+                <p className="text-sm text-status-waiting">
                   You have a status change request awaiting admin review. New requests
                   cannot be submitted while one is pending.
                 </p>
@@ -304,7 +304,7 @@ export function Settings({ userType }: SettingsProps) {
                               showRequestDetail === req.id ? null : req.id
                             )
                           }
-                          className="text-xs text-blue-600 hover:underline whitespace-nowrap"
+                          className="text-xs text-foreground hover:underline whitespace-nowrap"
                         >
                           {showRequestDetail === req.id ? "Hide" : "Details"}
                         </button>
@@ -346,7 +346,7 @@ export function Settings({ userType }: SettingsProps) {
             <Button
               size="sm"
               variant="outline"
-              className="text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
+              className="text-danger border-transparent hover:bg-danger-tint"
               onClick={() => setShowLogoutModal(true)}
             >
               <LogOut className="w-4 h-4 mr-2" />
@@ -357,9 +357,9 @@ export function Settings({ userType }: SettingsProps) {
       </Card>
 
       {/* Danger Zone */}
-      <Card className="border-red-200 dark:border-red-800">
+      <Card className="border-transparent">
         <CardHeader className="px-5 pt-5 sm:px-6 sm:pt-6">
-          <CardTitle className="text-red-600 dark:text-red-400">Danger Zone</CardTitle>
+          <CardTitle className="text-status-negative">Danger Zone</CardTitle>
         </CardHeader>
         <CardContent className="px-5 pb-5 sm:px-6 sm:pb-6">
           <div className="flex items-center justify-between">
@@ -369,7 +369,7 @@ export function Settings({ userType }: SettingsProps) {
                 Permanently delete your account and all data
               </p>
             </div>
-            <Button size="sm" variant="outline" className="text-red-600">
+            <Button size="sm" variant="outline" className="text-status-negative">
               Delete
             </Button>
           </div>
@@ -379,11 +379,11 @@ export function Settings({ userType }: SettingsProps) {
 
       {/* Logout Confirmation Modal */}
       {showLogoutModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
+              <div className="w-12 h-12 rounded-full bg-status-negative-bg flex items-center justify-center">
+                <AlertCircle className="w-6 h-6 text-status-negative" />
               </div>
               <h2 className="text-xl font-bold">Log out?</h2>
             </div>
@@ -404,7 +404,7 @@ export function Settings({ userType }: SettingsProps) {
 
       {/* Request Status Change Modal */}
       {showRequestModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
           <div className="bg-[var(--bg-card)] rounded-xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
             <div className="flex items-start justify-between px-6 py-5 border-b border-[var(--border-main)] shrink-0">
               <div>
@@ -469,7 +469,7 @@ export function Settings({ userType }: SettingsProps) {
                   <option value="Correct My Status">Correct My Status</option>
                 </select>
                 {reqErrors.type && (
-                  <p className="text-xs text-red-500">{reqErrors.type}</p>
+                  <p className="text-xs text-status-negative">{reqErrors.type}</p>
                 )}
               </div>
 
@@ -488,7 +488,7 @@ export function Settings({ userType }: SettingsProps) {
                   ))}
                 </select>
                 {reqErrors.status && (
-                  <p className="text-xs text-red-500">{reqErrors.status}</p>
+                  <p className="text-xs text-status-negative">{reqErrors.status}</p>
                 )}
               </div>
 
@@ -510,7 +510,7 @@ export function Settings({ userType }: SettingsProps) {
                   <option>Other</option>
                 </select>
                 {reqErrors.reason && (
-                  <p className="text-xs text-red-500">{reqErrors.reason}</p>
+                  <p className="text-xs text-status-negative">{reqErrors.reason}</p>
                 )}
               </div>
 
@@ -520,10 +520,10 @@ export function Settings({ userType }: SettingsProps) {
                   <label className="text-sm font-medium">Explanation</label>
                   <span
                     className={`text-xs ${
-                      reqExplanation.length > 1900
-                        ? "text-amber-700 dark:text-orange-500"
-                        : "text-[var(--text-muted)]"
-                    }`}
+ reqExplanation.length > 1900
+ ? "text-status-waiting "
+ : "text-[var(--text-muted)]"
+ }`}
                   >
                     {reqExplanation.length}/2000
                   </span>
@@ -536,7 +536,7 @@ export function Settings({ userType }: SettingsProps) {
                   maxLength={2000}
                 />
                 {reqErrors.explanation && (
-                  <p className="text-xs text-red-500">{reqErrors.explanation}</p>
+                  <p className="text-xs text-status-negative">{reqErrors.explanation}</p>
                 )}
               </div>
             </div>
@@ -552,7 +552,7 @@ export function Settings({ userType }: SettingsProps) {
               <Button onClick={handleSubmitRequest} disabled={isSubmitting}>
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
-                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-card border-t-transparent rounded-full animate-spin" />
                     Submitting...
                   </span>
                 ) : (
@@ -567,7 +567,7 @@ export function Settings({ userType }: SettingsProps) {
       {/* Request Detail Modal */}
       {detailRequest && (
         <div
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4"
           onClick={() => setShowRequestDetail(null)}
         >
           <div
@@ -630,10 +630,10 @@ export function Settings({ userType }: SettingsProps) {
               {detailRequest.decisionMessage && (
                 <div
                   className={`p-3 rounded-lg ${
-                    detailRequest.requestStatus === "Rejected"
-                      ? "bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800"
-                      : "bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800"
-                  }`}
+ detailRequest.requestStatus === "Rejected"
+ ? "bg-status-negative-bg border border-transparent "
+ : "bg-status-positive-bg border border-transparent "
+ }`}
                 >
                   <p className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1">
                     Admin Decision
