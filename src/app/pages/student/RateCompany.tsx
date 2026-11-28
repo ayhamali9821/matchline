@@ -139,7 +139,7 @@ export function RateCompany() {
                 className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
  selectedCompany === opp.company
  ? "border-primary bg-muted "
- : "border-[var(--border-main)] hover:border-card-border"
+ : "border-[var(--border-main)] hover:border-secondary-border-hover"
  }`}
               >
                 <div className="flex items-center gap-3">

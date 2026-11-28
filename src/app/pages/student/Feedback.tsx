@@ -240,7 +240,7 @@ function FeedbackCard({
     ((record.whatWorkedWell?.length ?? 0) > 0 || (record.whatCouldImprove?.length ?? 0) > 0);
 
   return (
-    <Card className="cursor-pointer hover:border-card-border transition-colors" onClick={onClick}>
+    <Card className="cursor-pointer hover:border-secondary-border-hover transition-colors" onClick={onClick}>
       <CardContent className="p-5 sm:p-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 mb-3">

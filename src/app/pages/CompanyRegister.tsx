@@ -644,7 +644,7 @@ function FileUploadBox({ file, onUpload }: { file: File | null; onUpload: (file:
   }
 
   return (
-    <div className="border-2 border-dashed border-[var(--border-main)] rounded-lg p-6 hover:border-card-border transition-colors cursor-pointer">
+    <div className="border-2 border-dashed border-[var(--border-main)] rounded-lg p-6 hover:border-secondary-border-hover transition-colors cursor-pointer">
       <label className="flex flex-col items-center gap-2 cursor-pointer">
         <Upload className="w-8 h-8 text-[var(--text-muted)]" />
         <span className="text-sm font-semibold">Click to upload</span>

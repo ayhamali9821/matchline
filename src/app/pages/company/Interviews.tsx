@@ -1152,7 +1152,7 @@ export function CompanyInterviews() {
                       className={`p-3 rounded-lg border-2 text-left transition-all ${
  formData.studentId === student.id
  ? "border-primary bg-muted "
- : "border-[var(--border-main)] hover:border-card-border"
+ : "border-[var(--border-main)] hover:border-secondary-border-hover"
  }`}
                     >
                       <div className="flex items-center justify-between mb-2">

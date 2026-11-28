@@ -334,7 +334,7 @@ function OpportunitySelector({
         className={`w-full min-h-[48px] flex items-center gap-3 px-4 py-2 rounded-lg border text-left transition-colors bg-[var(--bg-main)] ${
  open
  ? "border-primary ring-2 ring-ring"
- : "border-[var(--border-main)] hover:border-card-border"
+ : "border-[var(--border-main)] hover:border-secondary-border-hover"
  }`}
       >
         <span className="flex-1 min-w-0">
@@ -645,7 +645,7 @@ export function RecruitmentPipeline() {
                       {stageCandidates.map((candidate) => (
                         <Card
                           key={candidate.id}
-                          className="hover:border-card-border transition-colors cursor-pointer"
+                          className="hover:border-secondary-border-hover transition-colors cursor-pointer"
                         >
                           <CardContent className="p-4 space-y-3">
                             <div className="flex items-start justify-between gap-2">

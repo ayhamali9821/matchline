@@ -180,7 +180,7 @@ export function AIMatches() {
       {/* Match Cards */}
       <div className="space-y-4">
         {filteredOpportunities.map((opp) => (
-          <Card key={opp.id} className="hover:border-card-border transition-colors">
+          <Card key={opp.id} className="hover:border-secondary-border-hover transition-colors">
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="flex-1 space-y-4">

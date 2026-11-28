@@ -59,7 +59,7 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
   const reviewCount = getReviewsForCompany(company.id).length;
 
   return (
-    <Card className="hover:border-card-border transition-colors group flex flex-col">
+    <Card className="hover:border-secondary-border-hover transition-colors group flex flex-col">
       <CardContent className="p-5 flex flex-col gap-4 h-full">
         {/* Header: logo + name */}
         <div className="flex items-start gap-3">
@@ -134,7 +134,7 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
             size="sm"
             variant="outline"
             onClick={() => navigate(`/student/companies/${company.id}`)}
-            className="shrink-0 group-hover:border-card-border transition-colors"
+            className="shrink-0 group-hover:border-secondary-border-hover transition-colors"
           >
             View Profile
             <ArrowRight className="w-3.5 h-3.5 ml-1" />

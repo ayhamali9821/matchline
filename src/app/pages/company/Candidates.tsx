@@ -362,7 +362,7 @@ export function CompanyCandidates() {
           </Card>
         ) : (
           candidates.map((candidate) => (
-          <Card key={candidate.id} className="hover:border-card-border transition-colors">
+          <Card key={candidate.id} className="hover:border-secondary-border-hover transition-colors">
             <CardContent className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
                 {/* Avatar */}

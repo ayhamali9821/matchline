@@ -225,7 +225,7 @@ export function StudentApplications() {
                     if (!opp) return null;
 
                     return (
-                      <Card key={app.id} className="bg-card border-border dark:bg-card dark:border-border shadow-sm cursor-pointer hover:border-card-border transition-colors" onClick={() => handleViewDetails(app)}>
+                      <Card key={app.id} className="bg-card border-border dark:bg-card dark:border-border shadow-sm cursor-pointer hover:border-secondary-border-hover transition-colors" onClick={() => handleViewDetails(app)}>
                         <CardContent className="p-4 space-y-3">
                           <div className="flex justify-between items-start">
                             <div className="font-semibold text-sm leading-tight flex-1">{opp.title}</div>

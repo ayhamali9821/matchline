@@ -454,7 +454,7 @@ export function FeedbackCenter() {
                     className={`p-4 rounded-lg border-2 text-left transition-all ${
  isSelected
  ? "border-primary bg-muted "
- : "border-[var(--border-main)] hover:border-card-border"
+ : "border-[var(--border-main)] hover:border-secondary-border-hover"
  }`}
                   >
                     <div className="flex items-start justify-between gap-3">

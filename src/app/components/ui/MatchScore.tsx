@@ -8,7 +8,7 @@ import { cn } from "../../utils/cn";
 interface MatchScoreProps {
   score: number;
   className?: string;
-  /** Shows "Match score" next to the gauge. */
+  /** Ignored: the "Match score" text was removed at the owner's request; kept so existing calls compile. */
   showLabel?: boolean;
   size?: "sm" | "md" | "lg" | "large";
 }
@@ -19,7 +19,7 @@ const SIZES = {
   lg: { w: 112, stroke: 7, text: "text-2xl" },
 };
 
-export function MatchScore({ score, className, showLabel = true, size = "md" }: MatchScoreProps) {
+export function MatchScore({ score, className, size = "md" }: MatchScoreProps) {
   const s = SIZES[size === "large" ? "lg" : size];
   const value = Math.max(0, Math.min(100, Math.round(score)));
   const high = value >= 70;
@@ -60,7 +60,6 @@ export function MatchScore({ score, className, showLabel = true, size = "md" }: 
           {value}%
         </span>
       </div>
-      {showLabel && <span className="text-sm font-medium text-muted-foreground">Match score</span>}
     </div>
   );
 }

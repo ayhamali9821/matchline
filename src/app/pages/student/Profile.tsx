@@ -370,7 +370,7 @@ export function StudentProfile() {
  ? "border-primary bg-muted "
  : disabled
  ? "border-[var(--border-main)] opacity-40 cursor-not-allowed"
- : "border-[var(--border-main)] hover:border-card-border hover:bg-[var(--bg-secondary)]"
+ : "border-[var(--border-main)] hover:border-secondary-border-hover hover:bg-[var(--bg-secondary)]"
  }`}
                     >
                       <input

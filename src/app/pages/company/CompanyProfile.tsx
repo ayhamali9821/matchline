@@ -195,7 +195,7 @@ function OpportunityCard({ opp }: { opp: (typeof PROFILE_OPPORTUNITIES)[number] 
     <button
       type="button"
       onClick={() => navigate("/company/opportunities")}
-      className="w-full text-left p-4 rounded-xl border border-[var(--border-main)] hover:border-card-border hover:bg-[var(--hover-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="w-full text-left p-4 rounded-xl border border-[var(--border-main)] hover:border-secondary-border-hover hover:bg-[var(--hover-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3 mb-2">
         <span className="text-sm font-semibold text-[var(--text-main)] leading-snug">{opp.title}</span>
