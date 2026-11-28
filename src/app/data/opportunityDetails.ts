@@ -37,6 +37,14 @@ export type Opportunity = MockOpportunity & OpportunityDetails & {
   startDate: string; // ISO date
   hours: "Full-time" | "Part-time";
   companyVerified: boolean;
+  /** Interest areas (the same list students pick at registration). */
+  interests: string[];
+};
+
+const INTERESTS: Record<string, string[]> = {
+  o1: ["Frontend Development"], o2: ["Data & Analytics", "AI / Machine Learning"],
+  o3: ["Backend Development"], o4: ["UI/UX"], o5: ["Data & Analytics"],
+  o6: ["Mobile Development", "Frontend Development"], o7: ["UI/UX", "EdTech"], o8: ["Data & Analytics"],
 };
 
 const EXTRA: Record<string, { paid: boolean; startDate: string }> = {
@@ -51,6 +59,7 @@ export const OPPORTUNITIES: Opportunity[] = MOCK_OPPORTUNITIES.map((o) => ({
   ...(DETAILS[o.id] ?? FALLBACK),
   ...(EXTRA[o.id] ?? { paid: false, startDate: "2026-07-01" }),
   hours: o.type === "Part-time" ? "Part-time" : "Full-time",
+  interests: INTERESTS[o.id] ?? [],
   companyVerified: COMPANY_PROFILES.find((c) => c.id === o.companyId)?.verified ?? false,
 }));
 

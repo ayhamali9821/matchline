@@ -31,6 +31,9 @@
 
     /* Cards and surfaces (H6) */
     --card-border: #C9CAD0;
+    /* Toolbar box (owner's pick): same as cards in light, lifted in dark */
+    --panel: #FFFFFF;
+    --panel-border: #C9CAD0;
     --divider: #E4E4E7;
     --elevation-soft: 0 1px 2px rgb(24 24 27 / .06), 0 4px 12px rgb(24 24 27 / .06);
 
@@ -144,6 +147,8 @@
     --on-signal: #0F0F11;
 
     --card-border: #3E3E45;
+    --panel: #202024;
+    --panel-border: #4A4A52;
     --divider: #2A2A2F;
     --elevation-soft: 0 1px 2px rgb(0 0 0 / .4), 0 4px 12px rgb(0 0 0 / .35);
 

@@ -1,5 +1,7 @@
+import { KpiCard, KpiRow } from "../../components/ui/KpiCard";
+import { PageTabs } from "../../components/ui/PageToolbar";
 import React, { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate , useSearchParams } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
@@ -11,7 +13,11 @@ type TabType = "basic" | "education" | "technical" | "soft" | "interests" | "beh
 export function UpdateProfile() {
   const navigate = useNavigate();
   const student = MOCK_STUDENTS[0];
-  const [activeTab, setActiveTab] = useState<TabType>("basic");
+  const [params] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    const t = params.get("tab");
+    return (["basic", "education", "technical", "soft", "interests", "behavioral", "preferences", "review"] as string[]).includes(t ?? "") ? (t as TabType) : "basic";
+  });
   const [showRecalculateModal, setShowRecalculateModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [isRecalculating, setIsRecalculating] = useState(false);
@@ -158,49 +164,13 @@ export function UpdateProfile() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[var(--text-muted)]">Update your skills, interests, and assessment answers to improve future matches.</p>
-      </div>
+      <KpiRow cols={3}>
+        <KpiCard label="Profile strength" value={`${student.profileStrength}%`} hint="2 steps left" />
+        <KpiCard label="Last updated" value="May 17" hint="2026" />
+        <KpiCard label="Biggest gain" value="SQL" accent hint="Missing in 4 of your top roles" className="col-span-2 lg:col-span-1" />
+      </KpiRow>
 
-      {/* Profile Status Card */}
-      <Card className="bg-primary text-primary-foreground border-none">
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <div className="text-sm text-primary-foreground mb-1">Profile Strength</div>
-              <div className="text-3xl font-bold">{student.profileStrength}%</div>
-            </div>
-            <div>
-              <div className="text-sm text-primary-foreground mb-1">Last Updated</div>
-              <div className="text-xl font-semibold">May 17, 2026</div>
-            </div>
-            <div>
-              <div className="text-sm text-primary-foreground mb-1 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4" />
-                AI Recommendation
-              </div>
-              <div className="text-sm">Adding SQL and AWS / Cloud basics could unlock 15+ new matching opportunities.</div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {tabs.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${
- activeTab === tab.id
- ? "bg-primary text-primary-foreground"
- : "bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:bg-muted "
- }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <PageTabs label="Profile sections" tabs={tabs} value={activeTab} onChange={setActiveTab} />
 
       {/* Tab Content */}
       <Card>
@@ -634,7 +604,7 @@ export function UpdateProfile() {
                 <Button variant="outline" className="flex-1" onClick={() => navigate("/student/dashboard")}>
                   Back to Dashboard
                 </Button>
-                <Button className="flex-1" onClick={() => navigate("/student/ai-matches")}>
+                <Button className="flex-1" onClick={() => navigate("/student/opportunities")}>
                   View Updated Matches
                 </Button>
               </div>

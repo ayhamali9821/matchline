@@ -19,7 +19,7 @@ export const MOCK_STUDENTS = [
         { name: "Teamwork", level: 5 },
       ],
     },
-    interests: ["Frontend Development", "UI/UX", "Web3"],
+    interests: ["Frontend Development", "UI/UX", "Data & Analytics", "Mobile Development"],
     availability: "Available Now"
   },
   {

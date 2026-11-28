@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
+import { PageTabs } from "../../components/ui/PageToolbar";
 import {
   Bell, Shield, X, ArrowLeft, Settings,
 } from "lucide-react";
@@ -83,6 +84,8 @@ export function Notifications({ userType, userId }: NotificationsProps) {
   // Static notification click — mark read
   const handleStaticClick = (id: number) => {
     markStaticNotifRead(userType, id);
+    const to = staticNotifs.find((n) => n.id === id)?.to;
+    if (to) navigate(to);
   };
 
   const unreadStaticCount = staticNotifs.filter((n) => !staticReadIds.has(n.id)).length;
@@ -113,48 +116,12 @@ export function Notifications({ userType, userId }: NotificationsProps) {
         </div>
       )}
 
-      {/* ── Page heading ── */}
-      <div>
-        <p className="text-[var(--text-muted)] mt-0.5">
-          {unreadCount > 0
-            ? `${unreadCount} unread notification${unreadCount > 1 ? "s" : ""}`
-            : "You're all caught up!"}
-        </p>
-      </div>
-
-      {/* ── Tabs ── */}
-      <div className="flex gap-1 border-b border-[var(--border-main)]">
-        <button
-          type="button"
-          onClick={() => setActiveTab("all")}
-          className={
-            "px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors " +
-            (activeTab === "all"
-              ? "border-primary text-foreground"
-              : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]")
-          }
-        >
-          All Notifications
-          {unreadCount > 0 && (
-            <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full border border-primary bg-muted text-xs font-medium text-foreground">
-              {unreadCount}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("settings")}
-          className={
-            "flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors " +
-            (activeTab === "settings"
-              ? "border-primary text-foreground"
-              : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]")
-          }
-        >
-          <Settings className="w-3.5 h-3.5" />
-          Notification Settings
-        </button>
-      </div>
+      <PageTabs
+        label="Notification sections"
+        tabs={[{ id: "all", label: "Notifications", count: unreadCount }, { id: "settings", label: "Settings" }]}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       {/* ── All Notifications tab ── */}
       {activeTab === "all" && (
@@ -222,7 +189,7 @@ export function Notifications({ userType, userId }: NotificationsProps) {
               <button
                 key={notification.id}
                 onClick={() => handleStaticClick(notification.id)}
-                className="w-full text-left cursor-default"
+                className="w-full text-left"
               >
                 <Card className={isUnread ? "border-card-border" : ""}>
                   <CardContent className="p-4">

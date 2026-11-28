@@ -3,8 +3,11 @@ import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
-import { Plus, Star, MessageSquare, X, Inbox, Send, Lock, Globe } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../../components/ui/tooltip";
+import { Plus, Star, MessageSquare, X, Lock, Globe } from "lucide-react";
+import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
+import { KpiCard, KpiRow } from "../../components/ui/KpiCard";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
+import { SidePanel } from "../../components/ui/SidePanel";
 import {
   FeedbackBadge,
   feedbackSectionLabelStyles,
@@ -370,6 +373,9 @@ export function StudentFeedback() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState<TabType>("all");
+  const [search, setSearch] = useState("");
+  const [direction, setDirection] = useState<FeedbackDirection[]>([]);
+  const [sort, setSort] = useState<"newest" | "rating">("newest");
 
   // Feedback records — seeded with demo fixtures; new submissions append here
   const [feedbackRecords, setFeedbackRecords] = useState<FeedbackRecord[]>(INITIAL_FEEDBACK);
@@ -392,7 +398,6 @@ export function StudentFeedback() {
   // Refs for focus management
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const submitModalRef = useRef<HTMLDivElement>(null);
-  const drawerCloseRef = useRef<HTMLButtonElement>(null);
 
   // ── Focus trap: submission modal ──
   useEffect(() => {
@@ -506,32 +511,19 @@ export function StudentFeedback() {
   ).length;
   const publicCount   = feedbackRecords.filter((f) => f.visibility === "public").length;
 
-  const statCards = [
-    {
-      label: "Received from companies",
-      value: receivedCount,
-      Icon: Inbox,
-      iconClass: "bg-muted text-foreground",
-    },
-    {
-      label: "Given to companies",
-      value: givenCount,
-      Icon: Send,
-      iconClass: "bg-status-positive-bg text-status-positive",
-    },
-    {
-      label: "Private feedback",
-      value: privateCount,
-      Icon: Lock,
-      iconClass: "bg-muted text-foreground",
-    },
-    {
-      label: "Public feedback",
-      value: publicCount,
-      Icon: Globe,
-      iconClass: "bg-status-waiting-bg text-status-waiting",
-    },
-  ];
+  const fromCompanies = feedbackRecords.filter((f) => f.direction === "received");
+  const avgRating = fromCompanies.length ? fromCompanies.reduce((n, f) => n + f.rating, 0) / fromCompanies.length : 0;
+  const tally = (lists: (string[] | undefined)[]) => {
+    const m = new Map<string, Set<string>>();
+    fromCompanies.forEach((f, i) => (lists[i] ?? []).forEach((t) => m.set(t, (m.get(t) ?? new Set()).add(f.company))));
+    return [...m.entries()].map(([t, cs]) => [t, cs.size] as [string, number]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  };
+  const summary = {
+    from: fromCompanies.length,
+    strengths: tally(fromCompanies.map((f) => f.strengths)),
+    areas: tally(fromCompanies.map((f) => f.areasToDevelop)),
+  };
+  const pendingCount = feedbackRecords.filter((f) => f.publicStatus === "pending").length;
 
   const tabRecords: Record<TabType, FeedbackRecord[]> = {
     all:     feedbackRecords,
@@ -542,25 +534,10 @@ export function StudentFeedback() {
   };
 
   const TABS: { id: TabType; label: string }[] = [
-    { id: "all",     label: "All Feedback" },
-    { id: "private", label: "Private Feedback" },
-    { id: "public",  label: "Public Feedback" },
+    { id: "all",     label: "All" },
+    { id: "private", label: "Private" },
+    { id: "public",  label: "Public" },
   ];
-
-  const SECTION_COPY: Record<TabType, { heading: string; description: string }> = {
-    all: {
-      heading:     "All Feedback",
-      description: "Feedback you've received from companies and shared about your experiences.",
-    },
-    private: {
-      heading:     "Private Feedback",
-      description: "Private feedback companies have shared with you.",
-    },
-    public: {
-      heading:     "Public Feedback",
-      description: "Public feedback from companies and reviews you've shared after interviews or training.",
-    },
-  };
 
   const EMPTY_COPY: Record<TabType, { title: string; description: string }> = {
     all:     { title: "No feedback yet.", description: "Feedback you receive and share will appear here." },
@@ -569,290 +546,124 @@ export function StudentFeedback() {
   };
 
   const activeRecords = tabRecords[activeTab];
-  const { heading, description } = SECTION_COPY[activeTab];
+  const q = search.trim().toLowerCase();
+  const searched = activeRecords.filter((f) => !q || [f.company, f.opportunity, f.comment, ...(f.strengths ?? []), ...(f.areasToDevelop ?? [])].join(" ").toLowerCase().includes(q));
+  const visible = searched
+    .filter((f) => direction.length === 0 || direction.includes(f.direction))
+    .sort((a, b) => (sort === "rating" ? b.rating - a.rating : new Date(b.date).getTime() - new Date(a.date).getTime()));
   const { title: emptyTitle, description: emptyDesc } = EMPTY_COPY[activeTab];
 
   const selectedCompanyForModal = ELIGIBLE_COMPANIES_DEMO.find((c) => c.id === submitCompanyId);
   const hasEligibleCompanies = ELIGIBLE_COMPANIES_DEMO.length > 0;
 
-  // ── Tab keyboard navigation ───────────────────────────────────────────────
-
-  function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, currentId: TabType) {
-    const ids = TABS.map((t) => t.id);
-    const idx = ids.indexOf(currentId);
-    if (e.key === "ArrowRight") {
-      e.preventDefault(); setActiveTab(ids[(idx + 1) % ids.length]);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault(); setActiveTab(ids[(idx - 1 + ids.length) % ids.length]);
-    } else if (e.key === "Home") {
-      e.preventDefault(); setActiveTab(ids[0]);
-    } else if (e.key === "End") {
-      e.preventDefault(); setActiveTab(ids[ids.length - 1]);
-    }
-  }
-
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="space-y-6">
-      {/* ── Page heading + add button ── */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-[var(--text-muted)]">
-            Review feedback from companies and the feedback you've shared about your interview and
-            training experiences.
-          </p>
-        </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              ref={addButtonRef}
-              onClick={openSubmitModal}
-              aria-label="Add feedback"
-              title="Add feedback"
-              className="shrink-0 h-11 min-h-11 w-11 px-3 sm:h-10 sm:min-h-10 sm:w-auto sm:px-4 rounded-[10px] bg-primary hover:bg-primary-hover active:scale-95 flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <Plus className="w-5 h-5 text-primary-foreground" aria-hidden="true" />
-              <span className="hidden sm:inline text-sm font-medium text-primary-foreground">Add feedback</span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">Add feedback</TooltipContent>
-        </Tooltip>
-      </div>
+    <div className="space-y-5">
+      <PageTabs
+        label="Feedback sections"
+        tabs={TABS.map((t) => ({ ...t, count: tabRecords[t.id].length }))}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
-      {/* ── Tab navigation ── */}
-      <div
-        role="tablist"
-        aria-label="Feedback sections"
-        className="flex gap-0 border-b border-[var(--border-main)] overflow-x-auto"
-      >
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            role="tab"
-            id={`feedback-tab-${tab.id}`}
-            aria-selected={activeTab === tab.id}
-            aria-controls={`feedback-panel-${tab.id}`}
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            onClick={() => setActiveTab(tab.id)}
-            onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
-            className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 whitespace-nowrap ${
- activeTab === tab.id
- ? "border-primary text-foreground"
- : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
- }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <KpiRow>
+        <KpiCard label="Received from companies" value={receivedCount} hint={`${privateCount} private`} onClick={() => { setActiveTab("all"); setDirection(["received"]); }} />
+        <KpiCard label="Given to companies" value={givenCount} hint="Your reviews" onClick={() => { setActiveTab("all"); setDirection(["given"]); }} />
+        <KpiCard label="Average rating" value={avgRating ? avgRating.toFixed(1) : "–"} hint="From companies, out of 5" />
+        <KpiCard label="Waiting for review" value={pendingCount} accent={pendingCount > 0} hint="Public feedback an admin checks first" onClick={() => setActiveTab("public")} />
+      </KpiRow>
 
-      {/* ── Compact summary row ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map(({ label, value, Icon, iconClass }) => (
-          <Card
-            key={label}
-            className="p-5 bg-card border border-border dark:bg-card dark:border-border shadow-sm hover:-translate-y-0.5 hover:shadow-md transition motion-reduce:transform-none motion-reduce:hover:translate-y-0 motion-reduce:transition-none"
-          >
-            <div className="flex h-full min-w-0 items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-3xl font-semibold tabular-nums whitespace-nowrap">{value}</div>
-                <div className="mt-1 text-sm text-muted-foreground leading-snug">{label}</div>
+      {/* What companies say: strengths and areas pulled from every received feedback */}
+      {activeTab !== "public" && (summary.strengths.length > 0 || summary.areas.length > 0) && (
+        <section aria-labelledby="fb-summary" className="rounded-lg border border-card-border bg-card p-5 shadow-soft sm:p-6">
+          <h2 id="fb-summary" className="text-lg font-semibold">What companies say about you</h2>
+          <p className="text-sm text-muted-foreground">From {summary.from} pieces of feedback. Click a skill to see where it came from.</p>
+          <div className="mt-4 grid gap-6 md:grid-cols-2">
+            {([["You do well", summary.strengths, "strength"], ["Work on next", summary.areas, "areas"]] as const).map(([label, items, tone]) => (
+              <div key={label}>
+                <h3 className={`mb-2 text-sm font-semibold ${tone === "strength" ? feedbackSectionLabelStyles.strengths : feedbackSectionLabelStyles.areas}`}>{label}</h3>
+                <ul className="space-y-1.5">
+                  {items.map(([t, c]) => (
+                    <li key={t}>
+                      <button type="button" onClick={() => setSearch(t)} className="flex w-full items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left text-sm hover:bg-quiet-hover">
+                        <span>{t}</span><span className="text-xs tabular-nums text-muted-foreground">{c === 1 ? "1 company" : `${c} companies`}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${iconClass}`}>
-                <Icon className="size-5" aria-hidden="true" />
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      {/* ── Active tab panel ── */}
-      <div
-        role="tabpanel"
-        id={`feedback-panel-${activeTab}`}
-        aria-labelledby={`feedback-tab-${activeTab}`}
-      >
-        <div className="mb-4">
-          <h2 className="text-lg font-bold">{heading}</h2>
-          <p className="text-sm text-[var(--text-muted)]">{description}</p>
-          {activeTab === "private" && (
-            <p className="text-xs text-[var(--text-muted)] mt-1">
-              This feedback is not publicly displayed.
-            </p>
-          )}
-        </div>
-
-        <p className="text-xs text-[var(--text-muted)] mb-4">
-          Demo data · Fictional demonstration content, not real company or student testimony.
-        </p>
-
-        <div className="space-y-4">
-          {activeRecords.length > 0 ? (
-            activeRecords.map((record) => (
-              <FeedbackCard
-                key={record.id}
-                record={record}
-                onClick={() => { setSelectedRecord(record); setShowDrawer(true); }}
-              />
-            ))
-          ) : (
-            <Card>
-              <CardContent className="p-12 text-center">
-                <MessageSquare className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-4" />
-                <h3 className="text-xl font-bold mb-2">{emptyTitle}</h3>
-                <p className="text-[var(--text-muted)]">{emptyDesc}</p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
-
-      {/* ── Details drawer ── */}
-      {showDrawer && selectedRecord && (
-        <div
-          className="fixed inset-0 bg-overlay z-50 flex justify-end"
-          onClick={() => setShowDrawer(false)}
-        >
-          <div
-            className="bg-[var(--bg-main)] w-full max-w-2xl h-full overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-6 space-y-6">
-              <div className="flex items-start justify-between">
-                <h2 className="text-xl font-bold">Feedback Details</h2>
-                <button
-                  ref={drawerCloseRef}
-                  onClick={() => setShowDrawer(false)}
-                  aria-label="Close"
-                  className="p-2 hover:bg-muted rounded-lg"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <Card>
-                <CardContent className="p-5">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Direction</div>
-                      <div className="font-semibold">
-                        {selectedRecord.direction === "given"
-                          ? `Given to ${selectedRecord.company}`
-                          : `Received from ${selectedRecord.company}`}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Opportunity</div>
-                      <div className="font-semibold">{selectedRecord.opportunity}</div>
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Category</div>
-                      <FeedbackBadge tone={getFeedbackCategoryTone(selectedRecord.category)}>{selectedRecord.category}</FeedbackBadge>
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Visibility</div>
-                      <FeedbackBadge
-                        tone={getFeedbackVisibilityTone(selectedRecord.visibility)}
-                        icon={selectedRecord.visibility === "private" ? Lock : Globe}
-                      >
-                        {selectedRecord.visibility === "private" ? "Private" : "Public"}
-                      </FeedbackBadge>
-                    </div>
-                    {selectedRecord.publicStatus && (
-                      <div>
-                        <div className="text-[var(--text-muted)] mb-1">Publication Status</div>
-                        <FeedbackBadge tone={getFeedbackStatusTone(selectedRecord.publicStatus)}>
-                          {selectedRecord.publicStatus === "published" ? "Published" :
-                           selectedRecord.publicStatus === "pending"   ? "Pending" :
-                           selectedRecord.publicStatus === "hidden"    ? "Hidden" : "Rejected"}
-                        </FeedbackBadge>
-                      </div>
-                    )}
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Date</div>
-                      <div className="font-semibold">{selectedRecord.date}</div>
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)] mb-1">Rating</div>
-                      <div className="flex items-center gap-2">
-                        <StarRating rating={selectedRecord.rating} />
-                        <span className="font-semibold text-sm">{selectedRecord.rating.toFixed(1)} / 5</span>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader><CardTitle className="text-base">Feedback Comment</CardTitle></CardHeader>
-                <CardContent>
-                  <p className="text-sm text-[var(--text-main)] leading-relaxed">{selectedRecord.comment}</p>
-                </CardContent>
-              </Card>
-
-              {selectedRecord.direction === "received" && (
-                <>
-                  {(selectedRecord.strengths?.length ?? 0) > 0 && (
-                    <Card>
-                      <CardHeader><CardTitle className={`text-base ${feedbackSectionLabelStyles.strengths}`}>Strengths</CardTitle></CardHeader>
-                      <CardContent>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedRecord.strengths!.map((s) => (
-                            <FeedbackBadge key={s} tone="strength">{s}</FeedbackBadge>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                  {(selectedRecord.areasToDevelop?.length ?? 0) > 0 && (
-                    <Card>
-                      <CardHeader><CardTitle className={`text-base ${feedbackSectionLabelStyles.areas}`}>Areas to Develop</CardTitle></CardHeader>
-                      <CardContent>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedRecord.areasToDevelop!.map((a) => (
-                            <FeedbackBadge key={a} tone="areas">{a}</FeedbackBadge>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                </>
-              )}
-
-              {selectedRecord.direction === "given" && (
-                <>
-                  {(selectedRecord.whatWorkedWell?.length ?? 0) > 0 && (
-                    <Card>
-                      <CardHeader><CardTitle className={`text-base ${feedbackSectionLabelStyles.strengths}`}>What Worked Well</CardTitle></CardHeader>
-                      <CardContent>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedRecord.whatWorkedWell!.map((s) => (
-                            <FeedbackBadge key={s} tone="strength">{s}</FeedbackBadge>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                  {(selectedRecord.whatCouldImprove?.length ?? 0) > 0 && (
-                    <Card>
-                      <CardHeader><CardTitle className={`text-base ${feedbackSectionLabelStyles.areas}`}>What Could Improve</CardTitle></CardHeader>
-                      <CardContent>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedRecord.whatCouldImprove!.map((a) => (
-                            <FeedbackBadge key={a} tone="areas">{a}</FeedbackBadge>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                </>
-              )}
-
-            </div>
+            ))}
           </div>
-        </div>
+        </section>
       )}
+
+      <ToolbarBox
+        search={search} onSearch={setSearch} searchLabel="Search feedback" placeholder="Search by company, role or skill"
+        sort={sort} sorts={[{ key: "newest", label: "Newest" }, { key: "rating", label: "Highest rating" }]} onSort={setSort}
+        chips={[
+          { key: "received", label: "Received", count: searched.filter((f) => f.direction === "received").length },
+          { key: "given", label: "Given", count: searched.filter((f) => f.direction === "given").length },
+        ]}
+        active={direction}
+        onToggle={(k) => setDirection((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}
+      >
+        <Button ref={addButtonRef} size="sm" className="h-10" onClick={openSubmitModal}><Plus className="size-4" aria-hidden="true" />Add feedback</Button>
+      </ToolbarBox>
+
+      <div role="tabpanel" aria-label={TABS.find((t) => t.id === activeTab)?.label} className="space-y-4">
+        {activeTab === "private" && <p className="text-center text-sm text-muted-foreground">Only you can see private feedback.</p>}
+        {visible.length > 0 ? (
+          visible.map((record) => (
+            <FeedbackCard key={record.id} record={record} onClick={() => { setSelectedRecord(record); setShowDrawer(true); }} />
+          ))
+        ) : (
+          <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft">
+            <MessageSquare className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+            <h2 className="mt-3 text-lg font-semibold">{emptyTitle}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{emptyDesc}</p>
+            {(search || direction.length > 0) && <Button variant="secondary" className="mt-4" onClick={() => { setSearch(""); setDirection([]); }}>Clear filters</Button>}
+          </div>
+        )}
+      </div>
+
+      <SidePanel
+        open={showDrawer && !!selectedRecord}
+        onOpenChange={setShowDrawer}
+        title={selectedRecord ? (selectedRecord.direction === "given" ? `Your feedback to ${selectedRecord.company}` : `Feedback from ${selectedRecord.company}`) : ""}
+        subtitle={selectedRecord && `${selectedRecord.opportunity} · ${selectedRecord.date}`}
+      >
+        {selectedRecord && (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <StarRating rating={selectedRecord.rating} />
+              <span className="text-sm font-semibold">{selectedRecord.rating.toFixed(1)} / 5</span>
+              <FeedbackBadge tone={getFeedbackCategoryTone(selectedRecord.category)}>{selectedRecord.category}</FeedbackBadge>
+              <FeedbackBadge tone={getFeedbackVisibilityTone(selectedRecord.visibility)} icon={selectedRecord.visibility === "private" ? Lock : Globe}>
+                {selectedRecord.visibility === "private" ? "Private" : "Public"}
+              </FeedbackBadge>
+              {selectedRecord.publicStatus && (
+                <FeedbackBadge tone={getFeedbackStatusTone(selectedRecord.publicStatus)}>
+                  {selectedRecord.publicStatus[0].toUpperCase() + selectedRecord.publicStatus.slice(1)}
+                </FeedbackBadge>
+              )}
+            </div>
+            {selectedRecord.publicStatus && <p className="text-sm text-muted-foreground">{publicStatusNote(selectedRecord.publicStatus)}</p>}
+            <p className="border-l-2 border-signal pl-3 text-sm leading-relaxed">{selectedRecord.comment}</p>
+            {([
+              ["Strengths", selectedRecord.direction === "received" ? selectedRecord.strengths : selectedRecord.whatWorkedWell, "strength"],
+              [selectedRecord.direction === "received" ? "Areas to develop" : "What could improve", selectedRecord.direction === "received" ? selectedRecord.areasToDevelop : selectedRecord.whatCouldImprove, "areas"],
+            ] as const).map(([label, items, tone]) => (items?.length ?? 0) > 0 && (
+              <section key={label}>
+                <h3 className={`mb-2 text-sm font-semibold ${tone === "strength" ? feedbackSectionLabelStyles.strengths : feedbackSectionLabelStyles.areas}`}>
+                  {selectedRecord.direction === "given" && tone === "strength" ? "What worked well" : label}
+                </h3>
+                <div className="flex flex-wrap gap-2">{items!.map((x) => <FeedbackBadge key={x} tone={tone}>{x}</FeedbackBadge>)}</div>
+              </section>
+            ))}
+          </>
+        )}
+      </SidePanel>
 
       {/* ── Feedback submission modal ── */}
       {showSubmitModal && (
@@ -917,13 +728,7 @@ export function StudentFeedback() {
                     {ELIGIBLE_COMPANIES_DEMO.length === 1 ? (
                       /* Single eligible company — read-only card */
                       <div className="flex items-center gap-3 p-3 rounded-lg border border-[var(--border-main)] bg-[var(--bg-secondary)]">
-                        {ELIGIBLE_COMPANIES_DEMO[0].logo && (
-                          <img
-                            src={ELIGIBLE_COMPANIES_DEMO[0].logo}
-                            alt={ELIGIBLE_COMPANIES_DEMO[0].name}
-                            className="w-10 h-10 rounded-lg object-cover shrink-0"
-                          />
-                        )}
+                        <InitialsAvatar name={ELIGIBLE_COMPANIES_DEMO[0].name} kind="company" size="sm" className="size-10" />
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-sm">{ELIGIBLE_COMPANIES_DEMO[0].name}</p>
                           <p className="text-xs text-[var(--text-muted)] truncate">

@@ -322,6 +322,11 @@ export function NotificationsPopover({
               </div>
             </div>
             <p className="text-sm text-[var(--text-main)] leading-relaxed">{detailStatic.message}</p>
+            {detailStatic.to && (
+              <Link to={detailStatic.to} onClick={onClose} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-secondary-border px-3 text-sm font-medium hover:border-secondary-border-hover">
+                Open<ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            )}
           </div>
         )}
 

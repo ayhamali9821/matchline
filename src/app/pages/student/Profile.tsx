@@ -1,3 +1,7 @@
+import { SidePanel, CenterDialog } from "../../components/ui/SidePanel";
+import { PublicProfile, publicSlug } from "../../components/student/PublicProfile";
+import { Copy, Eye, Link2 } from "lucide-react";
+import { useSearchParams } from "react-router";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -54,6 +58,9 @@ const MAX_INTERESTS = 5;
 export function StudentProfile() {
   const navigate = useNavigate();
   const student = MOCK_STUDENTS[0];
+  const [params, setParams] = useSearchParams();
+  const [preview, setPreview] = useState(params.get("preview") === "company");
+  const [share, setShare] = useState(false);
 
   // Career interests state — empty by default (not fabricated)
   const [careerInterests, setCareerInterests] = useState<string[]>([]);
@@ -138,17 +145,14 @@ export function StudentProfile() {
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
+  const shareUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/p/${publicSlug(student)}`;
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(shareUrl); toast.success("Link copied"); }
+    catch { toast("Select the link and copy it"); }
+  };
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <Button
-          className="flex items-center gap-2"
-          onClick={() => navigate("/student/update-profile")}
-        >
-          <Edit className="w-4 h-4" />
-          Edit Profile
-        </Button>
-      </div>
+    <div className="space-y-6">
 
       {/* Profile Header */}
       <Card>
@@ -193,6 +197,11 @@ export function StudentProfile() {
                   </div>
                 </div>
               </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => setPreview(true)}><Eye className="size-4" />See as a company</Button>
+              <Button variant="secondary" onClick={() => setShare(true)}><Link2 className="size-4" />Share</Button>
+              <Button onClick={() => navigate("/student/update-profile")}><Edit className="size-4" />Edit profile</Button>
             </div>
           </div>
         </CardContent>
@@ -405,6 +414,20 @@ export function StudentProfile() {
           </div>
         </div>
       )}
+      <SidePanel open={preview} onOpenChange={(o) => { setPreview(o); if (!o && params.get("preview")) setParams({}, { replace: true }); }} title="How companies see you" subtitle="Companies never see your email, profile strength or applications." width="max-w-xl">
+        <PublicProfile student={student} />
+      </SidePanel>
+
+      <CenterDialog
+        open={share} onOpenChange={setShare} title="Share your profile"
+        footer={<>
+          <Button variant="secondary" onClick={() => window.open(shareUrl, "_blank", "noopener")}>Open</Button>
+          <Button onClick={copyLink}><Copy className="size-4" />Copy link</Button>
+        </>}
+      >
+        <p className="text-muted-foreground">Anyone with this link can see your public profile: skills, interests and availability. Never your email or applications.</p>
+        <input readOnly value={shareUrl} onFocus={(e) => e.currentTarget.select()} aria-label="Profile link" className="mt-3 h-10 w-full rounded-md border border-input bg-muted px-3 text-sm" />
+      </CenterDialog>
     </div>
   );
 }

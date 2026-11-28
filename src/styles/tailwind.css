@@ -28,6 +28,8 @@
   --color-signal-tint: var(--signal-tint);
   --color-on-signal: var(--on-signal);
   --color-card-border: var(--card-border);
+  --color-panel: var(--panel);
+  --color-panel-border: var(--panel-border);
   --color-divider: var(--divider);
   --color-primary-hover: var(--primary-hover);
   --color-secondary-border: var(--secondary-border);

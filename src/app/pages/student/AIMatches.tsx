@@ -103,7 +103,7 @@ export function AIMatches() {
               <span className="uppercase tracking-wider font-semibold">Best Match</span>
             </div>
             <div className="font-bold text-lg">{bestMatch.title}</div>
-            <MatchScore score={bestMatch.matchScore} showLabel={false} className="mt-2" />
+            <MatchScore score={bestMatch.matchScore} showLabel={false} className="mt-2" variant="pill" />
           </CardContent>
         </Card>
 
@@ -198,7 +198,7 @@ export function AIMatches() {
                         <span>{opp.workMode}</span>
                       </div>
                     </div>
-                    <MatchScore score={opp.matchScore} />
+                    <MatchScore score={opp.matchScore} variant="pill" />
                   </div>
 
                   <div className="bg-muted p-4 rounded-lg border border-card-border">
@@ -399,7 +399,7 @@ export function AIMatches() {
                 <CardContent className="p-6 space-y-6">
                   <div>
                     <h3 className="font-semibold mb-4">Overall Match Score</h3>
-                    <MatchScore score={selectedOpportunity.matchScore} size="large" />
+                    <MatchScore score={selectedOpportunity.matchScore} variant="pill" />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">

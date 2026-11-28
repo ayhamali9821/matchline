@@ -1,3 +1,9 @@
+import { PageTabs } from "../../components/ui/PageToolbar";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
+import { FollowButton } from "./Companies";
+import { usePrefs } from "../../data/studentPrefs";
+import { replyLabel, repliesFast } from "../../data/companyData";
+import { Zap } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
@@ -329,6 +335,7 @@ export function StudentCompanyProfile() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const { follows } = usePrefs();
 
   // Show More state for feedback sections
   const [showMoreStudentReviews, setShowMoreStudentReviews] = useState(false);
@@ -338,9 +345,9 @@ export function StudentCompanyProfile() {
   const [modalOppId, setModalOppId] = useState<string | null>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  const openModal = (oppId: string, trigger: HTMLButtonElement) => {
-    lastTriggerRef.current = trigger;
-    setModalOppId(oppId);
+  // Opportunity rows open the full details panel (with Apply) on the Opportunities page.
+  const openModal = (oppId: string, _trigger: HTMLButtonElement) => {
+    navigate(`/student/opportunities?opportunity=${oppId}`);
   };
 
   const closeModal = () => {
@@ -428,126 +435,34 @@ export function StudentCompanyProfile() {
         Back to Companies
       </button>
 
-      {/* Unverified notice */}
-      {!company.verified && (
-        <div className="flex items-start gap-3 p-4 rounded-xl border border-transparent bg-status-waiting-bg">
-          <Clock className="w-4 h-4 text-status-waiting shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-semibold text-status-waiting">
-              Verification Pending
-            </p>
-            <p className="text-xs text-status-waiting mt-0.5">
-              This company is awaiting verification by InternMatch administrators. Opportunities may
-              be listed but the company's credentials have not yet been confirmed.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Hero card */}
-      <Card className="overflow-hidden">
-        <div className="relative h-[180px] md:h-[200px] overflow-hidden">
-          <SkyCoverPlaceholder />
-        </div>
-        <CardContent className="p-6">
-          <div className="flex flex-col sm:flex-row items-start gap-5 -mt-12">
-            {/* Logo */}
-            <div className="w-20 h-20 rounded-xl border-2 border-[var(--bg-main)] overflow-hidden bg-[var(--bg-secondary)] shrink-0 z-10">
-              {company.logo ? (
-                <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-2xl font-bold">
-                  {initials}
-                </div>
-              )}
-            </div>
-
-            {/* Name + meta */}
-            <div className="flex-1 min-w-0 sm:mt-8">
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h2 className="text-2xl font-bold text-[var(--text-main)]">{company.name}</h2>
-                {company.verified ? (
-                  <Badge variant="success" className="flex items-center gap-1 shrink-0">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Verified
-                  </Badge>
-                ) : (
-                  <Badge variant="warning" className="shrink-0">Pending Verification</Badge>
-                )}
-              </div>
-              {company.tagline && (
-                <p className="text-sm text-[var(--text-muted)] mb-2">{company.tagline}</p>
-              )}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
-                {company.industry && <span>{company.industry}</span>}
-                {(company.city || company.country) && (
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {[company.city, company.country].filter(Boolean).join(", ")}
-                  </span>
-                )}
-                {company.size && (
-                  <span className="flex items-center gap-1">
-                    <Users className="w-3 h-3" />
-                    {company.size}
-                  </span>
-                )}
-                {company.website && (
-                  <a
-                    href={company.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-foreground hover:underline"
-                  >
-                    <Globe className="w-3 h-3" />
-                    Website
-                    <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* View All Opportunities CTA */}
-            {opportunities.length > 0 && (
-              <div className="shrink-0 mt-2 sm:mt-8">
-                <Button onClick={handleViewAllOpportunities}>
-                  <Briefcase className="w-4 h-4 mr-1.5" />
-                  {opportunities.length} Open Role{opportunities.length !== 1 ? "s" : ""}
-                </Button>
-              </div>
+      {/* Header card (no empty cover banner) */}
+      <section className="flex flex-col gap-4 rounded-lg border border-card-border bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:p-6">
+        <InitialsAvatar name={company.name} src={company.logo || undefined} kind="company" className="size-16 text-xl" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-2xl font-bold">{company.name}</h2>
+          {company.tagline && <p className="text-sm text-muted-foreground">{company.tagline}</p>}
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {company.industry && <span>{company.industry}</span>}
+            <span className="flex items-center gap-1"><MapPin className="size-3.5" aria-hidden="true" />{[company.city, company.country].filter(Boolean).join(", ")}</span>
+            {company.size && <span className="flex items-center gap-1"><Users className="size-3.5" aria-hidden="true" />{company.size}</span>}
+            {replyLabel(company.id) && <span className={`flex items-center gap-1 ${repliesFast(company.id) ? "font-medium text-signal" : ""}`}><Zap className="size-3.5" aria-hidden="true" />{replyLabel(company.id)}</span>}
+            {avgRating > 0 && <span className="flex items-center gap-1"><Star className="size-3.5 fill-rating text-rating" aria-hidden="true" />{avgRating.toFixed(1)}</span>}
+            {company.website && (
+              <a href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground underline-offset-4 hover:underline">
+                <Globe className="size-3.5" aria-hidden="true" />Website<ExternalLink className="size-3" aria-hidden="true" />
+              </a>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+        <FollowButton companyId={company.id} name={company.name} following={follows.includes(company.id)} size="md" />
+        {opportunities.length > 0 && (
+          <Button className="shrink-0" onClick={handleViewAllOpportunities}>
+            <Briefcase className="size-4" />{opportunities.length} open role{opportunities.length !== 1 ? "s" : ""}
+          </Button>
+        )}
+      </section>
 
-      {/* Tabs */}
-      <div className="flex gap-0 border-b border-[var(--border-main)] overflow-x-auto">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors focus:outline-none ${
- activeTab === tab.id
- ? "border-primary text-foreground"
- : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
- }`}
-          >
-            {tab.label}
-            {tab.count !== undefined && (
-              <span
-                className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
- activeTab === tab.id
- ? "bg-muted text-foreground "
- : "bg-[var(--bg-secondary)] text-[var(--text-muted)]"
- }`}
-              >
-                {tab.count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <PageTabs label="Company sections" tabs={TABS} value={activeTab} onChange={setActiveTab} />
 
       {/* ── Overview tab ── */}
       {activeTab === "overview" && (

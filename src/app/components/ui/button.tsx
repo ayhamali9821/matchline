@@ -42,7 +42,7 @@ function useDelayedFlag(on: boolean, delayMs = 300) {
   return shown;
 }
 
-export function Button({
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button({
   className,
   variant = "primary",
   size = "md",
@@ -50,10 +50,11 @@ export function Button({
   disabled,
   children,
   ...props
-}: ButtonProps) {
+}, ref) {
   const showSpinner = useDelayedFlag(loading);
   return (
     <button
+      ref={ref}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
@@ -74,4 +75,4 @@ export function Button({
       {children}
     </button>
   );
-}
+});

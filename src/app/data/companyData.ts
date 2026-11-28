@@ -132,7 +132,7 @@ export const COMPANY_PROFILES: CompanyFullProfile[] = [
     yearFounded: "2021",
     workModel: "Remote",
     logo: "https://images.unsplash.com/photo-1572044162444-ad60f128bdea?auto=format&fit=crop&w=128&h=128&q=80",
-    verified: false,
+    verified: true,
     description:
       "TechNova builds mobile-first consumer apps for health, productivity, and social connection. We focus obsessively on craft and UX — our apps have been featured in both the App Store and Google Play's \"Editor's Choice\" sections.\n\nSmall team, big ambitions. We move quickly, cut scope ruthlessly, and ship things people talk about.",
     website: "https://technova.example.com",
@@ -162,7 +162,7 @@ export const COMPANY_PROFILES: CompanyFullProfile[] = [
     yearFounded: "2019",
     workModel: "Hybrid",
     logo: "",
-    verified: false,
+    verified: true,
     description:
       "BrightLabs builds adaptive learning tools used by K-12 schools and community colleges across the country. Our platform personalizes curriculum delivery based on each student's pace, gaps, and learning style — helping educators focus time where it matters most.\n\nWe're a mission-driven company: our team includes former teachers, curriculum designers, and engineers who believe technology should amplify great instruction, not replace it.",
     website: "https://brightlabs.example.com",
@@ -338,4 +338,21 @@ export function getAverageRating(companyId: string): number {
   const reviews = getReviewsForCompany(companyId);
   if (reviews.length === 0) return 0;
   return reviews.reduce((sum, r) => sum + r.overallRating, 0) / reviews.length;
+}
+
+// ── Reply time ───────────────────────────────────────────────────────────────
+// Median hours a company takes to answer an application (computed by the backend later).
+const REPLY_HOURS: Record<string, number> = { c1: 18, c2: 30, c3: 9, c4: 52 };
+export const FAST_REPLY_HOURS = 24;
+export function getReplyHours(companyId: string): number | null {
+  return REPLY_HOURS[companyId] ?? null;
+}
+export function repliesFast(companyId: string) {
+  const h = getReplyHours(companyId);
+  return h !== null && h <= FAST_REPLY_HOURS;
+}
+export function replyLabel(companyId: string) {
+  const h = getReplyHours(companyId);
+  if (h === null) return null;
+  return h < 24 ? `Replies in about ${h} hours` : `Replies in about ${Math.round(h / 24)} day${Math.round(h / 24) === 1 ? "" : "s"}`;
 }
