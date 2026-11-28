@@ -339,3 +339,4 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Header summaries per page approved; titles only in the header; search over portal mock data; dock groups; mobile More menu | Owner |
 | 2026-11-28 | Theme switch animates outward from the toggle icon (View Transitions); instant with reduced motion | Owner |
 | 2026-11-28 | Header search on larger screens only, not on mobile | Owner |
+| 2026-11-28 | Rating stars on the student profile use #F8941B (rating token, both themes) | Owner |

@@ -43,6 +43,7 @@
     --danger-tint: #F5E5E5;
     --disabled-bg: #E4E4E7;
     --overlay: rgb(24 24 27 / .5);
+    --rating: #F8941B;
 
     /* Match score gauge (M4d) */
     --score-high: #0B6B6E;
@@ -153,6 +154,7 @@
     --danger-tint: #2E1F1F;
     --disabled-bg: #26262B;
     --overlay: rgb(0 0 0 / .6);
+    --rating: #F8941B;
 
     --score-high: #A9C8E0;
     --score-low: #7C7C85;
