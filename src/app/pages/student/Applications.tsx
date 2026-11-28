@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
-import { BellRing, CalendarDays, Check, HelpCircle, StickyNote } from "lucide-react";
+import { BellRing, CalendarDays, Check, ChevronDown, Columns3, HelpCircle, List, StickyNote } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
@@ -105,6 +105,13 @@ export function StudentApplications() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  // Board (Kanban, the default) or List; the choice is remembered in this browser.
+  const [view, setViewState] = useState<"board" | "list">(() => {
+    try { return localStorage.getItem("matchline-activity-view") === "list" ? "list" : "board"; } catch { return "board"; }
+  });
+  const setView = (v: "board" | "list") => { setViewState(v); try { localStorage.setItem("matchline-activity-view", v); } catch { /* storage blocked */ } };
+  const [mobileStage, setMobileStage] = useState<AppStatus>("Interview");
+  const [showClosed, setShowClosed] = useState(false);
   const selected = apps.find((a) => a.id === openId) ?? null;
 
   const prefs = usePrefs();
@@ -143,6 +150,91 @@ export function StudentApplications() {
 
   const sel = selected ? oppOf(selected) : null;
 
+  const BoardCard = ({ a }: { a: Application }) => {
+    const o = oppOf(a);
+    return (
+      <button type="button" onClick={() => setOpenId(a.id)} className="w-full space-y-2 rounded-md border border-card-border bg-card p-3 text-left shadow-soft transition-colors hover:border-secondary-border-hover">
+        <span className="flex items-start justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-2">
+            <InitialsAvatar name={o.companyName} src={getCompanyById(o.companyId)?.logo} kind="company" size="sm" className="size-8 shrink-0" />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold leading-snug">{o.title}</span>
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                {o.companyName}
+                {prefs.notes[a.id] && <StickyNote className="size-3 shrink-0" aria-label="Has a note" />}
+              </span>
+            </span>
+          </span>
+          <span className={cn("shrink-0 rounded-sm px-1.5 py-0.5 text-sm font-bold tabular-nums", a.matchScore >= 70 ? "bg-signal-tint text-signal" : "bg-muted")}>{a.matchScore}%</span>
+        </span>
+        {a.interviewDate ? (
+          <span className="flex items-center gap-1 rounded bg-signal-tint px-2 py-1 text-xs font-medium text-signal">
+            <CalendarDays className="size-3.5" aria-hidden="true" />{fmtTime(a.interviewDate)}
+            {prefs.reminders.includes(a.id) && <BellRing className="ml-auto size-3.5" aria-label="Reminder on" />}
+          </span>
+        ) : (
+          <span className="block text-xs text-muted-foreground">{a.nextAction}</span>
+        )}
+      </button>
+    );
+  };
+
+  const Board = () => {
+    const open = list.filter((a) => STEPS.includes(a.status));
+    const closed = list.filter((a) => !STEPS.includes(a.status));
+    return (
+      <div className="space-y-3">
+        {/* Phones: one stage at a time */}
+        <div className="flex gap-1 overflow-x-auto md:hidden" role="tablist" aria-label="Stage">
+          {STEPS.map((st) => (
+            <button key={st} type="button" role="tab" aria-selected={mobileStage === st} onClick={() => setMobileStage(st)}
+              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", mobileStage === st ? "bg-primary text-primary-foreground" : "bg-muted")}>
+              {st} <span className="tabular-nums opacity-70">{open.filter((a) => a.status === st).length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-3 md:grid-cols-5">
+          {STEPS.map((st) => {
+            const col = open.filter((a) => a.status === st);
+            return (
+              <section key={st} aria-label={st} className={cn("min-w-0 flex-col gap-2", mobileStage !== st ? "hidden md:flex" : "flex")}>
+                <h3 className="hidden items-center justify-between px-1 text-sm font-semibold md:flex">
+                  <span className={cn(st === "Interview" && col.length > 0 && "text-signal")}>{st}</span>
+                  <span className="tabular-nums text-muted-foreground">{col.length}</span>
+                </h3>
+                <div className="min-h-40 flex-1 space-y-2 rounded-lg bg-muted p-2">
+                  {col.map((a) => <BoardCard key={a.id} a={a} />)}
+                  {col.length === 0 && <p className="px-2 py-6 text-center text-xs text-muted-foreground">{st === "In Training" ? "Your training will show here once it starts." : "Nothing here yet"}</p>}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+        {closed.length > 0 && (
+          <div className="rounded-lg border border-card-border bg-card shadow-soft">
+            <button type="button" aria-expanded={showClosed} onClick={() => setShowClosed((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-sm">
+              <span><span className="font-medium">{closed.length} closed application{closed.length === 1 ? "" : "s"}</span> <span className="text-muted-foreground">· not selected or withdrawn</span></span>
+              <ChevronDown className={cn("size-4 transition-transform", showClosed && "rotate-180")} aria-hidden="true" />
+            </button>
+            {showClosed && (
+              <ul className="divide-y divide-divider border-t border-divider">
+                {closed.map((a) => (
+                  <li key={a.id}>
+                    <button type="button" onClick={() => setOpenId(a.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-quiet-hover">
+                      <Badge variant={BADGE[a.status]}>{a.status}</Badge>
+                      <span className="min-w-0 flex-1 truncate">{oppOf(a).title} · {oppOf(a).companyName}</span>
+                      <span className="text-muted-foreground">{fmtDay(a.updatedAt)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-5">
       {dueTomorrow.map((a) => (
@@ -169,6 +261,14 @@ export function StudentApplications() {
         sort={sort} sorts={(Object.keys(SORTS) as SortKey[]).map((k) => ({ key: k, label: SORTS[k].label }))} onSort={setSort}
         chips={chipList} active={chips} onToggle={toggle}
       >
+        <div role="group" aria-label="View" className="mr-1 inline-flex rounded-md border border-input p-0.5">
+          {([["board", "Board", Columns3], ["list", "List", List]] as const).map(([v, l, I]) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+              className={cn("inline-flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-sm", view === v ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground hover:bg-quiet-hover hover:text-foreground")}>
+              <I className="size-4" aria-hidden="true" />{l}
+            </button>
+          ))}
+        </div>
         <button type="button" onClick={() => setGuide(true)} className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover">
           <HelpCircle className="size-4" aria-hidden="true" />Status guide
         </button>
@@ -176,7 +276,9 @@ export function StudentApplications() {
 
       {list.length > 0 && <ResultsLine shown={list.length} total={apps.length} noun="applications" extra={`sorted by ${SORTS[sort].label.toLowerCase()}`} />}
 
-      {list.length > 0 ? (
+      {list.length > 0 && view === "board" ? (
+        <Board />
+      ) : list.length > 0 ? (
         <ul className="space-y-3">
           {list.map((a) => {
             const o = oppOf(a);
