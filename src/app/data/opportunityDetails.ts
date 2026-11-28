@@ -2,6 +2,7 @@
 // seats, duration, description). Kept beside MOCK_OPPORTUNITIES so the page reads one
 // shape; only the data source changes when the backend exists.
 import { MOCK_OPPORTUNITIES, type MockOpportunity } from "./mockData";
+import { COMPANY_PROFILES } from "./companyData";
 
 export type WorkModel = "Remote" | "Hybrid" | "On site";
 
@@ -31,9 +32,27 @@ const DETAILS: Record<string, OpportunityDetails> = {
 
 const FALLBACK: OpportunityDetails = { city: "Remote", workModel: "Remote", field: "Engineering", deadline: "2026-06-30", seats: 1, durationWeeks: 12, description: "" };
 
-export type Opportunity = MockOpportunity & OpportunityDetails;
+export type Opportunity = MockOpportunity & OpportunityDetails & {
+  paid: boolean;
+  startDate: string; // ISO date
+  hours: "Full-time" | "Part-time";
+  companyVerified: boolean;
+};
 
-export const OPPORTUNITIES: Opportunity[] = MOCK_OPPORTUNITIES.map((o) => ({ ...o, ...(DETAILS[o.id] ?? FALLBACK) }));
+const EXTRA: Record<string, { paid: boolean; startDate: string }> = {
+  o1: { paid: true, startDate: "2026-06-15" }, o2: { paid: true, startDate: "2026-07-01" },
+  o3: { paid: true, startDate: "2026-06-22" }, o4: { paid: false, startDate: "2026-06-01" },
+  o5: { paid: true, startDate: "2026-07-06" }, o6: { paid: false, startDate: "2026-06-08" },
+  o7: { paid: true, startDate: "2026-06-29" }, o8: { paid: false, startDate: "2026-06-15" },
+};
+
+export const OPPORTUNITIES: Opportunity[] = MOCK_OPPORTUNITIES.map((o) => ({
+  ...o,
+  ...(DETAILS[o.id] ?? FALLBACK),
+  ...(EXTRA[o.id] ?? { paid: false, startDate: "2026-07-01" }),
+  hours: o.type === "Part-time" ? "Part-time" : "Full-time",
+  companyVerified: COMPANY_PROFILES.find((c) => c.id === o.companyId)?.verified ?? false,
+}));
 
 const DAY = 86_400_000;
 export function daysBetween(fromIso: string, toIso: string) {
