@@ -56,6 +56,7 @@ const GAP = 16;
 const Y = 12;
 const BEAT = "M-18 0 L-12 0 L-9 -2.5 L-6 0 L-3 0 L-2 2 L0 -9 L2 5 L4 0 L8 0 L11 -3 L14 0 L18 0";
 const SPEED = 520; // px per second along the visible lines
+const HIDDEN_MIN = 0.9; // seconds out of sight between the two lines
 
 function HeaderLine({
   boxRef, titleRef, summaryRef, actionsRef, replayKey,
@@ -85,15 +86,20 @@ function HeaderLine({
   }, [boxRef, titleRef, summaryRef, actionsRef, replayKey]);
 
   if (!segs.length) return null;
-  // The beat runs along each visible line, leaves it, and starts again right at the
-  // beginning of the next one (no time spent behind the summary).
+  // The beat runs along each visible line. Between lines it travels out of sight behind
+  // the summary, taking a calm pause (at least HIDDEN_MIN seconds) before it appears on
+  // the next line, so the hand-over is smooth rather than a jump.
   const xs: number[] = [];
-  const lens: number[] = [];
-  segs.forEach(([x1, x2]) => { xs.push(x1 - 20, x2 + 20); lens.push(x2 - x1 + 40); });
-  const total = lens.reduce((a, b) => a + b, 0);
-  const times: number[] = [];
+  const secs: number[] = [];
+  segs.forEach(([x1, x2], i) => {
+    if (i > 0) secs.push(Math.max((x1 - 20 - xs[xs.length - 1]) / SPEED, HIDDEN_MIN));
+    xs.push(x1 - 20, x2 + 20);
+    secs.push((x2 - x1 + 40) / SPEED);
+  });
+  const total = secs.reduce((a, b) => a + b, 0);
+  const times: number[] = [0];
   let acc = 0;
-  lens.forEach((l) => { times.push(acc / total); acc += l; times.push(acc / total); });
+  secs.forEach((t) => { acc += t; times.push(acc / total); });
   const clipId = `hdr-clip-${replayKey.length}`;
   return (
     <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-visible" width="100%" height={Y * 2}>
@@ -109,7 +115,7 @@ function HeaderLine({
             key={replayKey}
             initial={{ x: xs[0] }}
             animate={{ x: xs }}
-            transition={{ duration: total / SPEED, times, ease: "linear", delay: 0.2 }}
+            transition={{ duration: total, times, ease: "linear", delay: 0.2 }}
           >
             <path d={BEAT} transform={`translate(0 ${Y})`} fill="none" stroke="var(--signal)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
           </motion.g>
