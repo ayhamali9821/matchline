@@ -250,6 +250,7 @@ Every motion must do one job: confirm an action, show where something came from 
 - Library: `motion` (already installed). No new motion library.
 - Reduced motion: nothing moves; every state change still happens and nothing becomes unusable.
 - Portals: no section entrance animations.
+- Theme switch (owner's request): changing light/dark does not snap. The new theme spreads from the theme toggle outward over the page (a circle growing from the icon, about 420ms, M2 easing), using the browser's View Transitions API; no new library. Browsers without it, and reduced motion, switch instantly.
 
 ## Working process (owner's rule)
 - Implementation goes piece by piece, together with the owner.
@@ -336,3 +337,4 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Stage 7 process: per-role image options, owner picks; free to add or drop content; strict grid alignment | Owner |
 | 2026-11-28 | Header: line in the gaps with a small heartbeat that travels once (H2, P1), hidden behind text for the matching time | Owner |
 | 2026-11-28 | Header summaries per page approved; titles only in the header; search over portal mock data; dock groups; mobile More menu | Owner |
+| 2026-11-28 | Theme switch animates outward from the toggle icon (View Transitions); instant with reduced motion | Owner |
