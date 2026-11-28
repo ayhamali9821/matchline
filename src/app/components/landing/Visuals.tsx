@@ -77,12 +77,12 @@ export function HorizonStepper({ steps }: { steps: { title: string; text: string
   return (
     <ol ref={ref} className={cn(panel, "relative space-y-6 p-6")}>
       <div aria-hidden="true" className="absolute bottom-10 left-[2.2rem] top-10 w-px bg-divider" />
-      <motion.div aria-hidden="true" className="absolute bottom-10 left-[2.2rem] top-10 w-0.5 origin-top bg-brand-accent" style={reduce ? undefined : { scaleY: fill }} />
+      <motion.div aria-hidden="true" className="absolute bottom-10 left-[2.2rem] top-10 w-0.5 origin-top bg-signal" style={reduce ? undefined : { scaleY: fill }} />
       {steps.map((s, i) => {
         const on = i < active;
         return (
           <li key={s.title} className="relative grid grid-cols-[2rem_1fr] gap-4">
-            <span className={cn("relative z-10 grid size-6 place-items-center rounded-full border-2 text-xs font-semibold tabular-nums transition-colors", on ? "border-brand-accent bg-brand-accent text-on-signal" : "border-divider bg-card text-muted-foreground")}>
+            <span className={cn("relative z-10 grid size-6 place-items-center rounded-full border-2 text-xs font-semibold tabular-nums transition-colors", on ? "border-signal bg-signal text-on-signal" : "border-divider bg-card text-muted-foreground")}>
               {on ? <Check className="size-3.5" aria-hidden="true" /> : i + 1}
             </span>
             <div>
@@ -126,8 +126,8 @@ export function CvVersusProfile() {
           <div className="mt-4 flex items-center gap-3"><MatchScore score={86} size="sm" /><span className="text-sm text-muted-foreground">Frontend Intern, BrightLabs</span></div>
         </div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-brand-accent" style={{ left: `${pos}%` }}>
-        <span className="absolute left-1/2 top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md bg-brand-accent text-on-signal"><GripVertical className="size-4" /></span>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-signal" style={{ left: `${pos}%` }}>
+        <span className="absolute left-1/2 top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md bg-signal text-on-signal"><GripVertical className="size-4" /></span>
       </div>
       <input
         type="range" min={15} max={85} value={pos}

@@ -352,13 +352,5 @@ html.theme-switching *::after {
   transition: none !important;
 }
 
-/* Landing page only: two colours, ink and the red-orange brand accent (owner's choice).
-   Inside the landing, the signal colour is replaced by the accent; portals keep teal. */
-.landing-scope,
-.landing-scope .dark {
-  --signal: var(--brand-accent);
-  --signal-tint: color-mix(in srgb, var(--brand-accent) 14%, var(--card));
-  --on-signal: #18181B;
-  --score-high: var(--brand-accent);
-  --ring: var(--brand-accent);
-}
+/* Landing page: the red-orange accent (--brand-accent) is for main headings and the spine line.
+   Shapes and drawings use the signal colour (teal in light, ice blue in dark). */
