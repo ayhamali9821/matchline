@@ -51,9 +51,9 @@ const adminNodes: AuthDiagramNode[] = [
 ];
 
 export const authNetworkConfigs: Record<AuthNetworkRole, AuthNetworkConfig> = {
-  student: { role: "student", roleLabel: "Student", accent: "var(--primary)", centerAccent: "var(--primary)", headline: "Your potential, matched.", description: "No CV needed. Build a profile from your skills, interests and goals.", benefit: "Skills-first student matching", nodes: studentNodes, journey: studentNodes.map(({ id }) => id) },
-  company: { role: "company", roleLabel: "Company", accent: "var(--primary)", centerAccent: "var(--primary)", headline: "Find students who fit, not just keywords.", description: "Post opportunities and get ranked, explainable candidate matches.", benefit: "Explainable candidate matching", nodes: companyNodes, journey: companyNodes.map(({ id }) => id) },
-  admin: { role: "admin", roleLabel: "Admin", accent: "var(--primary)", centerAccent: "var(--primary)", headline: "Platform control.", description: "Restricted area. Every action is logged.", benefit: "Verified, moderated and audited", nodes: adminNodes, journey: adminNodes.map(({ id }) => id) },
+  student: { role: "student", roleLabel: "Student", accent: "var(--signal)", centerAccent: "var(--primary)", headline: "Your potential, matched.", description: "No CV needed. Build a profile from your skills, interests and goals.", benefit: "Skills-first student matching", nodes: studentNodes, journey: studentNodes.map(({ id }) => id) },
+  company: { role: "company", roleLabel: "Company", accent: "var(--signal)", centerAccent: "var(--primary)", headline: "Find students who fit, not just keywords.", description: "Post opportunities and get ranked, explainable candidate matches.", benefit: "Explainable candidate matching", nodes: companyNodes, journey: companyNodes.map(({ id }) => id) },
+  admin: { role: "admin", roleLabel: "Admin", accent: "var(--signal)", centerAccent: "var(--primary)", headline: "Platform control.", description: "Restricted area. Every action is logged.", benefit: "Verified, moderated and audited", nodes: adminNodes, journey: adminNodes.map(({ id }) => id) },
 };
 
 type ModuleNode = {
@@ -76,10 +76,10 @@ const defaultNodes: ModuleNode[] = [
     caption: "Students answer a smart assessment about skills, interests, behavior and goals.",
     icon: Users,
     positionClass: "network-node-students",
-    tileClass: "bg-muted",
-    iconClass: "text-foreground",
+    tileClass: "bg-signal-tint",
+    iconClass: "text-signal",
     lineClass: "network-line-blue",
-    accent: "var(--primary)",
+    accent: "var(--signal)",
     point: "50 12",
   },
   {
@@ -88,10 +88,10 @@ const defaultNodes: ModuleNode[] = [
     caption: "A skills profile is built from skills, interests, soft skills and behaviour, not just a CV.",
     icon: Waypoints,
     positionClass: "network-node-profile",
-    tileClass: "bg-muted",
-    iconClass: "text-foreground",
+    tileClass: "bg-signal-tint",
+    iconClass: "text-signal",
     lineClass: "network-line-blue",
-    accent: "var(--primary)",
+    accent: "var(--signal)",
     point: "86 31",
   },
   {
@@ -100,10 +100,10 @@ const defaultNodes: ModuleNode[] = [
     caption: "Each opportunity gets a match score with an explanation and the skills that are missing.",
     icon: Target,
     positionClass: "network-node-matches",
-    tileClass: "bg-muted",
-    iconClass: "text-foreground",
+    tileClass: "bg-signal-tint",
+    iconClass: "text-signal",
     lineClass: "network-line-green",
-    accent: "var(--primary)",
+    accent: "var(--signal)",
     point: "86 69",
   },
   {
@@ -112,10 +112,10 @@ const defaultNodes: ModuleNode[] = [
     caption: "Applications move from Applied to Shortlisted, Interview, Matched and In Training.",
     icon: TrendingUp,
     positionClass: "network-node-pipeline",
-    tileClass: "bg-muted",
-    iconClass: "text-foreground",
+    tileClass: "bg-signal-tint",
+    iconClass: "text-signal",
     lineClass: "network-line-orange",
-    accent: "var(--primary)",
+    accent: "var(--signal)",
     point: "50 88",
   },
   {
@@ -124,10 +124,10 @@ const defaultNodes: ModuleNode[] = [
     caption: "Companies share feedback that turns into growth insights for the student.",
     icon: MessageSquare,
     positionClass: "network-node-feedback",
-    tileClass: "bg-muted",
-    iconClass: "text-foreground",
+    tileClass: "bg-signal-tint",
+    iconClass: "text-signal",
     lineClass: "network-line-green",
-    accent: "var(--primary)",
+    accent: "var(--signal)",
     point: "14 69",
   },
   {
@@ -136,10 +136,10 @@ const defaultNodes: ModuleNode[] = [
     caption: "Companies post opportunities with required skills, soft skills and ideal candidate traits.",
     icon: Building2,
     positionClass: "network-node-companies",
-    tileClass: "bg-muted",
-    iconClass: "text-foreground",
+    tileClass: "bg-signal-tint",
+    iconClass: "text-signal",
     lineClass: "network-line-purple",
-    accent: "var(--primary)",
+    accent: "var(--signal)",
     point: "14 31",
   },
 ];
@@ -162,10 +162,10 @@ const defaultHops: Hop[] = [
 
 export function NetworkDiagram({ config }: { config?: AuthNetworkConfig } = {}) {
   const roleColors = config?.role === "student"
-    ? { tile: "bg-muted", text: "text-foreground", line: "network-line-blue" }
+    ? { tile: "bg-signal-tint", text: "text-signal", line: "network-line-blue" }
     : config?.role === "company"
-      ? { tile: "bg-muted", text: "text-foreground", line: "network-line-purple" }
-      : { tile: "bg-muted", text: "text-foreground", line: "network-line-orange" };
+      ? { tile: "bg-signal-tint", text: "text-signal", line: "network-line-purple" }
+      : { tile: "bg-signal-tint", text: "text-signal", line: "network-line-orange" };
   const nodes: ModuleNode[] = config
     ? config.nodes.map((node) => ({ ...node, tileClass: roleColors.tile, iconClass: roleColors.text, lineClass: roleColors.line, accent: config.accent }))
     : defaultNodes;
