@@ -37,6 +37,7 @@
   --color-danger-tint: var(--danger-tint);
   --color-disabled-bg: var(--disabled-bg);
   --color-overlay: var(--overlay);
+  --color-brand-accent: var(--brand-accent);
   --color-rating: var(--rating);
   --color-score-high: var(--score-high);
   --color-score-low: var(--score-low);

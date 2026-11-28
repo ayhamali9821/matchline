@@ -346,3 +346,5 @@ The approved rules are in `guidelines/Guidelines.md`: the owner's 20 reference b
 | 2026-11-28 | Dock option C: short (fits its content) and centred vertically | Owner |
 | 2026-11-28 | Landing built by Claude with the owner's full go-ahead: Horizon intro from the logo, scroll-linked spine, section visuals, F1 navbar and footer | Owner |
 | 2026-11-28 | Landing pending items decided by Claude: invented statistics removed (replaced by "What we measure", no numbers); Privacy, Terms and contact links removed until real pages and an address exist; admin log in as a small footer link | Owner (delegated) |
+| 2026-11-28 | Landing uses two colours: ink and the red-orange accent #F15A24 (both themes, `--brand-accent`); inside the landing it replaces the signal colour; portals keep teal | Owner |
+| 2026-11-28 | Landing: each section's main heading in the accent; hero headline "Your skills get you in. Not your CV."; hero background Horizon Live; final CTA background Constellation | Owner |

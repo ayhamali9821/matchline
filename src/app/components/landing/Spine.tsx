@@ -32,7 +32,7 @@ export function SpineSection({
   const text = (
     <div className="flex flex-col justify-center gap-4">
       {label && <p className="text-sm font-medium text-muted-foreground">{label}</p>}
-      <h2 tabIndex={-1} className="max-w-[18ch] text-3xl font-bold leading-tight lg:text-4xl">{title}</h2>
+      <h2 tabIndex={-1} className="max-w-[18ch] text-3xl font-bold leading-tight text-brand-accent lg:text-4xl">{title}</h2>
       {intro && <p className="max-w-prose text-lg text-muted-foreground">{intro}</p>}
       {children}
     </div>
@@ -51,16 +51,16 @@ export function SpineSection({
         <div aria-hidden="true" className="relative hidden lg:order-2 lg:block">
           <div className="absolute inset-y-[-5rem] left-1/2 w-px -translate-x-1/2 bg-divider lg:inset-y-[-7rem]" />
           <motion.div
-            className="absolute inset-y-[-5rem] left-1/2 w-0.5 origin-top -translate-x-1/2 bg-foreground lg:inset-y-[-7rem]"
+            className="absolute inset-y-[-5rem] left-1/2 w-0.5 origin-top -translate-x-1/2 bg-brand-accent lg:inset-y-[-7rem]"
             style={reduce ? undefined : { scaleY: draw }}
           />
           <motion.span
-            className="absolute left-1/2 top-24 size-3.5 -translate-x-1/2 rounded-full border-2 border-foreground bg-background"
+            className="absolute left-1/2 top-24 size-3.5 -translate-x-1/2 rounded-full border-2 border-brand-accent bg-background"
             style={reduce ? undefined : { scale: node }}
           />
           <motion.span
             className={cn(
-              "absolute top-[6.4rem] h-0.5 w-8 bg-foreground",
+              "absolute top-[6.4rem] h-0.5 w-8 bg-brand-accent",
               side === "left" ? "right-1/2 origin-right" : "left-1/2 origin-left"
             )}
             style={reduce ? undefined : { scaleX: branch }}
