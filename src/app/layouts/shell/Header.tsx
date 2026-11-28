@@ -55,7 +55,7 @@ function ThemeToggle() {
 const GAP = 16;
 const Y = 12;
 const BEAT = "M-18 0 L-12 0 L-9 -2.5 L-6 0 L-3 0 L-2 2 L0 -9 L2 5 L4 0 L8 0 L11 -3 L14 0 L18 0";
-const SPEED = 520; // px per second along the visible lines
+const SPEED = 520; // px per second, the beat keeps this pace while hidden behind the summary
 
 function HeaderLine({
   boxRef, titleRef, summaryRef, actionsRef, replayKey,
@@ -85,15 +85,8 @@ function HeaderLine({
   }, [boxRef, titleRef, summaryRef, actionsRef, replayKey]);
 
   if (!segs.length) return null;
-  // The beat runs along each visible line, leaves it, and starts again right at the
-  // beginning of the next one (no time spent behind the summary).
-  const xs: number[] = [];
-  const lens: number[] = [];
-  segs.forEach(([x1, x2]) => { xs.push(x1 - 20, x2 + 20); lens.push(x2 - x1 + 40); });
-  const total = lens.reduce((a, b) => a + b, 0);
-  const times: number[] = [];
-  let acc = 0;
-  lens.forEach((l) => { times.push(acc / total); acc += l; times.push(acc / total); });
+  const start = segs[0][0] - 20;
+  const end = segs[segs.length - 1][1] + 20;
   const clipId = `hdr-clip-${replayKey.length}`;
   return (
     <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-visible" width="100%" height={Y * 2}>
@@ -107,9 +100,9 @@ function HeaderLine({
         <g clipPath={`url(#${clipId})`}>
           <motion.g
             key={replayKey}
-            initial={{ x: xs[0] }}
-            animate={{ x: xs }}
-            transition={{ duration: total / SPEED, times, ease: "linear", delay: 0.2 }}
+            initial={{ x: start }}
+            animate={{ x: end }}
+            transition={{ duration: (end - start) / SPEED, ease: "linear", delay: 0.2 }}
           >
             <path d={BEAT} transform={`translate(0 ${Y})`} fill="none" stroke="var(--signal)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
           </motion.g>
