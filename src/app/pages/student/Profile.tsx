@@ -212,7 +212,7 @@ export function StudentProfile() {
         </>}>
         {open && <>
           <div className="flex flex-wrap items-center gap-2"><Badge variant={open.result === "Offer" ? "status-positive" : open.result === "Waiting" ? "status-waiting" : "status-neutral"}>{open.result}</Badge>{open.reason && <span className="text-sm text-muted-foreground">Reason: {open.reason}</span>}</div>
-          {open.result === "Waiting" && <p className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm"><CalendarDays className="size-4" />Interview on {fmt(open.date)}. <Link to="/student/my-activity?tab=applications" className="underline">Prepare</Link></p>}
+          {open.result === "Waiting" && <p className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm"><CalendarDays className="size-4" />Interview on {fmt(open.date)}. <Link to="/student/interview-prep?o=o1" className="underline">Prepare</Link></p>}
           {open.changes.length > 0 && (
             <section>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What changed on your profile</h3>

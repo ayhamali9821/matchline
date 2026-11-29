@@ -1,13 +1,10 @@
 // Centralized application eligibility policy and evaluator.
 // A single source of truth so every application surface produces identical results.
 //
-// UNRESOLVED POLICY DECISION: minMatchScore is null (not configured).
-// Until a minimum match score is set, score-based eligibility cannot be determined.
-// Hard blocking rules (training lock, closed opportunity, duplicate application)
-// are still enforced regardless of policy state.
-//
-// To configure: set minMatchScore to a number (e.g. 70). This is a product decision
-// that must not be made unilaterally in code — it should go through product review.
+// DECIDED (plan/FRONTEND_PLAN_V2.md, company 3): there is no platform-wide minimum. Each company
+// sets its own "Show to students with X%+" threshold; students below it don't see the role in
+// their matches but can still apply when they find it, with a note. Hard rules (training lock,
+// closed role, duplicate, open-applications limit, verified-only roles) still block.
 
 export interface EligibilityPolicy {
   /**
@@ -18,7 +15,7 @@ export interface EligibilityPolicy {
 }
 
 export const ELIGIBILITY_POLICY: EligibilityPolicy = {
-  minMatchScore: null,
+  minMatchScore: 0,
 };
 
 export type EligibilityStatus =

@@ -5,6 +5,7 @@ import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "./mockData";
 import { demoStudentStrength } from "./profileStrength";
 import { COMPANY_PROFILES } from "./companyData";
 import { getTaxonomy } from "./taxonomy";
+import { getProfile } from "./studentProfile";
 import { getAdmin, openCounts, isLate, riskOf, ASSESSMENT } from "./admin";
 
 export interface SummaryItem {
@@ -21,7 +22,6 @@ const SUMMARIES: Record<string, SummaryItem[]> = {
   "/student/opportunities": [s(published.length, "matches"), s(3, "new this week"), s(2, "closing soon")],
   "/student/companies": [s(COMPANY_PROFILES.length, "companies"), s(COMPANY_PROFILES.filter((c) => c.openOpportunityCount > 0).length, "hiring now")],
   "/student/my-activity": [s(5, "active applications"), s(2, "interviews"), s(2, "invites to answer")],
-  "/student/feedback": [s(3, "from companies"), s(1, "waiting for review")],
   "/student/profile": [s(`${demoStudentStrength().score}%`, "profile"), s(demoStudentStrength().steps.length, "steps left")],
   "/company/dashboard": [s(6, "waiting for a decision"), s(2, "interviews coming up")],
   "/company/opportunities": [s(4, "published"), s(1, "draft"), s(1, "closes this week")],
@@ -53,7 +53,13 @@ function adminSummary(path: string): SummaryItem[] | undefined {
   return map[path];
 }
 
+function studentFeedbackSummary(): SummaryItem[] {
+  const done = getProfile().interviews.filter((i) => i.result !== "Waiting");
+  return [s(done.filter((i) => !i.rated).length, "to write"), s(done.filter((i) => i.feedback).length + 1, "received")];
+}
+
 export function getHeaderSummary(pathname: string): SummaryItem[] {
   const path = pathname.replace(/\/$/, "");
+  if (path === "/student/feedback") return studentFeedbackSummary();
   return (path.startsWith("/admin/") ? adminSummary(path) : undefined) ?? SUMMARIES[path] ?? [];
 }

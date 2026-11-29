@@ -494,6 +494,21 @@ export function closeLate(id: string, reason: string) {
       notify: [{ to: l.companyId, subject: `Late ${l.kind.toLowerCase()}: ${l.student}`, body: reason }] }); });
 }
 
+/** A student's review of a company after an interview (Feedback moderation). Anonymous reviews keep the author for admins only. */
+export function submitCompanyReview(authorId: string, author: string, companyId: string, company: string, rating: number, text: string, interviewDate: string, anonymous: boolean) {
+  set((s) => ({ ...s, feedback: [{ id: uid("fb"), author: anonymous ? `${author} (anonymous to the company)` : author, authorKind: "Student" as const, authorId, subject: company, subjectId: companyId, rating, text,
+    flags: rating === 1 && !text.trim() ? ["1 of 5 with no comment"] : [], status: (rating === 1 && !text.trim() ? "Flagged" : "Pending") as FeedbackItem["status"], at: stamp(), relation: `Had an interview on ${interviewDate}`, authorWritten: 1, authorRejected: 0 }, ...s.feedback] }));
+}
+
+/** Delete-account request from Settings (Users → Account requests). */
+export function submitDeleteRequest(userId: string, kind: "Student" | "Company", name: string, reason: string) {
+  set((s) => ({ ...s, accountRequests: [{ id: uid("ar"), userId, kind, name, reason, at: stamp(), status: "Pending" as const }, ...s.accountRequests] }));
+}
+/** Name fix after verification (Requests → Status changes, shown as "Name fix"). */
+export function submitNameFix(studentId: string, current: string, requested: string, reason: string) {
+  set((s) => ({ ...s, statusRequests: [{ id: uid("sr"), studentId, student: current, current: `Name: ${current}`, requested: `Name: ${requested}`, company: "No company", companyId: "", role: "Name fix", reason, at: stamp(), companyReply: "Confirmed" as const, status: "Pending" as const }, ...s.statusRequests] }));
+}
+
 /** A student asks the admin to review a company's rating (Credibility → Review requests). */
 export function submitReviewRequest(studentId: string, student: string, company: string, skill: string, from: number, to: number, note: string) {
   set((s) => ({ ...s, flags: [{ id: uid("f"), target: "Review requests" as const, name: student, who: `Rating from ${company}`, subjectId: studentId, signal: "Review request" as const,

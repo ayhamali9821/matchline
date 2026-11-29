@@ -18,6 +18,24 @@ export type NotifUserType = "Student" | "Company" | "Admin";
 const STATIC_NOTIFICATIONS: Record<NotifUserType, StaticNotification[]> = {
   Student: [
     {
+      id: 11,
+      icon: AlertCircle,
+      title: "Interview tomorrow",
+      message: "Stellar Cloud, Frontend Engineering Intern, tomorrow at 10:00. Review what you told companies before you go.",
+      time: "1 hour ago",
+      initiallyRead: false,
+      to: "/student/interview-prep?o=o1",
+    },
+    {
+      id: 12,
+      icon: Star,
+      title: "A skill level changed",
+      message: "DataPulse lowered React from 7 to 6 after your interview. See the feedback, or ask for a review.",
+      time: "4 days ago",
+      initiallyRead: true,
+      to: "/student/profile#interviews",
+    },
+    {
       id: 1,
       icon: MessageSquare,
       title: "Interview Invitation",

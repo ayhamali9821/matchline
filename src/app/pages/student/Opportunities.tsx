@@ -1,3 +1,5 @@
+import { getLimit } from "../../data/config";
+import { useProfile } from "../../data/studentProfile";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -48,6 +50,12 @@ const SORTS: Record<SortKey, { label: string; cmp: (a: Opportunity, b: Opportuni
   closing: { label: "Closing soon", cmp: (a, b) => a.deadline.localeCompare(b.deadline) },
 };
 
+// Demo values the backend would return: the student's open applications today, each company's
+// minimum match, and roles open only to verified university students ("Who can apply").
+const OPEN_APPLICATIONS = 6;
+const COMPANY_THRESHOLD = 70;
+const VERIFIED_ONLY = ["o2"];
+
 export function StudentOpportunities() {
   const student = MOCK_STUDENTS[0];
   const [searchParams, setSearchParams] = useSearchParams();
@@ -71,6 +79,7 @@ export function StudentOpportunities() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const profile = useProfile();
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [success, setSuccess] = useState<Opportunity | null>(null);
@@ -132,8 +141,20 @@ export function StudentOpportunities() {
     setSearchParams(next, { replace: true });
   };
 
+  // Apply rules (plan V2 4c): open-applications limit, verified-only roles, below-threshold note,
+  // and a warning when the company is one the student hid from.
+  const openLimit = getLimit("student.open_applications_max");
+  const openNow = OPEN_APPLICATIONS + applied.length;
+  const hidden = (() => { try { return JSON.parse(localStorage.getItem("matchline-student-visibility") ?? "{}") as { hideCompanies?: string[] }; } catch { return {}; } })();
+  const applyNotes = (o: Opportunity) => [
+    ...(o.matchScore < COMPANY_THRESHOLD ? [`Your match (${o.matchScore}%) is below what this company asked for (${COMPANY_THRESHOLD}%). You can still apply.`] : []),
+    ...(hidden.hideCompanies?.includes(o.companyId) ? [`You hid your profile from ${o.companyName}. Applying shows your profile to them for this role only.`] : []),
+    ...(VERIFIED_ONLY.includes(o.id) ? [profile.verified ? "This role is open to verified university students only. You're verified." : "This role is open to verified university students only. Verify in Settings to apply."] : []),
+  ];
   const submit = async () => {
     if (!selected || submitting) return;
+    if (openNow >= openLimit) { setSubmitError(`You have ${openNow} open applications, the most allowed is ${openLimit}. Withdraw one or wait for an answer.`); return; }
+    if (VERIFIED_ONLY.includes(selected.id) && !profile.verified) { setSubmitError("This role is open to verified university students only. Verify in Settings → Verification."); return; }
     const recheck = eligibilityFor(selected);
     if (recheck.status !== "eligible") {
       setSubmitError(recheck.status === "already_applied" ? "You have already applied to this role." : recheck.reasons[0] ?? "You can't apply to this role yet.");
@@ -267,7 +288,7 @@ export function StudentOpportunities() {
         saved={selected ? isSaved(selected.id) : false}
         onSave={() => selected && toggleSave(selected)}
         eligibility={selected ? eligibilityFor(selected) : null}
-        apply={{ message, setMessage, confirmed, setConfirmed, submitting, error: submitError, submit }}
+        apply={{ message, setMessage, confirmed, setConfirmed, submitting, error: submitError, submit, notes: selected ? applyNotes(selected) : [] }}
         returnFocusTo={triggerRef}
       />
 
