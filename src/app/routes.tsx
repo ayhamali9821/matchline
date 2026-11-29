@@ -13,7 +13,9 @@ import { Login } from "./pages/Login";
 import { CompanyRegister } from "./pages/CompanyRegister";
 
 // Student Assessment
-import { StudentAssessment, ProfileGenerated } from "./pages/student/Assessment";
+import { ProfileGenerated } from "./pages/student/Assessment";
+import { StudentRegister } from "./pages/student/Register";
+import { StudentScenarios } from "./pages/student/Scenarios";
 
 import { StudentFeedback } from "./pages/student/Feedback";
 import { StudentProfile } from "./pages/student/Profile";
@@ -90,8 +92,10 @@ export const router = createBrowserRouter([
   },
   {
     path: "/student/assessment",
-    element: <StudentAssessment />,
+    element: <StudentRegister />,
   },
+  { path: "/register/student", element: <StudentRegister /> },
+  { path: "/student/scenarios", element: <StudentScenarios /> },
   {
     path: "/student/profile-generated",
     element: <ProfileGenerated />,
