@@ -208,7 +208,10 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
 export function CompanyCandidates() {
   const [params, setParams] = useSearchParams();
   const { entries } = useHiring();
-  const role = COMPANY_ROLES.includes(params.get("role") ?? "") ? params.get("role")! : "all";
+  // Two tabs: every student on Matchline, or only people who applied to this company.
+  // Inside Applicants, a Role menu narrows to one of the company's roles.
+  const role = COMPANY_ROLES.includes(params.get("role") ?? "") ? params.get("role")! : "any";
+  const tab: "all" | "applicants" = params.get("tab") === "applicants" || role !== "any" ? "applicants" : "all";
   const hiring = useHiring();
   const talentCount = CANDIDATES.filter((c) => c.available && !entries.some((e) => e.candidateId === c.id && e.stage === "In Training")).length;
   const [search, setSearch] = useState("");
@@ -217,7 +220,7 @@ export function CompanyCandidates() {
   const [compare, setCompare] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
 
-  const forRole = entries.filter((e) => e.opportunityId === role);
+  const forRole = entries.filter((e) => COMPANY_ROLES.includes(e.opportunityId) && (role === "any" || e.opportunityId === role));
   const q = search.trim().toLowerCase();
   const base = forRole.filter((e) => { const c = candidateById(e.candidateId); return !q || [c.name, c.university, c.major, ...c.skills.map((s) => s.name)].join(" ").toLowerCase().includes(q); });
   const TEST: Record<Chip, (e: Entry) => boolean> = {
@@ -230,24 +233,31 @@ export function CompanyCandidates() {
   const selected = list.find((e) => e.id === selId) ?? list[0];
   const chipList = ([["m80", "Match 80%+"], ["new", "New this week"], ["short", "Shortlisted"], ["closed", "Show rejected"]] as [Chip, string][])
     .map(([k, l]) => ({ key: k, label: l, count: base.filter((e) => pass(e, chips.includes(k) ? chips : [...chips, k])).length }));
-  const select = (id: string) => { const n = new URLSearchParams(params); n.set("role", role); n.set("c", id); setParams(n, { replace: true }); };
+  const select = (id: string) => { const n = new URLSearchParams(params); n.set("tab", "applicants"); n.set("c", id); setParams(n, { replace: true }); };
+  const setRole = (r: string) => { const n = new URLSearchParams({ tab: "applicants" }); if (r !== "any") n.set("role", r); setParams(n, { replace: true }); };
   const toggleCompare = (id: string) => setCompare((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 2 ? [p[1], id] : [...p, id]));
   const cmp = compare.map((id) => entries.find((e) => e.id === id)!).filter(Boolean);
 
   return (
     <div className="space-y-5">
-      <PageTabs label="Candidates" value={role}
-        tabs={[{ id: "all", label: "All students", count: talentCount }, ...COMPANY_ROLES.map((id) => ({ id, label: roleTitle(id), count: entries.filter((e) => e.opportunityId === id && e.stage !== "Rejected").length }))]}
-        onChange={(id) => { setParams(id === "all" ? {} : { role: id }); setCompare([]); }} />
-      {role === "all" ? <TalentSearch saved={hiring.saved} invites={hiring.invites} /> : <>
+      <PageTabs label="Candidates" value={tab}
+        tabs={[{ id: "all", label: "All students", count: talentCount }, { id: "applicants", label: "Applicants", count: entries.filter((e) => COMPANY_ROLES.includes(e.opportunityId) && e.stage !== "Rejected").length }]}
+        onChange={(id) => { setParams(id === "all" ? {} : { tab: "applicants" }); setCompare([]); }} />
+      {tab === "all" ? <TalentSearch saved={hiring.saved} invites={hiring.invites} /> : <>
       <ToolbarBox search={search} onSearch={setSearch} searchLabel="Search candidates" placeholder="Search by name, school or skill"
         sort={sort} sorts={[{ key: "match", label: "Best match" }, { key: "new", label: "Newest" }]} onSort={setSort}
         chips={chipList} active={chips} onToggle={(k) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}>
-        <button type="button" onClick={() => downloadCsv(`candidates-${role}-${MOCK_TODAY}.csv`, ["Name", "University", "Stage", "Match %", "Tech %", "Behaviour %", "Culture %", "Applied"],
-          list.map((e) => { const c = candidateById(e.candidateId); return [c.name, c.university, e.stage, e.match, e.breakdown.tech, e.breakdown.behavior, e.breakdown.culture, e.appliedAt]; }))}
+        <label className="mr-1 inline-flex h-10 items-center gap-2 rounded-md border border-input bg-card px-3 text-sm">
+          <span className="text-muted-foreground">Role</span>
+          <select value={role} onChange={(e) => setRole(e.target.value)} className="border-0 bg-card p-0 font-medium outline-none">
+            <option value="any">All my roles</option>{COMPANY_ROLES.map((r) => <option key={r} value={r}>{roleTitle(r)} ({entries.filter((e) => e.opportunityId === r && e.stage !== "Rejected").length})</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={() => downloadCsv(`applicants-${role}-${MOCK_TODAY}.csv`, ["Name", "University", "Role", "Stage", "Match %", "Tech %", "Behaviour %", "Culture %", "Applied"],
+          list.map((e) => { const c = candidateById(e.candidateId); return [c.name, c.university, roleTitle(e.opportunityId), e.stage, e.match, e.breakdown.tech, e.breakdown.behavior, e.breakdown.culture, e.appliedAt]; }))}
           className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export</button>
       </ToolbarBox>
-      {list.length > 0 && <ResultsLine shown={list.length} total={forRole.length} noun="candidates" extra={`for ${roleTitle(role)}`} />}
+      {list.length > 0 && <ResultsLine shown={list.length} total={forRole.length} noun="candidates" extra={role === "any" ? "across all your roles" : `for ${roleTitle(role)}`} />}
 
       {list.length === 0 ? (
         <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft">
@@ -266,7 +276,7 @@ export function CompanyCandidates() {
                     <InitialsAvatar name={c.name} size="sm" className="size-9" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{c.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{e.stage} · {c.university}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{e.stage} · {role === "any" ? roleTitle(e.opportunityId) : c.university}</span>
                     </span>
                     <span className={cn("text-lg font-bold tabular-nums", e.match >= 70 && "text-signal")}>{e.match}%</span>
                   </button>
