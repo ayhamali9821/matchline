@@ -3,12 +3,34 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Eye, EyeOff, LoaderCircle, Lock, ShieldCheck, GraduationCap, Building2 } from "lucide-react";
 import { AuthShell, type AuthRole } from "../components/auth/AuthShell";
+import { OtpInput } from "../components/forms/OtpInput";
+import { useLimit } from "../data/config";
 
 const roleCopy = {
   student: { title: "Welcome back", subtitle: "Sign in to continue your student journey.", login: "/student/dashboard", icon: GraduationCap, placeholder: "name@university.edu", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: { label: "Create an account", to: "/student/assessment" }, secure: "All data is encrypted and secure" },
   company: { title: "Company sign in", subtitle: "Sign in to manage opportunities and candidates.", login: "/company/dashboard", icon: Building2, placeholder: "name@company.com", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: { label: "Create an account", to: "/register/company" }, secure: "All data is encrypted and secure" },
   admin: { title: "Admin sign in", subtitle: "Access the restricted administration portal.", login: "/admin/dashboard", icon: ShieldCheck, placeholder: "admin@internmatch.com", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: null, secure: "Restricted area. Every action is logged." },
 } satisfies Record<AuthRole, { title: string; subtitle: string; login: string; icon: typeof GraduationCap; placeholder: string; logoIcon: string; accentText: string; button: string; register: { label: string; to: string } | null; secure: string }>;
+
+const TRUST_KEY = "matchline-company-trusted-until";
+const deviceTrusted = () => { try { return Number(localStorage.getItem(TRUST_KEY) ?? 0) > Date.now(); } catch { return false; } };
+
+function CompanyCode({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+  const days = useLimit("company.trusted_device_days");
+  const [code, setCode] = useState(""), [trust, setTrust] = useState(false), [backup, setBackup] = useState(false);
+  const finish = () => { if (trust) { try { localStorage.setItem(TRUST_KEY, String(Date.now() + days * 86_400_000)); } catch { /* storage blocked */ } } onDone(); };
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col items-center text-center"><span className="mb-5 inline-flex items-center gap-2 text-base font-semibold"><LogoMark size={24} />Matchline</span>
+        <h2 className="text-2xl font-bold">Enter your code</h2><p className="mt-2 text-sm text-muted-foreground">{backup ? "Type one of your backup codes." : "Open your authenticator app, or check your text messages."}</p></div>
+      {backup ? <input aria-label="Backup code" placeholder="XXXX-XXXX" className="h-11 w-full rounded-md border border-input bg-muted/50 px-3 text-center font-mono text-sm uppercase" onChange={(e) => setCode(e.target.value.replace(/[^a-z0-9]/gi, "").slice(0, 8))} />
+        : <OtpInput label="6-digit code" value={code} onChange={setCode} />}
+      {days > 0 && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} className="size-4 accent-[var(--signal)]" />Trust this device for {days} days</label>}
+      <button type="button" disabled={code.length < (backup ? 8 : 6)} onClick={finish} className="h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50">Sign in</button>
+      <div className="flex justify-between text-sm"><button type="button" onClick={onBack} className="underline underline-offset-2">Back</button><button type="button" onClick={() => { setBackup(!backup); setCode(""); }} className="underline underline-offset-2">{backup ? "Use my app" : "Use a backup code"}</button></div>
+    </div>
+  );
+}
 
 const rememberedEmailKey = (role: AuthRole) => `internmatch-remembered-email-${role}`;
 
@@ -25,6 +47,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
     catch { return ""; }
   });
   const emailRef = useRef<HTMLInputElement>(null);
+  const [codeStep, setCodeStep] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(min-width: 1024px)").matches) emailRef.current?.focus();
@@ -36,6 +59,8 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
       if (rememberMe) window.localStorage.setItem(rememberedEmailKey(role), email);
       else window.localStorage.removeItem(rememberedEmailKey(role));
     } catch { /* Storage may be disabled; login should still continue. */ }
+    // Companies use two-step sign-in (plan V2 5a) unless this device is trusted.
+    if (role === "company" && !deviceTrusted()) { setCodeStep(true); return; }
     setLoading(true);
     // The current project has no authentication API; keep its existing local mock redirect behavior.
     window.setTimeout(() => navigate(copy.login), 250);
@@ -46,7 +71,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
 
   return <AuthShell role={role} contentClassName="max-w-sm">
     <div className="w-full">
-      {resetMode ? <>
+      {codeStep ? <CompanyCode onDone={() => navigate(copy.login)} onBack={() => setCodeStep(false)} /> : resetMode ? <>
         <div className="mb-6 flex flex-col items-center text-center">
           <Link to="/" aria-label="Matchline home" className="mb-5 inline-flex items-center gap-2 text-base font-semibold text-foreground"><LogoMark size={24} /><span>Matchline</span></Link>
           <h2 className="text-2xl font-bold">Reset your password</h2>

@@ -494,6 +494,17 @@ export function closeLate(id: string, reason: string) {
       notify: [{ to: l.companyId, subject: `Late ${l.kind.toLowerCase()}: ${l.student}`, body: reason }] }); });
 }
 
+/** A new company registration lands in Verification → Pending. Returns the duplicate's name if the domain or licence is taken. */
+export function submitCompanyRegistration(c: { name: string; industry: string; city: string; size: string; email: string; website: string; licence: boolean; tax: boolean; profile: boolean }): string | null {
+  const domain = c.website.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].toLowerCase();
+  const dup = state.companyUsers.find((u) => u.email.split("@")[1] === domain || u.name.toLowerCase() === c.name.trim().toLowerCase())
+    ?? state.companies.find((u) => u.website === domain || u.name.toLowerCase() === c.name.trim().toLowerCase());
+  if (dup) return dup.name;
+  set((s) => ({ ...s, companies: [{ id: uid("v"), name: c.name.trim(), industry: c.industry, city: c.city, size: c.size, email: c.email, website: domain, submittedAt: stamp(), status: "Pending" as const, docs: { licence: c.licence, tax: c.tax, profile: c.profile } }, ...s.companies],
+    logs: [{ id: uid("l"), at: stamp(), actor: c.name, actorKind: "Company" as const, action: "Registered", target: c.name, page: "Verification", link: "/admin/verification", kind: "System" as const }, ...s.logs] }));
+  return null;
+}
+
 /** A student's review of a company after an interview (Feedback moderation). Anonymous reviews keep the author for admins only. */
 export function submitCompanyReview(authorId: string, author: string, companyId: string, company: string, rating: number, text: string, interviewDate: string, anonymous: boolean) {
   set((s) => ({ ...s, feedback: [{ id: uid("fb"), author: anonymous ? `${author} (anonymous to the company)` : author, authorKind: "Student" as const, authorId, subject: company, subjectId: companyId, rating, text,
