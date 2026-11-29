@@ -4,6 +4,7 @@
 import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "./mockData";
 import { demoStudentStrength } from "./profileStrength";
 import { COMPANY_PROFILES } from "./companyData";
+import { getAdmin, openCounts, isLate, riskOf, ASSESSMENT } from "./admin";
 
 export interface SummaryItem {
   value: string;
@@ -28,16 +29,30 @@ const SUMMARIES: Record<string, SummaryItem[]> = {
   "/company/interviews": [s(2, "upcoming"), s(2, "need a decision")],
   "/company/feedback": [s(2, "in training"), s(1, "under admin review")],
   "/company/insights": [s(128, "applicants"), s("84%", "average match")],
-  "/admin/dashboard": [s(5, "companies waiting"), s(4, "flagged reviews"), s(1, "status request")],
-  "/admin/verification": [s(5, "waiting"), s(1, "high risk"), s("3 days", "oldest request")],
-  "/admin/users": [s(MOCK_STUDENTS.length, "students"), s(COMPANY_PROFILES.length, "companies")],
-  "/admin/questions": [s(24, "questions"), s(3, "inactive")],
-  "/admin/skills": [s(120, "skills"), s(8, "categories")],
-  "/admin/override": [s(1, "pending request")],
-  "/admin/feedback-moderation": [s(4, "flagged"), s(18, "pending")],
-  "/admin/logs": [s(42, "actions today")],
 };
 
+// Admin numbers are live: they come from the admin store, like the pages themselves.
+function adminSummary(path: string): SummaryItem[] | undefined {
+  const a = getAdmin(), n = openCounts(a);
+  const late = (xs: { at: string }[]) => xs.filter((x) => isLate(x.at)).length;
+  const pending = a.companies.filter((c) => c.status === "Pending");
+  const map: Record<string, SummaryItem[]> = {
+    "/admin/dashboard": [s(n.companies + n.feedback + n.requests + n.credibility + n.accounts + n.reports, "open cases")],
+    "/admin/verification": [s(pending.length, "pending"), s(pending.filter((c) => riskOf(c).level === "High").length, "high risk"), s(late(pending.map((c) => ({ at: c.submittedAt }))), "over 48 hours")],
+    "/admin/users": [s(a.students.length, "students"), s(a.companyUsers.length, "companies"), s(n.accounts, "account requests")],
+    "/admin/requests": [s(n.requests, "open requests")],
+    "/admin/reports": [s(n.reports, "open reports"), s(late(a.reports.filter((r) => r.status === "Open")), "over 48 hours")],
+    "/admin/credibility": [s(n.credibility, "open flags")],
+    "/admin/feedback-moderation": [s(a.feedback.filter((f) => f.status === "Flagged").length, "flagged"), s(a.feedback.filter((f) => f.status === "Pending").length, "pending")],
+    "/admin/skills": [s(a.skills.length, "skills"), s(a.interests.length, "interests"), s(a.suggestions.filter((g) => g.status === "Open").length, "suggestions")],
+    "/admin/assessment": [s(`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`, "finished"), s(`${ASSESSMENT.avgMinutes} min`, "average")],
+    "/admin/rules": [s(a.rules.filter((r) => r.on).length, "rules on")],
+    "/admin/logs": [s(a.logs.length, "lines")],
+  };
+  return map[path];
+}
+
 export function getHeaderSummary(pathname: string): SummaryItem[] {
-  return SUMMARIES[pathname.replace(/\/$/, "")] ?? [];
+  const path = pathname.replace(/\/$/, "");
+  return (path.startsWith("/admin/") ? adminSummary(path) : undefined) ?? SUMMARIES[path] ?? [];
 }

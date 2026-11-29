@@ -47,10 +47,13 @@ import { CompanyProfile } from "./pages/company/CompanyProfile";
 
 // Admin Pages
 import { AdminDashboard } from "./pages/admin/Dashboard";
-import { AdminStatusOverride } from "./pages/admin/Override";
+import { AdminRequests } from "./pages/admin/Requests";
+import { AdminReports } from "./pages/admin/Reports";
+import { AdminCredibility } from "./pages/admin/Credibility";
+import { AdminRules } from "./pages/admin/Rules";
 import { AdminVerification } from "./pages/admin/Verification";
 import { AdminUsers } from "./pages/admin/Users";
-import { AdminQuestions } from "./pages/admin/Questions";
+import { AdminAssessment } from "./pages/admin/Assessment";
 import { AdminSkills } from "./pages/admin/Skills";
 import { AdminFeedbackModeration } from "./pages/admin/FeedbackModeration";
 import { AdminLogs } from "./pages/admin/Logs";
@@ -145,9 +148,14 @@ export const router = createBrowserRouter([
       { path: "dashboard", element: <AdminDashboard /> },
       { path: "verification", element: <AdminVerification /> },
       { path: "users", element: <AdminUsers /> },
-      { path: "questions", element: <AdminQuestions /> },
+      { path: "requests", element: <AdminRequests /> },
+      { path: "reports", element: <AdminReports /> },
+      { path: "credibility", element: <AdminCredibility /> },
       { path: "skills", element: <AdminSkills /> },
-      { path: "override", element: <AdminStatusOverride /> },
+      { path: "assessment", element: <AdminAssessment /> },
+      { path: "rules", element: <AdminRules /> },
+      { path: "questions", element: <Navigate to="/admin/assessment" replace /> },
+      { path: "override", element: <Navigate to="/admin/requests" replace /> },
       { path: "feedback-moderation", element: <AdminFeedbackModeration /> },
       { path: "logs", element: <AdminLogs /> },
       { path: "notifications", element: <AdminNotifications /> },

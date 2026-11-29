@@ -43,6 +43,7 @@ import { DEMO_USER_IDS, NOTIF_ROUTES, NotificationsPopover, BellButton } from ".
 import { Dock, MobileBar, AccountMenuButton } from "./shell/Dock";
 import { PortalHeader } from "./shell/Header";
 import { getHeaderSummary } from "../data/headerSummaries";
+import { useAdmin } from "../data/admin";
 
 export function DashboardLayout({
   children,
@@ -77,6 +78,7 @@ export function DashboardLayout({
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef<HTMLButtonElement>(null);
 
+  useAdmin(); // re-render the header numbers when an admin decision changes them
   const effectiveUserId = DEMO_USER_IDS[userType];
   const staticNotifs = getStaticNotifications(userType);
   const staticReadIds = useStaticReadState(userType);

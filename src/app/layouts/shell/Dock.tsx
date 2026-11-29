@@ -15,7 +15,7 @@ type UserType = "Student" | "Company" | "Admin";
 const GROUPS: Record<UserType, string[][]> = {
   Student: [["/student/dashboard"], ["/student/companies", "/student/opportunities"], ["/student/my-activity", "/student/feedback"]],
   Company: [["/company/dashboard"], ["/company/opportunities", "/company/candidates"], ["/company/pipeline", "/company/interviews", "/company/feedback", "/company/insights"]],
-  Admin: [["/admin/dashboard"], ["/admin/verification", "/admin/users"], ["/admin/questions", "/admin/skills", "/admin/override", "/admin/feedback-moderation", "/admin/logs"]],
+  Admin: [["/admin/dashboard"], ["/admin/verification", "/admin/users", "/admin/requests", "/admin/reports"], ["/admin/credibility", "/admin/feedback-moderation", "/admin/skills", "/admin/assessment"], ["/admin/rules", "/admin/logs"]],
 };
 
 // Short names under the icons in the mobile bar
@@ -25,10 +25,13 @@ const SHORT: Record<string, string> = {
   "/admin/dashboard": "Home",
   "/student/my-activity": "Activity",
   "/admin/verification": "Verify",
-  "/admin/questions": "Questions",
+  "/admin/requests": "Requests",
+  "/admin/reports": "Reports",
+  "/admin/credibility": "Trust",
+  "/admin/assessment": "Assess",
+  "/admin/rules": "Rules",
   "/admin/skills": "Skills",
-  "/admin/override": "Override",
-  "/admin/feedback-moderation": "Moderation",
+  "/admin/feedback-moderation": "Feedback",
   "/admin/logs": "Logs",
 };
 

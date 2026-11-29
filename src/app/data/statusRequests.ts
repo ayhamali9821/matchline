@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { submitStatusRequest } from "./admin";
 
 export interface StatusRequest {
   id: string;
@@ -73,6 +74,7 @@ export function getStudentRequests(studentId: string): StatusRequest[] {
 
 export function addRequest(req: StatusRequest): void {
   _store = [req, ..._store];
+  submitStatusRequest(req); // lands in the admin Requests queue
   _notify();
 }
 

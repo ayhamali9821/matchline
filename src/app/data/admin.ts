@@ -1,0 +1,528 @@
+import { useSyncExternalStore } from "react";
+import { MOCK_TODAY, daysBetween } from "./opportunityDetails";
+import { addAdminMessage } from "./adminMessages";
+import { updateRequest, type StatusRequest as StudentStatusRequest } from "./statusRequests";
+
+// Admin portal data (plan/ADMIN_AND_NEXT_PLAN.md). One store for every admin queue so the
+// dashboard counts, the pages and the audit log always agree. Every decision goes through
+// `act()`: it writes an Audit Log line and sends a notification back to the people involved.
+
+export const NOW = `${MOCK_TODAY}T12:00`;
+export const daysAgo = (iso: string) => Math.max(0, daysBetween(iso.slice(0, 10), MOCK_TODAY));
+export const isLate = (iso: string) => daysAgo(iso) >= 2; // "Over 48 hours"
+
+// Demo accounts whose notification bell is visible in the other portals.
+const USER_ID: Record<string, string> = { s1: "user-1", c1: "user-3" };
+export const userIdFor = (id: string) => USER_ID[id] ?? `user-${id}`;
+
+export type AdminRole = "Super admin" | "Moderator";
+
+export interface CompanyApp {
+  id: string; name: string; industry: string; city: string; size: string; email: string; website: string;
+  submittedAt: string; status: "Pending" | "Needs info" | "Approved" | "Rejected";
+  docs: { licence: boolean; tax: boolean; profile: boolean };
+  missing?: string[]; answeredAt?: string; reason?: string;
+}
+export interface StudentUser {
+  id: string; name: string; email: string; university: string; gradYear: number;
+  status: "Active" | "In training" | "Suspended"; strength: number; applications: number;
+  lastSignIn: string; joinedAt: string; suspendedUntil?: string; history: { at: string; text: string }[];
+}
+export interface CompanyUser {
+  id: string; name: string; email: string; city: string; industry: string; status: "Active" | "Suspended";
+  openRoles: number; rating: number; verifiedAt: string; lastSignIn: string; joinedAt: string; suspendedUntil?: string; history: { at: string; text: string }[];
+}
+export interface AdminUser { id: string; name: string; email: string; role: AdminRole; lastSignIn: string }
+export interface AccountRequest { id: string; userId: string; kind: "Student" | "Company"; name: string; reason: string; at: string; status: "Pending" | "Approved" | "Cancelled"; decision?: string }
+export interface Note { id: string; userId: string; by: string; at: string; text: string }
+
+export interface StatusRequest {
+  id: string; studentId: string; student: string; current: string; requested: string; company: string; companyId: string;
+  role: string; reason: string; at: string; companyReply: "Confirmed" | "Denied" | "Waiting";
+  status: "Pending" | "Approved" | "Rejected"; decision?: string;
+}
+export interface UnlockRequest {
+  id: string; studentId: string; student: string; skill: string; lockedAt: number; self: number; at: string;
+  history: { at: string; text: string; down?: boolean }[]; newEvidence?: string[];
+  status: "Pending" | "Unlocked" | "Kept locked"; decision?: string;
+}
+
+export type ReportKind = "Feedback disputes" | "Company reports" | "Student reports" | "Evidence";
+export interface Report {
+  id: string; kind: ReportKind; sub: string; from: string; fromId: string; against: string; againstId: string;
+  at: string; text: string; quote?: string; status: "Open" | "Closed"; decision?: string; reason?: string;
+  evidence?: { skill: string; level: number; links: string[]; interview: string; companyReason: string };
+  appeal?: boolean;
+}
+
+export interface SkillPoint { name: string; self: number; verified: number; by: number; pct?: boolean }
+export interface Flag {
+  id: string; target: "Students" | "Companies" | "Review requests"; name: string; who: string; subjectId: string;
+  signal: "Big gap" | "Near lock" | "Locked" | "Rates everyone lower" | "Big swings" | "Review request";
+  detail: string; strikes: string; at: string; skills?: SkillPoint[]; timeline: { at: string; text: string; down?: boolean }[];
+  status: "Open" | "Closed"; decision?: string; studentNote?: string;
+}
+
+export interface FeedbackItem {
+  id: string; author: string; authorKind: "Student" | "Company"; authorId: string; subject: string; subjectId: string;
+  rating: number; text: string; flags: string[]; status: "Pending" | "Flagged" | "Published" | "Hidden";
+  at: string; relation: string; authorWritten: number; authorRejected: number; edited?: boolean; decision?: string;
+}
+
+export interface TechSkill { id: string; name: string; category: string; aliases: string[]; students: number; roles: number }
+export interface Interest { id: string; name: string; category: string; aliases: string[]; skills: string[]; students: number }
+export interface Suggestion { id: string; kind: "Skill" | "Interest"; text: string; count: number; firstAt: string; status: "Open" | "Added" | "Mapped" | "Dismissed"; mappedTo?: string }
+
+export interface Rule {
+  id: string; group: "Verification risk" | "Feedback flags" | "Credibility" | "Dashboard alerts";
+  name: string; check: string; value: number | string; unit?: string; on: boolean; matched: number; shows: string;
+}
+
+export interface LogLine {
+  id: string; at: string; actor: string; actorKind: "Admin" | "Company" | "Student" | "System";
+  action: string; target: string; reason?: string; page: string; link?: string; kind: "Admin actions" | "System" | "Sign-ins" | "Warnings";
+}
+
+interface State {
+  role: AdminRole;
+  companies: CompanyApp[]; students: StudentUser[]; companyUsers: CompanyUser[]; admins: AdminUser[];
+  accountRequests: AccountRequest[]; notes: Note[];
+  statusRequests: StatusRequest[]; unlocks: UnlockRequest[];
+  reports: Report[]; flags: Flag[]; feedback: FeedbackItem[];
+  skills: TechSkill[]; interests: Interest[]; suggestions: Suggestion[];
+  rules: Rule[]; logs: LogLine[]; domains: string[];
+}
+
+// ---------- seed ----------
+const COMPANIES: CompanyApp[] = [
+  { id: "v1", name: "Nimbus Labs", industry: "Cloud", city: "Amman", size: "11-50", email: "hr@nimbuslabs.io", website: "nimbuslabs.io", submittedAt: "2026-05-13T09:10", status: "Pending", docs: { licence: true, tax: true, profile: true } },
+  { id: "v2", name: "QuickHire Jo", industry: "Recruiting", city: "Zarqa", size: "1-10", email: "quickhire.jo@gmail.com", website: "quickhire.jo", submittedAt: "2026-05-14T15:40", status: "Pending", docs: { licence: true, tax: false, profile: true } },
+  { id: "v3", name: "Orbit Fintech", industry: "Finance", city: "Amman", size: "51-200", email: "talent@orbitpay.com", website: "orbitfintech.com", submittedAt: "2026-05-16T11:00", status: "Pending", docs: { licence: true, tax: true, profile: true } },
+  { id: "v4", name: "Stellar Cloud Solutions", industry: "Cloud", city: "Irbid", size: "11-50", email: "jobs@stellarcloud.io", website: "stellarcloud.io", submittedAt: "2026-05-15T08:30", status: "Pending", docs: { licence: true, tax: true, profile: false } },
+  { id: "v5", name: "Petra Health", industry: "Health tech", city: "Amman", size: "201-500", email: "careers@petrahealth.jo", website: "petrahealth.jo", submittedAt: "2026-05-17T07:45", status: "Pending", docs: { licence: true, tax: true, profile: true } },
+  { id: "v6", name: "Wadi Robotics", industry: "Hardware", city: "Aqaba", size: "11-50", email: "info@wadirobotics.com", website: "wadirobotics.com", submittedAt: "2026-05-10T10:00", status: "Needs info", docs: { licence: true, tax: false, profile: true }, missing: ["Tax number"] },
+  { id: "v7", name: "Cedar Analytics", industry: "Data", city: "Amman", size: "11-50", email: "team@cedaranalytics.co", website: "cedaranalytics.co", submittedAt: "2026-05-08T12:00", status: "Pending", docs: { licence: true, tax: true, profile: true }, missing: ["Business licence"], answeredAt: "2026-05-16T18:20" },
+  { id: "v8", name: "BrightLabs", industry: "Software", city: "Amman", size: "51-200", email: "hr@brightlabs.dev", website: "brightlabs.dev", submittedAt: "2026-04-28T09:00", status: "Approved", docs: { licence: true, tax: true, profile: true }, reason: "All documents valid." },
+  { id: "v9", name: "Fast Cash Jobs", industry: "Unknown", city: "Amman", size: "1-10", email: "fastcash@yahoo.com", website: "fastcashjobs.net", submittedAt: "2026-05-02T09:00", status: "Rejected", docs: { licence: false, tax: false, profile: false }, reason: "Documents missing or not valid" },
+];
+
+const STUDENTS: StudentUser[] = [
+  { id: "s1", name: "Alex Chen", email: "alex.chen@ju.edu.jo", university: "University of Jordan", gradYear: 2027, status: "Active", strength: 82, applications: 6, lastSignIn: "2026-05-17T08:12", joinedAt: "2026-03-02", history: [{ at: "2026-03-02", text: "Signed up" }, { at: "2026-03-03", text: "Finished assessment" }] },
+  { id: "s2", name: "Elena Rodriguez", email: "elena.r@psut.edu.jo", university: "PSUT", gradYear: 2026, status: "In training", strength: 91, applications: 4, lastSignIn: "2026-05-16T19:40", joinedAt: "2026-02-11", history: [{ at: "2026-02-11", text: "Signed up" }, { at: "2026-04-01", text: "Moved to In training by DataPulse" }] },
+  { id: "s3", name: "Omar Haddad", email: "omar.h@ju.edu.jo", university: "University of Jordan", gradYear: 2027, status: "Active", strength: 74, applications: 9, lastSignIn: "2026-05-17T10:05", joinedAt: "2026-05-03", history: [{ at: "2026-05-03", text: "Signed up" }] },
+  { id: "s4", name: "Lina Saleh", email: "lina.saleh@yu.edu.jo", university: "Yarmouk University", gradYear: 2026, status: "Active", strength: 68, applications: 5, lastSignIn: "2026-05-15T13:22", joinedAt: "2026-04-20", history: [{ at: "2026-04-20", text: "Signed up" }] },
+  { id: "s5", name: "Yazan Khalil", email: "yazan.k@just.edu.jo", university: "JUST", gradYear: 2028, status: "Active", strength: 55, applications: 2, lastSignIn: "2026-05-14T09:00", joinedAt: "2026-05-12", history: [{ at: "2026-05-12", text: "Signed up" }] },
+  { id: "s6", name: "Sara Nasser", email: "sara.n@psut.edu.jo", university: "PSUT", gradYear: 2027, status: "Active", strength: 79, applications: 7, lastSignIn: "2026-05-16T21:10", joinedAt: "2026-03-15", history: [{ at: "2026-03-15", text: "Signed up" }] },
+  { id: "s7", name: "Ahmad Odeh", email: "ahmad.odeh@hu.edu.jo", university: "Hashemite University", gradYear: 2026, status: "Suspended", strength: 61, applications: 3, lastSignIn: "2026-05-05T11:00", joinedAt: "2026-02-01", suspendedUntil: "2026-05-24", history: [{ at: "2026-02-01", text: "Signed up" }, { at: "2026-05-10", text: "Suspended for 14 days: repeated no-shows" }] },
+  { id: "s8", name: "Rania Ziad", email: "rania.z@ju.edu.jo", university: "University of Jordan", gradYear: 2028, status: "Active", strength: 40, applications: 0, lastSignIn: "2026-05-16T17:00", joinedAt: "2026-05-14", history: [{ at: "2026-05-14", text: "Signed up" }] },
+];
+
+const COMPANY_USERS: CompanyUser[] = [
+  { id: "c1", name: "Stellar Cloud", email: "hr@stellarcloud.com", city: "Amman", industry: "Cloud", status: "Active", openRoles: 3, rating: 4.6, verifiedAt: "2026-01-14", lastSignIn: "2026-05-17T09:30", joinedAt: "2026-01-10", history: [{ at: "2026-01-14", text: "Verified" }] },
+  { id: "c2", name: "DataPulse", email: "talent@datapulse.io", city: "Amman", industry: "Data", status: "Active", openRoles: 2, rating: 3.9, verifiedAt: "2026-02-02", lastSignIn: "2026-05-16T15:00", joinedAt: "2026-01-28", history: [{ at: "2026-02-02", text: "Verified" }] },
+  { id: "c3", name: "TechNova", email: "jobs@technova.jo", city: "Irbid", industry: "Software", status: "Active", openRoles: 4, rating: 4.2, verifiedAt: "2026-02-20", lastSignIn: "2026-05-15T12:00", joinedAt: "2026-02-15", history: [{ at: "2026-02-20", text: "Verified" }] },
+  { id: "c4", name: "BrightLabs", email: "hr@brightlabs.dev", city: "Amman", industry: "Software", status: "Active", openRoles: 1, rating: 3.4, verifiedAt: "2026-05-01", lastSignIn: "2026-05-14T10:00", joinedAt: "2026-04-28", history: [{ at: "2026-05-01", text: "Verified" }] },
+];
+
+const ADMINS: AdminUser[] = [
+  { id: "a1", name: "System Admin", email: "admin@matchline.jo", role: "Super admin", lastSignIn: "2026-05-17T08:00" },
+  { id: "a2", name: "Hala Mansour", email: "hala@matchline.jo", role: "Moderator", lastSignIn: "2026-05-16T16:20" },
+];
+
+const ACCOUNT_REQUESTS: AccountRequest[] = [
+  { id: "ar1", userId: "s8", kind: "Student", name: "Rania Ziad", reason: "I made a second account by mistake.", at: "2026-05-15T10:00", status: "Pending" },
+  { id: "ar2", userId: "c4", kind: "Company", name: "BrightLabs", reason: "We are closing our internship programme this year.", at: "2026-05-16T14:00", status: "Pending" },
+];
+
+const STATUS_REQUESTS: StatusRequest[] = [
+  { id: "sr1", studentId: "s2", student: "Elena Rodriguez", current: "In training", requested: "Active", company: "DataPulse", companyId: "c2", role: "Data Science Intern", reason: "My training ended on May 10 and my status was not updated.", at: "2026-05-14T10:30", companyReply: "Confirmed", status: "Pending" },
+  { id: "sr2", studentId: "s1", student: "Alex Chen", current: "Matched", requested: "Active", company: "Stellar Cloud", companyId: "c1", role: "Frontend Intern", reason: "The company cancelled the training before it started.", at: "2026-05-13T09:00", companyReply: "Waiting", status: "Pending" },
+  { id: "sr3", studentId: "s6", student: "Sara Nasser", current: "Active", requested: "In training", company: "TechNova", companyId: "c3", role: "QA Intern", reason: "I started training at TechNova on May 12.", at: "2026-05-16T12:00", companyReply: "Waiting", status: "Pending" },
+];
+
+const UNLOCKS: UnlockRequest[] = [
+  { id: "ul1", studentId: "s6", student: "Sara Nasser", skill: "Python", lockedAt: 6, self: 9, at: "2026-05-15T16:00",
+    history: [{ at: "2026-03-20", text: "TechNova lowered Python 9 → 7", down: true }, { at: "2026-04-10", text: "Sara raised Python 7 → 9" }, { at: "2026-04-28", text: "DataPulse lowered Python 9 → 6", down: true }, { at: "2026-05-02", text: "Sara raised Python 6 → 8" }, { at: "2026-05-11", text: "BrightLabs lowered Python 8 → 6. Skill locked (3 of 3).", down: true }],
+    newEvidence: ["github.com/saran/ml-pipeline", "kaggle.com/saranasser"], status: "Pending" },
+];
+
+const REPORTS: Report[] = [
+  { id: "r1", kind: "Evidence", sub: "Evidence not valid", from: "DataPulse", fromId: "c2", against: "Omar Haddad", againstId: "s3", at: "2026-05-15T17:00",
+    text: "The repository was created two days before the interview and the commits are copied from a public tutorial.",
+    evidence: { skill: "React", level: 9, links: ["github.com/omarh/shop-dashboard", "omarh.dev/projects"], interview: "May 14", companyReason: "Not the student's work" }, status: "Open" },
+  { id: "r2", kind: "Evidence", sub: "Appeal", from: "Lina Saleh", fromId: "s4", against: "Stellar Cloud", againstId: "c1", at: "2026-05-16T09:30",
+    text: "The link was broken because I renamed the repository. It works now: github.com/linasaleh/sql-reports.",
+    evidence: { skill: "SQL", level: 8, links: ["github.com/linasaleh/sql-reports"], interview: "May 9", companyReason: "Broken link" }, status: "Open", appeal: true },
+  { id: "r3", kind: "Feedback disputes", sub: "Request a review", from: "Yazan Khalil", fromId: "s5", against: "TechNova", againstId: "c3", at: "2026-05-14T11:00",
+    text: "The feedback says I did not show up, but the interview was moved and I was never told.", quote: "Candidate did not attend the interview and did not apologise.", status: "Open" },
+  { id: "r4", kind: "Feedback disputes", sub: "Report to Admin", from: "Stellar Cloud", fromId: "c1", against: "Alex Chen", againstId: "s1", at: "2026-05-16T13:00",
+    text: "The student's public review names our interviewer and is not accurate.", quote: "The interviewer Sami was rude and clearly did not read my CV.", status: "Open" },
+  { id: "r5", kind: "Company reports", sub: "Report company", from: "Sara Nasser", fromId: "s6", against: "BrightLabs", againstId: "c4", at: "2026-05-12T08:40",
+    text: "They asked me to build a full feature for free as a 'test task' and then closed the role.", status: "Open" },
+  { id: "r6", kind: "Student reports", sub: "Report student", from: "TechNova", fromId: "c3", against: "Ahmad Odeh", againstId: "s7", at: "2026-05-09T10:00",
+    text: "Missed two scheduled interviews without notice.", status: "Closed", decision: "Suspend", reason: "Second no-show this month. Suspended for 14 days." },
+];
+
+const FLAGS: Flag[] = [
+  { id: "f1", target: "Students", name: "Omar Haddad", who: "University of Jordan · Frontend", subjectId: "s3", signal: "Big gap", detail: "React: rated 9, company gave 4", strikes: "2 of 3", at: "2026-05-15T17:00",
+    skills: [{ name: "React", self: 9, verified: 4, by: 2 }, { name: "TypeScript", self: 8, verified: 7, by: 1 }, { name: "CSS", self: 7, verified: 7, by: 2 }, { name: "Teamwork", self: 85, verified: 55, by: 2, pct: true }],
+    timeline: [{ at: "May 15", text: "DataPulse lowered React 9 → 4 after interview. \"Could not explain hooks.\"", down: true }, { at: "May 08", text: "Omar raised React 6 → 9 (no new evidence)" }, { at: "Apr 22", text: "Stellar Cloud lowered React 8 → 6", down: true }, { at: "Apr 02", text: "BrightLabs verified CSS 7" }], status: "Open" },
+  { id: "f2", target: "Students", name: "Lina Saleh", who: "Yarmouk University · Data", subjectId: "s4", signal: "Near lock", detail: "SQL lowered by 2 companies", strikes: "2 of 3", at: "2026-05-13T10:00",
+    skills: [{ name: "SQL", self: 8, verified: 6, by: 2 }, { name: "Python", self: 7, verified: 7, by: 1 }, { name: "Attention to detail", self: 80, verified: 70, by: 2, pct: true }],
+    timeline: [{ at: "May 09", text: "Stellar Cloud lowered SQL 8 → 6", down: true }, { at: "Apr 30", text: "Lina raised SQL 6 → 8" }, { at: "Apr 18", text: "DataPulse lowered SQL 8 → 6", down: true }], status: "Open" },
+  { id: "f3", target: "Students", name: "Yazan Khalil", who: "JUST · Backend", subjectId: "s5", signal: "Big gap", detail: "Teamwork: 85% vs company 40%", strikes: "1 of 3", at: "2026-05-16T12:00",
+    skills: [{ name: "Teamwork", self: 85, verified: 40, by: 1, pct: true }, { name: "Node.js", self: 7, verified: 6, by: 1 }],
+    timeline: [{ at: "May 16", text: "TechNova rated Teamwork 40% after interview", down: true }], status: "Open" },
+  { id: "f4", target: "Students", name: "Sara Nasser", who: "PSUT · Data", subjectId: "s6", signal: "Locked", detail: "Python locked at 6 (verified)", strikes: "3 of 3", at: "2026-05-11T10:00",
+    skills: [{ name: "Python", self: 9, verified: 6, by: 3 }, { name: "SQL", self: 7, verified: 7, by: 2 }],
+    timeline: [{ at: "May 11", text: "BrightLabs lowered Python 8 → 6. Locked.", down: true }, { at: "May 02", text: "Sara raised Python 6 → 8" }, { at: "Apr 28", text: "DataPulse lowered Python 9 → 6", down: true }], status: "Open" },
+  { id: "f5", target: "Companies", name: "DataPulse", who: "Data · Amman", subjectId: "c2", signal: "Rates everyone lower", detail: "18 of 20 ratings below the student's level", strikes: "Last 60 days", at: "2026-05-14T09:00",
+    timeline: [{ at: "May 15", text: "Lowered Omar Haddad React 9 → 4", down: true }, { at: "May 02", text: "Lowered Lina Saleh SQL 8 → 6", down: true }, { at: "Apr 28", text: "Lowered Sara Nasser Python 9 → 6", down: true }], status: "Open" },
+  { id: "f6", target: "Companies", name: "BrightLabs", who: "Software · Amman", subjectId: "c4", signal: "Big swings", detail: "Same skill rated 9 and 3 for similar students", strikes: "Last 30 days", at: "2026-05-11T09:00",
+    timeline: [{ at: "May 11", text: "Rated Python 3 for a student with 3 verified 7s", down: true }, { at: "May 06", text: "Rated Python 9 for a student with no verification" }], status: "Open" },
+  { id: "f7", target: "Review requests", name: "Alex Chen", who: "University of Jordan · Frontend", subjectId: "s1", signal: "Review request", detail: "Asks to review Communication 45% from Stellar Cloud", strikes: "—", at: "2026-05-16T18:00",
+    skills: [{ name: "Spoken communication", self: 78, verified: 45, by: 1, pct: true }],
+    timeline: [{ at: "May 16", text: "Stellar Cloud rated Spoken communication 45% after interview", down: true }], status: "Open",
+    studentNote: "The interview was in English and they did not let me answer in Arabic when I asked. Other companies rated me 75%." },
+];
+
+const FEEDBACK: FeedbackItem[] = [
+  { id: "fb1", author: "Alex Chen", authorKind: "Student", authorId: "s1", subject: "Stellar Cloud", subjectId: "c1", rating: 2, text: "The interviewer was late and the role description did not match the questions. Call me on 0791234567 if you want details.", flags: ["Personal info"], status: "Flagged", at: "2026-05-16T10:00", relation: "Had an interview on May 12", authorWritten: 3, authorRejected: 0 },
+  { id: "fb2", author: "DataPulse", authorKind: "Company", authorId: "c2", subject: "Lina Saleh", subjectId: "s4", rating: 1, text: "", flags: ["1 of 5 with no comment"], status: "Flagged", at: "2026-05-15T15:00", relation: "Had an interview on May 2", authorWritten: 14, authorRejected: 2 },
+  { id: "fb3", author: "Omar Haddad", authorKind: "Student", authorId: "s3", subject: "DataPulse", subjectId: "c2", rating: 1, text: "Worst company ever, total idiots.", flags: ["Blocked words", "3 negative this week"], status: "Flagged", at: "2026-05-16T21:00", relation: "Had an interview on May 14", authorWritten: 4, authorRejected: 1 },
+  { id: "fb4", author: "TechNova", authorKind: "Company", authorId: "c3", subject: "Sara Nasser", subjectId: "s6", rating: 5, text: "Clear thinker, asked good questions about our test setup.", flags: [], status: "Published", at: "2026-05-13T09:00", relation: "Had an interview on May 10", authorWritten: 9, authorRejected: 0 },
+  { id: "fb5", author: "Elena Rodriguez", authorKind: "Student", authorId: "s2", subject: "DataPulse", subjectId: "c2", rating: 4, text: "Good mentoring, a bit slow to reply to emails.", flags: [], status: "Published", at: "2026-05-11T09:00", relation: "In training since Apr 1", authorWritten: 1, authorRejected: 0 },
+  { id: "fb6", author: "Sara Nasser", authorKind: "Student", authorId: "s6", subject: "BrightLabs", subjectId: "c4", rating: 2, text: "They used the test task as free work.", flags: [], status: "Pending", at: "2026-05-17T08:00", relation: "Had an interview on May 6", authorWritten: 2, authorRejected: 0 },
+];
+
+const SKILLS: TechSkill[] = [
+  { id: "k1", name: "JavaScript", category: "Frontend", aliases: ["JS", "Javascript", "ECMAScript"], students: 412, roles: 38 },
+  { id: "k2", name: "React", category: "Frontend", aliases: ["React.js", "ReactJS"], students: 288, roles: 31 },
+  { id: "k3", name: "TypeScript", category: "Frontend", aliases: ["TS"], students: 164, roles: 22 },
+  { id: "k4", name: "SQL", category: "Data", aliases: ["MySQL", "PostgreSQL", "T-SQL"], students: 96, roles: 40 },
+  { id: "k5", name: "Python", category: "Data", aliases: ["Python3", "py"], students: 301, roles: 27 },
+  { id: "k6", name: "Docker", category: "Cloud & DevOps", aliases: ["Containers"], students: 58, roles: 18 },
+  { id: "k7", name: "AWS", category: "Cloud & DevOps", aliases: ["Amazon Web Services"], students: 44, roles: 15 },
+  { id: "k8", name: "Linux", category: "Cloud & DevOps", aliases: ["Ubuntu", "Bash"], students: 120, roles: 16 },
+  { id: "k9", name: "Kubernetes", category: "Cloud & DevOps", aliases: ["K8s"], students: 12, roles: 9 },
+  { id: "k10", name: "Node.js", category: "Backend", aliases: ["Node", "NodeJS"], students: 190, roles: 20 },
+  { id: "k11", name: "Figma", category: "Design", aliases: [], students: 140, roles: 8 },
+  { id: "k12", name: "Java", category: "Backend", aliases: [], students: 230, roles: 12 },
+];
+const INTERESTS: Interest[] = [
+  { id: "i1", name: "Cloud", category: "Infrastructure", aliases: ["Cloud computing", "AWS/Azure"], skills: ["AWS", "Docker", "Linux", "Kubernetes"], students: 133 },
+  { id: "i2", name: "Data science", category: "Data", aliases: ["ML", "Machine learning", "AI"], skills: ["Python", "SQL"], students: 210 },
+  { id: "i3", name: "Frontend", category: "Web", aliases: ["UI development"], skills: ["JavaScript", "React", "TypeScript"], students: 260 },
+  { id: "i4", name: "Product design", category: "Design", aliases: ["UX", "UI/UX"], skills: ["Figma"], students: 98 },
+  { id: "i5", name: "Cybersecurity", category: "Infrastructure", aliases: ["Security", "InfoSec"], skills: ["Linux"], students: 87 },
+];
+const SUGGESTIONS: Suggestion[] = [
+  { id: "g1", kind: "Skill", text: "Next.js", count: 23, firstAt: "2026-04-30", status: "Open" },
+  { id: "g2", kind: "Skill", text: "Postgres", count: 11, firstAt: "2026-05-04", status: "Open" },
+  { id: "g3", kind: "Interest", text: "Game development", count: 17, firstAt: "2026-05-01", status: "Open" },
+  { id: "g4", kind: "Skill", text: "Tailwind", count: 9, firstAt: "2026-05-09", status: "Open" },
+  { id: "g5", kind: "Interest", text: "DevOps", count: 6, firstAt: "2026-05-12", status: "Open" },
+];
+
+const RULES: Rule[] = [
+  { id: "ru1", group: "Verification risk", name: "Free email provider", check: "Company email uses gmail, yahoo, hotmail or outlook", value: "High", on: true, matched: 4, shows: "Verification risk badge" },
+  { id: "ru2", group: "Verification risk", name: "Email domain differs from website", check: "Domain of the email is not the website domain", value: "Medium", on: true, matched: 6, shows: "Verification risk badge" },
+  { id: "ru3", group: "Verification risk", name: "Missing document", check: "Licence, tax number or company profile not uploaded", value: "Medium", on: true, matched: 5, shows: "Verification risk badge" },
+  { id: "ru4", group: "Feedback flags", name: "Blocked words", check: "Text contains a word from the blocked list", value: "28 words", on: true, matched: 7, shows: "Feedback → Flagged" },
+  { id: "ru5", group: "Feedback flags", name: "Personal information", check: "Text contains a phone number or an email address", value: "On", on: true, matched: 3, shows: "Feedback → Flagged" },
+  { id: "ru6", group: "Feedback flags", name: "Lowest rating, no comment", check: "Rating is 1 of 5 and the text is empty", value: 1, unit: "of 5", on: true, matched: 5, shows: "Feedback → Flagged" },
+  { id: "ru7", group: "Feedback flags", name: "Many negative reviews", check: "Author wrote this many negative reviews in 7 days", value: 3, unit: "reviews", on: true, matched: 2, shows: "Feedback → Flagged" },
+  { id: "ru8", group: "Credibility", name: "Big gap", check: "Company rating is lower than the student's own level by at least", value: 3, unit: "levels (or 30%)", on: true, matched: 11, shows: "Credibility → Students" },
+  { id: "ru9", group: "Credibility", name: "Strikes before lock", check: "Raises lowered again by companies before the skill locks", value: 3, unit: "strikes", on: true, matched: 1, shows: "Credibility → Locked" },
+  { id: "ru10", group: "Credibility", name: "Company rates everyone lower", check: "Share of a company's ratings below the student's level, last 60 days", value: 80, unit: "%", on: true, matched: 1, shows: "Credibility → Companies" },
+  { id: "ru11", group: "Dashboard alerts", name: "Students waiting with no reply", check: "Applied and no reply from the company for", value: 7, unit: "days", on: true, matched: 14, shows: "Dashboard health strip" },
+  { id: "ru12", group: "Dashboard alerts", name: "Interview with no decision", check: "Interview done and no decision for", value: 5, unit: "days", on: true, matched: 6, shows: "Dashboard health strip" },
+  { id: "ru13", group: "Dashboard alerts", name: "Role closing with open seats", check: "Deadline within this many days and seats still open", value: 3, unit: "days", on: true, matched: 2, shows: "Dashboard alert strip" },
+  { id: "ru14", group: "Dashboard alerts", name: "Case waiting too long", check: "Any admin case waiting longer than", value: 48, unit: "hours", on: true, matched: 6, shows: "Dashboard alert strip, red tags" },
+];
+
+const LOGS: LogLine[] = [
+  { id: "l1", at: "2026-05-17T08:00", actor: "System Admin", actorKind: "Admin", action: "Signed in", target: "—", page: "Sign-in", kind: "Sign-ins" },
+  { id: "l2", at: "2026-05-16T18:00", actor: "System", actorKind: "System", action: "Opened review request", target: "Alex Chen", page: "Credibility", link: "/admin/credibility?tab=Review+requests", kind: "System" },
+  { id: "l3", at: "2026-05-15T17:00", actor: "DataPulse", actorKind: "Company", action: "Marked evidence not valid", target: "Omar Haddad · React", page: "Reports", link: "/admin/reports?tab=Evidence", kind: "Admin actions" },
+  { id: "l4", at: "2026-05-11T10:00", actor: "System", actorKind: "System", action: "Locked skill (3 of 3)", target: "Sara Nasser · Python", page: "Credibility", link: "/admin/credibility", kind: "Warnings" },
+  { id: "l5", at: "2026-05-10T09:30", actor: "System Admin", actorKind: "Admin", action: "Suspended for 14 days", target: "Ahmad Odeh", reason: "Second no-show this month.", page: "Reports", link: "/admin/users?u=s7", kind: "Admin actions" },
+  { id: "l6", at: "2026-05-02T11:00", actor: "System Admin", actorKind: "Admin", action: "Rejected company", target: "Fast Cash Jobs", reason: "Documents missing or not valid", page: "Verification", link: "/admin/verification?tab=Rejected", kind: "Admin actions" },
+  { id: "l7", at: "2026-05-01T10:00", actor: "Hala Mansour", actorKind: "Admin", action: "Approved company", target: "BrightLabs", reason: "All documents valid.", page: "Verification", link: "/admin/verification?tab=Approved", kind: "Admin actions" },
+];
+
+const DOMAINS = ["ju.edu.jo", "psut.edu.jo", "yu.edu.jo", "just.edu.jo", "hu.edu.jo", "gju.edu.jo", "aau.edu.jo"];
+
+const seed = (): State => ({
+  role: "Super admin", companies: COMPANIES, students: STUDENTS, companyUsers: COMPANY_USERS, admins: ADMINS,
+  accountRequests: ACCOUNT_REQUESTS, notes: [{ id: "n1", userId: "s7", by: "System Admin", at: "2026-05-10T09:35", text: "Called the student; they said they had exams. Check again after the suspension ends." }],
+  statusRequests: STATUS_REQUESTS, unlocks: UNLOCKS, reports: REPORTS, flags: FLAGS, feedback: FEEDBACK,
+  skills: SKILLS, interests: INTERESTS, suggestions: SUGGESTIONS, rules: RULES, logs: LOGS, domains: DOMAINS,
+});
+
+// ---------- store ----------
+const KEY = "matchline-admin-v1";
+let state: State = (() => {
+  try { const raw = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (raw?.companies && raw?.rules) return raw as State; } catch { /* storage blocked */ }
+  return seed();
+})();
+const subs = new Set<() => void>();
+function set(fn: (s: State) => State) {
+  state = fn(state);
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked */ }
+  subs.forEach((s) => s());
+}
+export function useAdmin() {
+  return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => state, () => state);
+}
+export const getAdmin = () => state;
+export function resetAdmin() { set(() => seed()); }
+
+const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+const stamp = () => { const d = new Date(); return `${MOCK_TODAY}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const actorName = () => state.role === "Super admin" ? "System Admin" : "Hala Mansour";
+
+interface Notify { to: string; subject: string; body: string }
+/** Every admin decision: an Audit Log line plus a notification to each person involved. */
+function act(s: State, { action, target, reason, page, link, notify = [], kind = "Admin actions" }: {
+  action: string; target: string; reason?: string; page: string; link?: string; notify?: Notify[]; kind?: LogLine["kind"];
+}): State {
+  for (const n of notify) addAdminMessage({ recipientUserId: userIdFor(n.to), senderAdminId: "admin-system", senderLabel: "Matchline admin", subject: n.subject, body: n.body });
+  return { ...s, logs: [{ id: uid("l"), at: stamp(), actor: actorName(), actorKind: "Admin", action, target, reason, page, link, kind }, ...s.logs] };
+}
+const upd = <T extends { id: string }>(list: T[], id: string, patch: Partial<T>) => list.map((x) => (x.id === id ? { ...x, ...patch } : x));
+
+export function setRole(role: AdminRole) { set((s) => ({ ...s, role })); }
+
+// Verification
+export function riskOf(c: CompanyApp): { level: "High" | "Medium" | "Low"; reasons: string[] } {
+  const on = (id: string) => state.rules.find((r) => r.id === id)?.on;
+  const reasons: string[] = [];
+  let level: "High" | "Medium" | "Low" = "Low";
+  const domain = c.email.split("@")[1] ?? "";
+  if (on("ru1") && /gmail|yahoo|hotmail|outlook/.test(domain)) { reasons.push("Free email provider"); level = "High"; }
+  else if (on("ru2") && !c.website.includes(domain.split(".").slice(-2)[0] ?? "")) { reasons.push("Email domain differs from website"); level = "Medium"; }
+  if (on("ru3") && (!c.docs.licence || !c.docs.tax || !c.docs.profile)) { reasons.push("Missing document"); if (level === "Low") level = "Medium"; }
+  return { level, reasons };
+}
+export function duplicateOf(c: CompanyApp): string | undefined {
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "");
+  const root = norm(c.name).slice(0, 8);
+  const hit = state.companyUsers.find((u) => norm(u.name).slice(0, 8) === root || u.email.split("@")[1] === c.website);
+  return hit && hit.name !== c.name ? hit.name : undefined;
+}
+export function decideCompany(id: string, decision: "Approved" | "Needs info" | "Rejected", reason: string, missing?: string[]) {
+  set((s) => {
+    const c = s.companies.find((x) => x.id === id)!;
+    const next = { ...s, companies: upd(s.companies, id, { status: decision, reason, missing: decision === "Needs info" ? missing : c.missing, answeredAt: undefined }) };
+    const verb = decision === "Approved" ? "Approved company" : decision === "Rejected" ? "Rejected company" : "Requested more info";
+    const body = decision === "Approved" ? "Your company is verified. You can now post opportunities."
+      : decision === "Rejected" ? `Your registration was not approved. Reason: ${reason}`
+      : `We need more information before we can verify you: ${missing?.join(", ")}. ${reason}`;
+    return act(next, { action: verb, target: c.name, reason, page: "Verification", link: `/admin/verification?tab=${encodeURIComponent(decision)}`, notify: [{ to: c.id, subject: `Verification: ${decision}`, body }] });
+  });
+}
+
+// Users
+export function suspendUser(id: string, kind: "Student" | "Company", length: "7 days" | "30 days" | "Permanent", reason: string) {
+  set((s) => {
+    const until = length === "Permanent" ? undefined : (() => { const d = new Date(MOCK_TODAY); d.setDate(d.getDate() + (length === "7 days" ? 7 : 30)); return d.toISOString().slice(0, 10); })();
+    const line = { at: MOCK_TODAY, text: `Suspended (${length}): ${reason}` };
+    const next = kind === "Student"
+      ? { ...s, students: s.students.map((u) => u.id === id ? { ...u, status: "Suspended" as const, suspendedUntil: until, history: [...u.history, line] } : u) }
+      : { ...s, companyUsers: s.companyUsers.map((u) => u.id === id ? { ...u, status: "Suspended" as const, suspendedUntil: until, history: [...u.history, line] } : u) };
+    const name = kind === "Student" ? s.students.find((u) => u.id === id)?.name : s.companyUsers.find((u) => u.id === id)?.name;
+    return act(next, { action: `Suspended (${length})`, target: name ?? id, reason, page: "Users", link: `/admin/users?u=${id}`, notify: [{ to: id, subject: "Your account is suspended", body: `${length === "Permanent" ? "Your account is suspended." : `Your account is suspended until ${until}.`} Reason: ${reason}` }] });
+  });
+}
+export function reactivateUser(id: string, kind: "Student" | "Company", reason: string) {
+  set((s) => {
+    const line = { at: MOCK_TODAY, text: `Reactivated: ${reason}` };
+    const next = kind === "Student"
+      ? { ...s, students: s.students.map((u) => u.id === id ? { ...u, status: "Active" as const, suspendedUntil: undefined, history: [...u.history, line] } : u) }
+      : { ...s, companyUsers: s.companyUsers.map((u) => u.id === id ? { ...u, status: "Active" as const, suspendedUntil: undefined, history: [...u.history, line] } : u) };
+    const name = kind === "Student" ? s.students.find((u) => u.id === id)?.name : s.companyUsers.find((u) => u.id === id)?.name;
+    return act(next, { action: "Reactivated", target: name ?? id, reason, page: "Users", link: `/admin/users?u=${id}`, notify: [{ to: id, subject: "Your account is active again", body: reason }] });
+  });
+}
+export function resetPassword(id: string, name: string) {
+  set((s) => act(s, { action: "Sent password reset link", target: name, page: "Users", link: `/admin/users?u=${id}`, notify: [{ to: id, subject: "Reset your password", body: "An admin sent you a link to reset your password. It works for 24 hours." }] }));
+}
+export function addNote(userId: string, text: string) {
+  set((s) => ({ ...s, notes: [{ id: uid("n"), userId, by: actorName(), at: stamp(), text }, ...s.notes] }));
+}
+export function decideAccount(id: string, decision: "Approved" | "Cancelled", reason: string) {
+  set((s) => {
+    const r = s.accountRequests.find((x) => x.id === id)!;
+    return act({ ...s, accountRequests: upd(s.accountRequests, id, { status: decision, decision: reason }) }, {
+      action: decision === "Approved" ? "Approved account deletion" : "Cancelled account deletion", target: r.name, reason, page: "Users", link: "/admin/users?tab=requests",
+      notify: [{ to: r.userId, subject: decision === "Approved" ? "Your account will be deleted" : "Your delete request was cancelled", body: reason }],
+    });
+  });
+}
+export function setAdminRole(id: string, role: AdminRole) {
+  set((s) => act({ ...s, admins: upd(s.admins, id, { role }) }, { action: `Changed role to ${role}`, target: s.admins.find((a) => a.id === id)?.name ?? id, page: "Settings" }));
+}
+
+// Requests
+const COMPANY_ID: Record<string, string> = { "Stellar Cloud": "c1", DataPulse: "c2", TechNova: "c3", BrightLabs: "c4" };
+const plainStatus = (x: string) => x.startsWith("Active") ? "Active" : x;
+/** The student's "Request change" from Settings; also sent to the linked company (O1). */
+export function submitStatusRequest(r: StudentStatusRequest) {
+  set((s) => {
+    const companyId = COMPANY_ID[r.relatedCompany] ?? "";
+    const req: StatusRequest = { id: r.id, studentId: r.studentId, student: r.studentName, current: plainStatus(r.currentStatus), requested: plainStatus(r.requestedStatus),
+      company: r.relatedCompany === "—" ? "No company" : r.relatedCompany, companyId, role: r.relatedOpportunity, reason: `${r.reason} ${r.explanation}`.trim(), at: stamp(), companyReply: "Waiting", status: "Pending" };
+    if (companyId) addAdminMessage({ recipientUserId: userIdFor(companyId), senderAdminId: "admin-system", senderLabel: "Matchline admin", subject: `Please confirm: ${r.studentName}'s status`, body: `${r.studentName} asks to change ${req.current} → ${req.requested}. Reply from Pipeline or here so the admin can decide.` });
+    return { ...s, statusRequests: [req, ...s.statusRequests], logs: [{ id: uid("l"), at: stamp(), actor: r.studentName, actorKind: "Student" as const, action: `Asked for status ${req.current} → ${req.requested}`, target: r.studentName, page: "Requests", link: `/admin/requests?r=${r.id}`, kind: "System" as const }, ...s.logs] };
+  });
+}
+
+export function decideStatus(id: string, decision: "Approved" | "Rejected", reason: string) {
+  set((s) => {
+    const r = s.statusRequests.find((x) => x.id === id)!;
+    let next = { ...s, statusRequests: upd(s.statusRequests, id, { status: decision, decision: reason }) };
+    updateRequest(id, { requestStatus: decision, reviewedBy: actorName(), reviewedAt: new Date().toISOString(), decisionMessage: reason });
+    if (decision === "Approved") next = { ...next, students: next.students.map((u) => u.id === r.studentId ? { ...u, status: (r.requested === "In training" ? "In training" : "Active") as StudentUser["status"], history: [...u.history, { at: MOCK_TODAY, text: `Status ${r.current} → ${r.requested} (admin)` }] } : u) };
+    return act(next, { action: `${decision} status change ${r.current} → ${r.requested}`, target: r.student, reason, page: "Requests", link: "/admin/requests",
+      notify: [{ to: r.studentId, subject: `Status request ${decision.toLowerCase()}`, body: reason }, { to: r.companyId, subject: `Status of ${r.student} ${decision === "Approved" ? "changed" : "unchanged"}`, body: `${r.current} → ${r.requested}. ${reason}` }] });
+  });
+}
+export function setStatusManually(studentId: string, status: StudentUser["status"], reason: string) {
+  set((s) => {
+    const u = s.students.find((x) => x.id === studentId)!;
+    const next = { ...s, students: upd(s.students, studentId, { status, history: [...u.history, { at: MOCK_TODAY, text: `Status ${u.status} → ${status} (admin)` }] }) };
+    return act(next, { action: `Changed status ${u.status} → ${status}`, target: u.name, reason, page: "Requests", link: `/admin/users?u=${studentId}`, notify: [{ to: studentId, subject: "Your status changed", body: `${u.status} → ${status}. ${reason}` }] });
+  });
+}
+export function decideUnlock(id: string, decision: "Unlocked" | "Kept locked", reason: string) {
+  set((s) => {
+    const r = s.unlocks.find((x) => x.id === id)!;
+    let next = { ...s, unlocks: upd(s.unlocks, id, { status: decision, decision: reason }) };
+    if (decision === "Unlocked") next = { ...next, flags: next.flags.map((f) => f.subjectId === r.studentId && f.signal === "Locked" ? { ...f, status: "Closed" as const, decision: "Unlocked" } : f) };
+    return act(next, { action: decision === "Unlocked" ? `Unlocked ${r.skill}` : `Kept ${r.skill} locked`, target: r.student, reason, page: "Requests", link: "/admin/requests?tab=unlocks",
+      notify: [{ to: r.studentId, subject: decision === "Unlocked" ? `${r.skill} is unlocked` : `${r.skill} stays locked`, body: reason }] });
+  });
+}
+
+// Reports
+export function decideReport(id: string, decision: string, reason: string) {
+  set((s) => {
+    const r = s.reports.find((x) => x.id === id)!;
+    let next = { ...s, reports: upd(s.reports, id, { status: "Closed" as const, decision, reason }) };
+    if (decision === "Suspend") next = { ...next, students: next.students.map((u) => u.id === r.againstId ? { ...u, status: "Suspended" as const } : u), companyUsers: next.companyUsers.map((u) => u.id === r.againstId ? { ...u, status: "Suspended" as const } : u) };
+    return act(next, { action: `${r.sub}: ${decision}`, target: `${r.against}${r.evidence ? ` · ${r.evidence.skill}` : ""}`, reason, page: "Reports", link: `/admin/reports?tab=${encodeURIComponent(r.kind)}`,
+      notify: [{ to: r.fromId, subject: `Your ${r.sub.toLowerCase()}: ${decision}`, body: reason }, { to: r.againstId, subject: `A report about you was reviewed: ${decision}`, body: reason }] });
+  });
+}
+
+// Credibility
+export function decideFlag(id: string, decision: string, reason: string) {
+  set((s) => {
+    const f = s.flags.find((x) => x.id === id)!;
+    let next = { ...s, flags: upd(s.flags, id, { status: "Closed" as const, decision }) };
+    if (decision === "Send to Reports") next = { ...next, reports: [{ id: uid("r"), kind: f.target === "Companies" ? "Company reports" : "Student reports", sub: "From Credibility", from: "Matchline admin", fromId: "admin", against: f.name, againstId: f.subjectId, at: stamp(), text: `${f.signal}: ${f.detail}. ${reason}`, status: "Open" }, ...next.reports] };
+    return act(next, { action: `${f.signal}: ${decision}`, target: f.name, reason, page: "Credibility", link: "/admin/credibility", kind: decision === "Warn" ? "Warnings" : "Admin actions",
+      notify: decision === "No action" ? [] : [{ to: f.subjectId, subject: decision === "Reset rating" ? "Your rating was reset" : decision === "Keep rating" ? "Your review request was answered" : `Matchline: ${decision}`, body: reason }] });
+  });
+}
+
+// Feedback
+export function decideFeedback(id: string, decision: "Published" | "Hidden", reason: string, editedText?: string) {
+  set((s) => {
+    const f = s.feedback.find((x) => x.id === id)!;
+    const edited = editedText !== undefined && editedText !== f.text;
+    const next = { ...s, feedback: upd(s.feedback, id, { status: decision, decision: reason, text: edited ? editedText! : f.text, edited: edited || f.edited }) };
+    return act(next, { action: decision === "Hidden" ? "Rejected feedback" : edited ? "Published with edits" : "Published feedback", target: `${f.author} → ${f.subject}`, reason, page: "Feedback", link: "/admin/feedback-moderation",
+      notify: [{ to: f.authorId, subject: decision === "Hidden" ? "Your feedback was not published" : edited ? "Your feedback was published with edits" : "Your feedback is published", body: reason }] });
+  });
+}
+
+// Skills & interests
+export function saveSkill(sk: Omit<TechSkill, "id" | "students" | "roles"> & { id?: string }) {
+  set((s) => {
+    const exists = sk.id && s.skills.some((x) => x.id === sk.id);
+    const skills = exists ? upd(s.skills, sk.id!, sk) : [...s.skills, { ...sk, id: uid("k"), students: 0, roles: 0 }];
+    return act({ ...s, skills }, { action: exists ? "Edited skill" : "Added skill", target: sk.name, page: "Skills & Interests", link: "/admin/skills" });
+  });
+}
+export function mergeSkills(fromId: string, intoId: string) {
+  set((s) => {
+    const a = s.skills.find((x) => x.id === fromId)!, b = s.skills.find((x) => x.id === intoId)!;
+    const skills = s.skills.filter((x) => x.id !== fromId).map((x) => x.id === intoId ? { ...x, aliases: [...new Set([...x.aliases, a.name, ...a.aliases])], students: x.students + a.students, roles: x.roles + a.roles } : x);
+    return act({ ...s, skills }, { action: `Merged ${a.name} into ${b.name}`, target: b.name, page: "Skills & Interests", link: "/admin/skills" });
+  });
+}
+export function saveInterest(it: Omit<Interest, "id" | "students"> & { id?: string }) {
+  set((s) => {
+    const exists = it.id && s.interests.some((x) => x.id === it.id);
+    const interests = exists ? upd(s.interests, it.id!, it) : [...s.interests, { ...it, id: uid("i"), students: 0 }];
+    return act({ ...s, interests }, { action: exists ? "Edited interest" : "Added interest", target: it.name, page: "Skills & Interests", link: "/admin/skills?tab=interests" });
+  });
+}
+export function decideSuggestion(id: string, decision: "Added" | "Mapped" | "Dismissed", mapTo?: string, category = "Other") {
+  set((s) => {
+    const g = s.suggestions.find((x) => x.id === id)!;
+    let next = { ...s, suggestions: upd(s.suggestions, id, { status: decision, mappedTo: mapTo }) };
+    if (decision === "Added") next = g.kind === "Skill"
+      ? { ...next, skills: [...next.skills, { id: uid("k"), name: g.text, category, aliases: [], students: g.count, roles: 0 }] }
+      : { ...next, interests: [...next.interests, { id: uid("i"), name: g.text, category, aliases: [], skills: [], students: g.count }] };
+    if (decision === "Mapped" && mapTo) next = g.kind === "Skill"
+      ? { ...next, skills: next.skills.map((x) => x.name === mapTo ? { ...x, aliases: [...x.aliases, g.text] } : x) }
+      : { ...next, interests: next.interests.map((x) => x.name === mapTo ? { ...x, aliases: [...x.aliases, g.text] } : x) };
+    return act(next, { action: decision === "Mapped" ? `Mapped "${g.text}" to ${mapTo}` : `${decision} suggestion "${g.text}"`, target: g.text, page: "Skills & Interests", link: "/admin/skills?tab=suggestions" });
+  });
+}
+
+// Rules
+export function updateRule(id: string, patch: Partial<Pick<Rule, "on" | "value">>) {
+  set((s) => {
+    const r = s.rules.find((x) => x.id === id)!;
+    const what = patch.on !== undefined ? (patch.on ? "Turned on rule" : "Turned off rule") : `Changed rule ${r.value} → ${patch.value}`;
+    return act({ ...s, rules: upd(s.rules, id, patch) }, { action: what, target: r.name, page: "Rules", link: "/admin/rules" });
+  });
+}
+
+// Assessment
+export function remindStuck(names: string[]) {
+  set((s) => act(s, { action: `Sent assessment reminder to ${names.length}`, target: names.join(", "), page: "Assessment", link: "/admin/assessment" }));
+}
+
+// Settings
+export function setDomains(domains: string[], change: string) {
+  set((s) => act({ ...s, domains }, { action: change, target: "University email domains", page: "Settings", link: "/admin/settings" }));
+}
+
+// ---------- derived ----------
+export function openCounts(s: State) {
+  const pendingCompanies = s.companies.filter((c) => c.status === "Pending");
+  return {
+    companies: pendingCompanies.length,
+    feedback: s.feedback.filter((f) => f.status === "Flagged" || f.status === "Pending").length,
+    requests: s.statusRequests.filter((r) => r.status === "Pending").length + s.unlocks.filter((u) => u.status === "Pending").length,
+    credibility: s.flags.filter((f) => f.status === "Open").length,
+    accounts: s.accountRequests.filter((a) => a.status === "Pending").length,
+    reports: s.reports.filter((r) => r.status === "Open").length,
+  };
+}
+
+export type QueueKind = "Companies" | "Feedback" | "Requests" | "Credibility" | "Accounts" | "Reports";
+export interface QueueItem { id: string; kind: QueueKind; title: string; detail: string; at: string; to: string }
+export function workQueue(s: State): QueueItem[] {
+  const q: QueueItem[] = [
+    ...s.companies.filter((c) => c.status === "Pending").map((c) => ({ id: c.id, kind: "Companies" as const, title: c.name, detail: c.answeredAt ? "Answered your request for more info" : `New company · ${riskOf(c).level} risk`, at: c.answeredAt ?? c.submittedAt, to: `/admin/verification?c=${c.id}` })),
+    ...s.feedback.filter((f) => f.status === "Flagged" || f.status === "Pending").map((f) => ({ id: f.id, kind: "Feedback" as const, title: `${f.author} → ${f.subject}`, detail: f.flags.length ? f.flags.join(", ") : "Waiting for review", at: f.at, to: `/admin/feedback-moderation?f=${f.id}` })),
+    ...s.statusRequests.filter((r) => r.status === "Pending").map((r) => ({ id: r.id, kind: "Requests" as const, title: r.student, detail: `Status ${r.current} → ${r.requested} · company ${r.companyReply.toLowerCase()}`, at: r.at, to: `/admin/requests?r=${r.id}` })),
+    ...s.unlocks.filter((u) => u.status === "Pending").map((u) => ({ id: u.id, kind: "Requests" as const, title: u.student, detail: `Asks to unlock ${u.skill}`, at: u.at, to: `/admin/requests?tab=unlocks&r=${u.id}` })),
+    ...s.flags.filter((f) => f.status === "Open").map((f) => ({ id: f.id, kind: "Credibility" as const, title: f.name, detail: `${f.signal} · ${f.detail}`, at: f.at, to: `/admin/credibility?f=${f.id}` })),
+    ...s.accountRequests.filter((a) => a.status === "Pending").map((a) => ({ id: a.id, kind: "Accounts" as const, title: a.name, detail: `${a.kind} asks to delete the account`, at: a.at, to: `/admin/users?tab=requests&r=${a.id}` })),
+    ...s.reports.filter((r) => r.status === "Open").map((r) => ({ id: r.id, kind: "Reports" as const, title: `${r.from} → ${r.against}`, detail: r.sub, at: r.at, to: `/admin/reports?tab=${encodeURIComponent(r.kind)}&r=${r.id}` })),
+  ];
+  return q.sort((a, b) => a.at.localeCompare(b.at));
+}
+
+export const ASSESSMENT = {
+  started: 1240, finished: 1012, avgMinutes: 26,
+  dropOff: [{ q: 12, left: 41 }, { q: 20, left: 79 }, { q: 33, left: 52 }, { q: 45, left: 31 }, { q: 52, left: 25 }],
+  stuck: [{ id: "s5", name: "Yazan Khalil", startedAt: "2026-05-06", at: 22 }, { id: "s8", name: "Rania Ziad", startedAt: "2026-05-09", at: 9 }, { id: "x1", name: "Khaled Amin", startedAt: "2026-05-02", at: 37 }, { id: "x2", name: "Dana Fares", startedAt: "2026-05-08", at: 18 }],
+};
