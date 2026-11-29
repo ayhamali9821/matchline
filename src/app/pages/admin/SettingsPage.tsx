@@ -1,26 +1,19 @@
-import React, { useState } from "react";
-import { X } from "lucide-react";
+import React from "react";
 import { toast } from "sonner";
 import { Settings } from "../shared/Settings";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { fmtDateTime, useCan } from "../../components/admin/AdminKit";
-import { setAdminRole, setDomains, setRole, useAdmin, type AdminRole } from "../../data/admin";
+import { setAdminRole, setRole, useAdmin, type AdminRole } from "../../data/admin";
+import { SectorsSettings, UniversitiesSettings } from "../../components/admin/TaxonomySettings";
 
 // Admin settings: the same Settings page as Student and Company, plus Super admin sections
-// (plan section 13): admins and roles, and the university email domains used by student sign-up.
+// (plan V2): admins and roles, approved universities and company sectors.
 
 export function AdminSettings() {
   const a = useAdmin();
   const { can } = useCan();
-  const [domain, setDomain] = useState("");
-  const addDomain = () => {
-    const d = domain.trim().toLowerCase().replace(/^@/, "");
-    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) { toast.error("Enter a domain like ju.edu.jo"); return; }
-    if (a.domains.includes(d)) { toast("Already in the list"); return; }
-    setDomains([...a.domains, d], `Added domain ${d}`); setDomain("");
-  };
   return (
     <div className="space-y-6">
       <section aria-labelledby="view-as" className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
@@ -50,23 +43,8 @@ export function AdminSettings() {
         </ul>
       </section>
 
-      <section aria-labelledby="domains-title" className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
-        <h2 id="domains-title" className="font-semibold">University email domains</h2>
-        <p className="mb-3 text-sm text-muted-foreground">Students can sign up only with an email from one of these. The backend sends a code to check it.</p>
-        <div className="mb-3 flex flex-wrap gap-1.5">
-          {a.domains.map((d) => (
-            <span key={d} className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm">@{d}
-              {can("settings") && <button type="button" aria-label={`Remove ${d}`} onClick={() => setDomains(a.domains.filter((x) => x !== d), `Removed domain ${d}`)}><X className="size-3.5" /></button>}
-            </span>
-          ))}
-        </div>
-        {can("settings") && (
-          <div className="flex max-w-md gap-2">
-            <input value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addDomain()} placeholder="e.g. gju.edu.jo" aria-label="New domain" className="h-10 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-sm outline-none focus:border-signal" />
-            <Button variant="secondary" onClick={addDomain}>Add</Button>
-          </div>
-        )}
-      </section>
+      <UniversitiesSettings />
+      <SectorsSettings />
 
       <Settings userType="Admin" />
     </div>
