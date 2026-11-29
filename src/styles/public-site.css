@@ -656,3 +656,10 @@ select:focus-visible {
 .auth-network-container .network-node.is-active { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal), var(--elevation-soft); }
 .network-compact-link span { background: var(--signal); }
 :root:not(.dark) .auth-network-container .network-node.is-active { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal), var(--elevation-soft); }
+
+/* Login scene "Skyline": the panel is a dark cinematic stage in both themes. The copy sits
+   on top of the animation; the benefit line stays at the bottom. */
+:root .auth-scene-panel.is-cinematic { justify-content: flex-start; background: #0B0C0F; background-image: none; border-color: #2A2A2F; color: var(--foreground); }
+.auth-scene-panel.is-cinematic > :not(svg) { position: relative; z-index: 1; }
+.auth-scene-panel.is-cinematic .auth-benefit { margin-top: auto; }
+.auth-scene-panel.is-cinematic { background: linear-gradient(#0B0C0F, #0B0C0F 40%, #16222B 74%, #0A0B0D 74.1%); }

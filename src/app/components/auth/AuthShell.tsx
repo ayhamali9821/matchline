@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { useTheme } from "../shared/ThemeContext";
-import { NetworkDiagram, authNetworkConfigs, type AuthNetworkRole } from "../landing/NetworkDiagram";
+import { authNetworkConfigs, type AuthNetworkRole } from "../landing/NetworkDiagram";
+import { SkylineScene } from "./SkylineScene";
 
 export type AuthRole = AuthNetworkRole;
 
@@ -46,10 +47,10 @@ export function AuthShell({ role, children, contentClassName = "max-w-md" }: Aut
           <div className={`auth-form-content mx-auto w-full ${contentClassName}`}>{children}</div>
         </div>
       </section>
-      <aside className="auth-scene-panel" aria-label={`${config.roleLabel} overview`}>
+      <aside className="auth-scene-panel is-cinematic dark" aria-label={`${config.roleLabel} overview`}>
+        <SkylineScene role={role} />
         <Link to="/" aria-label="Matchline home" className="auth-brand"><LogoMark size={28} /><span>Matchline</span></Link>
         <div className="auth-scene-copy"><p className="auth-eyebrow">{config.roleLabel} portal</p><h1>{config.headline}</h1><p className="auth-scene-description">{config.description}</p></div>
-        <NetworkDiagram config={config} />
         <p className="auth-benefit"><span aria-hidden="true">✓</span>{config.benefit}</p>
       </aside>
     </main>
