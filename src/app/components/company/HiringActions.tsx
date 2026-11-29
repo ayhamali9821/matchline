@@ -17,7 +17,7 @@ export function WaitingTag({ e }: { e: Entry }) {
   const d = waitingDays(e);
   if (!needsDecision(e) && e.stage !== "Applied") return null;
   return (
-    <span className={`inline-flex items-center gap-1 text-xs ${d >= 3 ? "font-medium text-status-waiting" : "text-muted-foreground"}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs ${d >= 3 ? "font-medium text-status-waiting" : "text-muted-foreground"}`}>
       <Clock className="size-3.5" aria-hidden="true" />
       {d <= 0 ? "Waiting since today" : `Waiting ${d} day${d === 1 ? "" : "s"}`}
     </span>
