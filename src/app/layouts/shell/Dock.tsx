@@ -165,11 +165,12 @@ export function Dock({
     <div className="pointer-events-none fixed bottom-3 left-3 top-20 z-40 hidden items-center md:flex">
     <aside
       aria-label={`${userType} navigation`}
-      className="pointer-events-auto flex w-[4.5rem] flex-col items-center rounded-lg bg-card px-2 py-5 shadow-soft [@media(max-height:760px)]:py-3"
+      className="pointer-events-auto flex w-[4.5rem] flex-col items-center rounded-lg bg-card px-2 py-4 shadow-soft [@media(max-height:760px)]:py-2.5"
     >
-      <nav className="flex flex-col items-center gap-7 [@media(max-height:760px)]:gap-4">
+      {/* Groups are split by a thin line (owner's pick: B with the compact gaps of C). */}
+      <nav className="flex w-full flex-col items-center">
         {GROUPS[userType].map((group, i) => (
-          <div key={i} className="flex flex-col gap-2.5 [@media(max-height:760px)]:gap-1.5">
+          <div key={i} className="flex w-full flex-col items-center gap-1 border-t border-divider py-2.5 first:border-t-0 first:pt-0 last:pb-0 [@media(max-height:760px)]:gap-0.5 [@media(max-height:760px)]:py-1.5">
             {group.map((href) => {
               const item = byHref.get(href);
               return item ? <DockItem key={href} item={item} active={isActive(pathname, href)} /> : null;
@@ -177,7 +178,7 @@ export function Dock({
           </div>
         ))}
       </nav>
-      <div className="mt-7 border-t border-divider pt-5 [@media(max-height:760px)]:mt-4 [@media(max-height:760px)]:pt-3">
+      <div className="mt-2.5 w-full border-t border-divider pt-2.5 text-center [@media(max-height:760px)]:mt-1.5 [@media(max-height:760px)]:pt-1.5">
         <AccountMenuButton userType={userType} userName={userName} userEmail={userEmail} userAvatar={userAvatar} placement="dock" />
       </div>
     </aside>

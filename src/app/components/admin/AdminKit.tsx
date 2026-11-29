@@ -151,11 +151,18 @@ export function ModeratorNote() {
   return <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">You are signed in as a Moderator. You can view this page; decisions here are for Super admins.</p>;
 }
 
-/** Read a URL param once and keep it in sync (tab, selected id). */
+/** Read a URL param and keep it in sync (tab, selected id).
+ *  Several setters called in the same click (e.g. change tab and clear the selection) are merged
+ *  into one URL update; separate updates would overwrite each other. */
+let pending: URLSearchParams | null = null;
 export function useParam(name: string, fallback = ""): [string, (v: string) => void] {
   const [params, setParams] = useSearchParams();
   const value = params.get(name) ?? fallback;
-  const setValue = (v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v && v !== fallback) n.set(name, v); else n.delete(name); return n; }, { replace: true });
+  const setValue = (v: string) => {
+    const next = pending ?? new URLSearchParams(window.location.search);
+    if (v && v !== fallback) next.set(name, v); else next.delete(name);
+    if (!pending) { pending = next; queueMicrotask(() => { const p = pending; pending = null; if (p) setParams(p, { replace: true }); }); }
+  };
   return [value, setValue];
 }
 
