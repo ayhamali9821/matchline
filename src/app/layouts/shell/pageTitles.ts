@@ -6,7 +6,7 @@ export const STUDENT_TITLES: Record<string, string> = {
   "/student/my-activity":    "My Activity",
   "/student/feedback":       "Feedback",
   "/student/profile":        "My Profile",
-  "/student/update-profile": "My Profile",
+  "/student/update-profile": "Edit Profile",
   "/student/notifications":  "Notifications & Settings",
   "/student/settings":       "Settings",
   "/student/ai-matches":     "AI Matches",
