@@ -494,6 +494,11 @@ export function closeLate(id: string, reason: string) {
       notify: [{ to: l.companyId, subject: `Late ${l.kind.toLowerCase()}: ${l.student}`, body: reason }] }); });
 }
 
+/** A company reports a student (Reports → Student reports). */
+export function submitStudentReport(companyId: string, company: string, studentId: string, student: string, reason: string) {
+  set((s) => ({ ...s, reports: [{ id: uid("r"), kind: "Student reports" as const, sub: "Report student", from: company, fromId: companyId, against: student, againstId: studentId, at: stamp(), text: reason, status: "Open" as const }, ...s.reports] }));
+}
+
 /** A company confirmed "Evidence not valid" after an interview (Reports → Evidence). */
 export function submitEvidenceReport(companyId: string, company: string, studentId: string, student: string, skill: string, level: number, links: string[], reason: string, interview: string) {
   set((s) => ({ ...s, reports: [{ id: uid("r"), kind: "Evidence" as const, sub: "Evidence not valid", from: company, fromId: companyId, against: student, againstId: studentId, at: stamp(), text: reason, evidence: { skill, level, links, interview, companyReason: reason }, status: "Open" as const }, ...s.reports] }));

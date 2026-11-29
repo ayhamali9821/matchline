@@ -13,6 +13,10 @@ import { downloadCsv } from "../../utils/csv";
 import { toast } from "sonner";
 import { OPPORTUNITIES, MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 import { cn } from "../../utils/cn";
+import { trustExtras } from "../../data/candidateTrust";
+import { submitStudentReport } from "../../data/admin";
+import { INTERVIEW_VISIBLE } from "../../data/softSkills";
+import { useLimit } from "../../data/config";
 
 // Candidates, owner's pick option C: list on the left, the selected student's full fit on
 // the right. Compare two students side by side. Match broken into Tech, Behaviour, Culture.
@@ -53,6 +57,9 @@ function Detail({ e }: { e: Entry }) {
       </div>
       <Breakdown e={e} />
       {e.interview && <p className="rounded-md bg-signal-tint px-3 py-2 text-sm font-medium text-signal">Interview {e.interview.done ? "done" : ""} {fmtAt(e.interview.at)} · {e.interview.mode}</p>}
+      <p className="rounded-md bg-muted px-3 py-2 text-sm">{e.interview && e.interview.status !== "pending"
+        ? <>Contact: <a href={`mailto:${trustExtras(c).email}`} className="underline">{trustExtras(c).email}</a> · {trustExtras(c).phone}</>
+        : <span className="text-muted-foreground">Phone and email appear once an interview is booked. Until then, message through Matchline.</span>}</p>
       <section>
         <h3 className="mb-2 text-sm font-semibold">Skills and proof</h3>
         <ul className="space-y-2">
@@ -90,12 +97,18 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
   const [against, setAgainst] = useState<string>("best");
   const [chips, setChips] = useState<string[]>([]);
   const [sort, setSort] = useState<"match" | "name" | "year">("match");
-  const [more, setMore] = useState({ university: "any", year: "any", skill: "any" });
+  const [more, setMore] = useState({ university: "any", year: "any", skill: "any", minLevel: "any", verifiedOnly: "any", type: "any", verified: "any", soft: "any", softMin: "any" });
+  const RESET = { university: "any", year: "any", skill: "any", minLevel: "any", verifiedOnly: "any", type: "any", verified: "any", soft: "any", softMin: "any" };
+  const [savedSearches, setSavedSearches] = useState<{ name: string; filters: typeof more; chips: string[]; q: string; alert: boolean }[]>(() => { try { return JSON.parse(localStorage.getItem("matchline-company-saved-searches") ?? "[]"); } catch { return []; } });
+  const persist = (v: typeof savedSearches) => { setSavedSearches(v); try { localStorage.setItem("matchline-company-saved-searches", JSON.stringify(v)); } catch { /* storage blocked */ } };
+  const maxSaved = useLimit("company.saved_searches_max");
+  const [reporting, setReporting] = useState(false), [reportText, setReportText] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const [selId, setSelId] = useState<string | null>(null);
   const [inviteRole, setInviteRole] = useState(COMPANY_ROLES[0]);
   const locked = (id: string) => entries.some((e) => e.candidateId === id && e.stage === "In Training");
-  const pool = CANDIDATES.filter((c) => c.available && !locked(c.id));
+  // Students who hid their profile from this company or its sector never appear (and we never say so).
+  const pool = CANDIDATES.filter((c) => c.available && !locked(c.id) && !trustExtras(c).hiddenFromUs);
   // An applicant keeps the score from their application; everyone else gets the rule-based score.
   const scoreFor = (c: Candidate, r: string) => entries.find((e) => e.candidateId === c.id && e.opportunityId === r)?.match ?? roleMatch(c, r);
   const scoreOf = (c: Candidate) => (against === "best" ? Math.max(...COMPANY_ROLES.map((r) => scoreFor(c, r))) : scoreFor(c, against));
@@ -107,7 +120,10 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
   const uniq = (xs: (string | number)[]) => Array.from(new Set(xs.map(String))).sort();
   const q = search.trim().toLowerCase();
   const base = pool.filter((c) => (!q || [c.name, c.university, c.major, ...c.skills.map((s) => s.name), ...c.interests].join(" ").toLowerCase().includes(q))
-    && (more.university === "any" || c.university === more.university) && (more.year === "any" || String(c.year) === more.year) && (more.skill === "any" || c.skills.some((s) => s.name === more.skill)));
+    && (more.university === "any" || c.university === more.university) && (more.year === "any" || String(c.year) === more.year)
+    && (more.skill === "any" || c.skills.some((s) => s.name === more.skill && (more.minLevel === "any" || s.level >= Number(more.minLevel)) && (more.verifiedOnly === "any" || !!trustExtras(c).verifiedSkills[s.name])))
+    && (more.type === "any" || trustExtras(c).type === more.type) && (more.verified === "any" || trustExtras(c).verifiedStudent)
+    && (more.soft === "any" || (trustExtras(c).soft[more.soft] ?? 0) >= (more.softMin === "any" ? 0 : Number(more.softMin))));
   const list = base.filter((c) => chips.every((k) => TEST[k](c)))
     .sort((a, b) => (sort === "match" ? scoreOf(b) - scoreOf(a) : sort === "name" ? a.name.localeCompare(b.name) : a.year - b.year));
   const chipList = ([["m80", "Match 80%+"], ["notApplied", "Has not applied"], ["applied", "Applied to you"], ["saved", "Saved"], ["invited", "Invited"]] as [string, string][])
@@ -127,7 +143,13 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
           <FilterSelect label="University" value={more.university} options={[["any", "Any"], ...uniq(pool.map((c) => c.university)).map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, university: v }))} />
           <FilterSelect label="Graduates" value={more.year} options={[["any", "Any"], ...uniq(pool.map((c) => c.year)).map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, year: v }))} />
           <FilterSelect label="Has skill" value={more.skill} options={[["any", "Any"], ...uniq(pool.flatMap((c) => c.skills.map((s) => s.name))).map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, skill: v }))} />
-          {moreCount > 0 && <Button variant="quiet" size="sm" className="h-9" onClick={() => setMore({ university: "any", year: "any", skill: "any" })}>Reset</Button>}
+          {more.skill !== "any" && <FilterSelect label="Level at least" value={more.minLevel} options={[["any", "Any"], ...["4", "5", "6", "7", "8"].map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, minLevel: v }))} />}
+          {more.skill !== "any" && <FilterSelect label="Level" value={more.verifiedOnly} options={[["any", "Self-rated or verified"], ["yes", "Verified only"]]} onChange={(v) => setMore((m) => ({ ...m, verifiedOnly: v }))} />}
+          <FilterSelect label="Soft skill" value={more.soft} options={[["any", "Any"], ...INTERVIEW_VISIBLE.map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, soft: v }))} />
+          {more.soft !== "any" && <FilterSelect label="At least" value={more.softMin} options={[["any", "Any"], ...["60", "70", "80"].map((v) => [v, `${v}%`] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, softMin: v }))} />}
+          <FilterSelect label="Type" value={more.type} options={[["any", "Any"], ["University student", "University student"], ["Recent graduate", "Recent graduate"], ["Course learner", "Course or bootcamp"], ["Career switcher", "Career switcher"]]} onChange={(v) => setMore((m) => ({ ...m, type: v }))} />
+          <FilterSelect label="Verified student" value={more.verified} options={[["any", "Any"], ["yes", "Only verified"]]} onChange={(v) => setMore((m) => ({ ...m, verified: v }))} />
+          {moreCount > 0 && <Button variant="quiet" size="sm" className="h-9" onClick={() => setMore(RESET)}>Reset</Button>}
         </>}>
         <label className="mr-1 inline-flex h-10 items-center gap-2 rounded-md border border-input bg-card px-3 text-sm">
           <span className="text-muted-foreground">Match against</span>
@@ -138,9 +160,20 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
         <button type="button" onClick={exportCsv} className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export</button>
       </ToolbarBox>
       <ResultsLine shown={list.length} total={pool.length} noun="students" extra="in training are hidden" />
+      <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+        {savedSearches.map((x, i) => (
+          <span key={x.name} className="inline-flex items-center gap-1 rounded-full bg-muted pl-3">
+            <button type="button" onClick={() => { setMore(x.filters); setChips(x.chips); setSearch(x.q); }} className="py-1">{x.name}</button>
+            <button type="button" aria-pressed={x.alert} title="Tell me about new students that match" onClick={() => persist(savedSearches.map((y, j) => (j === i ? { ...y, alert: !y.alert } : y)))} className={cn("rounded-full px-2 py-1 text-xs", x.alert ? "text-signal" : "text-muted-foreground")}>{x.alert ? "Alerts on" : "Alerts off"}</button>
+            <button type="button" aria-label={`Delete ${x.name}`} onClick={() => persist(savedSearches.filter((_, j) => j !== i))} className="grid size-6 place-items-center rounded-full hover:bg-quiet-hover"><X className="size-3.5" /></button>
+          </span>
+        ))}
+        <button type="button" disabled={savedSearches.length >= maxSaved} onClick={() => { const name = window.prompt("Name this search", search || "My search"); if (name) { persist([...savedSearches, { name, filters: more, chips, q: search, alert: true }]); toast.success("Search saved. We'll tell you about new students that match."); } }}
+          className="rounded-full border border-input px-3 py-1 hover:bg-quiet-hover disabled:opacity-50">{savedSearches.length >= maxSaved ? `Saved searches: ${maxSaved} max` : "Save this search"}</button>
+      </div>
       {list.length === 0 ? (
         <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft"><h2 className="text-lg font-semibold">No students match</h2>
-          <Button variant="secondary" className="mt-4" onClick={() => { setChips([]); setSearch(""); setMore({ university: "any", year: "any", skill: "any" }); }}>Clear filters</Button></div>
+          <Button variant="secondary" className="mt-4" onClick={() => { setChips([]); setSearch(""); setMore(RESET); }}>Clear filters</Button></div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
           <ul className="h-fit divide-y divide-divider overflow-hidden rounded-lg border border-card-border bg-card shadow-soft lg:sticky lg:top-20">
@@ -151,7 +184,7 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
                   <button type="button" onClick={() => { setSelId(c.id); setInviteRole(bestRole(c)); }} aria-current={on || undefined} className={cn("flex w-full items-center gap-3 p-3 text-left", on && "bg-signal-tint")}>
                     <InitialsAvatar name={c.name} size="sm" className="size-9" />
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium">{c.name}{saved.includes(c.id) && <Bookmark className="ml-1 inline size-3.5 text-signal" aria-label="Saved" />}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{c.university} · {applied(c) ? "Applied to you" : "Not applied"}</span></span>
+                      <span className="block truncate text-xs text-muted-foreground">{trustExtras(c).verifiedStudent ? "Verified student · " : `${trustExtras(c).type} · `}{applied(c) ? "Applied to you" : "Not applied"}</span></span>
                     <span className={cn("text-lg font-bold tabular-nums", sc >= 70 && "text-signal")}>{sc}%</span>
                   </button>
                 </li>
@@ -177,15 +210,19 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
                   <h3 className="mb-2 text-sm font-semibold">Skills and proof</h3>
                   <ul className="space-y-2">{sel.skills.map((s) => (
                     <li key={s.name} className="rounded-md border border-card-border p-3 text-sm">
-                      <div className="flex items-center justify-between"><span className="font-medium">{s.name}{req.includes(s.name.toLowerCase()) && <span className="ml-2 rounded-sm bg-signal-tint px-1.5 text-xs text-signal">Needed for this role</span>}</span><span className="text-xs text-muted-foreground">{s.level}/10</span></div>
+                      <div className="flex items-center justify-between"><span className="font-medium">{s.name}{trustExtras(sel).verifiedSkills[s.name] ? <span className="ml-2 rounded-sm bg-signal-tint px-1.5 text-xs text-signal">Verified by {trustExtras(sel).verifiedSkills[s.name]}</span> : <span className="ml-2 rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">Self-rated</span>}{req.includes(s.name.toLowerCase()) && <span className="ml-2 rounded-sm bg-signal-tint px-1.5 text-xs text-signal">Needed for this role</span>}</span><span className="text-xs text-muted-foreground">{s.level}/10</span></div>
                       {s.achievement && <p className="mt-1 text-muted-foreground">{s.achievement}</p>}
                       {s.project && <a href={`https://${s.project}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs underline underline-offset-2">{s.project}<ExternalLink className="size-3" /></a>}
                     </li>))}</ul>
                 </section>
+                <section><h3 className="mb-2 text-sm font-semibold">Soft skills seen in interviews</h3>
+                  <div className="flex flex-wrap gap-2">{Object.entries(trustExtras(sel).soft).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => <span key={k} className="rounded-full bg-muted px-3 py-1 text-sm">{k} <span className="text-muted-foreground">{v}%</span></span>)}</div></section>
+                <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">{trustExtras(sel).type}{trustExtras(sel).verifiedStudent && " · Verified student"} · {trustExtras(sel).city} · {trustExtras(sel).mode}. Phone and email appear once an interview is booked; until then, message through Matchline.</p>
                 <section><h3 className="mb-2 text-sm font-semibold">Behavioural traits and interests</h3>
                   <div className="flex flex-wrap gap-2">{sel.traits.map((t) => <span key={t.name} className="rounded-full bg-muted px-3 py-1 text-sm">{t.name} <span className="text-muted-foreground">{t.level}/5</span></span>)}
                     {sel.interests.map((i) => <span key={i} className="rounded-full border border-card-border px-3 py-1 text-sm">{i}</span>)}</div></section>
                 <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-4">
+                  <Button variant="quiet" onClick={() => { setReporting(true); setReportText(""); }}>Report</Button>
                   <Button variant="secondary" aria-pressed={saved.includes(sel.id)} onClick={() => { toggleSaved(sel.id); toast(saved.includes(sel.id) ? "Removed from saved" : `${sel.name} saved`); }}>
                     <Bookmark className="size-4" />{saved.includes(sel.id) ? "Saved" : "Save"}</Button>
                   <span className="ml-auto flex flex-wrap items-center gap-2">
@@ -201,6 +238,11 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
           })()}
         </div>
       )}
+      <CenterDialog open={reporting} onOpenChange={setReporting} title={sel ? `Report ${sel.name}` : "Report"}
+        footer={<><Button variant="quiet" onClick={() => setReporting(false)}>Cancel</Button><Button variant="danger" disabled={reportText.trim().length < 20} onClick={() => { submitStudentReport("c1", "Stellar Cloud", sel!.id, sel!.name, reportText.trim()); setReporting(false); toast.success("Sent to the Matchline team. They'll tell you the outcome."); }}>Send report</Button></>}>
+        <p className="mb-2 text-muted-foreground">For fake profile details, abusive messages or no-shows. The student is told a report was reviewed, not who sent it.</p>
+        <textarea value={reportText} onChange={(e) => setReportText(e.target.value)} rows={4} aria-label="What happened" placeholder="What happened? At least 20 characters." className="w-full rounded-md border border-input bg-card p-2.5 text-sm outline-none focus:border-signal" />
+      </CenterDialog>
     </>
   );
 }
