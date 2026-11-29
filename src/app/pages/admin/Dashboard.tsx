@@ -1,563 +1,172 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { Button } from "../../components/ui/button";
+import { KpiCard } from "../../components/ui/KpiCard";
 import { Badge } from "../../components/ui/Badge";
-import {
-  Users,
-  Building2,
-  ShieldAlert,
-  Activity,
-  AlertOctagon,
-  ArrowRight,
-  Database,
-  X,
-  CheckCircle2,
-  XCircle,
-  Mail,
-  AlertCircle
-} from "lucide-react";
+import { Waiting, fmtDateTime, toggleIn } from "../../components/admin/AdminKit";
+import { isLate, openCounts, riskOf, useAdmin, workQueue, ASSESSMENT, type QueueKind } from "../../data/admin";
+import { cn } from "../../utils/cn";
+
+// Admin dashboard, layout C (plan section 1): "Needs you now" and the work queue on top,
+// rule-based alerts, three rows of numbers, a 2-number health strip, this month's funnel
+// and recent activity. No week-over-week arrows and no company reply time.
+
+const KINDS: QueueKind[] = ["Companies", "Feedback", "Requests", "Credibility", "Accounts", "Reports"];
+
+function Row({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{title}</h2>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</div>
+    </section>
+  );
+}
 
 export function AdminDashboard() {
+  const a = useAdmin();
   const navigate = useNavigate();
-  const [showReviewDrawer, setShowReviewDrawer] = useState(false);
-  const [selectedCompany, setSelectedCompany] = useState<any>(null);
-  const [showApproveModal, setShowApproveModal] = useState(false);
-  const [showRejectModal, setShowRejectModal] = useState(false);
-  const [showRequestInfoModal, setShowRequestInfoModal] = useState(false);
-  const [decision, setDecision] = useState("");
-  const [decisionNote, setDecisionNote] = useState("");
-  const [notifyByEmail, setNotifyByEmail] = useState(true);
-  const [rejectionReason, setRejectionReason] = useState("");
-  const [requestMessage, setRequestMessage] = useState("");
+  const [kinds, setKinds] = useState<QueueKind[]>([]);
+  const queue = workQueue(a);
+  const n = openCounts(a);
+  const shown = queue.filter((q) => kinds.length === 0 || kinds.includes(q.kind));
+  const late = queue.filter((q) => isLate(q.at));
+  const oldest = queue[0];
+  const rule = (id: string) => a.rules.find((r) => r.id === id)!;
 
-  const pendingCompanies = [
-    {
-      id: 1,
-      name: "Quantum Data",
-      type: "AI Startup",
-      risk: "Low",
-      email: "hr@quantumdata.com",
-      website: "https://quantumdata.com",
-      industry: "AI Startup",
-      size: "11-50 employees",
-      submitted: "2026-05-18",
-      description: "Quantum Data is an AI startup focused on quantum computing applications for enterprise data analysis.",
-      contactPerson: "Dr. Sarah Chen",
-      location: "Boston, MA, USA"
-    },
-    {
-      id: 2,
-      name: "Global Finance Systems",
-      type: "Enterprise",
-      risk: "Med",
-      email: "recruiting@globalfinance.com",
-      website: "https://globalfinance.com",
-      industry: "Enterprise Finance",
-      size: "500+ employees",
-      submitted: "2026-05-17",
-      description: "Global Finance Systems provides enterprise financial software and consulting services.",
-      contactPerson: "Michael Roberts",
-      location: "New York, NY, USA"
-    }
+  // Rule-based alerts (Rules page → Dashboard alerts)
+  const alerts: { text: string; to: string }[] = [];
+  if (rule("ru14").on && late.length) alerts.push({ text: `${late.length} case${late.length === 1 ? " is" : "s are"} waiting over ${rule("ru14").value} hours.`, to: "/admin/dashboard#queue" });
+  const high = a.companies.filter((c) => c.status === "Pending" && riskOf(c).level === "High");
+  if (high.length) alerts.push({ text: `${high.length} high-risk compan${high.length === 1 ? "y is" : "ies are"} waiting for verification.`, to: "/admin/verification?sort=risk" });
+  const locked = a.flags.filter((f) => f.status === "Open" && f.signal === "Locked").length;
+  if (rule("ru9").on && locked) alerts.push({ text: `${locked} student skill${locked === 1 ? " was" : "s were"} locked after ${rule("ru9").value} strikes.`, to: "/admin/credibility?chip=Locked" });
+  if (rule("ru13").on) alerts.push({ text: `${rule("ru13").matched} roles close within ${rule("ru13").value} days with seats still open.`, to: "/admin/rules" });
+
+  const funnel = [
+    { label: "Signed up", n: 184 }, { label: "Finished assessment", n: 151 }, { label: "Applied", n: 97 }, { label: "Interviewed", n: 41 }, { label: "Offer accepted", n: 12 },
   ];
-
-  const handleReview = (company: any) => {
-    setSelectedCompany(company);
-    setShowReviewDrawer(true);
-  };
-
-  const handleApprove = () => {
-    setShowApproveModal(false);
-    setShowReviewDrawer(false);
-    // Update company status in real implementation
-  };
-
-  const handleReject = () => {
-    setShowRejectModal(false);
-    setShowReviewDrawer(false);
-    // Update company status in real implementation
-  };
-
-  const handleRequestInfo = () => {
-    setShowRequestInfoModal(false);
-    setShowReviewDrawer(false);
-    // Update company status in real implementation
-  };
+  const kindCount = (k: QueueKind) => queue.filter((q) => q.kind === k).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <p className="text-[var(--text-muted)]">System overview and critical actions.</p>
+    <div className="space-y-8">
+      {/* Needs you now + work queue */}
+      <section id="queue" className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]" aria-label="Work queue">
+        <div className="flex flex-col justify-between gap-4 rounded-lg border border-card-border bg-card p-5 shadow-soft">
+          <div>
+            <p className="text-sm text-muted-foreground">Needs you now</p>
+            <p className="text-5xl font-bold tabular-nums">{queue.length}</p>
+            <p className="text-sm text-muted-foreground">open cases</p>
+            {late.length > 0 && <p className="mt-3 text-sm font-semibold text-danger">{late.length} over 48 hours</p>}
+            <ul className="mt-4 space-y-1.5 border-t border-divider pt-4 text-sm">
+              {KINDS.filter((k) => kindCount(k)).map((k) => {
+                const l = queue.filter((q) => q.kind === k && isLate(q.at)).length;
+                return <li key={k} className="flex justify-between gap-2"><span className="text-muted-foreground">{k}</span><span className="tabular-nums">{kindCount(k)}{l > 0 && <span className="ml-1.5 text-xs text-danger">{l} late</span>}</span></li>;
+              })}
+            </ul>
+          </div>
+          {oldest && <Button onClick={() => navigate(oldest.to)}>Start with the oldest<ArrowRight className="size-4" /></Button>}
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="success" className="px-3 py-1">System Health: Optimal</Badge>
+        <div className="min-w-0 rounded-lg border border-card-border bg-card shadow-soft">
+          <div className="flex flex-wrap gap-2 border-b border-divider p-3">
+            <button type="button" aria-pressed={kinds.length === 0} onClick={() => setKinds([])}
+              className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm", kinds.length === 0 ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>
+              All <span className="text-xs tabular-nums opacity-80">{queue.length}</span>
+            </button>
+            {KINDS.map((k) => (
+              <button key={k} type="button" aria-pressed={kinds.includes(k)} onClick={() => setKinds(toggleIn(kinds, k))}
+                className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm", kinds.includes(k) ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>
+                {k} <span className="text-xs tabular-nums text-muted-foreground">{kindCount(k)}</span>
+              </button>
+            ))}
+          </div>
+          <ul className="max-h-[26rem] divide-y divide-divider overflow-y-auto">
+            {shown.map((q) => (
+              <li key={q.kind + q.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className="w-24 shrink-0"><Badge variant="status-neutral">{q.kind}</Badge></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{q.title}</span>
+                  <span className="block truncate text-sm text-muted-foreground">{q.detail}</span>
+                </span>
+                <Waiting at={q.at} />
+                <Button size="sm" variant="secondary" onClick={() => navigate(q.to)}>Review</Button>
+              </li>
+            ))}
+            {shown.length === 0 && <li className="p-8 text-center text-sm text-muted-foreground">Nothing waiting. Good work.</li>}
+          </ul>
         </div>
+      </section>
+
+      {/* Alerts from rules */}
+      {alerts.length > 0 && (
+        <section role="status" className="space-y-1 rounded-lg border border-status-waiting/40 bg-status-waiting-bg px-4 py-3 text-sm text-status-waiting">
+          <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4" />Alerts from your rules</p>
+          {alerts.map((x) => <p key={x.text} className="pl-6"><Link to={x.to} className="underline-offset-2 hover:underline">{x.text}</Link></p>)}
+        </section>
+      )}
+
+      <Row title="Queues">
+        <KpiCard label="Companies to verify" value={n.companies} hint={`${a.companies.filter((c) => c.status === "Pending" && isLate(c.submittedAt)).length} over 48 hours`} accent={n.companies > 0} onClick={() => navigate("/admin/verification")} />
+        <KpiCard label="Reports" value={n.reports} hint={`${a.reports.filter((r) => r.status === "Open" && isLate(r.at)).length} over 48 hours`} onClick={() => navigate("/admin/reports")} />
+        <KpiCard label="Requests" value={n.requests} hint="Status changes and skill unlocks" onClick={() => navigate("/admin/requests")} />
+        <KpiCard label="Feedback to review" value={n.feedback} hint={`${a.feedback.filter((f) => f.status === "Flagged").length} flagged by rules`} onClick={() => navigate("/admin/feedback-moderation?tab=Flagged")} />
+      </Row>
+      <Row title="People">
+        <KpiCard label="Students" value={a.students.length} hint={`${a.students.filter((s) => s.joinedAt >= "2026-05-11").length} new this week`} onClick={() => navigate("/admin/users")} />
+        <KpiCard label="Companies" value={a.companyUsers.length} hint={`${a.companyUsers.filter((c) => c.status === "Active").length} active`} onClick={() => navigate("/admin/users?tab=companies")} />
+        <KpiCard label="In training" value={a.students.filter((s) => s.status === "In training").length} onClick={() => navigate("/admin/users?chip=In+training")} />
+        <KpiCard label="Suspended" value={a.students.filter((s) => s.status === "Suspended").length + a.companyUsers.filter((c) => c.status === "Suspended").length} onClick={() => navigate("/admin/users?chip=Suspended")} />
+      </Row>
+      <Row title="Matching">
+        <KpiCard label="Applications this week" value={312} hint="All companies" />
+        <KpiCard label="Interviews this week" value={58} />
+        <KpiCard label="Open credibility flags" value={n.credibility} onClick={() => navigate("/admin/credibility")} />
+        <KpiCard label="Finished the assessment" value={`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`} hint="Of students who started" onClick={() => navigate("/admin/assessment")} />
+      </Row>
+
+      {/* Health strip: two numbers only */}
+      <section aria-label="Platform health" className="grid gap-3 sm:grid-cols-2">
+        {[["ru11", "Students waiting with no reply", "over 7 days"], ["ru12", "Interviews with no decision", "over 5 days"]].map(([id, label]) => {
+          const r = rule(id);
+          return (
+            <Link key={id} to="/admin/rules" className="flex items-center justify-between gap-3 rounded-lg border border-card-border bg-card p-4 shadow-soft hover:border-secondary-border-hover">
+              <span><span className="block font-medium">{label}</span><span className="text-sm text-muted-foreground">Over {r.value} {r.unit}</span></span>
+              <span className={cn("text-3xl font-bold tabular-nums", r.matched > 0 && "text-danger")}>{r.matched}</span>
+            </Link>
+          );
+        })}
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {/* Funnel */}
+        <section aria-labelledby="funnel-title" className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
+          <h2 id="funnel-title" className="font-semibold">Students who signed up in May</h2>
+          <p className="mb-4 text-sm text-muted-foreground">Where this month's students are now.</p>
+          <ol className="space-y-3">
+            {funnel.map((f, i) => (
+              <li key={f.label}>
+                <div className="flex justify-between text-sm"><span className="font-medium">{f.label}</span><span className="tabular-nums">{f.n}{i > 0 && <span className="ml-2 text-muted-foreground">{Math.round((f.n / funnel[i - 1].n) * 100)}% of previous</span>}</span></div>
+                <div className="mt-1 h-2.5 rounded-full bg-muted"><div className="h-full rounded-full bg-signal" style={{ width: `${(f.n / funnel[0].n) * 100}%` }} /></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+        {/* Recent activity */}
+        <section aria-labelledby="activity-title" className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 id="activity-title" className="font-semibold">Recent activity</h2>
+            <Link to="/admin/logs" className="text-sm underline underline-offset-4">Audit logs</Link>
+          </div>
+          <ul className="space-y-3">
+            {a.logs.slice(0, 6).map((l) => (
+              <li key={l.id} className="text-sm">
+                <span className="font-medium">{l.actor}</span> {l.action.charAt(0).toLowerCase() + l.action.slice(1)} <span className="font-medium">{l.target !== "—" ? l.target : ""}</span>
+                <span className="block text-xs text-muted-foreground">{fmtDateTime(l.at)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-
-      {/* KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-[var(--text-muted)]">Active Students</p>
-                <h3 className="text-2xl font-bold mt-1">1,248</h3>
-              </div>
-              <div className="p-2 bg-muted text-foreground rounded-lg">
-                <Users className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-[var(--text-muted)]">Verified Companies</p>
-                <h3 className="text-2xl font-bold mt-1">45</h3>
-              </div>
-              <div className="p-2 bg-muted text-foreground rounded-lg">
-                <Building2 className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-[var(--text-muted)]">Active Matches</p>
-                <h3 className="text-2xl font-bold mt-1">3,892</h3>
-              </div>
-              <div className="p-2 bg-status-positive-bg text-status-positive rounded-lg">
-                <Activity className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-transparent">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-status-negative">Action Required</p>
-                <h3 className="text-2xl font-bold mt-1 text-status-negative">12</h3>
-              </div>
-              <div className="p-2 bg-status-negative-bg text-status-negative rounded-lg">
-                <AlertOctagon className="w-5 h-5" />
-              </div>
-            </div>
-            <p className="text-xs text-status-negative mt-2">Disputes & Pending Verifications</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Verification Queue */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-status-waiting" />
-              Pending Company Verifications
-            </CardTitle>
-            <Button variant="ghost" size="sm" onClick={() => navigate("/admin/verification")}>
-              View All
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {pendingCompanies.map((co, i) => (
-                <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-main)] bg-background">
-                  <div>
-                    <h4 className="font-semibold text-sm">{co.name}</h4>
-                    <p className="text-xs text-[var(--text-muted)]">{co.type}</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Badge variant={co.risk === "Low" ? "success" : "warning"}>{co.risk} Risk</Badge>
-                    <Button size="sm" variant="outline" onClick={() => handleReview(co)}>
-                      Review
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* System Logs */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Database className="w-5 h-5 text-[var(--text-body)]" />
-              Recent System Activity
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-divider">
-              <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                <div className="flex items-center justify-center w-4 h-4 rounded-full border border-card bg-primary shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2"></div>
-                <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-[var(--bg-card)] p-3 rounded border border-[var(--border-main)] shadow-sm">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-sm">Status Override</span>
-                    <time className="text-xs text-[var(--text-muted)]">2m ago</time>
-                  </div>
-                  <p className="text-xs text-[var(--text-muted)]">Admin 'System Admin' released student 'Elena R.' from In Training status.</p>
-                </div>
-              </div>
-              <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                <div className="flex items-center justify-center w-4 h-4 rounded-full border border-card bg-status-positive shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2"></div>
-                <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-[var(--bg-card)] p-3 rounded border border-[var(--border-main)] shadow-sm">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-sm">Company Approved</span>
-                    <time className="text-xs text-[var(--text-muted)]">15m ago</time>
-                  </div>
-                  <p className="text-xs text-[var(--text-muted)]">Company 'DataPulse' verified.</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Review Drawer */}
-      {showReviewDrawer && selectedCompany && (
-        <div className="fixed inset-0 bg-overlay z-50 flex justify-end" onClick={() => setShowReviewDrawer(false)}>
-          <div className="w-full max-w-3xl bg-[var(--bg-card)] h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--border-main)] p-6 flex justify-between items-start z-10">
-              <div>
-                <h2 className="text-2xl font-bold">Company Verification Review</h2>
-                <p className="text-[var(--text-muted)] text-sm">Review submitted company information and decide whether to approve, reject, or request more information.</p>
-              </div>
-              <button onClick={() => setShowReviewDrawer(false)} className="p-2 hover:bg-[var(--hover-bg)] rounded-lg">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-6">
-              {/* Company Summary */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Company Summary</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Company Name</span>
-                    <span className="font-medium">{selectedCompany.name}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Verification Status</span>
-                    <Badge variant="warning">Pending Review</Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Risk Level</span>
-                    <Badge variant={selectedCompany.risk === "Low" ? "success" : "warning"}>{selectedCompany.risk} Risk</Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Submitted Date</span>
-                    <span className="font-medium">{selectedCompany.submitted}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Industry</span>
-                    <span className="font-medium">{selectedCompany.industry}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Company Size</span>
-                    <span className="font-medium">{selectedCompany.size}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Website</span>
-                    <a href={selectedCompany.website} target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline">{selectedCompany.website}</a>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Contact Email</span>
-                    <span className="font-medium">{selectedCompany.email}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Contact Person</span>
-                    <span className="font-medium">{selectedCompany.contactPerson}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-muted)]">Location</span>
-                    <span className="font-medium">{selectedCompany.location}</span>
-                  </div>
-                  <div className="pt-3 border-t border-[var(--border-main)]">
-                    <p className="text-[var(--text-muted)] text-sm mb-2">Company Description</p>
-                    <p className="text-sm">{selectedCompany.description}</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Submitted Documents */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Submitted Documents</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {["Business License", "Tax ID", "Company Profile"].map((doc, idx) => (
-                    <div key={idx} className="p-4 border border-[var(--border-main)] rounded-lg">
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <p className="font-medium">{doc}</p>
-                          <p className="text-xs text-[var(--text-muted)]">{doc.toLowerCase().replace(/ /g, "_")}.pdf</p>
-                          <p className="text-xs text-[var(--text-muted)]">Uploaded: {selectedCompany.submitted}</p>
-                        </div>
-                        <Badge variant="outline">Submitted</Badge>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm">View</Button>
-                        <Button variant="outline" size="sm">Download</Button>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              {/* Verification Checklist */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Verification Checklist</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {[
-                    "Official company email verified",
-                    "Website is reachable",
-                    "Business license reviewed",
-                    "Tax ID reviewed",
-                    "Company profile reviewed",
-                    "Contact person information valid",
-                    "Company appears legitimate",
-                    "No suspicious activity detected"
-                  ].map((item, idx) => (
-                    <label key={idx} className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" className="w-4 h-4" />
-                      <span className="text-sm">{item}</span>
-                    </label>
-                  ))}
-                </CardContent>
-              </Card>
-
-              {/* Risk Assessment */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Risk Assessment</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="space-y-2">
-                    {[
-                      { label: "Email domain matches company website", status: true },
-                      { label: "Documents complete", status: true },
-                      { label: "Company information consistent", status: true },
-                      { label: "No duplicate company detected", status: true },
-                      { label: "No suspicious reports", status: true }
-                    ].map((indicator, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-2 bg-[var(--bg-secondary)] rounded">
-                        <span className="text-sm">{indicator.label}</span>
-                        {indicator.status ? (
-                          <CheckCircle2 className="w-4 h-4 text-status-positive" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-status-negative" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="pt-3">
-                    <label className="text-sm font-medium block mb-2">Risk Notes</label>
-                    <textarea
-                      placeholder="Add any risk assessment notes..."
-                      className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Admin Decision */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Admin Decision</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium block mb-2">Decision</label>
-                    <select
-                      value={decision}
-                      onChange={(e) => setDecision(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)]"
-                    >
-                      <option value="">Select decision...</option>
-                      <option value="approve">Approve & Verify</option>
-                      <option value="reject">Reject</option>
-                      <option value="request">Request More Information</option>
-                      <option value="suspend">Suspend / Flag for Investigation</option>
-                    </select>
-                  </div>
-
-                  {decision === "reject" && (
-                    <div>
-                      <label className="text-sm font-medium block mb-2">Rejection Reason</label>
-                      <select
-                        value={rejectionReason}
-                        onChange={(e) => setRejectionReason(e.target.value)}
-                        className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] mb-3"
-                      >
-                        <option value="">Select reason...</option>
-                        <option>Invalid documents</option>
-                        <option>Suspicious company</option>
-                        <option>Incomplete information</option>
-                        <option>Website/email mismatch</option>
-                        <option>Duplicate account</option>
-                        <option>Other</option>
-                      </select>
-                      <textarea
-                        value={decisionNote}
-                        onChange={(e) => setDecisionNote(e.target.value)}
-                        placeholder="Provide detailed reason for rejection..."
-                        className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[80px]"
-                      />
-                    </div>
-                  )}
-
-                  {decision === "request" && (
-                    <div>
-                      <label className="text-sm font-medium block mb-2">Request Message</label>
-                      <textarea
-                        value={requestMessage}
-                        onChange={(e) => setRequestMessage(e.target.value)}
-                        placeholder="Write what information or documents the company needs to provide..."
-                        className="w-full px-3 py-2 border rounded-md border-input bg-[var(--bg-main)] min-h-[100px]"
-                      />
-                    </div>
-                  )}
-
-                  {decision && (
-                    <>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={notifyByEmail}
-                          onChange={(e) => setNotifyByEmail(e.target.checked)}
-                          className="w-4 h-4"
-                        />
-                        <span className="text-sm">Notify company by email</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" defaultChecked className="w-4 h-4" />
-                        <span className="text-sm">Add decision to audit log</span>
-                      </label>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Action Buttons */}
-              <div className="flex gap-3 pt-4">
-                <Button onClick={() => setShowApproveModal(true)} className="bg-status-positive hover:bg-status-positive">
-                  Approve & Verify
-                </Button>
-                <Button variant="outline" onClick={() => setShowRequestInfoModal(true)}>
-                  Request More Info
-                </Button>
-                <Button variant="outline" onClick={() => setShowRejectModal(true)} className="text-danger border-transparent hover:bg-danger-tint">
-                  Reject
-                </Button>
-                <Button variant="outline" onClick={() => setShowReviewDrawer(false)}>
-                  Close
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Approve Modal */}
-      {showApproveModal && (
-        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowApproveModal(false)}>
-          <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-status-positive-bg flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="w-5 h-5 text-status-positive" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-bold">Approve Company?</h3>
-                <p className="text-sm text-[var(--text-muted)] mt-1">This company will become verified and will be allowed to post internship and training opportunities.</p>
-              </div>
-              <button onClick={() => setShowApproveModal(false)} className="p-1 hover:bg-[var(--hover-bg)] rounded h-fit">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setShowApproveModal(false)} className="flex-1">
-                Cancel
-              </Button>
-              <Button onClick={handleApprove} className="flex-1 bg-status-positive hover:bg-status-positive">
-                Approve & Verify
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Reject Modal */}
-      {showRejectModal && (
-        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowRejectModal(false)}>
-          <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-status-negative-bg flex items-center justify-center flex-shrink-0">
-                <XCircle className="w-5 h-5 text-status-negative" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-bold text-status-negative">Reject Company?</h3>
-                <p className="text-sm text-[var(--text-muted)] mt-1">This company will not be verified and cannot post opportunities.</p>
-              </div>
-              <button onClick={() => setShowRejectModal(false)} className="p-1 hover:bg-[var(--hover-bg)] rounded h-fit">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setShowRejectModal(false)} className="flex-1">
-                Cancel
-              </Button>
-              <Button onClick={handleReject} className="flex-1 bg-danger hover:bg-danger">
-                Reject Company
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Request Info Modal */}
-      {showRequestInfoModal && (
-        <div className="fixed inset-0 bg-overlay z-[60] flex items-center justify-center p-4" onClick={() => setShowRequestInfoModal(false)}>
-          <div className="bg-[var(--bg-card)] rounded-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-                <Mail className="w-5 h-5 text-foreground" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-bold">Request More Information?</h3>
-                <p className="text-sm text-[var(--text-muted)] mt-1">The company will be notified to update missing or unclear verification details.</p>
-              </div>
-              <button onClick={() => setShowRequestInfoModal(false)} className="p-1 hover:bg-[var(--hover-bg)] rounded h-fit">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setShowRequestInfoModal(false)} className="flex-1">
-                Cancel
-              </Button>
-              <Button onClick={handleRequestInfo} className="flex-1">
-                Send Request
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
