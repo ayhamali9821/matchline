@@ -5,6 +5,7 @@ import { Button } from "../../components/ui/button";
 import { ModeratorNote, useCan } from "../../components/admin/AdminKit";
 import { updateRule, useAdmin, type Rule } from "../../data/admin";
 import { cn } from "../../utils/cn";
+import { PlatformLimits } from "../../components/admin/PlatformLimits";
 
 // Rules (plan section 10): every rule that raises an alert or a flag, in one place.
 // Each shows how many items it matched in the last 30 days, so the admin can see if it is
@@ -56,6 +57,7 @@ export function AdminRules() {
           <ul className="divide-y divide-divider">{a.rules.filter((r) => r.group === g.id).map((r) => <RuleRow key={r.id + String(r.value)} r={r} edit={can("rules")} />)}</ul>
         </section>
       ))}
+      <PlatformLimits />
     </div>
   );
 }

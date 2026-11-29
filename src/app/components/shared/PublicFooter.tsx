@@ -11,7 +11,7 @@ export function PublicFooter() {
   const { theme, toggleTheme } = useTheme();
   const dark = theme === "dark";
   const product = [["How it works", "how-it-works"], ["For students", "for-students"], ["For companies", "for-companies"], ["Explainable matching", "features"]];
-  const start = [["Start your profile", "/student/assessment"], ["Register a company", "/register/company"], ["Log in", "/login"], ["Admin log in", "/admin/login"]];
+  const start = [["Start your profile", "/student/assessment"], ["Register a company", "/register/company"], ["Log in", "/login"]];
   return (
     <footer className="border-t border-divider bg-background px-6 pt-16 lg:px-10">
       <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">

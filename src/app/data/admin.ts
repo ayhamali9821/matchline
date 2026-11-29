@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { MOCK_TODAY, daysBetween } from "./opportunityDetails";
 import { addAdminMessage } from "./adminMessages";
+import { getLimit } from "./config";
 import { updateRequest, type StatusRequest as StudentStatusRequest } from "./statusRequests";
 
 // Admin portal data (plan/ADMIN_AND_NEXT_PLAN.md). One store for every admin queue so the
@@ -26,11 +27,30 @@ export interface CompanyApp {
 export interface StudentUser {
   id: string; name: string; email: string; university: string; gradYear: number;
   status: "Active" | "In training" | "Suspended"; strength: number; applications: number;
+  userType?: "University student" | "Recent graduate" | "Course learner" | "Career switcher";
+  verification?: "Verified student" | "Verified graduate" | "Not verified";
   lastSignIn: string; joinedAt: string; suspendedUntil?: string; history: { at: string; text: string }[];
 }
 export interface CompanyUser {
   id: string; name: string; email: string; city: string; industry: string; status: "Active" | "Suspended";
   openRoles: number; rating: number; verifiedAt: string; lastSignIn: string; joinedAt: string; suspendedUntil?: string; history: { at: string; text: string }[];
+  /** Admin decision: how much this company's ratings move students' levels (0.25-1.5). */
+  weight?: number;
+  /** Admin decision: interview difficulty 1 (easy) to 5 (very hard). */
+  difficulty?: number;
+}
+
+// Full company page (plan V2 admin 3): every interview rating and every training outcome.
+export type Verdict = "As described" | "Stronger" | "Weaker";
+export interface InterviewRating {
+  id: string; companyId: string; student: string; studentId: string; role: string; at: string;
+  decision: "Offer" | "Not selected"; reason?: string;
+  skills: { skill: string; verdict: Verdict; gap?: number }[];
+}
+export interface TrainingRecord {
+  id: string; companyId: string; student: string; studentId: string; role: string; ended: string;
+  completion: "Completed" | "Left early" | "Stopped by company"; performance: number; wouldHire: "Yes" | "Maybe" | "No";
+  reviewedOnTime: boolean;
 }
 export interface AdminUser { id: string; name: string; email: string; role: AdminRole; lastSignIn: string }
 export interface AccountRequest { id: string; userId: string; kind: "Student" | "Company"; name: string; reason: string; at: string; status: "Pending" | "Approved" | "Cancelled"; decision?: string }
@@ -91,6 +111,7 @@ interface State {
   reports: Report[]; flags: Flag[]; feedback: FeedbackItem[];
   skills: TechSkill[]; interests: Interest[]; suggestions: Suggestion[];
   rules: Rule[]; logs: LogLine[]; domains: string[];
+  ratings: InterviewRating[]; trainings: TrainingRecord[];
 }
 
 // ---------- seed ----------
@@ -107,21 +128,21 @@ const COMPANIES: CompanyApp[] = [
 ];
 
 const STUDENTS: StudentUser[] = [
-  { id: "s1", name: "Alex Chen", email: "alex.chen@ju.edu.jo", university: "University of Jordan", gradYear: 2027, status: "Active", strength: 82, applications: 6, lastSignIn: "2026-05-17T08:12", joinedAt: "2026-03-02", history: [{ at: "2026-03-02", text: "Signed up" }, { at: "2026-03-03", text: "Finished assessment" }] },
-  { id: "s2", name: "Elena Rodriguez", email: "elena.r@psut.edu.jo", university: "PSUT", gradYear: 2026, status: "In training", strength: 91, applications: 4, lastSignIn: "2026-05-16T19:40", joinedAt: "2026-02-11", history: [{ at: "2026-02-11", text: "Signed up" }, { at: "2026-04-01", text: "Moved to In training by DataPulse" }] },
-  { id: "s3", name: "Omar Haddad", email: "omar.h@ju.edu.jo", university: "University of Jordan", gradYear: 2027, status: "Active", strength: 74, applications: 9, lastSignIn: "2026-05-17T10:05", joinedAt: "2026-05-03", history: [{ at: "2026-05-03", text: "Signed up" }] },
-  { id: "s4", name: "Lina Saleh", email: "lina.saleh@yu.edu.jo", university: "Yarmouk University", gradYear: 2026, status: "Active", strength: 68, applications: 5, lastSignIn: "2026-05-15T13:22", joinedAt: "2026-04-20", history: [{ at: "2026-04-20", text: "Signed up" }] },
-  { id: "s5", name: "Yazan Khalil", email: "yazan.k@just.edu.jo", university: "JUST", gradYear: 2028, status: "Active", strength: 55, applications: 2, lastSignIn: "2026-05-14T09:00", joinedAt: "2026-05-12", history: [{ at: "2026-05-12", text: "Signed up" }] },
-  { id: "s6", name: "Sara Nasser", email: "sara.n@psut.edu.jo", university: "PSUT", gradYear: 2027, status: "Active", strength: 79, applications: 7, lastSignIn: "2026-05-16T21:10", joinedAt: "2026-03-15", history: [{ at: "2026-03-15", text: "Signed up" }] },
-  { id: "s7", name: "Ahmad Odeh", email: "ahmad.odeh@hu.edu.jo", university: "Hashemite University", gradYear: 2026, status: "Suspended", strength: 61, applications: 3, lastSignIn: "2026-05-05T11:00", joinedAt: "2026-02-01", suspendedUntil: "2026-05-24", history: [{ at: "2026-02-01", text: "Signed up" }, { at: "2026-05-10", text: "Suspended for 14 days: repeated no-shows" }] },
-  { id: "s8", name: "Rania Ziad", email: "rania.z@ju.edu.jo", university: "University of Jordan", gradYear: 2028, status: "Active", strength: 40, applications: 0, lastSignIn: "2026-05-16T17:00", joinedAt: "2026-05-14", history: [{ at: "2026-05-14", text: "Signed up" }] },
+  { id: "s1", userType: "University student", verification: "Verified student", name: "Alex Chen", email: "alex.chen@ju.edu.jo", university: "University of Jordan", gradYear: 2027, status: "Active", strength: 82, applications: 6, lastSignIn: "2026-05-17T08:12", joinedAt: "2026-03-02", history: [{ at: "2026-03-02", text: "Signed up" }, { at: "2026-03-03", text: "Finished assessment" }] },
+  { id: "s2", userType: "University student", verification: "Verified student", name: "Elena Rodriguez", email: "elena.r@psut.edu.jo", university: "PSUT", gradYear: 2026, status: "In training", strength: 91, applications: 4, lastSignIn: "2026-05-16T19:40", joinedAt: "2026-02-11", history: [{ at: "2026-02-11", text: "Signed up" }, { at: "2026-04-01", text: "Moved to In training by DataPulse" }] },
+  { id: "s3", userType: "University student", verification: "Not verified", name: "Omar Haddad", email: "omar.h@ju.edu.jo", university: "University of Jordan", gradYear: 2027, status: "Active", strength: 74, applications: 9, lastSignIn: "2026-05-17T10:05", joinedAt: "2026-05-03", history: [{ at: "2026-05-03", text: "Signed up" }] },
+  { id: "s4", userType: "Recent graduate", verification: "Verified graduate", name: "Lina Saleh", email: "lina.saleh@yu.edu.jo", university: "Yarmouk University", gradYear: 2026, status: "Active", strength: 68, applications: 5, lastSignIn: "2026-05-15T13:22", joinedAt: "2026-04-20", history: [{ at: "2026-04-20", text: "Signed up" }] },
+  { id: "s5", userType: "Course learner", verification: "Not verified", name: "Yazan Khalil", email: "yazan.k@just.edu.jo", university: "JUST", gradYear: 2028, status: "Active", strength: 55, applications: 2, lastSignIn: "2026-05-14T09:00", joinedAt: "2026-05-12", history: [{ at: "2026-05-12", text: "Signed up" }] },
+  { id: "s6", userType: "University student", verification: "Verified student", name: "Sara Nasser", email: "sara.n@psut.edu.jo", university: "PSUT", gradYear: 2027, status: "Active", strength: 79, applications: 7, lastSignIn: "2026-05-16T21:10", joinedAt: "2026-03-15", history: [{ at: "2026-03-15", text: "Signed up" }] },
+  { id: "s7", userType: "Career switcher", verification: "Not verified", name: "Ahmad Odeh", email: "ahmad.odeh@hu.edu.jo", university: "Hashemite University", gradYear: 2026, status: "Suspended", strength: 61, applications: 3, lastSignIn: "2026-05-05T11:00", joinedAt: "2026-02-01", suspendedUntil: "2026-05-24", history: [{ at: "2026-02-01", text: "Signed up" }, { at: "2026-05-10", text: "Suspended for 14 days: repeated no-shows" }] },
+  { id: "s8", userType: "University student", verification: "Not verified", name: "Rania Ziad", email: "rania.z@ju.edu.jo", university: "University of Jordan", gradYear: 2028, status: "Active", strength: 40, applications: 0, lastSignIn: "2026-05-16T17:00", joinedAt: "2026-05-14", history: [{ at: "2026-05-14", text: "Signed up" }] },
 ];
 
 const COMPANY_USERS: CompanyUser[] = [
-  { id: "c1", name: "Stellar Cloud", email: "hr@stellarcloud.com", city: "Amman", industry: "Cloud", status: "Active", openRoles: 3, rating: 4.6, verifiedAt: "2026-01-14", lastSignIn: "2026-05-17T09:30", joinedAt: "2026-01-10", history: [{ at: "2026-01-14", text: "Verified" }] },
-  { id: "c2", name: "DataPulse", email: "talent@datapulse.io", city: "Amman", industry: "Data", status: "Active", openRoles: 2, rating: 3.9, verifiedAt: "2026-02-02", lastSignIn: "2026-05-16T15:00", joinedAt: "2026-01-28", history: [{ at: "2026-02-02", text: "Verified" }] },
-  { id: "c3", name: "TechNova", email: "jobs@technova.jo", city: "Irbid", industry: "Software", status: "Active", openRoles: 4, rating: 4.2, verifiedAt: "2026-02-20", lastSignIn: "2026-05-15T12:00", joinedAt: "2026-02-15", history: [{ at: "2026-02-20", text: "Verified" }] },
-  { id: "c4", name: "BrightLabs", email: "hr@brightlabs.dev", city: "Amman", industry: "Software", status: "Active", openRoles: 1, rating: 3.4, verifiedAt: "2026-05-01", lastSignIn: "2026-05-14T10:00", joinedAt: "2026-04-28", history: [{ at: "2026-05-01", text: "Verified" }] },
+  { id: "c1", name: "Stellar Cloud", email: "hr@stellarcloud.com", city: "Amman", industry: "Cloud", status: "Active", openRoles: 3, rating: 4.6, verifiedAt: "2026-01-14", weight: 1, difficulty: 3, lastSignIn: "2026-05-17T09:30", joinedAt: "2026-01-10", history: [{ at: "2026-01-14", text: "Verified" }] },
+  { id: "c2", name: "DataPulse", email: "talent@datapulse.io", city: "Amman", industry: "Data", status: "Active", openRoles: 2, rating: 3.9, verifiedAt: "2026-02-02", weight: 0.6, difficulty: 4, lastSignIn: "2026-05-16T15:00", joinedAt: "2026-01-28", history: [{ at: "2026-02-02", text: "Verified" }] },
+  { id: "c3", name: "TechNova", email: "jobs@technova.jo", city: "Irbid", industry: "Software", status: "Active", openRoles: 4, rating: 4.2, verifiedAt: "2026-02-20", weight: 1, difficulty: 3, lastSignIn: "2026-05-15T12:00", joinedAt: "2026-02-15", history: [{ at: "2026-02-20", text: "Verified" }] },
+  { id: "c4", name: "BrightLabs", email: "hr@brightlabs.dev", city: "Amman", industry: "Software", status: "Active", openRoles: 1, rating: 3.4, verifiedAt: "2026-05-01", weight: 0.75, difficulty: 2, lastSignIn: "2026-05-14T10:00", joinedAt: "2026-04-28", history: [{ at: "2026-05-01", text: "Verified" }] },
 ];
 
 const ADMINS: AdminUser[] = [
@@ -251,6 +272,29 @@ const LOGS: LogLine[] = [
   { id: "l7", at: "2026-05-01T10:00", actor: "Hala Mansour", actorKind: "Admin", action: "Approved company", target: "BrightLabs", reason: "All documents valid.", page: "Verification", link: "/admin/verification?tab=Approved", kind: "Admin actions" },
 ];
 
+const R = (id: string, companyId: string, student: string, studentId: string, role: string, at: string, decision: "Offer" | "Not selected", skills: InterviewRating["skills"], reason?: string): InterviewRating =>
+  ({ id, companyId, student, studentId, role, at, decision, skills, reason });
+const RATINGS: InterviewRating[] = [
+  R("ir1", "c2", "Omar Haddad", "s3", "Frontend Intern", "2026-05-14", "Not selected", [{ skill: "React", verdict: "Weaker", gap: 4 }, { skill: "TypeScript", verdict: "Weaker", gap: 2 }], "Skill gap"),
+  R("ir2", "c2", "Lina Saleh", "s4", "Data Intern", "2026-05-02", "Not selected", [{ skill: "SQL", verdict: "Weaker", gap: 2 }, { skill: "Python", verdict: "As described" }], "Skill gap"),
+  R("ir3", "c2", "Sara Nasser", "s6", "Data Intern", "2026-04-28", "Not selected", [{ skill: "Python", verdict: "Weaker", gap: 3 }], "Skill gap"),
+  R("ir4", "c2", "Elena Rodriguez", "s2", "Data Science Intern", "2026-03-20", "Offer", [{ skill: "Python", verdict: "As described" }, { skill: "SQL", verdict: "Weaker", gap: 1 }]),
+  R("ir5", "c2", "Yazan Khalil", "s5", "Backend Intern", "2026-03-05", "Offer", [{ skill: "Node.js", verdict: "Weaker", gap: 1 }]),
+  R("ir6", "c1", "Alex Chen", "s1", "Frontend Intern", "2026-05-12", "Offer", [{ skill: "React", verdict: "As described" }, { skill: "JavaScript", verdict: "Stronger" }]),
+  R("ir7", "c1", "Lina Saleh", "s4", "Data Intern", "2026-05-09", "Not selected", [{ skill: "SQL", verdict: "Weaker", gap: 2 }], "Better fit found"),
+  R("ir8", "c1", "Rania Ziad", "s8", "QA Intern", "2026-02-20", "Offer", [{ skill: "JavaScript", verdict: "As described" }]),
+  R("ir9", "c3", "Sara Nasser", "s6", "QA Intern", "2026-05-10", "Offer", [{ skill: "Python", verdict: "As described" }]),
+  R("ir10", "c4", "Sara Nasser", "s6", "Data Intern", "2026-05-11", "Not selected", [{ skill: "Python", verdict: "Weaker", gap: 3 }], "Skill gap"),
+];
+const TR = (id: string, companyId: string, student: string, studentId: string, role: string, ended: string, completion: TrainingRecord["completion"], performance: number, wouldHire: TrainingRecord["wouldHire"], reviewedOnTime = true): TrainingRecord =>
+  ({ id, companyId, student, studentId, role, ended, completion, performance, wouldHire, reviewedOnTime });
+const TRAININGS: TrainingRecord[] = [
+  TR("t1", "c2", "Elena Rodriguez", "s2", "Data Science Intern", "2026-05-10", "Completed", 5, "Yes"),
+  TR("t2", "c2", "Yazan Khalil", "s5", "Backend Intern", "2026-04-30", "Left early", 2, "No", false),
+  TR("t3", "c1", "Rania Ziad", "s8", "QA Intern", "2026-04-15", "Left early", 2, "No"),
+  TR("t4", "c1", "Alex Chen", "s1", "Frontend Intern", "2026-01-30", "Completed", 4, "Maybe"),
+];
+
 const DOMAINS = ["ju.edu.jo", "psut.edu.jo", "yu.edu.jo", "just.edu.jo", "hu.edu.jo", "gju.edu.jo", "aau.edu.jo"];
 
 const seed = (): State => ({
@@ -258,12 +302,13 @@ const seed = (): State => ({
   accountRequests: ACCOUNT_REQUESTS, notes: [{ id: "n1", userId: "s7", by: "System Admin", at: "2026-05-10T09:35", text: "Called the student; they said they had exams. Check again after the suspension ends." }],
   statusRequests: STATUS_REQUESTS, unlocks: UNLOCKS, reports: REPORTS, flags: FLAGS, feedback: FEEDBACK,
   skills: SKILLS, interests: INTERESTS, suggestions: SUGGESTIONS, rules: RULES, logs: LOGS, domains: DOMAINS,
+  ratings: RATINGS, trainings: TRAININGS,
 });
 
 // ---------- store ----------
 const KEY = "matchline-admin-v1";
 let state: State = (() => {
-  try { const raw = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (raw?.companies && raw?.rules) return raw as State; } catch { /* storage blocked */ }
+  try { const raw = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (raw?.companies && raw?.rules && raw?.ratings) return raw as State; } catch { /* storage blocked */ }
   return seed();
 })();
 const subs = new Set<() => void>();
@@ -291,6 +336,11 @@ function act(s: State, { action, target, reason, page, link, notify = [], kind =
   return { ...s, logs: [{ id: uid("l"), at: stamp(), actor: actorName(), actorKind: "Admin", action, target, reason, page, link, kind }, ...s.logs] };
 }
 const upd = <T extends { id: string }>(list: T[], id: string, patch: Partial<T>) => list.map((x) => (x.id === id ? { ...x, ...patch } : x));
+
+/** Audit log line for admin changes made in other stores (limits, taxonomy, sectors). */
+export function logAdminAction(action: string, target: string, reason: string | undefined, page: string, link?: string) {
+  set((s) => act(s, { action, target, reason, page, link }));
+}
 
 export function setRole(role: AdminRole) { set((s) => ({ ...s, role })); }
 
@@ -362,6 +412,40 @@ export function decideAccount(id: string, decision: "Approved" | "Cancelled", re
 }
 export function setAdminRole(id: string, role: AdminRole) {
   set((s) => act({ ...s, admins: upd(s.admins, id, { role }) }, { action: `Changed role to ${role}`, target: s.admins.find((a) => a.id === id)?.name ?? id, page: "Settings" }));
+}
+
+// Company weight and difficulty (plan V2 admin 3)
+export function companyStats(s: State, companyId: string) {
+  const ratings = s.ratings.filter((r) => r.companyId === companyId);
+  const trainings = s.trainings.filter((t) => t.companyId === companyId);
+  const rated = ratings.flatMap((r) => r.skills);
+  const lowered = rated.filter((k) => k.verdict === "Weaker").length;
+  const loweredPct = rated.length ? Math.round((lowered / rated.length) * 100) : 0;
+  // Interview accuracy: of the students it took after the interview, how many did well in training
+  // (completed with 4-5). The backend defines the final formula; this mirrors its idea.
+  const judged = trainings.length;
+  const good = trainings.filter((t) => t.completion === "Completed" && t.performance >= 4).length;
+  const accuracy = judged ? Math.round((good / judged) * 100) : null;
+  const avgPerformance = judged ? trainings.reduce((n, t) => n + t.performance, 0) / judged : null;
+  const onTime = judged ? Math.round((trainings.filter((t) => t.reviewedOnTime).length / judged) * 100) : null;
+  // Suggested difficulty: lowers many skills but its hires do well = hard and fair.
+  const suggested = loweredPct >= 60 && (avgPerformance ?? 0) >= 4 ? 4 : loweredPct >= 60 ? 3 : loweredPct >= 35 ? 3 : 2;
+  const suggestedWhy = `Lowers ${loweredPct}% of the skills it rates${avgPerformance !== null ? `; its hires average ${avgPerformance.toFixed(1)}/5 in training` : "; no training results yet"}.`;
+  const score = (accuracy ?? 60) * 0.5 + (onTime ?? 60) * 0.2 + Math.min(100, ratings.length * 8) * 0.3;
+  const strength = score >= 85 ? "Very strong" : score >= 70 ? "Strong" : score >= 55 ? "Average" : score >= 40 ? "Below average" : "Low";
+  return { ratings, trainings, rated: rated.length, loweredPct, accuracy, avgPerformance, onTime, suggested, suggestedWhy, strength,
+    offers: ratings.filter((r) => r.decision === "Offer").length, enoughData: ratings.length >= getLimit("company.weight_review_after_interviews") };
+}
+export function setCompanyWeight(id: string, weight: number, difficulty: number, reason: string) {
+  set((s) => {
+    const c = s.companyUsers.find((x) => x.id === id)!;
+    const before = `weight ${c.weight ?? getLimit("company.new_weight")}, difficulty ${c.difficulty ?? "-"}`;
+    return act({ ...s, companyUsers: upd(s.companyUsers, id, { weight, difficulty, history: [...c.history, { at: MOCK_TODAY, text: `Weight ${weight}, difficulty ${difficulty}: ${reason}` }] }) },
+      { action: `Changed ${before} → weight ${weight}, difficulty ${difficulty}`, target: c.name, reason, page: "Companies", link: `/admin/companies/${id}` });
+  });
+}
+export function warnUser(id: string, name: string, reason: string) {
+  set((s) => act(s, { action: "Warned", target: name, reason, page: "Companies", link: `/admin/companies/${id}`, kind: "Warnings", notify: [{ to: id, subject: "A warning from Matchline", body: reason }] }));
 }
 
 // Requests

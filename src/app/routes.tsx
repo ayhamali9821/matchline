@@ -59,6 +59,8 @@ import { AdminFeedbackModeration } from "./pages/admin/FeedbackModeration";
 import { AdminLogs } from "./pages/admin/Logs";
 import { AdminNotifications } from "./pages/admin/NotificationsPage";
 import { AdminSettings } from "./pages/admin/SettingsPage";
+import { AdminLogin } from "./pages/admin/AdminLogin";
+import { AdminCompanyPage } from "./pages/admin/CompanyPage";
 
 export const router = createBrowserRouter([
   {
@@ -77,13 +79,11 @@ export const router = createBrowserRouter([
     path: "/company/login",
     element: <Login role="company" />,
   },
-  {
-    path: "/admin/login",
-    element: <Login role="admin" />,
-  },
+  { path: "/aba-9821A/login", element: <AdminLogin /> },
+  { path: "/admin/login", element: <Navigate to="/" replace /> },
   { path: "/auth/student/login", element: <Navigate to="/student/login" replace /> },
   { path: "/auth/company/login", element: <Navigate to="/company/login" replace /> },
-  { path: "/auth/admin/login", element: <Navigate to="/admin/login" replace /> },
+  { path: "/auth/admin/login", element: <Navigate to="/" replace /> },
   {
     path: "/register/company",
     element: <CompanyRegister />,
@@ -148,6 +148,7 @@ export const router = createBrowserRouter([
       { path: "dashboard", element: <AdminDashboard /> },
       { path: "verification", element: <AdminVerification /> },
       { path: "users", element: <AdminUsers /> },
+      { path: "companies/:id", element: <AdminCompanyPage /> },
       { path: "requests", element: <AdminRequests /> },
       { path: "reports", element: <AdminReports /> },
       { path: "credibility", element: <AdminCredibility /> },

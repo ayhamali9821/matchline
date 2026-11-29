@@ -1,3 +1,4 @@
+import { endAdminSession } from "../../data/adminSession";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "../../utils/cn";
@@ -177,7 +178,7 @@ export function AdminAccountMenuContent({
         <button
           role="menuitem"
           className="flex items-center gap-3 w-full px-4 h-11 text-sm text-danger hover:bg-danger-tint transition-colors"
-          onClick={() => onAction(() => navigate("/"))}
+          onClick={() => onAction(() => { endAdminSession(); navigate("/"); })}
         >
           <LogOut className="w-5 h-5 shrink-0" />
           Sign Out
