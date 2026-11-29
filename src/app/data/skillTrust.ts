@@ -47,11 +47,14 @@ const SEED: StudentSkill[] = [
     history: [{ at: "2026-03-02", from: 0, to: 4, by: "student" }, { at: "2026-05-14", from: 4, to: 5, by: "student", description: "Moved my course project to TypeScript with strict mode." }] },
   { skillId: "node", self: 4, verified: null, verifiedBy: 0, evidence: [], strikes: 0, locked: false, history: [{ at: "2026-03-02", from: 0, to: 4, by: "student" }] },
   { skillId: "sql", self: 5, verified: 5, verifiedBy: 1, evidence: [], strikes: 0, locked: false, history: [{ at: "2026-03-02", from: 0, to: 5, by: "student" }] },
+  { skillId: "py", self: 7, verified: 5, verifiedBy: 3, evidence: [], strikes: 3, locked: true,
+    history: [{ at: "2026-02-01", from: 0, to: 6, by: "student" }, { at: "2026-02-20", from: 6, to: 5, by: "company", who: "TechNova" }, { at: "2026-03-01", from: 5, to: 6, by: "student", description: "Finished a data cleaning project with pandas." },
+      { at: "2026-03-20", from: 6, to: 5, by: "company", who: "DataPulse" }, { at: "2026-04-02", from: 5, to: 7, by: "student", description: "Built a small API with FastAPI." }, { at: "2026-04-25", from: 7, to: 5, by: "company", who: "BrightLabs" }] },
 ];
 /** Skills that upcoming interviews require, with the interview date (from the student's applications). */
 const UPCOMING: { skillId: string; date: string; company: string }[] = [{ skillId: "sql", date: "2026-05-18", company: "Stellar Cloud" }];
 
-const KEY = "matchline-skill-trust-v1";
+const KEY = "matchline-skill-trust-v2";
 let state: StudentSkill[] = (() => {
   try { const raw = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (Array.isArray(raw)) return raw; } catch { /* storage blocked */ }
   return SEED;
@@ -67,6 +70,8 @@ export function useSkillTrust() {
 }
 export function resetSkillTrust() { set(SEED); }
 
+/** Add days to a YYYY-MM-DD date without time-zone shifts. */
+export const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const daysUntil = (iso: string) => daysBetween(MOCK_TODAY, iso.slice(0, 10));
 const raisesThisWeek = () => state.flatMap((s) => s.history).filter((h) => h.by === "student" && h.from > 0 && daysBetween(h.at.slice(0, 10), MOCK_TODAY) < 7).length;
 
@@ -79,7 +84,7 @@ export function canRaise(s: StudentSkill): RaiseCheck {
   if (s.lockedUntil && daysUntil(s.lockedUntil) > 0) return { ok: false, reason: "A company lowered this skill recently.", until: s.lockedUntil };
   if (s.cooldownUntil && daysUntil(s.cooldownUntil) > 0) return { ok: false, reason: "You raised this skill recently.", until: s.cooldownUntil };
   const soon = UPCOMING.find((u) => u.skillId === s.skillId && daysUntil(u.date) >= 0 && daysUntil(u.date) <= getLimit("skill.no_raise_before_interview_days"));
-  if (soon) return { ok: false, reason: `Your ${soon.company} interview needs this skill. Companies see the profile you applied with.`, until: soon.date };
+  if (soon) return { ok: false, reason: `Your ${soon.company} interview needs this skill. Companies see the profile you applied with.`, until: addDays(soon.date, 1) };
   if (raisesThisWeek() >= getLimit("skill.raises_per_week_max")) return { ok: false, reason: `You can raise ${getLimit("skill.raises_per_week_max")} skills per week.` };
   return { ok: true, to: Math.min(10, s.self + getLimit("skill.raise_step")) };
 }
@@ -100,9 +105,9 @@ export function raiseSkill(skillId: string, description: string, evidence: strin
   if (!s) return;
   const check = canRaise(s);
   if (!check.ok || raiseProblems(check.to, description, evidence).length) return;
-  const until = new Date(MOCK_TODAY + "T00:00"); until.setDate(until.getDate() + getLimit("skill.raise_cooldown_days"));
+  const until = addDays(MOCK_TODAY, getLimit("skill.raise_cooldown_days"));
   set(state.map((x) => x.skillId === skillId ? {
-    ...x, self: check.to, evidence: evidence.filter((e) => e.trim()), cooldownUntil: until.toISOString().slice(0, 10),
+    ...x, self: check.to, evidence: evidence.filter((e) => e.trim()), cooldownUntil: until,
     history: [...x.history, { at: MOCK_TODAY, from: x.self, to: check.to, by: "student", description: description.trim() }],
   } : x));
 }

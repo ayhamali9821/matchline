@@ -494,6 +494,18 @@ export function closeLate(id: string, reason: string) {
       notify: [{ to: l.companyId, subject: `Late ${l.kind.toLowerCase()}: ${l.student}`, body: reason }] }); });
 }
 
+/** A student asks the admin to review a company's rating (Credibility → Review requests). */
+export function submitReviewRequest(studentId: string, student: string, company: string, skill: string, from: number, to: number, note: string) {
+  set((s) => ({ ...s, flags: [{ id: uid("f"), target: "Review requests" as const, name: student, who: `Rating from ${company}`, subjectId: studentId, signal: "Review request" as const,
+    detail: `Asks to review ${skill} ${from} → ${to} from ${company}`, strikes: "—", at: stamp(), skills: [{ name: skill, self: from, verified: to, by: 1 }],
+    timeline: [{ at: "Today", text: `${company} lowered ${skill} ${from} → ${to} after interview`, down: true }], status: "Open" as const, studentNote: note }, ...s.flags],
+    logs: [{ id: uid("l"), at: stamp(), actor: student, actorKind: "Student" as const, action: `Asked for a rating review (${skill})`, target: company, page: "Credibility", link: "/admin/credibility?tab=Review+requests", kind: "System" as const }, ...s.logs] }));
+}
+/** A student asks to unlock a skill locked by strikes (Requests → Skill unlocks). */
+export function submitUnlockRequest(studentId: string, student: string, skill: string, lockedAt: number, self: number, newEvidence: string[]) {
+  set((s) => ({ ...s, unlocks: [{ id: uid("ul"), studentId, student, skill, lockedAt, self, at: stamp(), history: [], newEvidence, status: "Pending" as const }, ...s.unlocks] }));
+}
+
 // Requests
 const COMPANY_ID: Record<string, string> = { "Stellar Cloud": "c1", DataPulse: "c2", TechNova: "c3", BrightLabs: "c4" };
 const plainStatus = (x: string) => x.startsWith("Active") ? "Active" : x;
