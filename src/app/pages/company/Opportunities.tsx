@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { COMPANY_ROLES } from "../../data/hiring";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { downloadCsv } from "../../utils/csv";
+import { PAST_ROLES } from "../../data/companyRoles";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
@@ -190,12 +191,26 @@ export function CompanyOpportunities() {
       behavioralWeight: 15
     }
   ];
-  const [opportunities, setOpportunities] = useState<Opportunity[]>(SEED);
+  const [opportunities, setOpportunities] = useState<Opportunity[]>(() => {
+    // Roles posted from the create form (plan V2 5b) appear first.
+    try {
+      const added = JSON.parse(localStorage.getItem("matchline-company-new-roles") ?? "[]") as { title: string; status: string; deadline: string; seats: number; technical: number; mode: string; city: string; summary: string }[];
+      return [...added.map((r, i) => ({ id: 1000 + i, title: r.title, type: "Internship", field: "Software Development", postedDate: r.status === "Active" ? new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "Not posted",
+        deadline: r.deadline, status: r.status, applicants: 0, interviews: 0, avgMatchScore: 0, description: r.summary, workMode: r.mode, location: r.city, seats: r.seats, technicalWeight: r.technical, softSkillsWeight: 100 - r.technical })), ...SEED];
+    } catch { return SEED; }
+  });
   const [statusTab, setStatusTab] = useState<"All" | "Active" | "Draft" | "Closed">("All");
   const [oppSearch, setOppSearch] = useState("");
   const [oppChips, setOppChips] = useState<string[]>([]);
   const [oppSort, setOppSort] = useState<"posted" | "deadline" | "applicants" | "match">("posted");
   const OPP_SORTS = { posted: "Newest", deadline: "Deadline", applicants: "Most applicants", match: "Highest match" } as const;
+  // "Post again" (plan V2 company 4): open the create form with everything copied except dates and stats.
+  const pastIdFor = (o: Opportunity) => PAST_ROLES.find((r) => r.draft.title === o.title)?.id;
+  const postAgain = (o: Opportunity) => {
+    try { localStorage.removeItem("matchline-new-role"); localStorage.removeItem("matchline-new-role:step"); } catch { /* storage blocked */ }
+    const id = pastIdFor(o);
+    navigate(id ? `/company/opportunities/create?from=${id}` : "/company/opportunities/create");
+  };
   const duplicate = (o: Opportunity) => {
     const copy = { ...o, id: Math.max(...opportunities.map((x) => x.id)) + 1, title: `${o.title} (copy)`, status: "Draft", applicants: 0, interviews: 0, avgMatchScore: 0, postedDate: "Not posted" };
     setOpportunities((p) => [copy, ...p]);
@@ -351,7 +366,7 @@ export function CompanyOpportunities() {
         tabs={(["All", "Active", "Draft", "Closed"] as const).map((t) => ({ id: t, label: t, count: t === "All" ? opportunities.length : opportunities.filter((o) => o.status === t).length }))} />
       <ToolbarBox search={oppSearch} onSearch={setOppSearch} searchLabel="Search opportunities" placeholder="Search by title or field"
         sort={oppSort} sorts={(Object.keys(OPP_SORTS) as (keyof typeof OPP_SORTS)[]).map((k) => ({ key: k, label: OPP_SORTS[k] }))} onSort={setOppSort}
-        chips={["Internship", "Training", ...Array.from(new Set(opportunities.map((o) => o.field)))].map((k) => ({ key: k, label: k, count: opportunities.filter((o) => (statusTab === "All" || o.status === statusTab) && (o.type === k || o.field === k)).length }))}
+        chips={[...Array.from(new Set(opportunities.map((o) => o.field)))].map((k) => ({ key: k, label: k, count: opportunities.filter((o) => (statusTab === "All" || o.status === statusTab) && (o.type === k || o.field === k)).length }))}
         active={oppChips} onToggle={(k) => setOppChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}>
         <button type="button" onClick={() => downloadCsv("opportunities.csv", ["Title", "Type", "Field", "Posted", "Deadline", "Status", "Applicants", "Interviews", "Average match %"],
           visibleOpps.map((o) => [o.title, o.type, o.field, o.postedDate, o.deadline, o.status, o.applicants, o.interviews, o.avgMatchScore || ""]))}
@@ -410,7 +425,9 @@ export function CompanyOpportunities() {
                     </td>
                     <td className="p-4">
                       <span className="flex gap-1">
-                        <Button size="sm" variant="quiet" title="Duplicate as a draft" aria-label={`Duplicate ${opp.title}`} onClick={() => duplicate(opp)}><Copy className="size-4" /></Button>
+                        {opp.status === "Closed"
+                          ? <Button size="sm" variant="secondary" onClick={() => postAgain(opp)}><RotateCcw className="size-4" />Post again</Button>
+                          : <Button size="sm" variant="quiet" title="Duplicate as a draft" aria-label={`Duplicate ${opp.title}`} onClick={() => duplicate(opp)}><Copy className="size-4" /></Button>}
                         <Button size="sm" onClick={() => handleViewDetails(opp)}>View details</Button>
                       </span>
                     </td>
@@ -642,6 +659,7 @@ export function CompanyOpportunities() {
                         <div className="flex-1">
                           <p className="font-semibold text-sm">Published</p>
                           <p className="text-xs text-[var(--text-muted)]">{selectedOpportunity.postedDate}</p>
+                          {selectedOpportunity.seats ? <p className="text-xs text-[var(--text-muted)]">Closes itself when {selectedOpportunity.seats} offer{selectedOpportunity.seats === 1 ? " is" : "s are"} accepted.</p> : null}
                         </div>
                       </div>
                     )}
@@ -687,7 +705,8 @@ export function CompanyOpportunities() {
                     <Button variant="quiet" size="sm" onClick={handleArchive}><Archive className="size-4" />Archive</Button>
                     <span className="ml-auto flex flex-wrap gap-2">
                       <Button variant="secondary" size="sm" onClick={handleViewPipeline}><BarChart3 className="size-4" />Pipeline history</Button>
-                      <Button size="sm" onClick={handleReactivate}><RotateCcw className="size-4" />Reactivate</Button>
+                      <Button variant="secondary" size="sm" onClick={handleReactivate}>Reactivate</Button>
+                      <Button size="sm" onClick={() => postAgain(selectedOpportunity)}><RotateCcw className="size-4" />Post again</Button>
                     </span>
                   </>
                 )}
@@ -839,56 +858,19 @@ export function CompanyOpportunities() {
                 </CardContent>
               </Card>
 
-              {/* Matching Weights */}
+              {/* Matching weights: technical vs soft skills only (plan V2 company 3). Interests carry no weight. */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Matching Weights</CardTitle>
+                  <CardTitle>Matching weights</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Technical Skills: {editFormData.technicalWeight}%</label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      className="w-full"
-                      value={editFormData.technicalWeight}
-                      onChange={(e) => setEditFormData({ ...editFormData, technicalWeight: parseInt(e.target.value) })}
-                    />
+                <CardContent className="space-y-3">
+                  <div className="flex items-center gap-4">
+                    <span className="w-28 text-sm">Technical <b className="tabular-nums">{editFormData.technicalWeight}%</b></span>
+                    <input type="range" min={10} max={90} step={5} aria-label="Technical versus soft skills" className="flex-1 accent-[var(--signal)]"
+                      value={editFormData.technicalWeight} onChange={(e) => { const v = parseInt(e.target.value); setEditFormData({ ...editFormData, technicalWeight: v, softSkillsWeight: 100 - v }); }} />
+                    <span className="w-28 text-right text-sm">Soft <b className="tabular-nums">{100 - editFormData.technicalWeight}%</b></span>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Behavioural traits: {editFormData.softSkillsWeight}%</label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      className="w-full"
-                      value={editFormData.softSkillsWeight}
-                      onChange={(e) => setEditFormData({ ...editFormData, softSkillsWeight: parseInt(e.target.value) })}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Interests: {editFormData.interestsWeight}%</label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      className="w-full"
-                      value={editFormData.interestsWeight}
-                      onChange={(e) => setEditFormData({ ...editFormData, interestsWeight: parseInt(e.target.value) })}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Behavioral Fit: {editFormData.behavioralWeight}%</label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      className="w-full"
-                      value={editFormData.behavioralWeight}
-                      onChange={(e) => setEditFormData({ ...editFormData, behavioralWeight: parseInt(e.target.value) })}
-                    />
-                  </div>
+                  <p className="text-xs text-muted-foreground">To change each skill's share or the match threshold, use Post again or the full form.</p>
                 </CardContent>
               </Card>
             </div>
