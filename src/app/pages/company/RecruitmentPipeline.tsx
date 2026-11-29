@@ -51,7 +51,7 @@ function Card({ e, showRole }: { e: Entry; showRole: boolean }) {
 
 export function RecruitmentPipeline() {
   const { entries } = useHiring();
-  const [role, setRole] = useState<string>("all");
+  const [role, setRole] = useState<string>(() => { const r = new URLSearchParams(window.location.search).get("role"); return r && COMPANY_ROLES.includes(r) ? r : "all"; });
   const [search, setSearch] = useState("");
   const [view, setViewState] = useState<"board" | "list">(() => { try { return localStorage.getItem("matchline-pipeline-view") === "list" ? "list" : "board"; } catch { return "board"; } });
   const setView = (v: "board" | "list") => { setViewState(v); try { localStorage.setItem("matchline-pipeline-view", v); } catch { /* storage blocked */ } };

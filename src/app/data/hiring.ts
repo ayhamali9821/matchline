@@ -25,9 +25,11 @@ export interface Rejection {
   traits?: { name: string; severity: Severity }[];
 }
 
+export type InterviewMode = "Online" | "On site";
 export type InterviewStatus = "pending" | "scheduled" | "reschedule-requested" | "completed" | "cancelled";
 export interface Interview {
-  at: string; mode: string; done: boolean;
+  at: string; mode: InterviewMode; done: boolean;
+  location?: string;             // on-site interviews
   status?: InterviewStatus;      // "pending": the student has not answered the invitation yet
   duration?: number;             // minutes
   interviewer?: string;
@@ -97,13 +99,13 @@ const E = (id: string, c: string, o: string, stage: Stage, match: number, b: [nu
   ({ id, candidateId: c, opportunityId: o, stage, match, breakdown: { tech: b[0], behavior: b[1], culture: b[2] }, appliedAt: applied, updatedAt: updated, ...extra });
 
 const INITIAL: Entry[] = [
-  E("e1", "s1", "o1", "Interview", 94, [92, 95, 100], "2026-05-08", "2026-05-13", { interview: { at: "2026-05-18T10:00", mode: "Video call", done: false, status: "scheduled", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/abc123", invitedAt: "2026-05-16T14:30" } }),
-  E("e2", "s3", "o1", "Interview", 88, [86, 92, 90], "2026-05-07", "2026-05-14", { interview: { at: "2026-05-14T14:00", mode: "Room 301", done: true, status: "completed", duration: 45, interviewer: "John Smith", invitedAt: "2026-05-10T09:00" } }),
+  E("e1", "s1", "o1", "Interview", 94, [92, 95, 100], "2026-05-08", "2026-05-13", { interview: { at: "2026-05-18T10:00", mode: "Online", done: false, status: "scheduled", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/abc123", invitedAt: "2026-05-16T14:30" } }),
+  E("e2", "s3", "o1", "Interview", 88, [86, 92, 90], "2026-05-07", "2026-05-14", { interview: { at: "2026-05-14T14:00", mode: "On site", location: "Building A, Room 301", done: true, status: "completed", duration: 45, interviewer: "John Smith", invitedAt: "2026-05-10T09:00" } }),
   E("e3", "s5", "o1", "Shortlisted", 81, [76, 95, 90], "2026-05-11", "2026-05-13"),
   E("e4", "s4", "o1", "Applied", 72, [70, 76, 80], "2026-05-15", "2026-05-15"),
   E("e5", "s7", "o1", "Applied", 66, [62, 74, 70], "2026-05-16", "2026-05-16"),
-  E("e6", "s1", "o3", "Interview", 82, [78, 90, 90], "2026-05-06", "2026-05-14", { interview: { at: "2026-05-22T11:30", mode: "Video call", done: false, status: "pending", duration: 45, interviewer: "John Smith", link: "https://meet.example.com/xyz789", invitedAt: "2026-05-16T09:00" } }),
-  E("e7", "s9", "o3", "Interview", 85, [88, 78, 85], "2026-05-05", "2026-05-12", { interview: { at: "2026-05-12T09:30", mode: "Video call", done: true, status: "completed", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/def456", invitedAt: "2026-05-08T11:00" } }),
+  E("e6", "s1", "o3", "Interview", 82, [78, 90, 90], "2026-05-06", "2026-05-14", { interview: { at: "2026-05-22T11:30", mode: "Online", done: false, status: "pending", duration: 45, interviewer: "John Smith", link: "https://meet.example.com/xyz789", invitedAt: "2026-05-16T09:00" } }),
+  E("e7", "s9", "o3", "Interview", 85, [88, 78, 85], "2026-05-05", "2026-05-12", { interview: { at: "2026-05-12T09:30", mode: "Online", done: true, status: "completed", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/def456", invitedAt: "2026-05-08T11:00" } }),
   E("e8", "s3", "o3", "Matched", 87, [88, 86, 85], "2026-05-02", "2026-05-15", { offer: { sentAt: "2026-05-15" } }),
   E("e9", "s6", "o3", "Applied", 58, [50, 72, 70], "2026-05-16", "2026-05-16"),
   E("e10", "s8", "o4", "Shortlisted", 90, [91, 90, 88], "2026-05-12", "2026-05-14"),
@@ -117,14 +119,17 @@ const OTHER_RECORDS: CalibrationRecord[] = [
   { candidateId: "s1", companyId: "c2", date: "2026-04-20", skill: "Node.js", declared: 6, observed: 4 },
 ];
 
-type State = { entries: Entry[]; records: CalibrationRecord[]; appeals: string[]; invites: { candidateId: string; opportunityId: string; date: string }[]; saved: string[] };
-const KEY = "matchline-hiring-v2";
+export interface Interviewer { name: string; title: string }
+type State = { entries: Entry[]; records: CalibrationRecord[]; appeals: string[]; invites: { candidateId: string; opportunityId: string; date: string }[]; saved: string[]; interviewers: Interviewer[] };
+const INTERVIEWERS: Interviewer[] = [{ name: "Sarah Park", title: "Senior Frontend Engineer" }, { name: "John Smith", title: "Engineering Manager" }];
+export const COMPANY_ADDRESS = "Building A, Room 301, 500 Market St, San Francisco";
+const KEY = "matchline-hiring-v3";
 let state: State = (() => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (raw?.entries) return raw as State;
   } catch { /* storage blocked */ }
-  return { entries: INITIAL, records: OTHER_RECORDS, appeals: [], invites: [], saved: [] };
+  return { entries: INITIAL, records: OTHER_RECORDS, appeals: [], invites: [], saved: [], interviewers: INTERVIEWERS };
 })();
 const subs = new Set<() => void>();
 function set(fn: (s: State) => State) {
@@ -135,14 +140,16 @@ function set(fn: (s: State) => State) {
 export function useHiring() {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => state, () => state);
 }
-export function resetHiring() { set(() => ({ entries: INITIAL, records: OTHER_RECORDS, appeals: [], invites: [], saved: [] })); }
+export function resetHiring() { set(() => ({ entries: INITIAL, records: OTHER_RECORDS, appeals: [], invites: [], saved: [], interviewers: INTERVIEWERS })); }
 
 export const candidateById = (id: string) => CANDIDATES.find((c) => c.id === id)!;
 const patch = (id: string, p: Partial<Entry>) => set((s) => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, ...p, updatedAt: MOCK_TODAY } : e)) }));
 
 export const moveTo = (id: string, stage: Stage) => patch(id, { stage });
-export const scheduleInterview = (id: string, at: string, mode: string, extra: Partial<Interview> = {}) =>
-  patch(id, { stage: "Interview", interview: { at, mode, done: false, status: "pending", duration: 45, interviewer: "Sarah Park", invitedAt: `${MOCK_TODAY}T09:00`, link: mode === "Video call" ? "https://meet.example.com/new-call" : undefined, ...extra } });
+export const scheduleInterview = (id: string, at: string, mode: InterviewMode, extra: Partial<Interview> = {}) =>
+  patch(id, { stage: "Interview", interview: { at, mode, done: false, status: "pending", duration: 45, invitedAt: `${MOCK_TODAY}T09:00`, ...extra } });
+/** Interviewers are managed in the company profile; schedule dialogs list only these. */
+export const setInterviewers = (list: Interviewer[]) => set((s) => ({ ...s, interviewers: list }));
 const patchInterview = (id: string, p: Partial<Interview>) => {
   const e = state.entries.find((x) => x.id === id);
   if (e?.interview) patch(id, { interview: { ...e.interview, ...p } });

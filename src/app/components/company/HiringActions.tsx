@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { CenterDialog } from "../ui/SidePanel";
 import { RejectDialog } from "./RejectDialog";
+import { InterviewFields, formError, newInterviewForm } from "./InterviewFields";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { candidateById, moveTo, needsDecision, scheduleInterview, sendOffer, waitingDays, type Entry } from "../../data/hiring";
 
@@ -24,23 +25,20 @@ export function WaitingTag({ e }: { e: Entry }) {
 }
 
 function ScheduleDialog({ entry, open, onOpenChange }: { entry: Entry; open: boolean; onOpenChange: (o: boolean) => void }) {
-  const [date, setDate] = useState("2026-05-20");
-  const [time, setTime] = useState("10:00");
-  const [mode, setMode] = useState("Video call");
+  const [f, setF] = useState(newInterviewForm());
+  const [err, setErr] = useState("");
   const c = candidateById(entry.candidateId);
-  const input = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm";
+  const send = () => {
+    const x = formError(f); if (x) return setErr(x);
+    scheduleInterview(entry.id, `${f.date}T${f.time}`, f.mode, { duration: f.duration, interviewer: f.interviewer, link: f.mode === "Online" ? f.link : undefined, location: f.mode === "On site" ? f.location : undefined });
+    onOpenChange(false); toast.success(`Invitation sent to ${c.name}`);
+  };
   return (
-    <CenterDialog open={open} onOpenChange={onOpenChange} title={`Invite ${c.name} to interview`}
-      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-        <Button onClick={() => { scheduleInterview(entry.id, `${date}T${time}`, mode); onOpenChange(false); toast.success(`Invitation sent to ${c.name}`); }}>Send invitation</Button></>}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1"><span className="font-medium">Date</span><input type="date" className={input} value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label className="space-y-1"><span className="font-medium">Time ({TZ})</span><input type="time" className={input} value={time} onChange={(e) => setTime(e.target.value)} /></label>
-        <label className="space-y-1 sm:col-span-2"><span className="font-medium">Where</span>
-          <select className={input} value={mode} onChange={(e) => setMode(e.target.value)}><option>Video call</option><option>Room 301</option><option>Phone</option></select>
-        </label>
-      </div>
+    <CenterDialog open={open} onOpenChange={onOpenChange} title={`Invite ${c.name} to interview`} width="max-w-xl"
+      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={send}>Send invitation</Button></>}>
+      <InterviewFields f={f} onChange={(n) => { setF(n); setErr(""); }} />
       <p className="mt-3 text-muted-foreground">{roleTitle(entry.opportunityId)}. The student can accept or ask for another time.</p>
+      {err && <p role="alert" className="mt-2 text-status-negative">{err}</p>}
     </CenterDialog>
   );
 }

@@ -1,4 +1,6 @@
-import React, { useRef, useState } from "react";
+import { useHiring, setInterviewers } from "../../data/hiring";
+import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
@@ -212,6 +214,43 @@ function OpportunityCard({ opp }: { opp: (typeof PROFILE_OPPORTUNITIES)[number] 
 
 // ── Main component ────────────────────────────────────────────────────────────
 
+function InterviewersCard({ editing }: { editing: boolean }) {
+  const { interviewers } = useHiring();
+  const [name, setName] = useState("");
+  const [title, setTitle] = useState("");
+  const add = () => {
+    if (!name.trim()) return;
+    if (interviewers.some((i) => i.name.toLowerCase() === name.trim().toLowerCase())) { toast("That person is already listed."); return; }
+    setInterviewers([...interviewers, { name: name.trim(), title: title.trim() || "Interviewer" }]);
+    setName(""); setTitle("");
+  };
+  return (
+    <section id="interviewers" className="scroll-mt-24 rounded-lg border border-card-border bg-card p-6 shadow-soft">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold">Interviewers</h2>
+        <span className="text-sm text-muted-foreground">Shown when you schedule an interview. Students see the name on their invitation.</span>
+      </div>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+        {interviewers.map((i) => (
+          <li key={i.name} className="flex items-center gap-3 rounded-md border border-card-border p-3">
+            <InitialsAvatar name={i.name} size="sm" className="size-9" />
+            <span className="min-w-0 flex-1"><span className="block font-medium">{i.name}</span><span className="block text-sm text-muted-foreground">{i.title}</span></span>
+            {editing && <button type="button" aria-label={`Remove ${i.name}`} onClick={() => setInterviewers(interviewers.filter((x) => x.name !== i.name))} className="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-quiet-hover hover:text-status-negative"><X className="size-4" /></button>}
+          </li>
+        ))}
+        {interviewers.length === 0 && <li className="text-sm text-muted-foreground">No interviewers yet. Click Edit profile to add the people who run your interviews.</li>}
+      </ul>
+      {editing && (
+        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-divider pt-4">
+          <label className="min-w-40 flex-1 space-y-1 text-sm"><span className="font-medium">Name</span><input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} className="h-10 w-full rounded-md border border-input bg-card px-3" /></label>
+          <label className="min-w-40 flex-1 space-y-1 text-sm"><span className="font-medium">Job title</span><input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} className="h-10 w-full rounded-md border border-input bg-card px-3" /></label>
+          <Button type="button" variant="secondary" onClick={add}>Add interviewer</Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function CompanyProfile() {
   const navigate = useNavigate();
   const [saved, setSaved] = useState<CompanyProfileData>(INITIAL_PROFILE);
@@ -233,6 +272,15 @@ export function CompanyProfile() {
   const initials = displayData.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "SC";
 
   // ── Edit helpers ───────────────────────────────────────────────────────────
+
+  // Opened from "Add them in your company profile": start editing and jump to Interviewers.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("edit") === "interviewers") {
+      startEdit();
+      setTimeout(() => document.getElementById("interviewers")?.scrollIntoView({ behavior: "smooth" }), 100);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function startEdit() {
     setDraft({ ...saved });
@@ -789,6 +837,9 @@ export function CompanyProfile() {
           )}
         </CardContent>
       </Card>
+
+      {/* Interviewers: the people who run interviews; schedule dialogs list only these */}
+      <InterviewersCard editing={editing} />
 
       {/* G. Contact & Links */}
       <Card>
