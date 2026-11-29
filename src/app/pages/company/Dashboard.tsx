@@ -14,33 +14,33 @@ import { getReplyHours } from "../../data/companyData";
 // six style A number cards, then two to-do lists (decide after interview, screen new
 // applicants) with the coming interviews on the right.
 
-// Owner's pick C, calm version: name and role, what happened and how long they wait,
-// one match score in a quiet grey box (no signal colours), then the decision buttons.
+// Row layout, owner's pick A: name and role | one line with the waiting days and what
+// happened (cut at the end if it does not fit) | a large match score | the decision buttons.
 function Row({ e }: { e: Entry }) {
   const navigate = useNavigate();
   const c = candidateById(e.candidateId);
   const open = () => navigate(`/company/candidates?tab=applicants&role=${e.opportunityId}&c=${e.id}`);
   const when = e.interview?.done
-    ? `Interviewed ${new Date(e.interview.at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}${e.interview.interviewer ? ` · ${e.interview.interviewer}` : ""}`
+    ? `Interviewed ${new Date(e.interview.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}${e.interview.interviewer ? ` · ${e.interview.interviewer}` : ""}`
     : `Applied ${new Date(e.appliedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
   return (
-    <li className="grid items-center gap-4 p-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5.5rem_auto]">
-      <button type="button" onClick={open} className="flex min-w-0 items-center gap-3 text-left">
-        <InitialsAvatar name={c.name} size="sm" className="size-10" />
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 lg:flex-nowrap">
+      <button type="button" onClick={open} className="flex w-56 shrink-0 items-center gap-3 text-left">
+        <InitialsAvatar name={c.name} size="sm" className="size-10 shrink-0" />
         <span className="min-w-0">
-          <span className="block font-semibold hover:underline">{c.name}</span>
+          <span className="block truncate font-semibold hover:underline">{c.name}</span>
           <span className="block truncate text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</span>
         </span>
       </button>
-      <span className="min-w-0 text-sm">
-        <span className="block truncate text-muted-foreground">{when}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
         <WaitingTag e={e} />
+        <span className="truncate" title={when}>· {when}</span>
       </span>
-      <span className="rounded-md bg-muted py-1.5 text-center">
-        <span className="block text-[11px] text-muted-foreground">Match</span>
-        <span className="text-sm font-bold tabular-nums">{e.match}%</span>
+      <span className="w-16 shrink-0 text-center">
+        <span className="block text-2xl font-bold leading-none tabular-nums">{e.match}%</span>
+        <span className="text-xs text-muted-foreground">match</span>
       </span>
-      <NextActions e={e} />
+      <span className="shrink-0"><NextActions e={e} /></span>
     </li>
   );
 }
