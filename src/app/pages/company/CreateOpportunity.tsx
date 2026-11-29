@@ -177,11 +177,7 @@ export function CreateOpportunity() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[var(--text-muted)]">
-          Create an internship or training opportunity and define the ideal student profile for skills-based matching.
-        </p>
-      </div>
+      <button type="button" onClick={() => navigate("/company/opportunities")} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">← Back to opportunities</button>
 
       {/* Progress Steps */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2">

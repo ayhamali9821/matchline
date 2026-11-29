@@ -17,6 +17,7 @@ export const STUDENT_TITLES: Record<string, string> = {
 export const COMPANY_TITLES: Record<string, string> = {
   "/company/dashboard":      "Dashboard",
   "/company/opportunities":  "Opportunities",
+  "/company/opportunities/create": "Post a role",
   "/company/candidates":     "Candidates",
   "/company/pipeline":       "Pipeline",
   "/company/interviews":     "Interviews",

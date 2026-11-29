@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { ExternalLink, GitCompareArrows, X } from "lucide-react";
+import { Bookmark, Download, ExternalLink, GitCompareArrows, Send, X } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
-import { PageTabs, ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
+import { FilterSelect, PageTabs, ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
 import { CenterDialog } from "../../components/ui/SidePanel";
 import { NextActions, WaitingTag, fmtAt, roleTitle } from "../../components/company/HiringActions";
-import { COMPANY_ROLES, candidateById, setEntryNotes, useHiring, type Entry } from "../../data/hiring";
+import { CANDIDATES, COMPANY_ROLES, candidateById, inviteToApply, roleMatch, setEntryNotes, toggleSaved, useHiring, type Candidate, type Entry } from "../../data/hiring";
+import { downloadCsv } from "../../utils/csv";
+import { toast } from "sonner";
 import { OPPORTUNITIES, MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 import { cn } from "../../utils/cn";
 
@@ -80,10 +82,135 @@ function Detail({ e }: { e: Entry }) {
   );
 }
 
+// ── Talent search: every student on Matchline, not only applicants ──────────
+// Students in training are hidden (training lock). Companies see the public profile only.
+function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidateId: string; opportunityId: string }[] }) {
+  const { entries } = useHiring();
+  const [search, setSearch] = useState("");
+  const [against, setAgainst] = useState<string>("best");
+  const [chips, setChips] = useState<string[]>([]);
+  const [sort, setSort] = useState<"match" | "name" | "year">("match");
+  const [more, setMore] = useState({ university: "any", year: "any", skill: "any" });
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [selId, setSelId] = useState<string | null>(null);
+  const [inviteRole, setInviteRole] = useState(COMPANY_ROLES[0]);
+  const locked = (id: string) => entries.some((e) => e.candidateId === id && e.stage === "In Training");
+  const pool = CANDIDATES.filter((c) => c.available && !locked(c.id));
+  // An applicant keeps the score from their application; everyone else gets the rule-based score.
+  const scoreFor = (c: Candidate, r: string) => entries.find((e) => e.candidateId === c.id && e.opportunityId === r)?.match ?? roleMatch(c, r);
+  const scoreOf = (c: Candidate) => (against === "best" ? Math.max(...COMPANY_ROLES.map((r) => scoreFor(c, r))) : scoreFor(c, against));
+  const bestRole = (c: Candidate) => COMPANY_ROLES.reduce((b, r) => (scoreFor(c, r) > scoreFor(c, b) ? r : b), COMPANY_ROLES[0]);
+  const applied = (c: Candidate) => entries.some((e) => e.candidateId === c.id && COMPANY_ROLES.includes(e.opportunityId));
+  const TEST: Record<string, (c: Candidate) => boolean> = {
+    m80: (c) => scoreOf(c) >= 80, notApplied: (c) => !applied(c), applied, saved: (c) => saved.includes(c.id), invited: (c) => invites.some((i) => i.candidateId === c.id),
+  };
+  const uniq = (xs: (string | number)[]) => Array.from(new Set(xs.map(String))).sort();
+  const q = search.trim().toLowerCase();
+  const base = pool.filter((c) => (!q || [c.name, c.university, c.major, ...c.skills.map((s) => s.name), ...c.interests].join(" ").toLowerCase().includes(q))
+    && (more.university === "any" || c.university === more.university) && (more.year === "any" || String(c.year) === more.year) && (more.skill === "any" || c.skills.some((s) => s.name === more.skill)));
+  const list = base.filter((c) => chips.every((k) => TEST[k](c)))
+    .sort((a, b) => (sort === "match" ? scoreOf(b) - scoreOf(a) : sort === "name" ? a.name.localeCompare(b.name) : a.year - b.year));
+  const chipList = ([["m80", "Match 80%+"], ["notApplied", "Has not applied"], ["applied", "Applied to you"], ["saved", "Saved"], ["invited", "Invited"]] as [string, string][])
+    .map(([k, l]) => ({ key: k, label: l, count: base.filter((c) => (chips.includes(k) ? chips : [...chips, k]).every((x) => TEST[x](c))).length }));
+  const sel = list.find((c) => c.id === selId) ?? list[0];
+  const moreCount = Object.values(more).filter((v) => v !== "any").length;
+  const exportCsv = () => downloadCsv(`students-${MOCK_TODAY}.csv`, ["Name", "University", "Major", "Graduates", "Match %", "Match against", "Top skills", "Applied to you"],
+    list.map((c) => [c.name, c.university, c.major, c.year, scoreOf(c), against === "best" ? roleTitle(bestRole(c)) : roleTitle(against), c.skills.map((s) => `${s.name} ${s.level}/10`).join("; "), applied(c) ? "Yes" : "No"]));
+
+  return (
+    <>
+      <ToolbarBox search={search} onSearch={setSearch} searchLabel="Search all students" placeholder="Search by name, school, skill or interest"
+        sort={sort} sorts={[{ key: "match", label: "Best match" }, { key: "name", label: "Name A to Z" }, { key: "year", label: "Graduates soonest" }]} onSort={setSort}
+        chips={chipList} active={chips} onToggle={(k) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}
+        filterCount={moreCount} filtersOpen={moreOpen} onFiltersOpen={setMoreOpen}
+        panel={<>
+          <FilterSelect label="University" value={more.university} options={[["any", "Any"], ...uniq(pool.map((c) => c.university)).map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, university: v }))} />
+          <FilterSelect label="Graduates" value={more.year} options={[["any", "Any"], ...uniq(pool.map((c) => c.year)).map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, year: v }))} />
+          <FilterSelect label="Has skill" value={more.skill} options={[["any", "Any"], ...uniq(pool.flatMap((c) => c.skills.map((s) => s.name))).map((v) => [v, v] as [string, string])]} onChange={(v) => setMore((m) => ({ ...m, skill: v }))} />
+          {moreCount > 0 && <Button variant="quiet" size="sm" className="h-9" onClick={() => setMore({ university: "any", year: "any", skill: "any" })}>Reset</Button>}
+        </>}>
+        <label className="mr-1 inline-flex h-10 items-center gap-2 rounded-md border border-input bg-card px-3 text-sm">
+          <span className="text-muted-foreground">Match against</span>
+          <select value={against} onChange={(e) => setAgainst(e.target.value)} className="border-0 bg-card p-0 font-medium outline-none">
+            <option value="best">Best of my roles</option>{COMPANY_ROLES.map((r) => <option key={r} value={r}>{roleTitle(r)}</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={exportCsv} className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export</button>
+      </ToolbarBox>
+      <ResultsLine shown={list.length} total={pool.length} noun="students" extra="in training are hidden" />
+      {list.length === 0 ? (
+        <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft"><h2 className="text-lg font-semibold">No students match</h2>
+          <Button variant="secondary" className="mt-4" onClick={() => { setChips([]); setSearch(""); setMore({ university: "any", year: "any", skill: "any" }); }}>Clear filters</Button></div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+          <ul className="h-fit divide-y divide-divider overflow-hidden rounded-lg border border-card-border bg-card shadow-soft lg:sticky lg:top-20">
+            {list.map((c) => {
+              const on = sel?.id === c.id; const sc = scoreOf(c);
+              return (
+                <li key={c.id}>
+                  <button type="button" onClick={() => { setSelId(c.id); setInviteRole(bestRole(c)); }} aria-current={on || undefined} className={cn("flex w-full items-center gap-3 p-3 text-left", on && "bg-signal-tint")}>
+                    <InitialsAvatar name={c.name} size="sm" className="size-9" />
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium">{c.name}{saved.includes(c.id) && <Bookmark className="ml-1 inline size-3.5 text-signal" aria-label="Saved" />}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{c.university} · {applied(c) ? "Applied to you" : "Not applied"}</span></span>
+                    <span className={cn("text-lg font-bold tabular-nums", sc >= 70 && "text-signal")}>{sc}%</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {sel && (() => {
+            const target = against === "best" ? bestRole(sel) : against;
+            const invited = invites.some((i) => i.candidateId === sel.id && i.opportunityId === inviteRole);
+            const req = [...(OPPORTUNITIES.find((o) => o.id === target)?.matchDetails.strong ?? []), ...(OPPORTUNITIES.find((o) => o.id === target)?.matchDetails.missing ?? [])].map((x) => x.toLowerCase());
+            return (
+              <section className="space-y-5 rounded-lg border border-card-border bg-card p-6 shadow-soft">
+                <div className="flex flex-wrap items-start gap-4">
+                  <InitialsAvatar name={sel.name} className="size-14" />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-xl font-semibold">{sel.name}</h2>
+                    <p className="text-sm text-muted-foreground">{sel.major}, {sel.university} · Graduates {sel.year} · Available now</p>
+                    <p className="mt-1 text-sm">Best fit: <span className="font-medium">{roleTitle(target)}</span>{applied(sel) && <span className="ml-2 rounded-sm bg-muted px-1.5 text-xs">Applied to you</span>}</p>
+                  </div>
+                  <MatchScore score={scoreOf(sel)} variant="pill" />
+                </div>
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold">Skills and proof</h3>
+                  <ul className="space-y-2">{sel.skills.map((s) => (
+                    <li key={s.name} className="rounded-md border border-card-border p-3 text-sm">
+                      <div className="flex items-center justify-between"><span className="font-medium">{s.name}{req.includes(s.name.toLowerCase()) && <span className="ml-2 rounded-sm bg-signal-tint px-1.5 text-xs text-signal">Needed for this role</span>}</span><span className="text-xs text-muted-foreground">{s.level}/10</span></div>
+                      {s.achievement && <p className="mt-1 text-muted-foreground">{s.achievement}</p>}
+                      {s.project && <a href={`https://${s.project}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs underline underline-offset-2">{s.project}<ExternalLink className="size-3" /></a>}
+                    </li>))}</ul>
+                </section>
+                <section><h3 className="mb-2 text-sm font-semibold">Behavioural traits and interests</h3>
+                  <div className="flex flex-wrap gap-2">{sel.traits.map((t) => <span key={t.name} className="rounded-full bg-muted px-3 py-1 text-sm">{t.name} <span className="text-muted-foreground">{t.level}/5</span></span>)}
+                    {sel.interests.map((i) => <span key={i} className="rounded-full border border-card-border px-3 py-1 text-sm">{i}</span>)}</div></section>
+                <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-4">
+                  <Button variant="secondary" aria-pressed={saved.includes(sel.id)} onClick={() => { toggleSaved(sel.id); toast(saved.includes(sel.id) ? "Removed from saved" : `${sel.name} saved`); }}>
+                    <Bookmark className="size-4" />{saved.includes(sel.id) ? "Saved" : "Save"}</Button>
+                  <span className="ml-auto flex flex-wrap items-center gap-2">
+                    <select aria-label="Role to invite to" value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="h-10 rounded-md border border-input bg-card px-3 text-sm">
+                      {COMPANY_ROLES.map((r) => <option key={r} value={r}>{roleTitle(r)}</option>)}</select>
+                    <Button disabled={invited || entries.some((e) => e.candidateId === sel.id && e.opportunityId === inviteRole)}
+                      onClick={() => { inviteToApply(sel.id, inviteRole); toast.success(`${sel.name} was invited to apply for ${roleTitle(inviteRole)}.`); }}>
+                      <Send className="size-4" />{entries.some((e) => e.candidateId === sel.id && e.opportunityId === inviteRole) ? "Already applied" : invited ? "Invited" : "Invite to apply"}</Button>
+                  </span>
+                </div>
+              </section>
+            );
+          })()}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function CompanyCandidates() {
   const [params, setParams] = useSearchParams();
   const { entries } = useHiring();
-  const role = COMPANY_ROLES.includes(params.get("role") ?? "") ? params.get("role")! : COMPANY_ROLES[0];
+  const role = COMPANY_ROLES.includes(params.get("role") ?? "") ? params.get("role")! : "all";
+  const hiring = useHiring();
+  const talentCount = CANDIDATES.filter((c) => c.available && !entries.some((e) => e.candidateId === c.id && e.stage === "In Training")).length;
   const [search, setSearch] = useState("");
   const [chips, setChips] = useState<Chip[]>([]);
   const [sort, setSort] = useState<"match" | "new">("match");
@@ -109,12 +236,17 @@ export function CompanyCandidates() {
 
   return (
     <div className="space-y-5">
-      <PageTabs label="Roles" value={role}
-        tabs={COMPANY_ROLES.map((id) => ({ id, label: roleTitle(id), count: entries.filter((e) => e.opportunityId === id && e.stage !== "Rejected").length }))}
-        onChange={(id) => { setParams({ role: id }); setCompare([]); }} />
+      <PageTabs label="Candidates" value={role}
+        tabs={[{ id: "all", label: "All students", count: talentCount }, ...COMPANY_ROLES.map((id) => ({ id, label: roleTitle(id), count: entries.filter((e) => e.opportunityId === id && e.stage !== "Rejected").length }))]}
+        onChange={(id) => { setParams(id === "all" ? {} : { role: id }); setCompare([]); }} />
+      {role === "all" ? <TalentSearch saved={hiring.saved} invites={hiring.invites} /> : <>
       <ToolbarBox search={search} onSearch={setSearch} searchLabel="Search candidates" placeholder="Search by name, school or skill"
         sort={sort} sorts={[{ key: "match", label: "Best match" }, { key: "new", label: "Newest" }]} onSort={setSort}
-        chips={chipList} active={chips} onToggle={(k) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))} />
+        chips={chipList} active={chips} onToggle={(k) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}>
+        <button type="button" onClick={() => downloadCsv(`candidates-${role}-${MOCK_TODAY}.csv`, ["Name", "University", "Stage", "Match %", "Tech %", "Behaviour %", "Culture %", "Applied"],
+          list.map((e) => { const c = candidateById(e.candidateId); return [c.name, c.university, e.stage, e.match, e.breakdown.tech, e.breakdown.behavior, e.breakdown.culture, e.appliedAt]; }))}
+          className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export</button>
+      </ToolbarBox>
       {list.length > 0 && <ResultsLine shown={list.length} total={forRole.length} noun="candidates" extra={`for ${roleTitle(role)}`} />}
 
       {list.length === 0 ? (
@@ -150,6 +282,7 @@ export function CompanyCandidates() {
         </div>
       )}
 
+      </>}
       {cmp.length > 0 && (
         <div role="region" aria-label="Compare" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-lg border border-panel-border bg-panel p-3 shadow-soft md:bottom-6">
           <span className="min-w-0 flex-1 truncate text-sm">{cmp.length === 1 ? `Pick one more to compare with ${candidateById(cmp[0].candidateId).name}` : `${candidateById(cmp[0].candidateId).name} and ${candidateById(cmp[1].candidateId).name}`}</span>

@@ -1,3 +1,4 @@
+import { demoStudentStrength } from "../../data/profileStrength";
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
@@ -50,7 +51,7 @@ export function StudentProfile() {
     graduationYear: 2026,
     location: "California, USA",
     availability: "Available Now",
-    profileStrength: 92,
+    profileStrength: demoStudentStrength().score,
     matchScore: 94,
     verified: true,
     aiSummary: "Alex is a strong frontend candidate with React, TypeScript, Node.js, teamwork, and web development interest."
@@ -183,7 +184,7 @@ export function StudentProfile() {
           </Button>
           <div>
             <p className="text-sm text-[var(--text-muted)]">
-              Review the student's profile, match breakdown, skills, status and public feedback.
+              {''}
             </p>
           </div>
         </div>
@@ -241,7 +242,7 @@ export function StudentProfile() {
                   <div className="flex items-center gap-4 mb-2">
                     <div>
                       <p className="text-xs text-[var(--text-muted)]">Match Score</p>
-                      <MatchScore score={student.matchScore} size="lg" />
+                      <MatchScore score={student.matchScore} variant="pill" />
                     </div>
                     <div>
                       <p className="text-xs text-[var(--text-muted)]">Profile Strength</p>
@@ -372,7 +373,7 @@ export function StudentProfile() {
                   </div>
 
                   <div>
-                    <h4 className="text-sm font-semibold text-[var(--text-muted)] mb-3">SOFT SKILLS</h4>
+                    <h4 className="text-sm font-semibold text-[var(--text-muted)] mb-3">BEHAVIOURAL TRAITS</h4>
                     <div className="flex flex-wrap gap-2">
                       {softSkills.map(skill => (
                         <Badge key={skill} variant="outline">{skill}</Badge>

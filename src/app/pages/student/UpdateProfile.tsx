@@ -1,5 +1,6 @@
 import { KpiCard, KpiRow } from "../../components/ui/KpiCard";
 import { PageTabs } from "../../components/ui/PageToolbar";
+import { demoStudentStrength } from "../../data/profileStrength";
 import React, { useState } from "react";
 import { useNavigate , useSearchParams } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
@@ -165,7 +166,7 @@ export function UpdateProfile() {
   return (
     <div className="space-y-6">
       <KpiRow cols={3}>
-        <KpiCard label="Profile strength" value={`${student.profileStrength}%`} hint="2 steps left" />
+        <KpiCard label="Profile strength" value={`${demoStudentStrength().score}%`} hint={`${demoStudentStrength().steps.length} steps left`} />
         <KpiCard label="Last updated" value="May 17" hint="2026" />
         <KpiCard label="Biggest gain" value="SQL" accent hint="Missing in 4 of your top roles" className="col-span-2 lg:col-span-1" />
       </KpiRow>

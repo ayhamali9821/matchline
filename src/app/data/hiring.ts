@@ -25,11 +25,25 @@ export interface Rejection {
   traits?: { name: string; severity: Severity }[];
 }
 
+export type InterviewStatus = "pending" | "scheduled" | "reschedule-requested" | "completed" | "cancelled";
+export interface Interview {
+  at: string; mode: string; done: boolean;
+  status?: InterviewStatus;      // "pending": the student has not answered the invitation yet
+  duration?: number;             // minutes
+  interviewer?: string;
+  link?: string;
+  invitedAt?: string;
+  remindedAt?: string;
+  cancelReason?: string;
+  requestNote?: string;          // the student's reason when asking for another time
+}
+export const interviewStatus = (i: Interview): InterviewStatus => i.status === "cancelled" ? "cancelled" : i.done ? "completed" : i.status ?? "scheduled";
+
 export interface Entry {
   id: string; candidateId: string; opportunityId: string; stage: Stage;
   match: number; breakdown: { tech: number; behavior: number; culture: number };
   appliedAt: string; updatedAt: string;
-  interview?: { at: string; mode: string; done: boolean };
+  interview?: Interview;
   offer?: { sentAt: string; accepted?: boolean };
   rejection?: Rejection;
   notes?: string;
@@ -65,19 +79,31 @@ export const CANDIDATES: Candidate[] = [
   { id: "s9", name: "Daniel Okafor", university: "Michigan", major: "Computer Engineering", year: 2026, available: true,
     skills: [P("Node.js", 7), P("PostgreSQL", 7), P("TypeScript", 7)],
     traits: [{ name: "Communication", level: 3 }, { name: "Teamwork", level: 4 }, { name: "Accountability", level: 5 }], interests: ["Backend Development"] },
+  { id: "s10", name: "Hana Yousef", university: "University of Jordan", major: "Computer Science", year: 2026, available: true,
+    skills: [P("React", 8, "github.com/hanay/clinic", "Clinic booking app used by a real clinic"), P("TypeScript", 8), P("SQL", 7)],
+    traits: [{ name: "Communication", level: 5 }, { name: "Teamwork", level: 4 }, { name: "Accountability", level: 5 }], interests: ["Frontend Development", "Data & Analytics"] },
+  { id: "s11", name: "Karim Nasser", university: "JUST", major: "Software Engineering", year: 2027, available: true,
+    skills: [P("Node.js", 8, "github.com/karimn/chat"), P("PostgreSQL", 7), P("Kubernetes", 6)],
+    traits: [{ name: "Communication", level: 4 }, { name: "Teamwork", level: 5 }, { name: "Accountability", level: 4 }], interests: ["Backend Development"] },
+  { id: "s12", name: "Leila Haddad", university: "PSUT", major: "Data Science", year: 2026, available: false,
+    skills: [P("Python", 9), P("SQL", 9), P("Machine Learning", 7)],
+    traits: [{ name: "Communication", level: 4 }, { name: "Teamwork", level: 4 }, { name: "Accountability", level: 5 }], interests: ["Data & Analytics", "AI / Machine Learning"] },
+  { id: "s13", name: "Yusuf Ali", university: "German Jordanian University", major: "Computer Engineering", year: 2027, available: true,
+    skills: [P("React", 6), P("Figma", 7, "behance.net/yusufa"), P("User Research", 6)],
+    traits: [{ name: "Communication", level: 5 }, { name: "Teamwork", level: 5 }, { name: "Accountability", level: 3 }], interests: ["UI/UX", "Frontend Development"] },
 ];
 
 const E = (id: string, c: string, o: string, stage: Stage, match: number, b: [number, number, number], applied: string, updated: string, extra: Partial<Entry> = {}): Entry =>
   ({ id, candidateId: c, opportunityId: o, stage, match, breakdown: { tech: b[0], behavior: b[1], culture: b[2] }, appliedAt: applied, updatedAt: updated, ...extra });
 
 const INITIAL: Entry[] = [
-  E("e1", "s1", "o1", "Interview", 94, [92, 95, 100], "2026-05-08", "2026-05-13", { interview: { at: "2026-05-18T10:00", mode: "Video call", done: false } }),
-  E("e2", "s3", "o1", "Interview", 88, [86, 92, 90], "2026-05-07", "2026-05-14", { interview: { at: "2026-05-14T14:00", mode: "Room 301", done: true } }),
+  E("e1", "s1", "o1", "Interview", 94, [92, 95, 100], "2026-05-08", "2026-05-13", { interview: { at: "2026-05-18T10:00", mode: "Video call", done: false, status: "scheduled", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/abc123", invitedAt: "2026-05-16T14:30" } }),
+  E("e2", "s3", "o1", "Interview", 88, [86, 92, 90], "2026-05-07", "2026-05-14", { interview: { at: "2026-05-14T14:00", mode: "Room 301", done: true, status: "completed", duration: 45, interviewer: "John Smith", invitedAt: "2026-05-10T09:00" } }),
   E("e3", "s5", "o1", "Shortlisted", 81, [76, 95, 90], "2026-05-11", "2026-05-13"),
   E("e4", "s4", "o1", "Applied", 72, [70, 76, 80], "2026-05-15", "2026-05-15"),
   E("e5", "s7", "o1", "Applied", 66, [62, 74, 70], "2026-05-16", "2026-05-16"),
-  E("e6", "s1", "o3", "Interview", 82, [78, 90, 90], "2026-05-06", "2026-05-14", { interview: { at: "2026-05-22T11:30", mode: "Video call", done: false } }),
-  E("e7", "s9", "o3", "Interview", 85, [88, 78, 85], "2026-05-05", "2026-05-12", { interview: { at: "2026-05-12T09:30", mode: "Video call", done: true } }),
+  E("e6", "s1", "o3", "Interview", 82, [78, 90, 90], "2026-05-06", "2026-05-14", { interview: { at: "2026-05-22T11:30", mode: "Video call", done: false, status: "pending", duration: 45, interviewer: "John Smith", link: "https://meet.example.com/xyz789", invitedAt: "2026-05-16T09:00" } }),
+  E("e7", "s9", "o3", "Interview", 85, [88, 78, 85], "2026-05-05", "2026-05-12", { interview: { at: "2026-05-12T09:30", mode: "Video call", done: true, status: "completed", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/def456", invitedAt: "2026-05-08T11:00" } }),
   E("e8", "s3", "o3", "Matched", 87, [88, 86, 85], "2026-05-02", "2026-05-15", { offer: { sentAt: "2026-05-15" } }),
   E("e9", "s6", "o3", "Applied", 58, [50, 72, 70], "2026-05-16", "2026-05-16"),
   E("e10", "s8", "o4", "Shortlisted", 90, [91, 90, 88], "2026-05-12", "2026-05-14"),
@@ -91,14 +117,14 @@ const OTHER_RECORDS: CalibrationRecord[] = [
   { candidateId: "s1", companyId: "c2", date: "2026-04-20", skill: "Node.js", declared: 6, observed: 4 },
 ];
 
-type State = { entries: Entry[]; records: CalibrationRecord[]; appeals: string[] };
-const KEY = "matchline-hiring";
+type State = { entries: Entry[]; records: CalibrationRecord[]; appeals: string[]; invites: { candidateId: string; opportunityId: string; date: string }[]; saved: string[] };
+const KEY = "matchline-hiring-v2";
 let state: State = (() => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (raw?.entries) return raw as State;
   } catch { /* storage blocked */ }
-  return { entries: INITIAL, records: OTHER_RECORDS, appeals: [] };
+  return { entries: INITIAL, records: OTHER_RECORDS, appeals: [], invites: [], saved: [] };
 })();
 const subs = new Set<() => void>();
 function set(fn: (s: State) => State) {
@@ -109,16 +135,36 @@ function set(fn: (s: State) => State) {
 export function useHiring() {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => state, () => state);
 }
-export function resetHiring() { set(() => ({ entries: INITIAL, records: OTHER_RECORDS, appeals: [] })); }
+export function resetHiring() { set(() => ({ entries: INITIAL, records: OTHER_RECORDS, appeals: [], invites: [], saved: [] })); }
 
 export const candidateById = (id: string) => CANDIDATES.find((c) => c.id === id)!;
 const patch = (id: string, p: Partial<Entry>) => set((s) => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, ...p, updatedAt: MOCK_TODAY } : e)) }));
 
 export const moveTo = (id: string, stage: Stage) => patch(id, { stage });
-export const scheduleInterview = (id: string, at: string, mode: string) => patch(id, { stage: "Interview", interview: { at, mode, done: false } });
+export const scheduleInterview = (id: string, at: string, mode: string, extra: Partial<Interview> = {}) =>
+  patch(id, { stage: "Interview", interview: { at, mode, done: false, status: "pending", duration: 45, interviewer: "Sarah Park", invitedAt: `${MOCK_TODAY}T09:00`, link: mode === "Video call" ? "https://meet.example.com/new-call" : undefined, ...extra } });
+const patchInterview = (id: string, p: Partial<Interview>) => {
+  const e = state.entries.find((x) => x.id === id);
+  if (e?.interview) patch(id, { interview: { ...e.interview, ...p } });
+};
+export const rescheduleInterview = (id: string, at: string, p: Partial<Interview> = {}) => patchInterview(id, { at, status: "pending", requestNote: undefined, ...p });
+export const cancelInterview = (id: string, reason: string) => {
+  const e = state.entries.find((x) => x.id === id);
+  if (e?.interview) patch(id, { stage: "Shortlisted", interview: { ...e.interview, status: "cancelled", cancelReason: reason } });
+};
+export const sendReminder = (id: string) => patchInterview(id, { remindedAt: `${MOCK_TODAY}T12:00` });
+/** Student side: accept an interview invitation, or ask for another time. */
+export const studentAcceptInterview = (id: string) => patchInterview(id, { status: "scheduled" });
+export const studentRequestReschedule = (id: string, note: string) => patchInterview(id, { status: "reschedule-requested", requestNote: note });
+export const acceptRequestedTime = (id: string) => patchInterview(id, { status: "scheduled", requestNote: undefined });
+
+/** Talent search: invite a student who has not applied, and the company's saved list. */
+export const inviteToApply = (candidateId: string, opportunityId: string) =>
+  set((s) => ({ ...s, invites: s.invites.some((i) => i.candidateId === candidateId && i.opportunityId === opportunityId) ? s.invites : [...s.invites, { candidateId, opportunityId, date: MOCK_TODAY }] }));
+export const toggleSaved = (candidateId: string) => set((s) => ({ ...s, saved: s.saved.includes(candidateId) ? s.saved.filter((x) => x !== candidateId) : [...s.saved, candidateId] }));
 export const markInterviewDone = (id: string) => {
   const e = state.entries.find((x) => x.id === id);
-  if (e?.interview) patch(id, { interview: { ...e.interview, done: true } });
+  if (e?.interview) patch(id, { interview: { ...e.interview, done: true, status: "completed" } });
 };
 export const sendOffer = (id: string) => patch(id, { stage: "Matched", offer: { sentAt: MOCK_TODAY } });
 /** Student accepts: training starts and the student is locked out of other roles. */
@@ -192,3 +238,17 @@ export function studentTips(candidateId: string) {
 
 export const waitingDays = (e: Entry) => daysBetween(e.interview?.done ? e.interview.at.slice(0, 10) : e.updatedAt, MOCK_TODAY);
 export const needsDecision = (e: Entry) => e.stage === "Interview" && !!e.interview?.done;
+
+/** Rule-based match of any student against one of the company's roles (talent search).
+ *  Tech 60%: required skills the student lists, by level. Behaviour 25%: trait levels.
+ *  Interests 15%: overlap with the role's interest areas. The backend will own this. */
+import { OPPORTUNITIES as ALL_OPPS } from "./opportunityDetails";
+export function roleMatch(c: Candidate, opportunityId: string) {
+  const o = ALL_OPPS.find((x) => x.id === opportunityId);
+  if (!o) return 0;
+  const req = [...o.matchDetails.strong, ...o.matchDetails.missing].map((s) => s.toLowerCase());
+  const tech = req.length ? req.reduce((n, r) => n + (c.skills.find((s) => s.name.toLowerCase() === r)?.level ?? 0) / 10, 0) / req.length : 0;
+  const behavior = c.traits.length ? c.traits.reduce((n, t) => n + t.level / 5, 0) / c.traits.length : 0;
+  const interests = o.interests.length ? o.interests.filter((i) => c.interests.includes(i)).length / o.interests.length : 0;
+  return Math.round((tech * 0.6 + behavior * 0.25 + interests * 0.15) * 100);
+}
