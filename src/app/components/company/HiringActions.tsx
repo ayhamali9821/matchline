@@ -4,9 +4,10 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { CenterDialog } from "../ui/SidePanel";
 import { RejectDialog } from "./RejectDialog";
+import { DecisionDialog } from "./DecisionDialog";
 import { InterviewFields, formError, newInterviewForm } from "./InterviewFields";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
-import { candidateById, moveTo, needsDecision, scheduleInterview, sendOffer, waitingDays, type Entry } from "../../data/hiring";
+import { candidateById, moveTo, needsDecision, scheduleInterview, waitingDays, type Entry } from "../../data/hiring";
 
 export const roleTitle = (id: string) => OPPORTUNITIES.find((o) => o.id === id)?.title ?? "Role";
 export const fmtAt = (iso: string) => new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -47,6 +48,7 @@ function ScheduleDialog({ entry, open, onOpenChange }: { entry: Entry; open: boo
 export function NextActions({ e, size = "sm" }: { e: Entry; size?: "sm" | "md" }) {
   const [reject, setReject] = useState(false);
   const [schedule, setSchedule] = useState(false);
+  const [decide, setDecide] = useState<"offer" | "not-selected" | null>(null);
   const c = candidateById(e.candidateId);
   const stop = (fn: () => void) => (ev: React.MouseEvent) => { ev.stopPropagation(); fn(); };
   let buttons: React.ReactNode = null;
@@ -59,8 +61,8 @@ export function NextActions({ e, size = "sm" }: { e: Entry; size?: "sm" | "md" }
     <Button size={size} onClick={stop(() => setSchedule(true))}>Invite to interview</Button>
   </>;
   else if (e.stage === "Interview" && e.interview?.done) buttons = <>
-    <Button size={size} variant="secondary" onClick={stop(() => setReject(true))}>Reject</Button>
-    <Button size={size} onClick={stop(() => { sendOffer(e.id); toast.success(`Offer sent to ${c.name}. They move to Matched until they accept.`); })}><Check className="size-4" />Send offer</Button>
+    <Button size={size} variant="secondary" onClick={stop(() => setDecide("not-selected"))}>Not selected</Button>
+    <Button size={size} onClick={stop(() => setDecide("offer"))}><Check className="size-4" />Send offer</Button>
   </>;
   else if (e.stage === "Interview") buttons = <span className="text-sm text-muted-foreground">Interview {fmtAt(e.interview!.at)}</span>;
   else if (e.stage === "Matched") buttons = <span className="text-sm text-muted-foreground">Offer sent, waiting for the student</span>;
@@ -69,6 +71,7 @@ export function NextActions({ e, size = "sm" }: { e: Entry; size?: "sm" | "md" }
     <span className="flex flex-wrap items-center justify-end gap-2" onClick={(ev) => ev.stopPropagation()}>
       {buttons}
       <RejectDialog entry={e} open={reject} onOpenChange={setReject} />
+      {decide && <DecisionDialog entry={e} open initial={decide} onOpenChange={(o) => !o && setDecide(null)} />}
       {schedule && <ScheduleDialog entry={e} open={schedule} onOpenChange={setSchedule} />}
     </span>
   );

@@ -9,12 +9,12 @@ import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { CenterDialog, SidePanel } from "../../components/ui/SidePanel";
 import { InterviewThread } from "../../components/InterviewThread";
-import { RejectDialog } from "../../components/company/RejectDialog";
+import { DecisionDialog } from "../../components/company/DecisionDialog";
 import { InterviewFields, formError, newInterviewForm } from "../../components/company/InterviewFields";
 import { fmtAt, roleTitle, TZ } from "../../components/company/HiringActions";
 import {
   COMPANY_ADDRESS, COMPANY_NAME, COMPANY_ROLES, openQuestions, acceptRequestedTime, cancelInterview, candidateById, interviewStatus, markInterviewDone, rescheduleInterview,
-  scheduleInterview, sendOffer, sendReminder, setEntryNotes, useHiring, type Entry, type InterviewStatus,
+  scheduleInterview, sendReminder, setEntryNotes, useHiring, type Entry, type InterviewStatus,
 } from "../../data/hiring";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
 import { downloadCsv } from "../../utils/csv";
@@ -128,7 +128,7 @@ function ScheduleNew({ onClose }: { onClose: () => void }) {
 
 // ── Actions by status ───────────────────────────────────────────────────────
 
-type Open = { kind: "details" | "reschedule" | "cancel" | "reject"; id: string } | null;
+type Open = { kind: "details" | "reschedule" | "cancel" | "reject" | "offer"; id: string } | null;
 
 function Actions({ e, open, size = "sm", inPanel = false }: { e: Entry; open: (o: Open) => void; size?: "sm" | "md"; inPanel?: boolean }) {
   const st = interviewStatus(e.interview!);
@@ -154,8 +154,8 @@ function Actions({ e, open, size = "sm", inPanel = false }: { e: Entry; open: (o
         <B variant="secondary" onClick={() => open({ kind: "reschedule", id: e.id })}><CalendarClock className="size-4" />Propose another time</B>
       </>}
       {st === "completed" && e.stage === "Interview" && <>
-        <B variant="secondary" onClick={() => open({ kind: "reject", id: e.id })}>Reject</B>
-        <B onClick={() => { sendOffer(e.id); toast.success(`Offer sent to ${c.name}`); }}><Check className="size-4" />Send offer</B>
+        <B variant="secondary" onClick={() => open({ kind: "reject", id: e.id })}>Not selected</B>
+        <B onClick={() => open({ kind: "offer", id: e.id })}><Check className="size-4" />Send offer</B>
       </>}
       {st === "completed" && e.stage !== "Interview" && <span className="text-sm text-muted-foreground">Decision made: {e.stage}</span>}
     </div>
@@ -327,7 +327,7 @@ export function CompanyInterviews() {
       </SidePanel>
       {open?.kind === "reschedule" && target && <RescheduleDialog e={target} onClose={() => setOpen(null)} />}
       {open?.kind === "cancel" && target && <CancelDialog e={target} onClose={() => setOpen(null)} />}
-      {target && <RejectDialog entry={target} open={open?.kind === "reject"} onOpenChange={(o) => !o && setOpen(null)} />}
+      {target && (open?.kind === "reject" || open?.kind === "offer") && <DecisionDialog entry={target} open initial={open.kind === "offer" ? "offer" : "not-selected"} onOpenChange={(o) => !o && setOpen(null)} />}
       {scheduling && <ScheduleNew onClose={() => setScheduling(false)} />}
     </div>
   );
