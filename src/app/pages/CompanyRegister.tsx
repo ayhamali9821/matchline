@@ -1,5 +1,6 @@
+import { LogoMark } from "../layouts/shell/Logo";
 import React, { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate , Link} from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/button";
@@ -133,10 +134,8 @@ export function CompanyRegister() {
       <div className={`mx-auto w-full transition-[max-width] duration-[250ms] ease-out motion-reduce:transition-none ${currentStep === 1 ? "max-w-3xl" : "max-w-6xl"}`}>
         {/* Header */}
         <div className="mb-5 text-center sm:mb-6">
+          <Link to="/" aria-label="Matchline home" className="mb-4 inline-flex items-center gap-2 font-semibold"><LogoMark size={24} />Matchline</Link>
           <h2 className="mb-1 text-[clamp(1.5rem,calc(2.6svh_+_0.75rem),2.25rem)] font-bold">Register as Company</h2>
-          <p className="mx-auto max-w-3xl text-sm text-[var(--text-muted)]">
-            Create your company account and submit verification details so admins can review and approve your organization.
-          </p>
         </div>
 
         {/* Progress Indicator */}

@@ -357,7 +357,7 @@ export function Settings({ userType }: SettingsProps) {
             <div>
               <h4 className="font-semibold mb-1">Logout</h4>
               <p className="text-sm text-[var(--text-muted)]">
-                Sign out and return to the InternMatch AI landing page.
+                Sign out and return to the Matchline home page.
               </p>
             </div>
             <Button
@@ -405,7 +405,7 @@ export function Settings({ userType }: SettingsProps) {
               <h2 className="text-xl font-bold">Log out?</h2>
             </div>
             <p className="text-[var(--text-muted)] mb-6">
-              You will be signed out and returned to the InternMatch AI landing page.
+              You will be signed out and returned to the Matchline home page.
             </p>
             <div className="flex gap-3 justify-end">
               <Button variant="outline" onClick={() => setShowLogoutModal(false)}>

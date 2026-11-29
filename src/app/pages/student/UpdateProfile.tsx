@@ -584,7 +584,7 @@ export function UpdateProfile() {
                 </svg>
               </div>
               <h3 className="text-xl font-bold mb-2">Profile Updated Successfully</h3>
-              <p className="text-[var(--text-muted)] mb-6">Your AI profile has been updated and your match scores were recalculated.</p>
+              <p className="text-[var(--text-muted)] mb-6">Your skills profile has been updated and your match scores were recalculated.</p>
 
               <div className="bg-[var(--bg-secondary)] p-4 rounded-lg mb-6 space-y-2 text-sm">
                 <div className="flex justify-between">
