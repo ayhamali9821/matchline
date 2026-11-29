@@ -10,7 +10,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import {
   Briefcase, Plus, Users, Eye, Edit, Trash2, BarChart3, Search, Filter, Download, X,
-  XCircle, RotateCcw, Archive, MapPin, Calendar, Clock, TrendingUp, BrainCircuit,
+  XCircle, RotateCcw, Archive, MapPin, Calendar, Clock, TrendingUp,
   CheckCircle2, AlertCircle, ExternalLink, Check, Copy
 } from "lucide-react";
 
@@ -556,7 +556,7 @@ export function CompanyOpportunities() {
                 <Card className="bg-[var(--ai-bg)] border-[var(--ai-border)]">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-[var(--ai-text)]">
-                      <BrainCircuit className="w-5 h-5" />
+                      <TrendingUp className="w-5 h-5" />
                       Match overview
                     </CardTitle>
                   </CardHeader>

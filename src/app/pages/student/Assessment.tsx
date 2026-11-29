@@ -1,9 +1,11 @@
+import { LogoMark } from "../../layouts/shell/Logo";
+import { demoStudentStrength } from "../../data/profileStrength";
 import React, { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
-import { BrainCircuit, CheckCircle2, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { CheckCircle2, ArrowRight, Eye, EyeOff } from "lucide-react";
 import "./Assessment.css";
 
 const STEPS = [
@@ -176,9 +178,9 @@ export function StudentAssessment() {
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold">Technical Skills</h3>
-              <Badge variant="blue" className="gap-1"><BrainCircuit className="w-3 h-3"/> AI Assisted</Badge>
+              <Badge variant="blue">Skills</Badge>
             </div>
-            <p className="text-sm text-[var(--text-muted)]">Type skills and rate your proficiency. Our AI will map them to industry standards.</p>
+            <p className="text-sm text-[var(--text-muted)]">Type skills and rate your proficiency. Matchline compares them with the skills each role asks for.</p>
             <div className="space-y-3 mt-4">
               {["React", "TypeScript", "Node.js"].map(skill => (
                 <div key={skill} className="flex items-center justify-between p-3 border rounded-lg border-[var(--border-main)]">
@@ -211,8 +213,7 @@ export function StudentAssessment() {
               placeholder="I would..."
             ></textarea>
             <div className="text-xs text-[var(--text-muted)] flex items-center gap-1">
-              <BrainCircuit className="w-3 h-3" />
-              AI analyzes sentiment, problem-solving approach, and communication style.
+              Your answers describe how you solve problems, work with others and communicate.
             </div>
           </div>
         );
@@ -233,10 +234,10 @@ export function StudentAssessment() {
     return (
       <div className="min-h-screen bg-[var(--bg-main)]">
       <main className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-8 text-center sm:px-6 sm:py-12">
-        <BrainCircuit className="w-16 h-16 text-foreground animate-pulse mb-6" />
+        <span className="mb-6 motion-safe:animate-pulse"><LogoMark size={64} /></span>
         <h2 className="text-2xl font-bold mb-2">Analyzing Profile...</h2>
         <p className="text-[var(--text-muted)] max-w-md text-center">
-          Our AI is mapping your skills, behavioral traits, and interests to thousands of active opportunities.
+          Matchline is comparing your skills, behavioural traits and interests with every open role.
         </p>
         <div className="w-64 bg-muted rounded-full h-2 mt-8 overflow-hidden">
           <div className="bg-primary h-2 rounded-full w-2/3 animate-pulse"></div>
@@ -251,7 +252,8 @@ export function StudentAssessment() {
       <main className="w-full flex-1 px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-3xl">
       <div className="mb-8 w-full">
-        <h1 className="text-2xl font-bold text-center mb-2">Build Your AI Profile</h1>
+        <Link to="/" aria-label="Matchline home" className="mx-auto mb-4 flex w-fit items-center gap-2 font-semibold"><LogoMark size={24} />Matchline</Link>
+        <h1 className="text-2xl font-bold text-center mb-2">Build your skills profile</h1>
         <p className="text-center text-[var(--text-muted)]">No CV required. We match based on true capabilities and potential.</p>
         
         <div className="flex justify-between mt-8 relative">
@@ -311,13 +313,13 @@ export function ProfileGenerated() {
           </div>
           <h1 className="text-3xl font-bold mb-4">Profile Generated Successfully!</h1>
           <p className="text-[var(--text-muted)] mb-8">
-            Our AI has processed your assessment. Your profile strength is <strong className="text-status-positive">92%</strong>. 
+            Your assessment is complete. Your profile strength is <strong className="text-status-positive">{demoStudentStrength().score}%</strong>. 
             You are ready to be matched with top companies.
           </p>
           
           <div className="w-full bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border-main)] shadow-sm mb-8 text-left space-y-4">
             <div className="flex justify-between items-center pb-4 border-b border-[var(--border-main)]">
-              <span className="font-semibold text-lg flex items-center gap-2"><BrainCircuit className="w-5 h-5 text-foreground" /> AI Summary</span>
+              <span className="font-semibold text-lg flex items-center gap-2">Profile summary</span>
             </div>
             <p className="text-sm">
               "Strong technical foundation in modern web technologies. Excellent team collaborator based on behavioral scenario responses. Best suited for fast-paced agile environments."

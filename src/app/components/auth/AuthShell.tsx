@@ -1,6 +1,7 @@
+import { LogoMark } from "../../layouts/shell/Logo";
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ArrowLeft, BrainCircuit, Moon, Sun } from "lucide-react";
+import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { useTheme } from "../shared/ThemeContext";
 import { NetworkDiagram, authNetworkConfigs, type AuthNetworkRole } from "../landing/NetworkDiagram";
 
@@ -46,7 +47,7 @@ export function AuthShell({ role, children, contentClassName = "max-w-md" }: Aut
         </div>
       </section>
       <aside className="auth-scene-panel" aria-label={`${config.roleLabel} overview`}>
-        <Link to="/" aria-label="InternMatch AI home" className="auth-brand"><BrainCircuit className="size-7" /><span>InternMatch AI</span></Link>
+        <Link to="/" aria-label="Matchline home" className="auth-brand"><LogoMark size={28} /><span>Matchline</span></Link>
         <div className="auth-scene-copy"><p className="auth-eyebrow">{config.roleLabel} portal</p><h1>{config.headline}</h1><p className="auth-scene-description">{config.description}</p></div>
         <NetworkDiagram config={config} />
         <p className="auth-benefit"><span aria-hidden="true">✓</span>{config.benefit}</p>

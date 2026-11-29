@@ -34,7 +34,6 @@ import {
   ArrowRight,
   GraduationCap,
   X,
-  BrainCircuit,
 } from "lucide-react";
 
 // ── Sub-components ─────────────────────────────────────────────────────────
@@ -227,11 +226,10 @@ function OpportunityDetailModal({
             </div>
           </dl>
 
-          {/* AI match explanation */}
+          {/* Match explanation */}
           <div className="rounded-xl border border-card-border bg-muted p-4 space-y-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <BrainCircuit className="w-4 h-4 shrink-0" />
-              AI Match Analysis
+              Why this match
             </div>
             <p className="text-sm text-foreground leading-relaxed">
               {opp.matchDetails.explanation}
@@ -570,7 +568,7 @@ export function StudentCompanyProfile() {
                 />
               ))}
               <div className="p-4 rounded-xl border border-card-border bg-muted text-sm text-foreground">
-                Click "View Opportunity" to read details and your AI match analysis. To apply, visit
+                Click "View Opportunity" to read details and why it matches you. To apply, visit
                 the{" "}
                 <button
                   type="button"

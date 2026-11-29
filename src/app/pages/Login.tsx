@@ -1,6 +1,7 @@
+import { LogoMark } from "../layouts/shell/Logo";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, BrainCircuit, Eye, EyeOff, LoaderCircle, Lock, ShieldCheck, GraduationCap, Building2 } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, Lock, ShieldCheck, GraduationCap, Building2 } from "lucide-react";
 import { AuthShell, type AuthRole } from "../components/auth/AuthShell";
 
 const roleCopy = {
@@ -47,7 +48,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
     <div className="w-full">
       {resetMode ? <>
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link to="/" aria-label="InternMatch AI home" className="mb-5 inline-flex items-center gap-2 text-base font-semibold text-foreground"><BrainCircuit className={`size-6 ${copy.logoIcon}`} /><span>InternMatch AI</span></Link>
+          <Link to="/" aria-label="Matchline home" className="mb-5 inline-flex items-center gap-2 text-base font-semibold text-foreground"><LogoMark size={24} /><span>Matchline</span></Link>
           <h2 className="text-2xl font-bold">Reset your password</h2>
           <p className="mt-2 text-sm text-muted-foreground">Enter your account email to request a reset link.</p>
         </div>
@@ -58,7 +59,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
         <button type="button" onClick={() => { setResetMode(false); setResetSent(false); }} className={`mt-5 min-h-11 text-sm font-medium hover:underline ${copy.accentText}`}>← Back to log in</button>
       </> : <>
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link to="/" aria-label="InternMatch AI home" className="mb-5 inline-flex items-center gap-2 text-base font-semibold text-foreground"><BrainCircuit className={`size-6 ${copy.logoIcon}`} /><span>InternMatch AI</span></Link>
+          <Link to="/" aria-label="Matchline home" className="mb-5 inline-flex items-center gap-2 text-base font-semibold text-foreground"><LogoMark size={24} /><span>Matchline</span></Link>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">{copy.title}</h2>
           <p className="auth-form-subtitle mt-2 text-sm text-muted-foreground">{copy.subtitle}</p>
         </div>

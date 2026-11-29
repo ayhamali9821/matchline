@@ -390,9 +390,10 @@ export function NetworkDiagram({ config }: { config?: AuthNetworkConfig } = {}) 
             );
           })}
           {!reducedMotionRef.current && (
-            <g className="network-traveler" style={{ "--network-accent": config ? config.centerAccent : hoveredNode ? nodeById(hoveredNode).accent : nodeById(currentHop.nodes[0]).accent } as React.CSSProperties}>
+            <g className="network-traveler" style={{ "--network-accent": config ? "var(--signal)" : hoveredNode ? nodeById(hoveredNode).accent : nodeById(currentHop.nodes[0]).accent } as React.CSSProperties}>
+              {/* The halo and the dot move together (the halo used to stay at the corner). */}
               <circle className="network-traveler-halo" r="1.25" />
-              <circle className="network-traveler-dot" r="0.6">
+              <circle className="network-traveler-dot" r="0.6" />
               <animateMotion
                 key={`${activeHop}-${hoveredNode ?? "auto"}`}
                 path={hoveredNode
@@ -402,7 +403,6 @@ export function NetworkDiagram({ config }: { config?: AuthNetworkConfig } = {}) 
                 repeatCount={hoveredNode ? "indefinite" : "1"}
                 fill="freeze"
               />
-              </circle>
             </g>
           )}
         </svg>
