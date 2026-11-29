@@ -53,7 +53,7 @@ export function ToolbarBox<K extends string, S extends string>({
   search, onSearch, searchLabel, placeholder = "Search",
   sort, sorts, onSort,
   chips, active = [], onToggle, filterCount = 0, filtersOpen, onFiltersOpen,
-  panel, children, className,
+  panel, children, className, inlineChips = false,
 }: {
   search?: string; onSearch?: (v: string) => void; searchLabel?: string; placeholder?: string;
   sort?: S; sorts?: SortOption<S>[]; onSort?: (s: S) => void;
@@ -65,6 +65,8 @@ export function ToolbarBox<K extends string, S extends string>({
   /** Extra controls on the right, before Sort. */
   children?: React.ReactNode;
   className?: string;
+  /** One row only: chips sit in the middle of the top row (pages with few chips). */
+  inlineChips?: boolean;
 }) {
   const [focus, setFocus] = useState(false);
   const wide = focus || !!search;
@@ -91,6 +93,20 @@ export function ToolbarBox<K extends string, S extends string>({
             )}
           </label>
         ) : <span />}
+        {inlineChips && chips && onToggle && (
+          <div className="flex flex-1 flex-wrap justify-center gap-2">
+            {chips.map((c) => {
+              const on = active.includes(c.key);
+              return (
+                <button key={c.key} type="button" aria-pressed={on} onClick={() => onToggle(c.key)}
+                  className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted text-foreground hover:bg-quiet-hover")}>
+                  {c.label}{c.count !== undefined && <span className={cn("text-xs tabular-nums", on ? "opacity-80" : "text-muted-foreground")}>{c.count}</span>}
+                  {on && <X className="size-3.5" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-1">
           {children}
           {sorts && onSort && (
@@ -124,7 +140,7 @@ export function ToolbarBox<K extends string, S extends string>({
         </div>
       </div>
 
-      {chips && chips.length > 0 && onToggle && (
+      {!inlineChips && chips && chips.length > 0 && onToggle && (
         <div className="flex flex-wrap justify-center gap-2 border-t border-divider pt-4">
           {chips.map((c) => {
             const on = active.includes(c.key);

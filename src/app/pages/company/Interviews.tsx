@@ -209,7 +209,7 @@ export function CompanyInterviews() {
   const [tab, setTab] = useState<"upcoming" | "decide" | "past" | "all">("upcoming");
   const [week, setWeek] = useState(0);
   const [search, setSearch] = useState("");
-  const [chips, setChips] = useState<InterviewStatus[]>([]);
+  const [chips, setChips] = useState<(InterviewStatus | "question")[]>([]);
   const [open, setOpen] = useState<Open>(null);
   const [scheduling, setScheduling] = useState(false);
 
@@ -222,9 +222,13 @@ export function CompanyInterviews() {
     all,
   };
   const q = search.trim().toLowerCase();
-  const shown = groups[tab].filter((e) => (!q || `${candidateById(e.candidateId).name} ${roleTitle(e.opportunityId)}`.toLowerCase().includes(q)) && (chips.length === 0 || chips.includes(sOf(e))));
-  const chipList = (["pending", "scheduled", "reschedule-requested", "completed", "cancelled"] as InterviewStatus[])
-    .map((k) => ({ key: k, label: STATUS[k].label, count: groups[tab].filter((e) => sOf(e) === k).length })).filter((c) => c.count > 0 || chips.includes(c.key));
+  type ChipKey = InterviewStatus | "question";
+  const chipTest = (e: Entry, k: ChipKey) => (k === "question" ? openQuestions(e) > 0 : sOf(e) === k);
+  const statusChips = chips.filter((k) => k !== "question");
+  const shown = groups[tab].filter((e) => (!q || `${candidateById(e.candidateId).name} ${roleTitle(e.opportunityId)}`.toLowerCase().includes(q))
+    && (statusChips.length === 0 || statusChips.some((k) => chipTest(e, k))) && (!chips.includes("question") || openQuestions(e) > 0));
+  const chipList = ([...(["pending", "scheduled", "reschedule-requested", "completed", "cancelled"] as InterviewStatus[]).map((k) => ({ key: k as ChipKey, label: STATUS[k].label })), { key: "question" as ChipKey, label: "Has a question" }])
+    .map((c) => ({ ...c, count: groups[tab].filter((e) => chipTest(e, c.key)).length })).filter((c) => c.count > 0 || chips.includes(c.key));
   const days = weekOf(week);
   const target = open ? entries.find((e) => e.id === open.id) ?? null : null;
 
@@ -267,7 +271,7 @@ export function CompanyInterviews() {
         </ol>
       </section>
 
-      <ToolbarBox search={search} onSearch={setSearch} searchLabel="Search interviews" placeholder="Search by student or role"
+      <ToolbarBox inlineChips search={search} onSearch={setSearch} searchLabel="Search interviews" placeholder="Search by student or role"
         chips={chipList} active={chips} onToggle={(k) => setChips((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}>
         <button type="button" onClick={exportCsv} className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export</button>
         <Button size="sm" className="h-10" onClick={() => setScheduling(true)}><Plus className="size-4" />Schedule interview</Button>
