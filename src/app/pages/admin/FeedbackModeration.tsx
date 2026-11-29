@@ -67,7 +67,7 @@ export function AdminFeedbackModeration() {
               <p className="mt-1 text-xs text-muted-foreground">The author is told what you removed and why. The published card shows "Edited by Matchline".</p>
             </> : <p className="rounded-md bg-muted p-3 text-sm">{f.text || <i>No comment</i>}</p>}
           </PanelSection>
-          <PanelSection title="Relationship"><p className="text-sm">{f.relation}. Feedback is only allowed after a real interview or training.</p></PanelSection>
+          <PanelSection title="Based on"><p className="text-sm"><Link to={f.authorKind === "Company" ? `/admin/companies/${f.authorId}?tab=ratings` : `/admin/companies/${f.subjectId}?tab=ratings`} className="underline underline-offset-2">{f.relation.replace(/^Had an interview on/, "Interview on")}</Link>. Feedback is only allowed after an interview that took place.</p></PanelSection>
           <PanelSection title="Author history">
             <Facts items={[["Written", f.authorWritten], ["Rejected before", f.authorRejected]]} />
             <Link to={f.authorKind === "Student" ? `/admin/users?u=${f.authorId}` : `/admin/users?tab=companies&u=${f.authorId}`} className="mt-2 inline-block text-sm underline underline-offset-2">Open {f.author}</Link>

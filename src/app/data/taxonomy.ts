@@ -4,7 +4,8 @@ import { useSyncExternalStore } from "react";
 // Field -> tracks. A track decides which skills and interests a student sees; the field decides
 // the level texts (1-10), the proof type and the interview test lines. The admin owns all lists.
 
-export type FieldId = "it" | "marketing" | "media" | "design" | "business";
+// The 5 starting fields are "it" | "marketing" | "media" | "design" | "business"; admins can add more.
+export type FieldId = string;
 export type Band = "basic" | "working" | "strong";
 export const bandOf = (level: number): Band => (level <= 4 ? "basic" : level <= 7 ? "working" : "strong");
 export const needsProof = (level: number) => level >= 8;
@@ -133,6 +134,7 @@ export const SKILLS: Skill[] = [
   S("report", "News reporting", ["journ", "radio"], 6),
   S("excel", "Excel", ["acc", "fin", "ba", "mis", "hr", "log", "mkt"], 34, ["Spreadsheets"]),
   S("fa", "Financial analysis", ["fin", "acc", "ba"], 12), S("ifrs", "IFRS", ["acc", "fin"], 8), S("bookkeeping", "Bookkeeping", ["acc"], 9),
+  S("autocad", "AutoCAD", ["interior", "graphic"], 7), S("sketchup", "SketchUp", ["interior"], 5), S("3d", "3D rendering", ["interior", "anim"], 6, ["V-Ray", "Lumion"]),
   S("recruit", "Recruiting", ["hr"], 6), S("scm", "Supply chain planning", ["log", "ba"], 5), S("powerbi", "Power BI", ["mis", "data", "fin", "ba"], 11),
 ];
 
@@ -182,7 +184,7 @@ export const UNIVERSITIES: University[] = [
 
 // ---------- store (admin edits in phase 3) ----------
 interface State { fields: Field[]; tracks: Track[]; skills: Skill[]; interests: Interest[]; sectors: Sector[]; universities: University[] }
-const KEY = "matchline-taxonomy-v1";
+const KEY = "matchline-taxonomy-v2";
 const seed = (): State => ({ fields: FIELDS, tracks: TRACKS, skills: SKILLS, interests: INTERESTS, sectors: SECTORS, universities: UNIVERSITIES });
 let state: State = (() => {
   try { const raw = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (raw?.fields && raw?.tracks) return raw as State; } catch { /* storage blocked */ }

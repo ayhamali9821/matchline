@@ -37,7 +37,7 @@ export const ADMIN_TITLES: Record<string, string> = {
   "/admin/reports":             "Reports",
   "/admin/credibility":         "Credibility & Flags",
   "/admin/skills":              "Skills & Interests",
-  "/admin/assessment":          "Assessment",
+  "/admin/algorithm":           "Algorithm",
   "/admin/rules":               "Rules",
   "/admin/feedback-moderation": "Feedback Moderation",
   "/admin/logs":                "Audit Logs",

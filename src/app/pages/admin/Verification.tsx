@@ -6,7 +6,8 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { AdminTable, DecisionDialog, Facts, ModeratorNote, PanelSection, Waiting, fmtDateTime, toggleIn, useCan, useParam } from "../../components/admin/AdminKit";
-import { decideCompany, duplicateOf, isLate, riskOf, useAdmin, type CompanyApp } from "../../data/admin";
+import { decideCompany, decideStudentDoc, duplicateOf, isLate, riskOf, useAdmin, type CompanyApp } from "../../data/admin";
+import { getLimit } from "../../data/config";
 import { cn } from "../../utils/cn";
 
 // Company verification (plan section 2). V1 risk from rules, V2 duplicate check,
@@ -16,7 +17,7 @@ type Tab = CompanyApp["status"];
 const TABS: Tab[] = ["Pending", "Needs info", "Approved", "Rejected"];
 const RISK_ORDER = { High: 0, Medium: 1, Low: 2 };
 const MISSING = ["Business licence", "Tax number", "Company profile", "Website that works", "Contact phone"];
-const REJECT = ["Documents missing or not valid", "Not a real company", "Duplicate account", "Not hiring students"];
+const REJECT = ["Documents missing or not valid", "Not a real company", "Duplicate account", "Not hiring students", "Not allowed by platform policy"];
 
 function RiskBadge({ c }: { c: CompanyApp }) {
   const r = riskOf(c);
@@ -57,7 +58,9 @@ export function AdminVerification() {
 
   return (
     <div className="space-y-5">
-      <PageTabs label="Verification status" tabs={TABS.map((t) => ({ id: t, label: t, count: a.companies.filter((c) => c.status === t).length }))} value={tab as Tab} onChange={(t) => setTab(t)} />
+      <PageTabs label="Verification status" value={tab} onChange={(t) => setTab(t)}
+        tabs={[...TABS.map((t) => ({ id: t as string, label: t, count: a.companies.filter((c) => c.status === t).length })), { id: "Student documents", label: "Student documents", count: a.studentDocs.filter((d) => d.status === "Pending").length }]} />
+      {tab === "Student documents" ? <StudentDocuments /> : <>
       <ToolbarBox search={search} onSearch={setSearch} placeholder="Search name, email or domain" inlineChips
         sort={sortParam as "oldest" | "risk"} sorts={[{ key: "oldest", label: "Oldest first" }, { key: "risk", label: "Highest risk" }]} onSort={setSort}
         chips={[{ key: "late" as const, label: "Over 48 hours", count: inTab.filter((c) => isLate(c.answeredAt ?? c.submittedAt)).length }]} active={chips} onToggle={(k) => setChips(toggleIn(chips, k))} />
@@ -127,6 +130,46 @@ export function AdminVerification() {
           </fieldset>
         </DecisionDialog>
       </>}
+      </>}
+    </div>
+  );
+}
+
+// Student documents (plan V2 admin 5): only the cases the automatic check could not settle,
+// plus a random sample of automatic approvals so admins can see the check works.
+function StudentDocuments() {
+  const a = useAdmin();
+  const [sel, setSel] = useParam("d");
+  const [deciding, setDeciding] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const rows = a.studentDocs.filter((d) => showAll || d.status === "Pending").sort((x, y) => x.at.localeCompare(y.at));
+  const d = a.studentDocs.find((x) => x.id === sel);
+  return (
+    <div className="space-y-4">
+      <p className="text-center text-sm text-muted-foreground">Most documents are checked automatically. Only the ones the system could not settle, and a {getLimit("verification.sample_percent")}% sample of automatic approvals, come here.</p>
+      <label className="flex items-center justify-center gap-2 text-sm"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} className="accent-[var(--signal)]" />Show decided too</label>
+      <AdminTable label="Student documents" rows={rows} onOpen={(r) => setSel(r.id)} empty="Nothing to check." columns={[
+        { key: "n", label: "Student", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{r.university}</span></span></span> },
+        { key: "s", label: "Why it is here", render: (r) => <span><Badge variant={r.source === "Random sample" ? "status-neutral" : "status-waiting"}>{r.source}</Badge><span className="mt-1 block text-xs text-muted-foreground">{r.reason}</span></span> },
+        { key: "d", label: "Document", render: (r) => <span className="text-muted-foreground">{r.document}</span> },
+        { key: "w", label: "Waiting", render: (r) => r.status === "Pending" ? <Waiting at={r.at} /> : <Badge variant={r.status === "Approved" ? "status-positive" : "status-negative"}>{r.status}</Badge> },
+      ]} />
+      <SidePanel open={!!d} onOpenChange={(o) => !o && setSel("")} title={d?.name} subtitle={d && <>{d.university} · {d.document} · {fmtDateTime(d.at)}</>}
+        footer={d?.status === "Pending" && <Button onClick={() => setDeciding(true)}>Decide</Button>}>
+        {d && <>
+          <PanelSection title="Automatic checks">
+            <ul className="space-y-1.5 text-sm">{d.checks.map((c) => (
+              <li key={c.label} className="flex items-center justify-between gap-3"><span>{c.label}</span>
+                <Badge variant={c.ok === true ? "status-positive" : c.ok === false ? "status-negative" : "status-waiting"}>{c.ok === true ? "Pass" : c.ok === false ? "Fail" : "Unclear"}</Badge></li>))}</ul>
+          </PanelSection>
+          <PanelSection title="Document"><button type="button" onClick={() => window.alert(`${d.document} preview`)} className="flex w-full items-center gap-2 rounded-md border border-card-border px-3 py-2 text-sm"><FileText className="size-4 text-muted-foreground" />Open {d.document}</button></PanelSection>
+          {d.decision && <p className="rounded-md bg-muted px-3 py-2 text-sm"><b>{d.status}:</b> {d.decision}</p>}
+        </>}
+      </SidePanel>
+      {d && <DecisionDialog open={deciding} onOpenChange={setDeciding} title={`${d.name}: ${d.document}`}
+        options={[{ key: "Approved", label: "Approve", hint: "The student gets the Verified student badge for this semester." }, { key: "Rejected", label: "Reject", tone: "danger", hint: "The student sees the reason and can upload again." }]}
+        presets={["Name and semester match.", "The document looks edited.", "Not a current-semester document."]}
+        onConfirm={(k, r) => decideStudentDoc(d.id, k as "Approved" | "Rejected", r)} />}
     </div>
   );
 }
