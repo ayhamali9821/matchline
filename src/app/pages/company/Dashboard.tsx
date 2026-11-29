@@ -14,30 +14,32 @@ import { getReplyHours } from "../../data/companyData";
 // six style A number cards, then two to-do lists (decide after interview, screen new
 // applicants) with the coming interviews on the right.
 
-// Owner's pick C: one row per student with the Tech / Behaviour / Culture split in the middle.
+// Owner's pick C, calm version: name and role, what happened and how long they wait,
+// one match score in a quiet grey box (no signal colours), then the decision buttons.
 function Row({ e }: { e: Entry }) {
   const navigate = useNavigate();
   const c = candidateById(e.candidateId);
   const open = () => navigate(`/company/candidates?tab=applicants&role=${e.opportunityId}&c=${e.id}`);
+  const when = e.interview?.done
+    ? `Interviewed ${new Date(e.interview.at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}${e.interview.interviewer ? ` · ${e.interview.interviewer}` : ""}`
+    : `Applied ${new Date(e.appliedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
   return (
-    <li className="grid items-center gap-4 p-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto_auto]">
+    <li className="grid items-center gap-4 p-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5.5rem_auto]">
       <button type="button" onClick={open} className="flex min-w-0 items-center gap-3 text-left">
         <InitialsAvatar name={c.name} size="sm" className="size-10" />
         <span className="min-w-0">
           <span className="block font-semibold hover:underline">{c.name}</span>
           <span className="block truncate text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</span>
-          <WaitingTag e={e} />
         </span>
       </button>
-      <span className="grid grid-cols-3 gap-2 text-center">
-        {([["Tech", e.breakdown.tech], ["Behaviour", e.breakdown.behavior], ["Culture", e.breakdown.culture]] as const).map(([l, v]) => (
-          <span key={l} className="rounded-md bg-muted py-1.5">
-            <span className="block text-[11px] text-muted-foreground">{l}</span>
-            <span className={`text-sm font-bold tabular-nums ${v >= 70 ? "text-signal" : ""}`}>{v}%</span>
-          </span>
-        ))}
+      <span className="min-w-0 text-sm">
+        <span className="block truncate text-muted-foreground">{when}</span>
+        <WaitingTag e={e} />
       </span>
-      <MatchScore score={e.match} variant="pill" />
+      <span className="rounded-md bg-muted py-1.5 text-center">
+        <span className="block text-[11px] text-muted-foreground">Match</span>
+        <span className="text-sm font-bold tabular-nums">{e.match}%</span>
+      </span>
       <NextActions e={e} />
     </li>
   );
