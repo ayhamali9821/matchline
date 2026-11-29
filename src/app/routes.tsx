@@ -53,7 +53,7 @@ import { AdminCredibility } from "./pages/admin/Credibility";
 import { AdminRules } from "./pages/admin/Rules";
 import { AdminVerification } from "./pages/admin/Verification";
 import { AdminUsers } from "./pages/admin/Users";
-import { AdminAssessment } from "./pages/admin/Assessment";
+import { AdminAlgorithm } from "./pages/admin/Algorithm";
 import { AdminSkills } from "./pages/admin/Skills";
 import { AdminFeedbackModeration } from "./pages/admin/FeedbackModeration";
 import { AdminLogs } from "./pages/admin/Logs";
@@ -153,9 +153,10 @@ export const router = createBrowserRouter([
       { path: "reports", element: <AdminReports /> },
       { path: "credibility", element: <AdminCredibility /> },
       { path: "skills", element: <AdminSkills /> },
-      { path: "assessment", element: <AdminAssessment /> },
+      { path: "algorithm", element: <AdminAlgorithm /> },
+      { path: "assessment", element: <Navigate to="/admin/algorithm?tab=assessment" replace /> },
       { path: "rules", element: <AdminRules /> },
-      { path: "questions", element: <Navigate to="/admin/assessment" replace /> },
+      { path: "questions", element: <Navigate to="/admin/algorithm?tab=assessment" replace /> },
       { path: "override", element: <Navigate to="/admin/requests" replace /> },
       { path: "feedback-moderation", element: <AdminFeedbackModeration /> },
       { path: "logs", element: <AdminLogs /> },

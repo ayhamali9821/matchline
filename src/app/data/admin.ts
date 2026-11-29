@@ -40,6 +40,15 @@ export interface CompanyUser {
   difficulty?: number;
 }
 
+// Student documents the automatic check could not settle, plus the random sample (plan V2 admin 5).
+export interface StudentDoc {
+  id: string; studentId: string; name: string; university: string; document: string; at: string;
+  reason: string; source: "Failed check" | "Random sample"; checks: { label: string; ok: boolean | null }[];
+  status: "Pending" | "Approved" | "Rejected"; decision?: string;
+}
+// Late company deadlines that reach the admin queue (plan V2 admin 11).
+export interface LateItem { id: string; kind: "Interview decision" | "Training review"; companyId: string; company: string; student: string; due: string; status: "Open" | "Closed" }
+
 // Full company page (plan V2 admin 3): every interview rating and every training outcome.
 export type Verdict = "As described" | "Stronger" | "Weaker";
 export interface InterviewRating {
@@ -78,7 +87,7 @@ export interface Report {
 export interface SkillPoint { name: string; self: number; verified: number; by: number; pct?: boolean }
 export interface Flag {
   id: string; target: "Students" | "Companies" | "Review requests"; name: string; who: string; subjectId: string;
-  signal: "Big gap" | "Near lock" | "Locked" | "Rates everyone lower" | "Big swings" | "Review request";
+  signal: "Big gap" | "Near lock" | "Locked" | "Rates everyone lower" | "Big swings" | "Review request" | "No-show";
   detail: string; strikes: string; at: string; skills?: SkillPoint[]; timeline: { at: string; text: string; down?: boolean }[];
   status: "Open" | "Closed"; decision?: string; studentNote?: string;
 }
@@ -91,7 +100,7 @@ export interface FeedbackItem {
 
 export interface TechSkill { id: string; name: string; category: string; aliases: string[]; students: number; roles: number }
 export interface Interest { id: string; name: string; category: string; aliases: string[]; skills: string[]; students: number }
-export interface Suggestion { id: string; kind: "Skill" | "Interest"; text: string; count: number; firstAt: string; status: "Open" | "Added" | "Mapped" | "Dismissed"; mappedTo?: string }
+export interface Suggestion { id: string; kind: "Skill" | "Interest"; text: string; count: number; firstAt: string; status: "Open" | "Added" | "Mapped" | "Dismissed"; mappedTo?: string; track?: string }
 
 export interface Rule {
   id: string; group: "Verification risk" | "Feedback flags" | "Credibility" | "Dashboard alerts";
@@ -112,6 +121,7 @@ interface State {
   skills: TechSkill[]; interests: Interest[]; suggestions: Suggestion[];
   rules: Rule[]; logs: LogLine[]; domains: string[];
   ratings: InterviewRating[]; trainings: TrainingRecord[];
+  studentDocs: StudentDoc[]; late: LateItem[];
 }
 
 // ---------- seed ----------
@@ -180,6 +190,8 @@ const REPORTS: Report[] = [
     text: "The student's public review names our interviewer and is not accurate.", quote: "The interviewer Sami was rude and clearly did not read my CV.", status: "Open" },
   { id: "r5", kind: "Company reports", sub: "Report company", from: "Sara Nasser", fromId: "s6", against: "BrightLabs", againstId: "c4", at: "2026-05-12T08:40",
     text: "They asked me to build a full feature for free as a 'test task' and then closed the role.", status: "Open" },
+  { id: "r7", kind: "Company reports", sub: "Offer withdrawn", from: "Matchline (automatic)", fromId: "admin", against: "BrightLabs", againstId: "c4", at: "2026-05-15T15:00",
+    text: "BrightLabs pulled Lina Saleh's accepted offer (Data Intern). Reason given: \"Budget for the role was cancelled.\" Lina had declined another offer on May 12.", status: "Open" },
   { id: "r6", kind: "Student reports", sub: "Report student", from: "TechNova", fromId: "c3", against: "Ahmad Odeh", againstId: "s7", at: "2026-05-09T10:00",
     text: "Missed two scheduled interviews without notice.", status: "Closed", decision: "Suspend", reason: "Second no-show this month. Suspended for 14 days." },
 ];
@@ -205,6 +217,10 @@ const FLAGS: Flag[] = [
     skills: [{ name: "Spoken communication", self: 78, verified: 45, by: 1, pct: true }],
     timeline: [{ at: "May 16", text: "Stellar Cloud rated Spoken communication 45% after interview", down: true }], status: "Open",
     studentNote: "The interview was in English and they did not let me answer in Arabic when I asked. Other companies rated me 75%." },
+  { id: "f8", target: "Students", name: "Ahmad Odeh", who: "Hashemite University · Business", subjectId: "s7", signal: "No-show", detail: "Missed 2 interviews in 90 days without notice", strikes: "2 in 90 days", at: "2026-05-09T10:00",
+    timeline: [{ at: "May 09", text: "Did not attend TechNova interview (no notice)", down: true }, { at: "Apr 21", text: "Did not attend BrightLabs interview (no notice)", down: true }], status: "Open" },
+  { id: "f9", target: "Companies", name: "BrightLabs", who: "Software · Amman", subjectId: "c4", signal: "No-show", detail: "Cancelled 2 interviews less than 24 hours before", strikes: "Last 90 days", at: "2026-05-13T09:00",
+    timeline: [{ at: "May 13", text: "Cancelled Lina Saleh's interview 3 hours before", down: true }, { at: "Apr 30", text: "Did not join Omar Haddad's interview", down: true }], status: "Open" },
 ];
 
 const FEEDBACK: FeedbackItem[] = [
@@ -238,11 +254,11 @@ const INTERESTS: Interest[] = [
   { id: "i5", name: "Cybersecurity", category: "Infrastructure", aliases: ["Security", "InfoSec"], skills: ["Linux"], students: 87 },
 ];
 const SUGGESTIONS: Suggestion[] = [
-  { id: "g1", kind: "Skill", text: "Next.js", count: 23, firstAt: "2026-04-30", status: "Open" },
-  { id: "g2", kind: "Skill", text: "Postgres", count: 11, firstAt: "2026-05-04", status: "Open" },
-  { id: "g3", kind: "Interest", text: "Game development", count: 17, firstAt: "2026-05-01", status: "Open" },
-  { id: "g4", kind: "Skill", text: "Tailwind", count: 9, firstAt: "2026-05-09", status: "Open" },
-  { id: "g5", kind: "Interest", text: "DevOps", count: 6, firstAt: "2026-05-12", status: "Open" },
+  { id: "g1", kind: "Skill", text: "Next.js", track: "cs", count: 23, firstAt: "2026-04-30", status: "Open" },
+  { id: "g2", kind: "Skill", text: "Postgres", track: "se", count: 11, firstAt: "2026-05-04", status: "Open" },
+  { id: "g3", kind: "Interest", text: "Game development", track: "cs", count: 17, firstAt: "2026-05-01", status: "Open" },
+  { id: "g4", kind: "Skill", text: "Tailwind", track: "se", count: 9, firstAt: "2026-05-09", status: "Open" },
+  { id: "g5", kind: "Interest", text: "DevOps", track: "net", count: 6, firstAt: "2026-05-12", status: "Open" },
 ];
 
 const RULES: Rule[] = [
@@ -259,6 +275,9 @@ const RULES: Rule[] = [
   { id: "ru11", group: "Dashboard alerts", name: "Students waiting with no reply", check: "Applied and no reply from the company for", value: 7, unit: "days", on: true, matched: 14, shows: "Dashboard health strip" },
   { id: "ru12", group: "Dashboard alerts", name: "Interview with no decision", check: "Interview done and no decision for", value: 5, unit: "days", on: true, matched: 6, shows: "Dashboard health strip" },
   { id: "ru13", group: "Dashboard alerts", name: "Role closing with open seats", check: "Deadline within this many days and seats still open", value: 3, unit: "days", on: true, matched: 2, shows: "Dashboard alert strip" },
+  { id: "ru15", group: "Credibility", name: "No-show", check: "Missed or cancelled-late interviews (students and companies) within the no-show window", value: 2, unit: "no-shows", on: true, matched: 2, shows: "Credibility → No-show" },
+  { id: "ru16", group: "Dashboard alerts", name: "Late training review", check: "Training finished and no company review for", value: 14, unit: "days", on: true, matched: 1, shows: "Dashboard queue, company page" },
+  { id: "ru17", group: "Dashboard alerts", name: "Offer withdrawn after acceptance", check: "A company pulls an accepted offer", value: "Always", on: true, matched: 1, shows: "Reports → Company reports" },
   { id: "ru14", group: "Dashboard alerts", name: "Case waiting too long", check: "Any admin case waiting longer than", value: 48, unit: "hours", on: true, matched: 6, shows: "Dashboard alert strip, red tags" },
 ];
 
@@ -295,6 +314,18 @@ const TRAININGS: TrainingRecord[] = [
   TR("t4", "c1", "Alex Chen", "s1", "Frontend Intern", "2026-01-30", "Completed", 4, "Maybe"),
 ];
 
+const CHK = (name: boolean | null, uni: boolean | null, sem: boolean | null, num: boolean | null, file: boolean | null) =>
+  [{ label: "Name matches the account", ok: name }, { label: "University is approved", ok: uni }, { label: "Current semester", ok: sem }, { label: "Student number format, not used before", ok: num }, { label: "File not edited", ok: file }];
+const STUDENT_DOCS: StudentDoc[] = [
+  { id: "sd1", studentId: "s3", name: "Omar Haddad", university: "University of Jordan", document: "Enrollment certificate", at: "2026-05-15T11:00", reason: "Edited with image software (2nd try)", source: "Failed check", checks: CHK(true, true, true, true, false), status: "Pending" },
+  { id: "sd2", studentId: "s8", name: "Rania Ziad", university: "University of Jordan", document: "Student ID card", at: "2026-05-16T09:20", reason: "Semester date not readable (2nd try)", source: "Failed check", checks: CHK(true, true, null, true, true), status: "Pending" },
+  { id: "sd3", studentId: "s6", name: "Sara Nasser", university: "PSUT", document: "Enrollment certificate", at: "2026-05-14T16:00", reason: "Approved automatically, picked for review", source: "Random sample", checks: CHK(true, true, true, true, true), status: "Pending" },
+];
+const LATE: LateItem[] = [
+  { id: "lt1", kind: "Interview decision", companyId: "c2", company: "DataPulse", student: "Yazan Khalil", due: "2026-05-12", status: "Open" },
+  { id: "lt2", kind: "Training review", companyId: "c2", company: "DataPulse", student: "Yazan Khalil", due: "2026-05-14", status: "Open" },
+];
+
 const DOMAINS = ["ju.edu.jo", "psut.edu.jo", "yu.edu.jo", "just.edu.jo", "hu.edu.jo", "gju.edu.jo", "aau.edu.jo"];
 
 const seed = (): State => ({
@@ -302,13 +333,13 @@ const seed = (): State => ({
   accountRequests: ACCOUNT_REQUESTS, notes: [{ id: "n1", userId: "s7", by: "System Admin", at: "2026-05-10T09:35", text: "Called the student; they said they had exams. Check again after the suspension ends." }],
   statusRequests: STATUS_REQUESTS, unlocks: UNLOCKS, reports: REPORTS, flags: FLAGS, feedback: FEEDBACK,
   skills: SKILLS, interests: INTERESTS, suggestions: SUGGESTIONS, rules: RULES, logs: LOGS, domains: DOMAINS,
-  ratings: RATINGS, trainings: TRAININGS,
+  ratings: RATINGS, trainings: TRAININGS, studentDocs: STUDENT_DOCS, late: LATE,
 });
 
 // ---------- store ----------
 const KEY = "matchline-admin-v1";
 let state: State = (() => {
-  try { const raw = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (raw?.companies && raw?.rules && raw?.ratings) return raw as State; } catch { /* storage blocked */ }
+  try { const raw = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (raw?.companies && raw?.rules && raw?.ratings && raw?.studentDocs) return raw as State; } catch { /* storage blocked */ }
   return seed();
 })();
 const subs = new Set<() => void>();
@@ -448,6 +479,21 @@ export function warnUser(id: string, name: string, reason: string) {
   set((s) => act(s, { action: "Warned", target: name, reason, page: "Companies", link: `/admin/companies/${id}`, kind: "Warnings", notify: [{ to: id, subject: "A warning from Matchline", body: reason }] }));
 }
 
+export function decideStudentDoc(id: string, decision: "Approved" | "Rejected", reason: string) {
+  set((s) => {
+    const d = s.studentDocs.find((x) => x.id === id)!;
+    let next = { ...s, studentDocs: upd(s.studentDocs, id, { status: decision, decision: reason }) };
+    next = { ...next, students: next.students.map((u) => u.id === d.studentId ? { ...u, verification: decision === "Approved" ? "Verified student" as const : "Not verified" as const } : u) };
+    return act(next, { action: decision === "Approved" ? "Approved student document" : "Rejected student document", target: d.name, reason, page: "Verification", link: "/admin/verification?tab=Student+documents",
+      notify: [{ to: d.studentId, subject: decision === "Approved" ? "You are a verified student" : "We could not verify your document", body: reason }] });
+  });
+}
+export function closeLate(id: string, reason: string) {
+  set((s) => { const l = s.late.find((x) => x.id === id)!;
+    return act({ ...s, late: upd(s.late, id, { status: "Closed" as const }) }, { action: `Reminded about a late ${l.kind.toLowerCase()}`, target: l.company, reason, page: "Dashboard", link: `/admin/companies/${l.companyId}`,
+      notify: [{ to: l.companyId, subject: `Late ${l.kind.toLowerCase()}: ${l.student}`, body: reason }] }); });
+}
+
 // Requests
 const COMPANY_ID: Record<string, string> = { "Stellar Cloud": "c1", DataPulse: "c2", TechNova: "c3", BrightLabs: "c4" };
 const plainStatus = (x: string) => x.startsWith("Active") ? "Active" : x;
@@ -558,6 +604,14 @@ export function decideSuggestion(id: string, decision: "Added" | "Mapped" | "Dis
   });
 }
 
+/** Close a suggestion after the admin added or mapped it in the taxonomy (or dismissed it). */
+export function markSuggestion(id: string, status: Suggestion["status"], mappedTo?: string) {
+  set((s) => {
+    const g = s.suggestions.find((x) => x.id === id)!;
+    return act({ ...s, suggestions: upd(s.suggestions, id, { status, mappedTo }) }, { action: status === "Mapped" ? `Mapped "${g.text}" to ${mappedTo}` : `${status} suggestion "${g.text}"`, target: g.text, page: "Skills & Interests", link: "/admin/skills?tab=suggestions" });
+  });
+}
+
 // Rules
 export function updateRule(id: string, patch: Partial<Pick<Rule, "on" | "value">>) {
   set((s) => {
@@ -569,7 +623,7 @@ export function updateRule(id: string, patch: Partial<Pick<Rule, "on" | "value">
 
 // Assessment
 export function remindStuck(names: string[]) {
-  set((s) => act(s, { action: `Sent assessment reminder to ${names.length}`, target: names.join(", "), page: "Assessment", link: "/admin/assessment" }));
+  set((s) => act(s, { action: `Sent assessment reminder to ${names.length}`, target: names.join(", "), page: "Algorithm", link: "/admin/algorithm?tab=assessment" }));
 }
 
 // Settings
@@ -587,10 +641,12 @@ export function openCounts(s: State) {
     credibility: s.flags.filter((f) => f.status === "Open").length,
     accounts: s.accountRequests.filter((a) => a.status === "Pending").length,
     reports: s.reports.filter((r) => r.status === "Open").length,
+    students: s.studentDocs.filter((d) => d.status === "Pending").length,
+    late: s.late.filter((l) => l.status === "Open").length,
   };
 }
 
-export type QueueKind = "Companies" | "Feedback" | "Requests" | "Credibility" | "Accounts" | "Reports";
+export type QueueKind = "Companies" | "Students" | "Feedback" | "Requests" | "Credibility" | "Accounts" | "Reports" | "Late";
 export interface QueueItem { id: string; kind: QueueKind; title: string; detail: string; at: string; to: string }
 export function workQueue(s: State): QueueItem[] {
   const q: QueueItem[] = [
@@ -600,6 +656,8 @@ export function workQueue(s: State): QueueItem[] {
     ...s.unlocks.filter((u) => u.status === "Pending").map((u) => ({ id: u.id, kind: "Requests" as const, title: u.student, detail: `Asks to unlock ${u.skill}`, at: u.at, to: `/admin/requests?tab=unlocks&r=${u.id}` })),
     ...s.flags.filter((f) => f.status === "Open").map((f) => ({ id: f.id, kind: "Credibility" as const, title: f.name, detail: `${f.signal} · ${f.detail}`, at: f.at, to: `/admin/credibility?f=${f.id}` })),
     ...s.accountRequests.filter((a) => a.status === "Pending").map((a) => ({ id: a.id, kind: "Accounts" as const, title: a.name, detail: `${a.kind} asks to delete the account`, at: a.at, to: `/admin/users?tab=requests&r=${a.id}` })),
+    ...s.studentDocs.filter((d) => d.status === "Pending").map((d) => ({ id: d.id, kind: "Students" as const, title: d.name, detail: `${d.document} · ${d.reason}`, at: d.at, to: `/admin/verification?tab=Student+documents&d=${d.id}` })),
+    ...s.late.filter((l) => l.status === "Open").map((l) => ({ id: l.id, kind: "Late" as const, title: `${l.company} → ${l.student}`, detail: `${l.kind} is late`, at: l.due, to: `/admin/companies/${l.companyId}?tab=${l.kind === "Training review" ? "training" : "ratings"}` })),
     ...s.reports.filter((r) => r.status === "Open").map((r) => ({ id: r.id, kind: "Reports" as const, title: `${r.from} → ${r.against}`, detail: r.sub, at: r.at, to: `/admin/reports?tab=${encodeURIComponent(r.kind)}&r=${r.id}` })),
   ];
   return q.sort((a, b) => a.at.localeCompare(b.at));

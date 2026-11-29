@@ -16,7 +16,7 @@ const BANDS = ["0-39%", "40-59%", "60-79%", "80-100%"];
 const DIST: Record<string, number[]> = Object.fromEntries(SOFT_SKILL_GROUPS.flatMap((g) => g.skills).map((s, i) => [s,
   s === "Leadership" ? [2, 6, 20, 72] : s === "Conflict resolution" ? [18, 34, 32, 16] : [[8, 26, 44, 22], [6, 22, 48, 24], [10, 30, 40, 20]][i % 3]]));
 
-export function AdminAssessment() {
+export function AssessmentTab() {
   const [sent, setSent] = useState<string[]>([]);
   const a = ASSESSMENT;
   const rate = Math.round((a.finished / a.started) * 100);

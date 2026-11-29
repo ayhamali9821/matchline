@@ -4,6 +4,7 @@
 import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "./mockData";
 import { demoStudentStrength } from "./profileStrength";
 import { COMPANY_PROFILES } from "./companyData";
+import { getTaxonomy } from "./taxonomy";
 import { getAdmin, openCounts, isLate, riskOf, ASSESSMENT } from "./admin";
 
 export interface SummaryItem {
@@ -37,15 +38,15 @@ function adminSummary(path: string): SummaryItem[] | undefined {
   const late = (xs: { at: string }[]) => xs.filter((x) => isLate(x.at)).length;
   const pending = a.companies.filter((c) => c.status === "Pending");
   const map: Record<string, SummaryItem[]> = {
-    "/admin/dashboard": [s(n.companies + n.feedback + n.requests + n.credibility + n.accounts + n.reports, "open cases")],
+    "/admin/dashboard": [s(n.companies + n.students + n.feedback + n.requests + n.credibility + n.accounts + n.reports + n.late, "open cases")],
     "/admin/verification": [s(pending.length, "pending"), s(pending.filter((c) => riskOf(c).level === "High").length, "high risk"), s(late(pending.map((c) => ({ at: c.submittedAt }))), "over 48 hours")],
     "/admin/users": [s(a.students.length, "students"), s(a.companyUsers.length, "companies"), s(n.accounts, "account requests")],
     "/admin/requests": [s(n.requests, "open requests")],
     "/admin/reports": [s(n.reports, "open reports"), s(late(a.reports.filter((r) => r.status === "Open")), "over 48 hours")],
     "/admin/credibility": [s(n.credibility, "open flags")],
     "/admin/feedback-moderation": [s(a.feedback.filter((f) => f.status === "Flagged").length, "flagged"), s(a.feedback.filter((f) => f.status === "Pending").length, "pending")],
-    "/admin/skills": [s(a.skills.length, "skills"), s(a.interests.length, "interests"), s(a.suggestions.filter((g) => g.status === "Open").length, "suggestions")],
-    "/admin/assessment": [s(`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`, "finished"), s(`${ASSESSMENT.avgMinutes} min`, "average")],
+    "/admin/skills": [s(getTaxonomy().skills.length, "skills"), s(getTaxonomy().tracks.length, "tracks"), s(a.suggestions.filter((g) => g.status === "Open").length, "suggestions")],
+    "/admin/algorithm": [s(`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`, "finished"), s(`${ASSESSMENT.avgMinutes} min`, "average")],
     "/admin/rules": [s(a.rules.filter((r) => r.on).length, "rules on")],
     "/admin/logs": [s(a.logs.length, "lines")],
   };

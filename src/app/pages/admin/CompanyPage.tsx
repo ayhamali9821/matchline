@@ -7,7 +7,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { AdminTable, DecisionDialog, Facts, PanelSection, Timeline, fmtDate, useCan, useParam } from "../../components/admin/AdminKit";
-import { addNote, companyStats, setCompanyWeight, suspendUser, reactivateUser, useAdmin, warnUser, type InterviewRating } from "../../data/admin";
+import { addNote, closeLate, companyStats, setCompanyWeight, suspendUser, reactivateUser, useAdmin, warnUser, type InterviewRating } from "../../data/admin";
 import { getLimit, useLimit } from "../../data/config";
 import { cn } from "../../utils/cn";
 
@@ -34,6 +34,7 @@ export function AdminCompanyPage() {
   const [difficulty, setDifficulty] = useState<number>(c?.difficulty ?? 3);
   const [dialog, setDialog] = useState<"weight" | "warn" | "suspend" | "reactivate" | null>(null);
   const [note, setNote] = useState("");
+  const [remind, setRemind] = useState<string | null>(null);
 
   if (!c) return <div className="space-y-4"><p>Company not found.</p><Link to="/admin/users?tab=companies" className="underline">Back to companies</Link></div>;
   const st = companyStats(a, c.id);
@@ -72,6 +73,13 @@ export function AdminCompanyPage() {
         <KpiCard label="Interview accuracy" value={st.accuracy === null ? "–" : `${st.accuracy}%`} hint="Hires who did well in training" onClick={() => setTab("training")} />
         <KpiCard label="Skills it lowers" value={`${st.loweredPct}%`} hint={`Of ${st.rated} skills rated`} onClick={() => setTab("ratings")} />
       </div>
+
+      {a.late.filter((l) => l.companyId === c.id && l.status === "Open").map((l) => (
+        <div key={l.id} role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-status-waiting/40 bg-status-waiting-bg px-4 py-3 text-sm text-status-waiting">
+          <span><b>{l.kind} is late:</b> {l.student}, due {fmtDate(l.due)}.</span>
+          {can("users") && <Button size="sm" variant="secondary" onClick={() => setRemind(l.id)}>Send reminder</Button>}
+        </div>
+      ))}
 
       <PageTabs label="Company sections" value={tab as Tab} onChange={setTab}
         tabs={[{ id: "overview", label: "Overview" }, { id: "ratings", label: "Interview ratings", count: st.ratings.length }, { id: "training", label: "Training record", count: st.trainings.length }, { id: "weight", label: "Weight & difficulty" }, { id: "activity", label: "Activity" }]} />
@@ -162,6 +170,8 @@ export function AdminCompanyPage() {
         </div>
       )}
 
+      <DecisionDialog open={!!remind} onOpenChange={(o) => !o && setRemind(null)} title="Remind the company" options={[{ key: "r", label: "Send reminder" }]}
+        presets={["Please submit it within 2 days. Late reviews lower your Reviews on time."]} onConfirm={(_, r) => remind && closeLate(remind, r)} />
       <DecisionDialog open={dialog === "weight"} onOpenChange={(o) => !o && setDialog(null)} title={`Weight ${weight.toFixed(2)} · ${DIFFICULTY[difficulty - 1]}`}
         options={[{ key: "w", label: "Save" }]} presets={[st.suggestedWhy]} onConfirm={(_, r) => setCompanyWeight(c.id, weight, difficulty, r)} />
       <DecisionDialog open={dialog === "warn"} onOpenChange={(o) => !o && setDialog(null)} title={`Warn ${c.name}`} options={[{ key: "w", label: "Send warning" }]}

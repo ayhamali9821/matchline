@@ -12,12 +12,13 @@ import { decideFlag, isLate, useAdmin, type Flag, type SkillPoint } from "../../
 // (big gaps, strikes, companies that rate everyone lower) plus rating review requests.
 
 type Tab = Flag["target"];
-type ChipKey = "Big gap" | "Near lock" | "Locked" | "late";
+type ChipKey = "Big gap" | "Near lock" | "Locked" | "No-show" | "late";
 const TABS: Tab[] = ["Students", "Companies", "Review requests"];
 
-const signalVariant = (s: Flag["signal"]) => s === "Big gap" || s === "Locked" || s === "Rates everyone lower" ? "status-negative" : s === "Review request" ? "status-progress" : "status-waiting";
+const signalVariant = (s: Flag["signal"]) => s === "Big gap" || s === "Locked" || s === "Rates everyone lower" || s === "No-show" ? "status-negative" : s === "Review request" ? "status-progress" : "status-waiting";
 
 function optionsFor(f: Flag): DecisionOption[] {
+  if (f.signal === "No-show") return [{ key: "No action", label: "No action", hint: "For example, the absence had a good reason." }, { key: "Warn", label: "Warn" }, { key: "Send to Reports", label: "Send to Reports", hint: "To decide a suspension there.", tone: "danger" }];
   if (f.target === "Companies") return [{ key: "No action", label: "No action" }, { key: "Warn", label: "Warn the company" }, { key: "Ignore its ratings", label: "Ignore its ratings until reviewed", tone: "danger", hint: "Its ratings stop changing students' levels." }];
   if (f.target === "Review requests") return [{ key: "Keep rating", label: "Keep the rating" }, { key: "Reset rating", label: "Reset the rating", hint: "The company's rating no longer counts for this skill." }];
   return [{ key: "No action", label: "No action" }, { key: "Warn", label: "Warn the student" }, { key: "Lock skill", label: `Lock ${f.skills?.[0]?.name ?? "the skill"} at ${f.skills?.[0]?.verified ?? "the verified level"}`, tone: "danger" }, { key: "Send to Reports", label: "Send to Reports" }];
@@ -69,8 +70,8 @@ export function AdminCredibility() {
     .filter((f) => chips.length === 0 || chips.some((c) => c === "late" ? isLate(f.at) : f.signal === c))
     .sort((x, y) => x.at.localeCompare(y.at));
   const f = selected;
-  const chipList = tab === "Students"
-    ? (["Big gap", "Near lock", "Locked"] as const).map((k) => ({ key: k as ChipKey, label: k, count: inTab.filter((x) => x.status === "Open" && x.signal === k).length }))
+  const chipList = tab !== "Review requests"
+    ? (tab === "Students" ? (["Big gap", "Near lock", "Locked", "No-show"] as const) : (["No-show"] as const)).map((k) => ({ key: k as ChipKey, label: k, count: inTab.filter((x) => x.status === "Open" && x.signal === k).length }))
     : [];
 
   return (

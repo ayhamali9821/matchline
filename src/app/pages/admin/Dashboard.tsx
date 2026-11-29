@@ -12,7 +12,7 @@ import { cn } from "../../utils/cn";
 // rule-based alerts, three rows of numbers, a 2-number health strip, this month's funnel
 // and recent activity. No week-over-week arrows and no company reply time.
 
-const KINDS: QueueKind[] = ["Companies", "Feedback", "Requests", "Credibility", "Accounts", "Reports"];
+const KINDS: QueueKind[] = ["Companies", "Students", "Feedback", "Requests", "Credibility", "Accounts", "Reports", "Late"];
 
 function Row({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -121,7 +121,7 @@ export function AdminDashboard() {
         <KpiCard label="Applications this week" value={312} hint="All companies" />
         <KpiCard label="Interviews this week" value={58} />
         <KpiCard label="Open credibility flags" value={n.credibility} onClick={() => navigate("/admin/credibility")} />
-        <KpiCard label="Finished the assessment" value={`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`} hint="Of students who started" onClick={() => navigate("/admin/assessment")} />
+        <KpiCard label="Finished the assessment" value={`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`} hint="Of students who started" onClick={() => navigate("/admin/algorithm?tab=assessment")} />
       </Row>
 
       {/* Health strip: two numbers only */}

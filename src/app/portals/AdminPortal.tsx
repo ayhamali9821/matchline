@@ -30,7 +30,7 @@ export function AdminPortal() {
     { label: "Credibility & Flags", href: "/admin/credibility",        icon: Gauge },
     { label: "Feedback",           href: "/admin/feedback-moderation", icon: MessageSquare },
     { label: "Skills & Interests", href: "/admin/skills",              icon: Tags },
-    { label: "Assessment",         href: "/admin/assessment",          icon: ClipboardCheck },
+    { label: "Algorithm",          href: "/admin/algorithm",           icon: ClipboardCheck },
     { label: "Rules",              href: "/admin/rules",               icon: SlidersHorizontal },
     { label: "Audit logs",         href: "/admin/logs",                icon: History },
   ];
