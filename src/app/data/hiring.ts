@@ -25,6 +25,8 @@ export interface Rejection {
   traits?: { name: string; severity: Severity }[];
 }
 
+export interface InterviewMessage { from: "student" | "company"; text: string; at: string; by?: string; read?: boolean }
+export const MESSAGE_MAX = 300;
 export type InterviewMode = "Online" | "On site";
 export type InterviewStatus = "pending" | "scheduled" | "reschedule-requested" | "completed" | "cancelled";
 export interface Interview {
@@ -38,6 +40,7 @@ export interface Interview {
   remindedAt?: string;
   cancelReason?: string;
   requestNote?: string;          // the student's reason when asking for another time
+  messages?: InterviewMessage[]; // short questions about this interview, and the company's replies
 }
 export const interviewStatus = (i: Interview): InterviewStatus => i.status === "cancelled" ? "cancelled" : i.done ? "completed" : i.status ?? "scheduled";
 
@@ -99,7 +102,7 @@ const E = (id: string, c: string, o: string, stage: Stage, match: number, b: [nu
   ({ id, candidateId: c, opportunityId: o, stage, match, breakdown: { tech: b[0], behavior: b[1], culture: b[2] }, appliedAt: applied, updatedAt: updated, ...extra });
 
 const INITIAL: Entry[] = [
-  E("e1", "s1", "o1", "Interview", 94, [92, 95, 100], "2026-05-08", "2026-05-13", { interview: { at: "2026-05-18T10:00", mode: "Online", done: false, status: "scheduled", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/abc123", invitedAt: "2026-05-16T14:30" } }),
+  E("e1", "s1", "o1", "Interview", 94, [92, 95, 100], "2026-05-08", "2026-05-13", { interview: { at: "2026-05-18T10:00", mode: "Online", done: false, status: "scheduled", duration: 60, interviewer: "Sarah Park", link: "https://meet.example.com/abc123", invitedAt: "2026-05-16T14:30", messages: [{ from: "student", text: "Will there be a live coding part? Should I have my editor ready?", at: "2026-05-16T18:10" }] } }),
   E("e2", "s3", "o1", "Interview", 88, [86, 92, 90], "2026-05-07", "2026-05-14", { interview: { at: "2026-05-14T14:00", mode: "On site", location: "Building A, Room 301", done: true, status: "completed", duration: 45, interviewer: "John Smith", invitedAt: "2026-05-10T09:00" } }),
   E("e3", "s5", "o1", "Shortlisted", 81, [76, 95, 90], "2026-05-11", "2026-05-13"),
   E("e4", "s4", "o1", "Applied", 72, [70, 76, 80], "2026-05-15", "2026-05-15"),
@@ -123,7 +126,7 @@ export interface Interviewer { name: string; title: string }
 type State = { entries: Entry[]; records: CalibrationRecord[]; appeals: string[]; invites: { candidateId: string; opportunityId: string; date: string }[]; saved: string[]; interviewers: Interviewer[] };
 const INTERVIEWERS: Interviewer[] = [{ name: "Sarah Park", title: "Senior Frontend Engineer" }, { name: "John Smith", title: "Engineering Manager" }];
 export const COMPANY_ADDRESS = "Building A, Room 301, 500 Market St, San Francisco";
-const KEY = "matchline-hiring-v3";
+const KEY = "matchline-hiring-v4";
 let state: State = (() => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
@@ -160,6 +163,27 @@ export const cancelInterview = (id: string, reason: string) => {
   if (e?.interview) patch(id, { stage: "Shortlisted", interview: { ...e.interview, status: "cancelled", cancelReason: reason } });
 };
 export const sendReminder = (id: string) => patchInterview(id, { remindedAt: `${MOCK_TODAY}T12:00` });
+/** A short question or reply about one interview (300 characters at most). */
+export const addInterviewMessage = (id: string, from: "student" | "company", text: string, by?: string) => {
+  const e = state.entries.find((x) => x.id === id);
+  if (!e?.interview || !text.trim()) return;
+  const msg: InterviewMessage = { from, text: text.trim().slice(0, MESSAGE_MAX), at: `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}`, by };
+  patchInterview(id, { messages: [...(e.interview.messages ?? []), msg] });
+};
+/** Questions from the student that the company has not answered yet. */
+export const openQuestions = (e: Entry) => {
+  const m = e.interview?.messages ?? [];
+  let n = 0;
+  for (const x of m) n = x.from === "student" ? n + 1 : 0;
+  return n;
+};
+/** Replies from the company the student has not seen yet. */
+export const unreadReplies = (e: Entry) => (e.interview?.messages ?? []).filter((m) => m.from === "company" && !m.read).length;
+export const markRepliesRead = (id: string) => {
+  const e = state.entries.find((x) => x.id === id);
+  if (e?.interview?.messages?.some((m) => m.from === "company" && !m.read)) patchInterview(id, { messages: e.interview.messages.map((m) => (m.from === "company" ? { ...m, read: true } : m)) });
+};
+
 /** Student side: accept an interview invitation, or ask for another time. */
 export const studentAcceptInterview = (id: string) => patchInterview(id, { status: "scheduled" });
 export const studentRequestReschedule = (id: string, note: string) => patchInterview(id, { status: "reschedule-requested", requestNote: note });

@@ -1,18 +1,19 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { Bell, CalendarClock, Check, ChevronLeft, ChevronRight, Download, ExternalLink, Eye, MapPin, Plus, Video, X } from "lucide-react";
+import { MessageCircle, Bell, CalendarClock, Check, ChevronLeft, ChevronRight, Download, ExternalLink, Eye, MapPin, Plus, Video, X } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { CenterDialog, SidePanel } from "../../components/ui/SidePanel";
+import { InterviewThread } from "../../components/InterviewThread";
 import { RejectDialog } from "../../components/company/RejectDialog";
 import { InterviewFields, formError, newInterviewForm } from "../../components/company/InterviewFields";
 import { fmtAt, roleTitle, TZ } from "../../components/company/HiringActions";
 import {
-  COMPANY_ADDRESS, COMPANY_ROLES, acceptRequestedTime, cancelInterview, candidateById, interviewStatus, markInterviewDone, rescheduleInterview,
+  COMPANY_ADDRESS, COMPANY_NAME, COMPANY_ROLES, openQuestions, acceptRequestedTime, cancelInterview, candidateById, interviewStatus, markInterviewDone, rescheduleInterview,
   scheduleInterview, sendOffer, sendReminder, setEntryNotes, useHiring, type Entry, type InterviewStatus,
 } from "../../data/hiring";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
@@ -190,6 +191,7 @@ function Details({ e, open }: { e: Entry; open: (o: Open) => void }) {
         </div>
         <MatchScore score={e.match} variant="pill" />
       </section>
+      <InterviewThread e={e} side="company" title="Questions from the student" companyName={COMPANY_NAME} replyAs={i.interviewer} />
       <label className="block text-sm">
         <span className="mb-1 flex justify-between font-semibold">Interview notes <span className="font-normal text-muted-foreground">Only your company sees these</span></span>
         <textarea rows={3} value={e.notes ?? ""} onChange={(ev) => setEntryNotes(e.id, ev.target.value)} placeholder="Questions to ask, what to check in their projects…" className="w-full rounded-md border border-input bg-card px-3 py-2" />
@@ -285,6 +287,11 @@ export function CompanyInterviews() {
                     <div className="flex flex-wrap items-center gap-2">
                       <button type="button" className="font-semibold hover:underline" onClick={() => navigate(`/company/candidates?role=${e.opportunityId}&c=${e.id}`)}>{c.name}</button>
                       <Badge variant={STATUS[st].badge}>{STATUS[st].label}</Badge>
+                      {openQuestions(e) > 0 && (
+                        <button type="button" onClick={() => setOpen({ kind: "details", id: e.id })} className="inline-flex items-center gap-1 rounded-sm bg-signal px-1.5 py-0.5 text-xs font-semibold text-on-signal">
+                          <MessageCircle className="size-3.5" />{openQuestions(e)} question{openQuestions(e) === 1 ? "" : "s"}
+                        </button>
+                      )}
                     </div>
                     <p className="text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</p>
                     <div className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
