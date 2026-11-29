@@ -1,1003 +1,192 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router";
-import { Card, CardContent } from "../../components/ui/Card";
-import { Badge } from "../../components/ui/Badge";
+import React, { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { AlertTriangle, History, Plus, Search, Trash2, Users } from "lucide-react";
+import { toast } from "sonner";
+import { StepWizard, useAutosave, type WizardStep } from "../../components/forms/StepWizard";
+import { LevelPicker } from "../../components/trust/LevelPicker";
 import { Button } from "../../components/ui/button";
-import {
-  CheckCircle2,
-  Briefcase,
-  Settings,
-  Calendar,
-  Brain,
-  FileCheck,
-  ChevronRight,
-  Users,
-  TrendingUp,
-  Lightbulb,
-  X,
-  Building2,
-  Mail,
-  Globe
-} from "lucide-react";
+import { matches, skillsForTrack, useTaxonomy } from "../../data/taxonomy";
+import { SOFT_SKILLS, isInterviewVisible } from "../../data/softSkills";
+import { liveCount } from "../../data/matching";
+import { PAST_ROLES, type RoleDraft } from "../../data/companyRoles";
+import { cn } from "../../utils/cn";
 
-interface FormData {
-  // Step 1: Basic Information
-  title: string;
-  type: string;
-  field: string;
-  shortSummary: string;
-  fullDescription: string;
-  seats: number;
-  visibility: string;
+// Create opportunity (plan/FRONTEND_PLAN_V2.md phase 5b). Internship only. Seven steps with
+// autosave: basics (with "Who can apply"), technical skills with a minimum level and
+// Required/Preferred, soft skills from the 15, interests (no weight), weights on two levels with
+// presets and effective shares, a match threshold with a live count of students, training
+// details, and review. "Start from a past opportunity" copies everything except dates and stats.
 
-  // Step 2: Requirements
-  technicalSkills: Array<{ skill: string; level: string }>;
-  softSkills: string[];
-  preferredMajor: string;
-  minYearLevel: string;
-  experienceLevel: string;
-  workMode: string;
-  requiredTraits: string[];
-  matchingWeights: {
-    technical: number;
-    soft: number;
-    interests: number;
-    behavioral: number;
-  };
+const EMPTY: RoleDraft = {
+  title: "", summary: "", description: "", tracks: [], who: "anyone", seats: 1, mode: "", city: "", start: "", weeks: 12, hours: 30,
+  paid: "paid", amount: "", jobChance: "maybe", deadline: "", skills: [], soft: [], interests: [], technical: 70, threshold: 70, supervisor: "", phases: "", learn: "",
+};
+const KEY = "matchline-new-role";
+const PRESETS = [{ label: "Technical heavy", tech: 70 }, { label: "Balanced", tech: 50 }, { label: "People first", tech: 30 }];
+const WHO = [{ id: "anyone", label: "Anyone", text: "Students, graduates, course learners and career switchers." }, { id: "students_graduates", label: "Students and recent graduates", text: "University students and graduates of the last 2 years." }, { id: "university", label: "University students only", text: "Only students with a current Verified student badge." }] as const;
+const input = "h-11 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus:border-signal focus:ring-2 focus:ring-signal/25";
 
-  // Step 3: Training Details
-  location: string;
-  city: string;
-  duration: string;
-  startDate: string;
-  deadline: string;
-  weeklyHours: string;
-  compensation: string;
-  mentorName: string;
-  contactEmail: string;
-  learningOutcomes: string[];
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return <label className="block space-y-1.5"><span className="text-sm font-medium">{label}{hint && <span className="ml-1 font-normal text-muted-foreground">{hint}</span>}</span>{children}</label>;
 }
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-full px-3 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>{children}</button>;
+}
+/** Equal split that always sums to 100. */
+const equal = <T extends { share: number }>(xs: T[]): T[] => xs.map((x, i) => ({ ...x, share: Math.floor(100 / xs.length) + (i < 100 % xs.length ? 1 : 0) }));
 
-const TECHNICAL_SKILLS = [
-  "React", "TypeScript", "JavaScript", "Node.js", "Python", "SQL",
-  "APIs", "Git", "Figma", "Tailwind CSS", "Machine Learning", "Data Analysis"
-];
-
-const SOFT_SKILLS = [
-  "Communication", "Teamwork", "Problem Solving", "Leadership",
-  "Adaptability", "Time Management", "Critical Thinking", "Self Learning"
-];
-
-const TRAITS = [
-  "Fast learner", "Collaborative", "Detail-oriented",
-  "Creative problem solver", "Independent worker", "Comfortable with feedback"
-];
+function Shares<T extends { share: number }>({ items, label, total, name, onChange }: { items: T[]; label: string; total: number; name: (x: T) => string; onChange: (v: T[]) => void }) {
+  const sum = items.reduce((n, x) => n + x.share, 0);
+  return (
+    <section className="space-y-2">
+      <div className="flex items-baseline justify-between"><h3 className="font-medium">{label} <span className="font-normal text-muted-foreground">({total}% of the match)</span></h3>
+        <button type="button" onClick={() => onChange(equal(items))} className="text-sm underline underline-offset-2">Split equally</button></div>
+      {items.map((x, i) => (
+        <div key={name(x)} className="grid grid-cols-[minmax(0,1fr)_6rem_7rem] items-center gap-3 text-sm">
+          <span className="truncate">{name(x)}</span>
+          <span className="flex items-center gap-1"><input type="number" min={0} max={100} value={x.share} onChange={(e) => onChange(items.map((y, j) => (j === i ? { ...y, share: Math.max(0, Math.min(100, Number(e.target.value) || 0)) } : y)))} aria-label={`${name(x)} share`} className="h-9 w-16 rounded-md border border-input bg-card px-2 text-right tabular-nums" />%</span>
+          <span className="text-muted-foreground">= {Math.round((x.share * total) / 100)}% of match</span>
+        </div>
+      ))}
+      {items.length > 0 && sum !== 100 && <p className="text-sm text-danger">These add up to {sum}%. Make them 100%.</p>}
+    </section>
+  );
+}
 
 export function CreateOpportunity() {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [params] = useSearchParams();
+  const t = useTaxonomy();
+  const from = PAST_ROLES.find((r) => r.id === params.get("from"));
+  const [d, setD, clear] = useAutosave<RoleDraft & { fromId?: string }>(KEY, from ? { ...from.draft, start: "", deadline: "", fromId: from.id } : EMPTY);
+  const up = (patch: Partial<RoleDraft>) => setD((x) => ({ ...x, ...patch }));
+  const [skillQ, setSkillQ] = useState(""), [openSkill, setOpenSkill] = useState("");
+  const past = PAST_ROLES.find((r) => r.id === d.fromId);
+  const skillName = (id: string) => t.skills.find((s) => s.id === id)?.name;
+  const missingSkills = d.skills.filter((s) => !skillName(s.id));
+  const { mine, others } = skillsForTrack(d.tracks);
+  const count = useMemo(() => liveCount({ tracks: d.tracks, who: d.who, technical: d.technical, skills: d.skills.filter((s) => skillName(s.id)), soft: d.soft }, d.threshold), [d.tracks, d.who, d.technical, d.skills, d.soft, d.threshold, t]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tooFew = count.atThreshold < d.seats * 3;
+  const skillSum = d.skills.filter((s) => skillName(s.id)).reduce((n, s) => n + s.share, 0), softSum = d.soft.reduce((n, s) => n + s.share, 0);
+  const startFrom = (id: string) => { const r = PAST_ROLES.find((x) => x.id === id); if (r) { setD({ ...r.draft, start: "", deadline: "", fromId: r.id }); toast.success(`Copied from ${r.draft.title}. Set the new dates.`); } };
 
-  const [formData, setFormData] = useState<FormData>({
-    title: "",
-    type: "Internship",
-    field: "",
-    shortSummary: "",
-    fullDescription: "",
-    seats: 1,
-    visibility: "Public",
-    technicalSkills: [],
-    softSkills: [],
-    preferredMajor: "",
-    minYearLevel: "",
-    experienceLevel: "",
-    workMode: "",
-    requiredTraits: [],
-    matchingWeights: {
-      technical: 40,
-      soft: 25,
-      interests: 15,
-      behavioral: 20
-    },
-    location: "",
-    city: "",
-    duration: "",
-    startDate: "",
-    deadline: "",
-    weeklyHours: "",
-    compensation: "",
-    mentorName: "",
-    contactEmail: "",
-    learningOutcomes: ["", "", ""]
-  });
-
-  const steps = [
-    { num: 1, label: "Basic Information", icon: Briefcase },
-    { num: 2, label: "Requirements", icon: Settings },
-    { num: 3, label: "Training Details", icon: Calendar },
-    { num: 4, label: "Match preview", icon: Brain },
-    { num: 5, label: "Review & Publish", icon: FileCheck }
+  const steps: WizardStep[] = [
+    { id: "basics", title: "The internship", hint: "Students see this first. Keep the summary short and concrete.", valid: !!d.title.trim() && !!d.summary.trim() && d.summary.length <= 150 && d.description.trim().length >= 50 && d.tracks.length > 0 && !!d.mode && !!d.start && !!d.deadline && d.seats > 0, render: () => (
+      <div className="space-y-5">
+        {!past && (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-card-border bg-card p-4">
+            <History className="size-5 text-muted-foreground" /><span className="flex-1 text-sm">Start from a past opportunity?</span>
+            <select onChange={(e) => e.target.value && startFrom(e.target.value)} defaultValue="" aria-label="Start from a past opportunity" className="h-10 w-full min-w-0 max-w-full rounded-md border border-input bg-card px-2 text-sm sm:w-auto">
+              <option value="">Choose a closed role</option>{PAST_ROLES.map((r) => <option key={r.id} value={r.id}>{r.draft.title} (closed {r.closedAt})</option>)}</select>
+          </div>
+        )}
+        {past && (
+          <div className="space-y-2 rounded-lg border border-card-border bg-card p-4 text-sm">
+            <p className="font-medium">Posted again from {past.draft.title} (closed {past.closedAt})</p>
+            <p className="text-muted-foreground">Last time: {past.last.applied} applied · {past.last.interviewed} interviewed · {past.last.hired} hired · average match of hires {past.last.avgMatchOfHires}%</p>
+            <p className="text-muted-foreground">Everything was copied except the dates, applicants and results. Set the new dates below.</p>
+          </div>
+        )}
+        {missingSkills.length > 0 && <p className="flex items-start gap-2 rounded-md bg-status-waiting-bg p-3 text-sm text-status-waiting"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{missingSkills.length} skill{missingSkills.length > 1 ? "s" : ""} from the old role no longer exist{missingSkills.length > 1 ? "" : "s"} (removed or merged by the Matchline team). Check the skills step.</p>}
+        <Field label="Title"><input value={d.title} onChange={(e) => up({ title: e.target.value })} placeholder="e.g. Frontend Engineering Intern" className={input} /></Field>
+        <Field label="Short summary" hint={`(${d.summary.length}/150)`}><input value={d.summary} maxLength={150} onChange={(e) => up({ summary: e.target.value })} className={input} /></Field>
+        <Field label="Full description" hint="(at least 50 characters)"><textarea value={d.description} onChange={(e) => up({ description: e.target.value })} rows={4} className="w-full rounded-md border border-input bg-card p-3 text-sm outline-none focus:border-signal" /></Field>
+        <fieldset><legend className="mb-2 text-sm font-medium">Tracks this role is for</legend>
+          {t.fields.map((f) => <div key={f.id} className="mb-2"><span className="mb-1 block text-xs text-muted-foreground">{f.name}</span><div className="flex flex-wrap gap-1.5">{t.tracks.filter((x) => x.field === f.id && !x.hidden).map((x) => <Chip key={x.id} on={d.tracks.includes(x.id)} onClick={() => up({ tracks: d.tracks.includes(x.id) ? d.tracks.filter((y) => y !== x.id) : [...d.tracks, x.id] })}>{x.name}</Chip>)}</div></div>)}
+        </fieldset>
+        <fieldset><legend className="mb-2 text-sm font-medium">Who can apply</legend>
+          <div className="grid gap-2 sm:grid-cols-3">{WHO.map((w) => <button key={w.id} type="button" aria-pressed={d.who === w.id} onClick={() => up({ who: w.id })} className={cn("rounded-md border p-3 text-left", d.who === w.id ? "border-signal bg-signal-tint" : "border-card-border bg-card")}><span className="block text-sm font-medium">{w.label}</span><span className="text-xs text-muted-foreground">{w.text}</span></button>)}</div>
+        </fieldset>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Seats"><input type="number" min={1} value={d.seats} onChange={(e) => up({ seats: Math.max(1, Number(e.target.value) || 1) })} className={input} /></Field>
+          <Field label="Work mode"><select value={d.mode} onChange={(e) => up({ mode: e.target.value })} className={input}><option value="">Choose</option>{["On site", "Hybrid", "Online"].map((m) => <option key={m}>{m}</option>)}</select></Field>
+          <Field label="City"><input value={d.city} onChange={(e) => up({ city: e.target.value })} placeholder={d.mode === "Online" ? "Not needed" : "Amman"} className={input} /></Field>
+          <Field label="Start date"><input type="date" value={d.start} onChange={(e) => up({ start: e.target.value })} className={input} /></Field>
+          <Field label="Length" hint="(weeks)"><input type="number" min={1} value={d.weeks} onChange={(e) => up({ weeks: Number(e.target.value) || 1 })} className={input} /></Field>
+          <Field label="Hours per week"><input type="number" min={5} max={48} value={d.hours} onChange={(e) => up({ hours: Number(e.target.value) || 0 })} className={input} /></Field>
+          <Field label="Pay"><select value={d.paid} onChange={(e) => up({ paid: e.target.value as RoleDraft["paid"] })} className={input}><option value="paid">Paid</option><option value="unpaid">Unpaid</option></select></Field>
+          {d.paid === "paid" && <Field label="Amount or range"><input value={d.amount} onChange={(e) => up({ amount: e.target.value })} placeholder="e.g. 250-300 JOD / month" className={input} /></Field>}
+          <Field label="Job after the internship"><select value={d.jobChance} onChange={(e) => up({ jobChance: e.target.value as RoleDraft["jobChance"] })} className={input}><option value="yes">Yes</option><option value="maybe">Maybe</option><option value="no">No</option></select></Field>
+          <Field label="Apply by"><input type="date" value={d.deadline} onChange={(e) => up({ deadline: e.target.value })} className={input} /></Field>
+        </div>
+      </div>) },
+    { id: "skills", title: "Technical skills", hint: "Set the lowest level that works for you. Required skills weigh much more in the match than Preferred ones.", valid: d.skills.filter((s) => skillName(s.id)).length > 0, render: () => (
+      <div className="space-y-4">
+        <ul className="space-y-2">
+          {d.skills.map((s) => (
+            <li key={s.id} className={cn("rounded-lg border bg-card", skillName(s.id) ? "border-card-border" : "border-danger")}>
+              <div className="flex flex-wrap items-center gap-3 p-3">
+                <button type="button" onClick={() => setOpenSkill(openSkill === s.id ? "" : s.id)} aria-expanded={openSkill === s.id} className="min-w-0 flex-1 text-left">
+                  <span className="font-semibold">{skillName(s.id) ?? "Removed skill"}</span><span className="ml-2 text-sm text-muted-foreground">{skillName(s.id) ? `at least ${s.min}/10` : "remove it"}</span></button>
+                {skillName(s.id) && <div role="group" aria-label="Required or preferred" className="inline-flex rounded-md border border-input p-0.5">
+                  {[true, false].map((r) => <button key={String(r)} type="button" aria-pressed={s.required === r} onClick={() => up({ skills: d.skills.map((x) => (x.id === s.id ? { ...x, required: r } : x)) })} className={cn("h-8 rounded-sm px-2.5 text-xs", s.required === r ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground")}>{r ? "Required" : "Preferred"}</button>)}
+                </div>}
+                <button type="button" aria-label="Remove skill" onClick={() => up({ skills: equal(d.skills.filter((x) => x.id !== s.id)) })} className="grid size-9 place-items-center rounded-md hover:bg-quiet-hover"><Trash2 className="size-4" /></button>
+              </div>
+              {openSkill === s.id && skillName(s.id) && <div className="border-t border-divider p-3"><LevelPicker mode="company" skillId={s.id} skillName={skillName(s.id)!} track={d.tracks[0] ?? "cs"} value={s.min} onChange={(v) => up({ skills: d.skills.map((x) => (x.id === s.id ? { ...x, min: v } : x)) })} /></div>}
+            </li>
+          ))}
+        </ul>
+        <label className="flex h-11 items-center gap-2 rounded-md border border-input bg-card px-3 focus-within:border-signal"><Search className="size-4 text-muted-foreground" /><input value={skillQ} onChange={(e) => setSkillQ(e.target.value)} placeholder="Search skills" aria-label="Search skills" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
+        <div className="flex flex-wrap gap-2">{[...mine, ...(skillQ ? others : [])].filter((s) => matches(skillQ, s) && !d.skills.some((x) => x.id === s.id)).slice(0, 20).map((s) => (
+          <button key={s.id} type="button" onClick={() => { up({ skills: equal([...d.skills, { id: s.id, min: 5, required: true, share: 0 }]) }); setOpenSkill(s.id); }} className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-sm hover:bg-quiet-hover"><Plus className="size-3.5" />{s.name}</button>))}</div>
+      </div>) },
+    { id: "soft", title: "Soft skills", hint: "Pick the ones that matter most for this role. Most good roles use 3 to 7.", valid: d.soft.length > 0, render: () => (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">{SOFT_SKILLS.map((s) => { const on = d.soft.some((x) => x.skill === s); return <Chip key={s} on={on} onClick={() => up({ soft: equal(on ? d.soft.filter((x) => x.skill !== s) : [...d.soft, { skill: s, share: 0 }]) })}>{s}{isInterviewVisible(s) ? "" : " ·"}</Chip>; })}</div>
+        {d.soft.length > 7 && <p className="flex items-start gap-2 rounded-md bg-status-waiting-bg p-3 text-sm text-status-waiting"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{d.soft.length} soft skills spread the weight thin. 3 to 7 usually gives a clearer match.</p>}
+        <p className="text-xs text-muted-foreground">Skills marked · show only during training, so you won't rate them after the interview; they still count in the match through the assessment.</p>
+      </div>) },
+    { id: "interests", title: "Interests", hint: "What students who'd enjoy this role want to work on. Interests have no weight; they help students find the role.", render: () => (
+      <div className="flex flex-wrap gap-2">{t.interests.filter((i) => d.tracks.length === 0 || i.tracks.some((x) => d.tracks.includes(x))).map((i) => <Chip key={i.id} on={d.interests.includes(i.id)} onClick={() => up({ interests: d.interests.includes(i.id) ? d.interests.filter((x) => x !== i.id) : [...d.interests, i.id] })}>{i.name}</Chip>)}</div>) },
+    { id: "weights", title: "Weights and who sees it", hint: "How the match is calculated, and how close a student must be to see this role.", valid: skillSum === 100 && softSum === 100, render: () => (
+      <div className="space-y-6">
+        <section className="space-y-3">
+          <div className="flex flex-wrap gap-2">{PRESETS.map((p) => <Chip key={p.label} on={d.technical === p.tech} onClick={() => up({ technical: p.tech })}>{p.label} {p.tech}/{100 - p.tech}</Chip>)}</div>
+          <div className="flex items-center gap-4"><span className="w-28 text-sm">Technical <b className="tabular-nums">{d.technical}%</b></span>
+            <input type="range" min={10} max={90} step={5} value={d.technical} onChange={(e) => up({ technical: Number(e.target.value) })} aria-label="Technical versus soft skills" className="flex-1 accent-[var(--signal)]" />
+            <span className="w-28 text-right text-sm">Soft <b className="tabular-nums">{100 - d.technical}%</b></span></div>
+        </section>
+        <Shares label="Technical skills" total={d.technical} items={d.skills.filter((s) => skillName(s.id))} name={(x) => skillName(x.id)!} onChange={(v) => up({ skills: v })} />
+        <Shares label="Soft skills" total={100 - d.technical} items={d.soft} name={(x) => x.skill} onChange={(v) => up({ soft: v })} />
+        <section className="space-y-3 rounded-lg border border-card-border bg-card p-4">
+          <div className="flex items-center gap-4"><span className="text-sm">Show to students with</span>
+            <input type="range" min={40} max={90} step={5} value={d.threshold} onChange={(e) => up({ threshold: Number(e.target.value) })} aria-label="Match threshold" className="flex-1 accent-[var(--signal)]" />
+            <b className="w-28 shrink-0 text-right tabular-nums">{d.threshold}%+ match</b></div>
+          <p className="flex items-center gap-2 text-lg"><Users className="size-5 text-signal" /><b className="tabular-nums">{count.atThreshold}</b> students match {d.threshold}% or more right now</p>
+          <p className="text-sm text-muted-foreground">60%: {count.at60} · 70%: {count.at70} · 80%: {count.at80} · out of {count.pool} who can apply</p>
+          {tooFew && <p className="flex items-start gap-2 rounded-md bg-status-waiting-bg p-3 text-sm text-status-waiting"><AlertTriangle className="mt-0.5 size-4 shrink-0" />Too few students for {d.seats} seat{d.seats > 1 ? "s" : ""} (aim for at least {d.seats * 3}). Lower the threshold or the required levels.</p>}
+          <p className="text-xs text-muted-foreground">Students below the threshold don't see the role in their matches, but can still apply if they find it.</p>
+        </section>
+      </div>) },
+    { id: "training", title: "Training details", hint: "What the student will do and learn.", valid: !!d.supervisor.trim() && !!d.learn.trim(), render: () => (
+      <div className="space-y-4">
+        <Field label="Supervisor"><input value={d.supervisor} onChange={(e) => up({ supervisor: e.target.value })} placeholder="Name and role" className={input} /></Field>
+        <Field label="Phases" hint="(optional)"><textarea value={d.phases} onChange={(e) => up({ phases: e.target.value })} rows={3} placeholder="e.g. Weeks 1-2 onboarding, 3-10 features, 11-12 demo" className="w-full rounded-md border border-input bg-card p-3 text-sm outline-none focus:border-signal" /></Field>
+        <Field label="What the student will learn"><textarea value={d.learn} onChange={(e) => up({ learn: e.target.value })} rows={3} className="w-full rounded-md border border-input bg-card p-3 text-sm outline-none focus:border-signal" /></Field>
+      </div>) },
+    { id: "review", title: "Review and publish", render: () => (
+      <dl className="divide-y divide-divider rounded-lg border border-card-border bg-card text-sm">
+        {([["Role", `${d.title} · ${d.seats} seat${d.seats > 1 ? "s" : ""} · ${d.mode}${d.city ? `, ${d.city}` : ""}`], ["Who can apply", WHO.find((w) => w.id === d.who)?.label], ["Dates", `Starts ${d.start} · ${d.weeks} weeks · ${d.hours} h/week · apply by ${d.deadline}`],
+          ["Pay", d.paid === "paid" ? `Paid${d.amount ? `, ${d.amount}` : ""}` : "Unpaid"], ["Job after", d.jobChance],
+          ["Technical", d.skills.filter((s) => skillName(s.id)).map((s) => `${skillName(s.id)} ${s.min}+ ${s.required ? "required" : "preferred"} (${Math.round((s.share * d.technical) / 100)}%)`).join(" · ")],
+          ["Soft", d.soft.map((s) => `${s.skill} (${Math.round((s.share * (100 - d.technical)) / 100)}%)`).join(" · ")], ["Interests", d.interests.map((id) => t.interests.find((i) => i.id === id)?.name).join(", ") || "—"],
+          ["Shown to", `${d.threshold}%+ match · ${count.atThreshold} students now`], ["Supervisor", d.supervisor]] as const)
+          .map(([k, v]) => <div key={k} className="flex gap-3 p-4"><dt className="w-32 shrink-0 text-muted-foreground">{k}</dt><dd className="min-w-0 flex-1 break-words">{v || "—"}</dd></div>)}
+      </dl>) },
   ];
 
-  const toggleTechnicalSkill = (skill: string) => {
-    const existing = formData.technicalSkills.find(s => s.skill === skill);
-    if (existing) {
-      setFormData({
-        ...formData,
-        technicalSkills: formData.technicalSkills.filter(s => s.skill !== skill)
-      });
-    } else {
-      setFormData({
-        ...formData,
-        technicalSkills: [...formData.technicalSkills, { skill, level: "Intermediate" }]
-      });
-    }
-  };
-
-  const updateSkillLevel = (skill: string, level: string) => {
-    setFormData({
-      ...formData,
-      technicalSkills: formData.technicalSkills.map(s =>
-        s.skill === skill ? { ...s, level } : s
-      )
-    });
-  };
-
-  const toggleSoftSkill = (skill: string) => {
-    if (formData.softSkills.includes(skill)) {
-      setFormData({
-        ...formData,
-        softSkills: formData.softSkills.filter(s => s !== skill)
-      });
-    } else {
-      setFormData({
-        ...formData,
-        softSkills: [...formData.softSkills, skill]
-      });
-    }
-  };
-
-  const toggleTrait = (trait: string) => {
-    if (formData.requiredTraits.includes(trait)) {
-      setFormData({
-        ...formData,
-        requiredTraits: formData.requiredTraits.filter(t => t !== trait)
-      });
-    } else {
-      setFormData({
-        ...formData,
-        requiredTraits: [...formData.requiredTraits, trait]
-      });
-    }
-  };
-
-  const handlePublish = () => {
-    setShowSuccessModal(true);
+  const finish = (status: "Active" | "Draft") => {
+    try { const list = JSON.parse(localStorage.getItem("matchline-company-new-roles") ?? "[]"); localStorage.setItem("matchline-company-new-roles", JSON.stringify([{ ...d, status, postedFrom: past?.draft.title, at: new Date().toISOString() }, ...list])); } catch { /* storage blocked */ }
+    clear(); try { localStorage.removeItem(`${KEY}:step`); } catch { /* storage blocked */ }
+    toast.success(status === "Active" ? `${d.title} is live. ${count.atThreshold} students can see it.` : "Saved as a draft");
+    navigate("/company/opportunities");
   };
 
   return (
-    <div className="space-y-6">
-      <button type="button" onClick={() => navigate("/company/opportunities")} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">← Back to opportunities</button>
-
-      {/* Progress Steps */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2">
-        {steps.map((step, idx) => (
-          <React.Fragment key={step.num}>
-            <div className="flex items-center gap-3 min-w-fit">
-              <div className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
- currentStep === step.num
- ? "bg-primary text-primary-foreground"
- : currentStep > step.num
- ? "bg-status-positive text-primary-foreground"
- : "bg-muted text-[var(--text-muted)]"
- }`}>
-                {currentStep > step.num ? (
-                  <CheckCircle2 className="w-4 h-4" />
-                ) : (
-                  <step.icon className="w-4 h-4" />
-                )}
-                <span className="text-sm font-medium">{step.label}</span>
-              </div>
-            </div>
-            {idx < steps.length - 1 && (
-              <ChevronRight className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-
-      {/* Step 1: Basic Information */}
-      {currentStep === 1 && (
-        <Card>
-          <CardContent className="p-6 space-y-6">
-            <div>
-              <h3 className="text-lg font-bold mb-4">Basic Information</h3>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Opportunity Title *</label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="e.g., Frontend Engineering Intern"
-                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Opportunity Type *</label>
-                <select
-                  value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option>Internship</option>
-                  <option>Training</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Field / Category *</label>
-                <select
-                  value={formData.field}
-                  onChange={(e) => setFormData({ ...formData, field: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option value="">Select a field...</option>
-                  <option>Software Development</option>
-                  <option>Data Science</option>
-                  <option>AI / Machine Learning</option>
-                  <option>Cybersecurity</option>
-                  <option>UI/UX Design</option>
-                  <option>Product Management</option>
-                  <option>Marketing Analytics</option>
-                  <option>Business Development</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Short Summary *</label>
-              <textarea
-                value={formData.shortSummary}
-                onChange={(e) => setFormData({ ...formData, shortSummary: e.target.value })}
-                placeholder="Write a short description of the opportunity..."
-                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] min-h-[80px] resize-y"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Full Description *</label>
-              <textarea
-                value={formData.fullDescription}
-                onChange={(e) => setFormData({ ...formData, fullDescription: e.target.value })}
-                placeholder="Describe the responsibilities, goals, and what the student will learn..."
-                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] min-h-[150px] resize-y"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Number of Available Seats *</label>
-                <input
-                  type="number"
-                  value={formData.seats}
-                  onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) || 1 })}
-                  min="1"
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Opportunity Visibility</label>
-                <select
-                  value={formData.visibility}
-                  onChange={(e) => setFormData({ ...formData, visibility: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option>Public</option>
-                  <option>Private / Invite-only</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="flex gap-3 pt-4 border-t border-[var(--border-main)]">
-              <Button variant="outline">Save Draft</Button>
-              <Button onClick={() => setCurrentStep(2)}>Continue</Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 2: Requirements */}
-      {currentStep === 2 && (
-        <Card>
-          <CardContent className="p-6 space-y-6">
-            <div>
-              <h3 className="text-lg font-bold mb-4">Candidate Requirements</h3>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Technical Skills Required *</label>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {TECHNICAL_SKILLS.map(skill => (
-                  <Badge
-                    key={skill}
-                    variant={formData.technicalSkills.find(s => s.skill === skill) ? "default" : "outline"}
-                    className="cursor-pointer"
-                    onClick={() => toggleTechnicalSkill(skill)}
-                  >
-                    {skill}
-                  </Badge>
-                ))}
-              </div>
-
-              {formData.technicalSkills.length > 0 && (
-                <div className="space-y-3 mt-4">
-                  <p className="text-xs text-[var(--text-muted)]">Set required proficiency level for each skill:</p>
-                  {formData.technicalSkills.map(({ skill, level }) => (
-                    <div key={skill} className="flex items-center justify-between gap-4 p-3 bg-background rounded-lg">
-                      <span className="text-sm font-medium">{skill}</span>
-                      <select
-                        value={level}
-                        onChange={(e) => updateSkillLevel(skill, e.target.value)}
-                        className="p-2 border border-input rounded-md bg-[var(--bg-main)] text-sm"
-                      >
-                        <option>Beginner</option>
-                        <option>Intermediate</option>
-                        <option>Advanced</option>
-                      </select>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Preferred behavioural traits</label>
-              <div className="flex flex-wrap gap-2">
-                {SOFT_SKILLS.map(skill => (
-                  <Badge
-                    key={skill}
-                    variant={formData.softSkills.includes(skill) ? "default" : "outline"}
-                    className="cursor-pointer"
-                    onClick={() => toggleSoftSkill(skill)}
-                  >
-                    {skill}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Preferred Major</label>
-                <select
-                  value={formData.preferredMajor}
-                  onChange={(e) => setFormData({ ...formData, preferredMajor: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option value="">Any field</option>
-                  <option>Computer Science</option>
-                  <option>Software Engineering</option>
-                  <option>Data Science</option>
-                  <option>Cybersecurity</option>
-                  <option>Design</option>
-                  <option>Business</option>
-                  <option>Any related field</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Minimum Year Level</label>
-                <select
-                  value={formData.minYearLevel}
-                  onChange={(e) => setFormData({ ...formData, minYearLevel: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option value="">Any</option>
-                  <option>First year</option>
-                  <option>Second year</option>
-                  <option>Third year</option>
-                  <option>Fourth year</option>
-                  <option>Fresh graduate</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Experience Level</label>
-              <select
-                value={formData.experienceLevel}
-                onChange={(e) => setFormData({ ...formData, experienceLevel: e.target.value })}
-                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-              >
-                <option value="">Select experience level...</option>
-                <option>No experience required</option>
-                <option>Basic project experience</option>
-                <option>Intermediate project experience</option>
-                <option>Previous internship preferred</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Work Preferences</label>
-              <select
-                value={formData.workMode}
-                onChange={(e) => setFormData({ ...formData, workMode: e.target.value })}
-                className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-              >
-                <option value="">Select work mode...</option>
-                <option>Remote</option>
-                <option>Hybrid</option>
-                <option>On-site</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Required Traits / Behavior</label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {TRAITS.map(trait => (
-                  <label key={trait} className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.requiredTraits.includes(trait)}
-                      onChange={() => toggleTrait(trait)}
-                      className="w-4 h-4"
-                    />
-                    <span className="text-sm">{trait}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-4 block">Matching Weight Controls</label>
-              <p className="text-xs text-[var(--text-muted)] mb-4">
-                These weights help the system calculate compatibility scores and rank the most suitable students.
-              </p>
-
-              <div className="space-y-4">
-                {[
-                  { key: "technical", label: "Technical Skills" },
-                  { key: "soft", label: "Behavioural traits" },
-                  { key: "interests", label: "Interests" },
-                  { key: "behavioral", label: "Behavioral Fit" }
-                ].map(({ key, label }) => (
-                  <div key={key}>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm">{label}</span>
-                      <span className="text-sm font-bold">{formData.matchingWeights[key as keyof typeof formData.matchingWeights]}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={formData.matchingWeights[key as keyof typeof formData.matchingWeights]}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        matchingWeights: {
-                          ...formData.matchingWeights,
-                          [key]: parseInt(e.target.value)
-                        }
-                      })}
-                      className="w-full"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex gap-3 pt-4 border-t border-[var(--border-main)]">
-              <Button variant="outline" onClick={() => setCurrentStep(1)}>Back</Button>
-              <Button variant="outline">Save Draft</Button>
-              <Button onClick={() => setCurrentStep(3)}>Continue</Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 3: Training Details */}
-      {currentStep === 3 && (
-        <Card>
-          <CardContent className="p-6 space-y-6">
-            <div>
-              <h3 className="text-lg font-bold mb-4">Logistics & Timeline</h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Location</label>
-                <input
-                  type="text"
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  placeholder="e.g., Main Office"
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">City / Country</label>
-                <input
-                  type="text"
-                  value={formData.city}
-                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  placeholder="e.g., San Francisco, USA"
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Work Mode *</label>
-                <select
-                  value={formData.workMode}
-                  onChange={(e) => setFormData({ ...formData, workMode: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option value="">Select work mode...</option>
-                  <option>Remote</option>
-                  <option>Hybrid</option>
-                  <option>On-site</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Duration *</label>
-                <select
-                  value={formData.duration}
-                  onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option value="">Select duration...</option>
-                  <option>1 month</option>
-                  <option>2 months</option>
-                  <option>3 months</option>
-                  <option>6 months</option>
-                  <option>Custom</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Start Date *</label>
-                <input
-                  type="date"
-                  value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Application Deadline *</label>
-                <input
-                  type="date"
-                  value={formData.deadline}
-                  onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Weekly Hours</label>
-                <select
-                  value={formData.weeklyHours}
-                  onChange={(e) => setFormData({ ...formData, weeklyHours: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option value="">Select hours...</option>
-                  <option>Part-time</option>
-                  <option>Full-time</option>
-                  <option>Flexible</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Compensation</label>
-                <select
-                  value={formData.compensation}
-                  onChange={(e) => setFormData({ ...formData, compensation: e.target.value })}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                >
-                  <option value="">Select compensation...</option>
-                  <option>Paid</option>
-                  <option>Unpaid</option>
-                  <option>Stipend</option>
-                  <option>Not specified</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Training Mentor / Supervisor Name</label>
-                <input
-                  type="text"
-                  value={formData.mentorName}
-                  onChange={(e) => setFormData({ ...formData, mentorName: e.target.value })}
-                  placeholder="e.g., John Smith"
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block">Contact Email</label>
-                <input
-                  type="email"
-                  value={formData.contactEmail}
-                  onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-                  placeholder="e.g., mentor@company.com"
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block">What the student will learn (Optional)</label>
-              {formData.learningOutcomes.map((outcome, idx) => (
-                <input
-                  key={idx}
-                  type="text"
-                  value={outcome}
-                  onChange={(e) => {
-                    const newOutcomes = [...formData.learningOutcomes];
-                    newOutcomes[idx] = e.target.value;
-                    setFormData({ ...formData, learningOutcomes: newOutcomes });
-                  }}
-                  placeholder={`Learning outcome ${idx + 1}`}
-                  className="w-full p-3 border border-input rounded-md bg-[var(--bg-main)] mb-2"
-                />
-              ))}
-            </div>
-
-            <div className="flex gap-3 pt-4 border-t border-[var(--border-main)]">
-              <Button variant="outline" onClick={() => setCurrentStep(2)}>Back</Button>
-              <Button variant="outline">Save Draft</Button>
-              <Button onClick={() => setCurrentStep(4)}>Continue</Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 4: Match preview */}
-      {currentStep === 4 && (
-        <div className="space-y-6">
-          <Card>
-            <CardContent className="p-6">
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Brain className="w-5 h-5 text-foreground" />
-                Match preview
-              </h3>
-              <p className="text-sm text-[var(--text-muted)] mb-6">
-                See how the system will understand your opportunity and estimate matching quality.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Card className="border-2 border-card-border">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-3 bg-muted rounded-lg">
-                        <Users className="w-6 h-6 text-foreground" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-[var(--text-muted)]">Estimated Candidate Pool</p>
-                        <p className="text-2xl font-bold">184 students</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="border-2 border-transparent">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-3 bg-status-positive-bg rounded-lg">
-                        <TrendingUp className="w-6 h-6 text-status-positive" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-[var(--text-muted)]">Predicted Match Quality</p>
-                        <p className="text-2xl font-bold">86%</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <h4 className="font-bold mb-4">Most Important Matching Factors</h4>
-              <div className="flex flex-wrap gap-2">
-                {formData.technicalSkills.slice(0, 3).map(({ skill }) => (
-                  <Badge key={skill} variant="blue">{skill}</Badge>
-                ))}
-                {formData.softSkills.slice(0, 2).map(skill => (
-                  <Badge key={skill} variant="outline">{skill}</Badge>
-                ))}
-                {formData.workMode && <Badge variant="outline">{formData.workMode} work</Badge>}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <h4 className="font-bold mb-4">Candidate Distribution</h4>
-              <div className="space-y-3">
-                {[
-                  { label: "Excellent Match (85-100%)", count: 42, color: "bg-status-positive" },
-                  { label: "Good Match (70-84%)", count: 76, color: "bg-primary" },
-                  { label: "Moderate Match (50-69%)", count: 51, color: "bg-status-waiting" },
-                  { label: "Low Match (<50%)", count: 15, color: "bg-divider" }
-                ].map(({ label, count, color }) => (
-                  <div key={label}>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm">{label}</span>
-                      <span className="text-sm font-bold">{count} students</span>
-                    </div>
-                    <div className="w-full bg-muted rounded-full h-2">
-                      <div
-                        className={`${color} h-2 rounded-full transition-all`}
-                        style={{ width: `${(count / 184) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <h4 className="font-bold mb-4">Requirement Strength</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  { label: "Technical clarity", value: "Strong", color: "text-status-positive" },
-                  { label: "Behavioural traits clarity", value: "Medium", color: "text-status-waiting" },
-                  { label: "Description clarity", value: "Strong", color: "text-status-positive" },
-                  { label: "Timeline clarity", value: formData.startDate ? "Strong" : "Needs attention", color: formData.startDate ? "text-status-positive" : "text-status-negative" }
-                ].map(({ label, value, color }) => (
-                  <div key={label} className="flex items-center justify-between p-3 bg-background rounded-lg">
-                    <span className="text-sm">{label}</span>
-                    <span className={`text-sm font-bold ${color}`}>{value}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-2 border-card-border bg-muted">
-            <CardContent className="p-6">
-              <h4 className="font-bold mb-4 flex items-center gap-2">
-                <Lightbulb className="w-5 h-5 text-foreground" />
-                Suggestions
-              </h4>
-              <ul className="space-y-2 text-sm">
-                {formData.technicalSkills.length < 3 && (
-                  <li className="flex gap-2">
-                    <span className="text-foreground">•</span>
-                    <span>Add more technical skills to improve match accuracy.</span>
-                  </li>
-                )}
-                {formData.softSkills.length === 0 && (
-                  <li className="flex gap-2">
-                    <span className="text-foreground">•</span>
-                    <span>Add soft skill expectations to improve behavioral matching.</span>
-                  </li>
-                )}
-                {!formData.workMode && (
-                  <li className="flex gap-2">
-                    <span className="text-foreground">•</span>
-                    <span>Clarify whether this is remote, hybrid, or on-site.</span>
-                  </li>
-                )}
-                {formData.technicalSkills.length >= 3 && formData.softSkills.length > 0 && formData.workMode && (
-                  <li className="flex gap-2">
-                    <span className="text-foreground">•</span>
-                    <span>Your opportunity is well-defined and ready to attract strong matches!</span>
-                  </li>
-                )}
-              </ul>
-            </CardContent>
-          </Card>
-
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setCurrentStep(3)}>Back</Button>
-            <Button variant="outline" onClick={() => setCurrentStep(2)}>Improve Requirements</Button>
-            <Button onClick={() => setCurrentStep(5)}>Continue to Review</Button>
-          </div>
-        </div>
-      )}
-
-      {/* Step 5: Review & Publish */}
-      {currentStep === 5 && (
-        <div className="space-y-6">
-          <Card>
-            <CardContent className="p-6 space-y-6">
-              <div>
-                <h3 className="text-lg font-bold mb-4">Review Opportunity</h3>
-                <p className="text-sm text-[var(--text-muted)]">
-                  Review all details before publishing your opportunity.
-                </p>
-              </div>
-
-              <div>
-                <h4 className="font-bold mb-3">Opportunity Information</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background rounded-lg">
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">TITLE</p>
-                    <p className="text-sm">{formData.title || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">TYPE</p>
-                    <p className="text-sm">{formData.type}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">FIELD</p>
-                    <p className="text-sm">{formData.field || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">SEATS</p>
-                    <p className="text-sm">{formData.seats}</p>
-                  </div>
-                  <div className="md:col-span-2">
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">DESCRIPTION</p>
-                    <p className="text-sm text-[var(--text-muted)]">{formData.fullDescription || "Not specified"}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-bold mb-3">Requirements</h4>
-                <div className="space-y-3 p-4 bg-background rounded-lg">
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-2">TECHNICAL SKILLS</p>
-                    <div className="flex flex-wrap gap-2">
-                      {formData.technicalSkills.map(({ skill, level }) => (
-                        <Badge key={skill} variant="blue">
-                          {skill} ({level})
-                        </Badge>
-                      ))}
-                      {formData.technicalSkills.length === 0 && (
-                        <span className="text-sm text-[var(--text-muted)]">None specified</span>
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-2">SOFT SKILLS</p>
-                    <div className="flex flex-wrap gap-2">
-                      {formData.softSkills.map(skill => (
-                        <Badge key={skill} variant="outline">{skill}</Badge>
-                      ))}
-                      {formData.softSkills.length === 0 && (
-                        <span className="text-sm text-[var(--text-muted)]">None specified</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">EXPERIENCE LEVEL</p>
-                      <p className="text-sm">{formData.experienceLevel || "Not specified"}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">PREFERRED MAJOR</p>
-                      <p className="text-sm">{formData.preferredMajor || "Any"}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-bold mb-3">Training Details</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-background rounded-lg">
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">LOCATION</p>
-                    <p className="text-sm">{formData.city || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">WORK MODE</p>
-                    <p className="text-sm">{formData.workMode || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">DURATION</p>
-                    <p className="text-sm">{formData.duration || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">COMPENSATION</p>
-                    <p className="text-sm">{formData.compensation || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">START DATE</p>
-                    <p className="text-sm">{formData.startDate || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">DEADLINE</p>
-                    <p className="text-sm">{formData.deadline || "Not specified"}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-bold mb-3">Match preview</h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-muted rounded-lg border border-card-border">
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">CANDIDATE POOL</p>
-                    <p className="text-sm font-bold">184 students</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">MATCH QUALITY</p>
-                    <p className="text-sm font-bold">86%</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">EXCELLENT MATCHES</p>
-                    <p className="text-sm font-bold">42 students</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-[var(--border-main)]">
-                <label className="flex items-start gap-2 cursor-pointer">
-                  <input type="checkbox" className="mt-1" />
-                  <span className="text-sm">I confirm the opportunity details are accurate.</span>
-                </label>
-                <label className="flex items-start gap-2 cursor-pointer">
-                  <input type="checkbox" className="mt-1" />
-                  <span className="text-sm">I understand that students will be matched based on these requirements.</span>
-                </label>
-                <label className="flex items-start gap-2 cursor-pointer">
-                  <input type="checkbox" className="mt-1" />
-                  <span className="text-sm">I agree that I can edit or close this opportunity later.</span>
-                </label>
-              </div>
-
-              <div className="flex gap-3 pt-4 border-t border-[var(--border-main)]">
-                <Button variant="outline" onClick={() => setCurrentStep(4)}>Back</Button>
-                <Button variant="outline">Save as Draft</Button>
-                <Button onClick={handlePublish}>Publish Opportunity</Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Success Modal */}
-      {showSuccessModal && (
-        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
-          <Card className="w-full max-w-md">
-            <CardContent className="p-6">
-              <div className="text-center space-y-4">
-                <div className="flex justify-center">
-                  <div className="p-4 bg-status-positive-bg rounded-full">
-                    <CheckCircle2 className="w-12 h-12 text-status-positive" />
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold mb-2">Opportunity Published Successfully</h3>
-                  <p className="text-sm text-[var(--text-muted)]">
-                    Your opportunity is now live. The system will start recommending suitable students based on your requirements.
-                  </p>
-                </div>
-                <div className="flex flex-col gap-2 pt-4">
-                  <Button onClick={() => navigate("/company/opportunities")}>View Opportunity</Button>
-                  <Button variant="outline" onClick={() => navigate("/company/candidates")}>
-                    View Matched Candidates
-                  </Button>
-                  <Button variant="outline" onClick={() => navigate("/company/dashboard")}>
-                    Back to Dashboard
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+    <div className="space-y-4">
+      <StepWizard storageKey={KEY} steps={steps} finishLabel="Publish" onFinish={() => finish("Active")} />
+      <div className="mx-auto flex max-w-3xl justify-end"><Button variant="quiet" onClick={() => finish("Draft")}>Save as draft</Button></div>
     </div>
   );
 }
