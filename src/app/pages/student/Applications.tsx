@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Lightbulb, BellRing, CalendarDays, Check, ChevronDown, Columns3, HelpCircle, List, StickyNote } from "lucide-react";
@@ -14,6 +14,8 @@ import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { getCompanyById } from "../../data/companyData";
 import { cn } from "../../utils/cn";
 import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
+import { InterviewThread } from "../../components/InterviewThread";
+import { MESSAGE_MAX, addInterviewMessage, markRepliesRead, unreadReplies } from "../../data/hiring";
 import { COMPANY_NAME, acceptOffer, requestReview, studentAcceptInterview, studentRequestReschedule, studentTips, useHiring } from "../../data/hiring";
 import { MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 
@@ -114,6 +116,7 @@ export function StudentApplications() {
     return { ...a, status, interviewDate: e.interview?.at ?? a.interviewDate, updatedAt: e.updatedAt, ...extra };
   }), [rawApps, hiring.entries]);
   const tips = studentTips("s1");
+  // Opening an application marks the company's replies as seen.
   const entryFor = (a: Application) => hiring.entries.find((x) => x.candidateId === "s1" && x.opportunityId === a.opportunityId);
   const [search, setSearch] = useState("");
   const [chips, setChips] = useState<ChipKey[]>([]);
@@ -122,6 +125,8 @@ export function StudentApplications() {
   const [guide, setGuide] = useState(false);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [askTime, setAskTime] = useState(false);
+  const [accepting, setAccepting] = useState(false);
+  const [acceptNote, setAcceptNote] = useState("");
   const [askNote, setAskNote] = useState("I have an exam at that time. Any time after 2 PM works.");
   // Board (Kanban, the default) or List; the choice is remembered in this browser.
   const [view, setViewState] = useState<"board" | "list">(() => {
@@ -131,6 +136,7 @@ export function StudentApplications() {
   const [mobileStage, setMobileStage] = useState<AppStatus>("Interview");
   const [showClosed, setShowClosed] = useState(false);
   const selected = apps.find((a) => a.id === openId) ?? null;
+  useEffect(() => { const e = selected && entryFor(selected); if (e) markRepliesRead(e.id); }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const prefs = usePrefs();
   // Interviews tomorrow with a reminder on: shown as a banner (the backend will also email it).
@@ -180,6 +186,7 @@ export function StudentApplications() {
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 {o.companyName}
                 {prefs.notes[a.id] && <StickyNote className="size-3 shrink-0" aria-label="Has a note" />}
+                {entryFor(a) && unreadReplies(entryFor(a)!) > 0 && <span className="rounded-sm bg-signal px-1 text-[10px] font-semibold text-on-signal">New reply</span>}
               </span>
             </span>
           </span>
@@ -321,6 +328,7 @@ export function StudentApplications() {
                       <span className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
                         {o.companyName} · Applied {fmtDay(a.appliedAt)}
                         {prefs.notes[a.id] && <StickyNote className="size-3.5 shrink-0" aria-label="Has a note" />}
+                        {entryFor(a) && unreadReplies(entryFor(a)!) > 0 && <span className="rounded-sm bg-signal px-1.5 text-[11px] font-semibold text-on-signal">New reply</span>}
                         {prefs.reminders.includes(a.id) && a.status === "Interview" && <BellRing className="size-3.5 shrink-0 text-signal" aria-label="Reminder on" />}
                       </span>
                     </span>
@@ -370,7 +378,7 @@ export function StudentApplications() {
             }}>Accept offer</Button>
           )}
           {selected.status === "Interview" && entryFor(selected)?.interview?.status === "pending" && (
-            <Button size="sm" onClick={() => { studentAcceptInterview(entryFor(selected)!.id); toast.success("Interview confirmed"); }}>Accept interview</Button>
+            <Button size="sm" onClick={() => setAccepting(true)}>Accept interview</Button>
           )}
           {selected.status === "Interview" && (
             <Button size="sm" variant="secondary" onClick={() => setAskTime(true)}>Ask to reschedule</Button>
@@ -395,6 +403,9 @@ export function StudentApplications() {
                 <CalendarDays className="size-4" aria-hidden="true" />
                 {selected.interviewDate ? `Interview on ${fmtTime(selected.interviewDate)}` : `Training starts ${fmtDay(selected.trainingStartDate!)}`}
               </p>
+            )}
+            {entryFor(selected)?.interview && (
+              <InterviewThread e={entryFor(selected)!} side="student" title="Question about this interview" companyName={COMPANY_NAME} />
             )}
             {selected.status === "Interview" && (
               <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-card-border px-3 py-2.5 text-sm">
@@ -453,6 +464,18 @@ export function StudentApplications() {
             </div>
           ))}
         </dl>
+      </CenterDialog>
+      <CenterDialog open={accepting} onOpenChange={setAccepting} title="Accept the interview"
+        footer={<><Button variant="secondary" onClick={() => setAccepting(false)}>Cancel</Button>
+          <Button onClick={() => {
+            const e = selected && entryFor(selected);
+            if (e) { studentAcceptInterview(e.id); if (acceptNote.trim()) addInterviewMessage(e.id, "student", acceptNote); }
+            setAccepting(false); setAcceptNote("");
+            toast.success(acceptNote.trim() ? "Interview confirmed. Your question was sent." : "Interview confirmed");
+          }}>Accept</Button></>}>
+        {selected?.interviewDate && <p className="mb-3 text-muted-foreground">{fmtTime(selected.interviewDate)} with {sel?.companyName}.</p>}
+        <label className="block space-y-1"><span className="font-medium">Anything to ask before the interview? <span className="font-normal text-muted-foreground">(optional)</span></span>
+          <textarea rows={3} maxLength={MESSAGE_MAX} value={acceptNote} onChange={(ev) => setAcceptNote(ev.target.value)} placeholder="e.g. Should I come to Building A or B?" className="w-full rounded-md border border-input bg-card px-3 py-2" /></label>
       </CenterDialog>
       <CenterDialog open={askTime} onOpenChange={setAskTime} title="Ask for another time"
         footer={<><Button variant="secondary" onClick={() => setAskTime(false)}>Cancel</Button>
