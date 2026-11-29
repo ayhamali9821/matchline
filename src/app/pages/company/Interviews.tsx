@@ -9,9 +9,10 @@ import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { CenterDialog, SidePanel } from "../../components/ui/SidePanel";
 import { RejectDialog } from "../../components/company/RejectDialog";
+import { InterviewFields, formError, newInterviewForm } from "../../components/company/InterviewFields";
 import { fmtAt, roleTitle, TZ } from "../../components/company/HiringActions";
 import {
-  COMPANY_ROLES, acceptRequestedTime, cancelInterview, candidateById, interviewStatus, markInterviewDone, rescheduleInterview,
+  COMPANY_ADDRESS, COMPANY_ROLES, acceptRequestedTime, cancelInterview, candidateById, interviewStatus, markInterviewDone, rescheduleInterview,
   scheduleInterview, sendOffer, sendReminder, setEntryNotes, useHiring, type Entry, type InterviewStatus,
 } from "../../data/hiring";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
@@ -49,17 +50,16 @@ function weekOf(offset: number) {
 
 function RescheduleDialog({ e, onClose }: { e: Entry; onClose: () => void }) {
   const c = candidateById(e.candidateId);
-  const [date, setDate] = useState(e.interview!.at.slice(0, 10));
-  const [time, setTime] = useState(e.interview!.at.slice(11, 16));
-  const [duration, setDuration] = useState(e.interview!.duration ?? 45);
+  const i0 = e.interview!;
+  const [f, setF] = useState(newInterviewForm({ date: i0.at.slice(0, 10), time: i0.at.slice(11, 16), duration: i0.duration ?? 45, mode: i0.mode, link: i0.link ?? "https://meet.example.com/new-call", location: i0.location ?? COMPANY_ADDRESS, interviewer: i0.interviewer ?? "" }));
   const [reason, setReason] = useState(e.interview!.status === "reschedule-requested" ? RESCHEDULE_REASONS[1] : "");
-  const [link, setLink] = useState(e.interview!.link ?? "");
   const [msg, setMsg] = useState(`Hello ${c.name.split(" ")[0]},\n\nWe need to move your interview for ${roleTitle(e.opportunityId)}. Please check the new time and confirm it works for you.`);
   const [err, setErr] = useState("");
   const save = () => {
     if (!reason) return setErr("Choose a reason.");
-    if (`${date}T${time}` <= `${MOCK_TODAY}T23:59` && date <= MOCK_TODAY) return setErr("Pick a time after today.");
-    rescheduleInterview(e.id, `${date}T${time}`, { duration, link: link || undefined });
+    if (f.date <= MOCK_TODAY) return setErr("Pick a day after today.");
+    const x = formError(f); if (x) return setErr(x);
+    rescheduleInterview(e.id, `${f.date}T${f.time}`, { duration: f.duration, mode: f.mode, interviewer: f.interviewer, link: f.mode === "Online" ? f.link : undefined, location: f.mode === "On site" ? f.location : undefined });
     toast.success(`New time sent to ${c.name}. They need to confirm it.`);
     onClose();
   };
@@ -74,15 +74,9 @@ function RescheduleDialog({ e, onClose }: { e: Entry; onClose: () => void }) {
           <div><dt className="text-xs text-muted-foreground">Type</dt><dd className="font-medium">{e.interview!.mode}</dd></div>
         </dl>
         {e.interview!.requestNote && <p className="rounded-md border border-status-waiting/40 bg-status-waiting-bg px-3 py-2 text-status-waiting">Student's note: {e.interview!.requestNote}</p>}
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="space-y-1"><span className="font-medium">New date</span><input type="date" className={input} value={date} onChange={(ev) => setDate(ev.target.value)} /></label>
-          <label className="space-y-1"><span className="font-medium">Time ({TZ.split("/")[1]})</span><input type="time" className={input} value={time} onChange={(ev) => setTime(ev.target.value)} /></label>
-          <label className="space-y-1"><span className="font-medium">Duration</span>
-            <select className={input} value={duration} onChange={(ev) => setDuration(Number(ev.target.value))}>{[30, 45, 60, 90].map((m) => <option key={m} value={m}>{m} minutes</option>)}</select></label>
-        </div>
+        <InterviewFields f={f} onChange={(n) => { setF(n); setErr(""); }} />
         <label className="block space-y-1"><span className="font-medium">Reason</span>
           <select className={input} value={reason} onChange={(ev) => setReason(ev.target.value)}><option value="">Select a reason</option>{RESCHEDULE_REASONS.map((r) => <option key={r}>{r}</option>)}</select></label>
-        {e.interview!.mode === "Video call" && <label className="block space-y-1"><span className="font-medium">Meeting link</span><input className={input} value={link} onChange={(ev) => setLink(ev.target.value)} /></label>}
         <label className="block space-y-1"><span className="font-medium">Message to the student</span>
           <textarea rows={4} className="w-full rounded-md border border-input bg-card px-3 py-2" value={msg} onChange={(ev) => setMsg(ev.target.value)} /></label>
         {err && <p role="alert" className="text-status-negative">{err}</p>}
@@ -109,24 +103,22 @@ function ScheduleNew({ onClose }: { onClose: () => void }) {
   const { entries } = useHiring();
   const ready = entries.filter((e) => COMPANY_ROLES.includes(e.opportunityId) && e.stage === "Shortlisted");
   const [id, setId] = useState(ready[0]?.id ?? "");
-  const [date, setDate] = useState("2026-05-20");
-  const [time, setTime] = useState("10:00");
-  const [mode, setMode] = useState("Video call");
-  const [duration, setDuration] = useState(45);
-  const [interviewer, setInterviewer] = useState("Sarah Park");
+  const [f, setF] = useState(newInterviewForm());
+  const [err, setErr] = useState("");
+  const send = () => {
+    const x = formError(f); if (x) return setErr(x);
+    scheduleInterview(id, `${f.date}T${f.time}`, f.mode, { duration: f.duration, interviewer: f.interviewer, link: f.mode === "Online" ? f.link : undefined, location: f.mode === "On site" ? f.location : undefined });
+    toast.success("Invitation sent. It shows as Pending until the student accepts."); onClose();
+  };
   return (
     <CenterDialog open onOpenChange={(o) => !o && onClose()} title="Schedule an interview" width="max-w-xl"
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button disabled={!id} onClick={() => { scheduleInterview(id, `${date}T${time}`, mode, { duration, interviewer }); toast.success("Invitation sent. It shows as Pending until the student accepts."); onClose(); }}>Send invitation</Button></>}>
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button disabled={!id} onClick={send}>Send invitation</Button></>}>
       {ready.length === 0 ? <p className="text-muted-foreground">No shortlisted candidates. Shortlist someone in Candidates or Pipeline first.</p> : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 sm:col-span-2"><span className="font-medium">Candidate (shortlisted)</span>
+        <div className="space-y-3">
+          <label className="block space-y-1"><span className="font-medium">Candidate (shortlisted)</span>
             <select className={input} value={id} onChange={(ev) => setId(ev.target.value)}>{ready.map((e) => <option key={e.id} value={e.id}>{candidateById(e.candidateId).name} · {roleTitle(e.opportunityId)}</option>)}</select></label>
-          <label className="space-y-1"><span className="font-medium">Date</span><input type="date" className={input} value={date} onChange={(ev) => setDate(ev.target.value)} /></label>
-          <label className="space-y-1"><span className="font-medium">Time ({TZ.split("/")[1]})</span><input type="time" className={input} value={time} onChange={(ev) => setTime(ev.target.value)} /></label>
-          <label className="space-y-1"><span className="font-medium">Type</span><select className={input} value={mode} onChange={(ev) => setMode(ev.target.value)}><option>Video call</option><option>Room 301</option><option>Phone</option></select></label>
-          <label className="space-y-1"><span className="font-medium">Duration</span><select className={input} value={duration} onChange={(ev) => setDuration(Number(ev.target.value))}>{[30, 45, 60, 90].map((m) => <option key={m} value={m}>{m} minutes</option>)}</select></label>
-          <label className="space-y-1 sm:col-span-2"><span className="font-medium">Interviewer</span><select className={input} value={interviewer} onChange={(ev) => setInterviewer(ev.target.value)}><option>Sarah Park</option><option>John Smith</option><option>Lina Odeh</option></select></label>
+          <InterviewFields f={f} onChange={(n) => { setF(n); setErr(""); }} />
+          {err && <p role="alert" className="text-status-negative">{err}</p>}
         </div>
       )}
     </CenterDialog>
@@ -181,7 +173,7 @@ function Details({ e, open }: { e: Entry; open: (o: Open) => void }) {
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <div><dt className="text-xs text-muted-foreground">Date and time</dt><dd className="font-medium">{fmtAt(i.at)}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Duration</dt><dd className="font-medium">{i.duration ?? 45} minutes</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Type</dt><dd className="font-medium">{i.mode}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Type</dt><dd className="font-medium">{i.mode}{i.location ? ` · ${i.location}` : ""}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Interviewer</dt><dd className="font-medium">{i.interviewer ?? "Not set"}</dd></div>
           {i.link && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Meeting link</dt><dd><a href={i.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium underline underline-offset-2">{i.link}<ExternalLink className="size-3" /></a></dd></div>}
           {i.invitedAt && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Invitation sent</dt><dd>{fmtAt(i.invitedAt)} · times in {TZ}</dd></div>}
@@ -297,7 +289,7 @@ export function CompanyInterviews() {
                     <p className="text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</p>
                     <div className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                       <span className="flex items-center gap-1.5"><CalendarClock className="size-4 text-muted-foreground" />{day(i.at)}, {i.at.slice(11)} ({i.duration ?? 45} min)</span>
-                      <span className="flex items-center gap-1.5">{i.mode === "Video call" ? <Video className="size-4 text-muted-foreground" /> : <MapPin className="size-4 text-muted-foreground" />}{i.mode}{i.interviewer && ` · ${i.interviewer}`}</span>
+                      <span className="flex items-center gap-1.5">{i.mode === "Online" ? <Video className="size-4 text-muted-foreground" /> : <MapPin className="size-4 text-muted-foreground" />}{i.mode === "On site" && i.location ? i.location : i.mode}{i.interviewer && ` · ${i.interviewer}`}</span>
                     </div>
                     {i.invitedAt && <p className="mt-1 text-xs text-muted-foreground">Invitation sent {fmtAt(i.invitedAt)}{i.remindedAt ? " · reminder sent today" : ""}</p>}
                     {st === "reschedule-requested" && i.requestNote && <p className="mt-2 rounded-md bg-status-waiting-bg px-3 py-2 text-sm text-status-waiting">{c.name.split(" ")[0]} asked for another time: {i.requestNote}</p>}

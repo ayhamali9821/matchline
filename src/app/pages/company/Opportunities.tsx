@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { COMPANY_ROLES } from "../../data/hiring";
+import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { downloadCsv } from "../../utils/csv";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { useNavigate } from "react-router";
@@ -38,6 +40,9 @@ interface Opportunity {
   interestsWeight?: number;
   behavioralWeight?: number;
 }
+
+// Links from this table to Candidates and Pipeline use the shared role ids.
+const roleIdFor = (title: string) => COMPANY_ROLES.find((id) => OPPORTUNITIES.find((o) => o.id === id)?.title === title);
 
 export function CompanyOpportunities() {
   const navigate = useNavigate();
@@ -298,13 +303,13 @@ export function CompanyOpportunities() {
 
   const handleSearchCandidates = () => {
     if (selectedOpportunity) {
-      navigate(`/company/candidates?opportunity=${selectedOpportunity.id}&title=${encodeURIComponent(selectedOpportunity.title)}`);
+      navigate(`/company/candidates?tab=applicants${roleIdFor(selectedOpportunity.title) ? `&role=${roleIdFor(selectedOpportunity.title)}` : ""}`);
     }
   };
 
   const handleViewPipeline = () => {
     if (selectedOpportunity) {
-      navigate(`/company/pipeline?opportunity=${selectedOpportunity.id}&title=${encodeURIComponent(selectedOpportunity.title)}`);
+      navigate(`/company/pipeline${roleIdFor(selectedOpportunity.title) ? `?role=${roleIdFor(selectedOpportunity.title)}` : ""}`);
     }
   };
 
@@ -655,70 +660,38 @@ export function CompanyOpportunities() {
                 </CardContent>
               </Card>
 
-              {/* Actions Section */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Actions</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-3">
-                    {selectedOpportunity.status === "Active" && (
-                      <>
-                        <Button variant="outline" onClick={handleEditOpportunity}>
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit Opportunity
-                        </Button>
-                        <Button variant="outline" onClick={handleCloseOpportunity} className="text-danger border-transparent hover:bg-danger-tint">
-                          <XCircle className="w-4 h-4 mr-2" />
-                          Close Opportunity
-                        </Button>
-                        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={handleSearchCandidates}>
-                          <Search className="w-4 h-4 mr-2" />
-                          Search Candidates
-                        </Button>
-                        <Button variant="outline" onClick={handleViewPipeline}>
-                          <BarChart3 className="w-4 h-4 mr-2" />
-                          View Pipeline
-                        </Button>
-                      </>
-                    )}
-
-                    {selectedOpportunity.status === "Draft" && (
-                      <>
-                        <Button variant="outline" onClick={handleEditOpportunity}>
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit Opportunity
-                        </Button>
-                        <Button className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={handlePublish}>
-                          <CheckCircle2 className="w-4 h-4 mr-2" />
-                          Publish Opportunity
-                        </Button>
-                        <Button variant="outline" onClick={handleDelete} className="text-danger border-transparent hover:bg-danger-tint">
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Delete Draft
-                        </Button>
-                      </>
-                    )}
-
-                    {selectedOpportunity.status === "Closed" && (
-                      <>
-                        <Button className="bg-status-positive-bg hover:bg-status-positive-bg text-status-positive" onClick={handleReactivate}>
-                          <RotateCcw className="w-4 h-4 mr-2" />
-                          Reactivate Opportunity
-                        </Button>
-                        <Button variant="outline" onClick={handleArchive} className="text-status-waiting border-transparent hover:bg-status-waiting-bg">
-                          <Archive className="w-4 h-4 mr-2" />
-                          Archive Opportunity
-                        </Button>
-                        <Button variant="outline" onClick={handleViewPipeline}>
-                          <BarChart3 className="w-4 h-4 mr-2" />
-                          View Pipeline History
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Actions: one bar pinned to the bottom of the panel (owner's pick A).
+                  The destructive action sits alone on the left. */}
+              <div className="sticky bottom-0 -mx-6 -mb-6 flex flex-wrap items-center gap-2 border-t border-divider bg-panel p-4">
+                {selectedOpportunity.status === "Active" && (
+                  <>
+                    <Button variant="danger" size="sm" onClick={handleCloseOpportunity}><XCircle className="size-4" />Close role</Button>
+                    <span className="ml-auto flex flex-wrap gap-2">
+                      <Button variant="secondary" size="sm" onClick={handleEditOpportunity}><Edit className="size-4" />Edit</Button>
+                      <Button variant="secondary" size="sm" onClick={handleViewPipeline}><BarChart3 className="size-4" />Pipeline</Button>
+                      <Button size="sm" onClick={handleSearchCandidates}><Users className="size-4" />See applicants</Button>
+                    </span>
+                  </>
+                )}
+                {selectedOpportunity.status === "Draft" && (
+                  <>
+                    <Button variant="danger" size="sm" onClick={handleDelete}><Trash2 className="size-4" />Delete draft</Button>
+                    <span className="ml-auto flex flex-wrap gap-2">
+                      <Button variant="secondary" size="sm" onClick={handleEditOpportunity}><Edit className="size-4" />Edit</Button>
+                      <Button size="sm" onClick={handlePublish}><CheckCircle2 className="size-4" />Publish</Button>
+                    </span>
+                  </>
+                )}
+                {selectedOpportunity.status === "Closed" && (
+                  <>
+                    <Button variant="quiet" size="sm" onClick={handleArchive}><Archive className="size-4" />Archive</Button>
+                    <span className="ml-auto flex flex-wrap gap-2">
+                      <Button variant="secondary" size="sm" onClick={handleViewPipeline}><BarChart3 className="size-4" />Pipeline history</Button>
+                      <Button size="sm" onClick={handleReactivate}><RotateCcw className="size-4" />Reactivate</Button>
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>

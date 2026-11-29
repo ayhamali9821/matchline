@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, MapPin, Plus, Video } from "lucide-react";
+import { ArrowRight, Eye, MapPin, Plus, Video } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
@@ -14,20 +14,32 @@ import { getReplyHours } from "../../data/companyData";
 // six style A number cards, then two to-do lists (decide after interview, screen new
 // applicants) with the coming interviews on the right.
 
-function Row({ e }: { e: Entry }) {
+// Owner's pick B: two cards side by side instead of long rows, so nothing sits empty.
+function CandidateCard({ e }: { e: Entry }) {
   const navigate = useNavigate();
   const c = candidateById(e.candidateId);
+  const open = () => navigate(`/company/candidates?tab=applicants&role=${e.opportunityId}&c=${e.id}`);
+  const when = e.interview?.done
+    ? `Interviewed ${new Date(e.interview.at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}${e.interview.interviewer ? ` · ${e.interview.interviewer}` : ""}`
+    : `Applied ${new Date(e.appliedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
   return (
-    <li className="flex cursor-pointer flex-wrap items-center gap-3 p-4 hover:bg-quiet-hover" onClick={() => navigate(`/company/candidates?role=${e.opportunityId}&c=${e.id}`)}>
-      <InitialsAvatar name={c.name} size="sm" className="size-10" />
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{c.name}</span>
-        <span className="block truncate text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</span>
-        <WaitingTag e={e} />
-      </span>
-      <MatchScore score={e.match} variant="pill" />
-      <NextActions e={e} />
-    </li>
+    <article className="flex flex-col gap-3 rounded-lg border border-card-border bg-card p-4 shadow-soft">
+      <div className="flex items-start justify-between gap-3">
+        <button type="button" onClick={open} className="flex min-w-0 gap-3 text-left">
+          <InitialsAvatar name={c.name} size="sm" className="size-10" />
+          <span className="min-w-0"><span className="block font-semibold hover:underline">{c.name}</span><span className="block truncate text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</span></span>
+        </button>
+        <MatchScore score={e.match} variant="pill" />
+      </div>
+      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"><span>{when}</span><WaitingTag e={e} /></p>
+      <div className="flex flex-wrap gap-1.5">
+        {[...c.skills].sort((x, y) => y.level - x.level).slice(0, 3).map((k) => <span key={k.name} className="rounded-sm bg-signal-tint px-1.5 py-0.5 text-xs text-signal">{k.name} {k.level}</span>)}
+      </div>
+      <div className="mt-auto flex items-center gap-2 border-t border-divider pt-3">
+        <Button size="sm" variant="quiet" onClick={open}><Eye className="size-4" />Profile</Button>
+        <span className="ml-auto"><NextActions e={e} /></span>
+      </div>
+    </article>
   );
 }
 
@@ -36,7 +48,7 @@ function List({ title, link, to, items, empty }: { title: string; link: string; 
     <section>
       <div className="mb-3 flex items-baseline justify-between"><h2 className="text-xl font-semibold">{title}</h2><Link to={to} className="text-sm underline underline-offset-4">{link}</Link></div>
       {items.length ? (
-        <ul className="divide-y divide-divider overflow-hidden rounded-lg border border-card-border bg-card shadow-soft">{items.map((e) => <Row key={e.id} e={e} />)}</ul>
+        <div className="grid gap-4 md:grid-cols-2">{items.map((e) => <CandidateCard key={e.id} e={e} />)}</div>
       ) : <p className="rounded-lg border border-card-border bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">{empty}</p>}
     </section>
   );
@@ -97,7 +109,7 @@ export function CompanyDashboard() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{c.name}</span>
                     <span className="block truncate text-sm text-muted-foreground">{roleTitle(e.opportunityId)}</span>
-                    <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">{e.interview!.mode === "Video call" ? <Video className="size-3.5" /> : <MapPin className="size-3.5" />}{e.interview!.mode}</span>
+                    <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">{e.interview!.mode === "Online" ? <Video className="size-3.5" /> : <MapPin className="size-3.5" />}{e.interview!.mode}</span>
                   </span>
                 </li>
               );
