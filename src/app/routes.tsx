@@ -16,6 +16,7 @@ import { CompanyRegister } from "./pages/CompanyRegister";
 import { ProfileGenerated } from "./pages/student/Assessment";
 import { StudentRegister } from "./pages/student/Register";
 import { StudentScenarios } from "./pages/student/Scenarios";
+import { InterviewPrep } from "./pages/student/InterviewPrep";
 
 import { StudentFeedback } from "./pages/student/Feedback";
 import { StudentProfile } from "./pages/student/Profile";
@@ -118,6 +119,7 @@ export const router = createBrowserRouter([
       { path: "feedback", element: <StudentFeedback /> },
       { path: "rate-company", element: <Navigate to="/student/feedback" replace /> },
       { path: "profile", element: <StudentProfile /> },
+      { path: "interview-prep", element: <InterviewPrep /> },
       { path: "insights", element: <Navigate to="/student/dashboard" replace /> },
       { path: "notifications", element: <StudentNotifications /> },
       { path: "settings", element: <StudentSettings /> },

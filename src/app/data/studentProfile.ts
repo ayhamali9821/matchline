@@ -62,6 +62,7 @@ export function setProfile(patch: Partial<Profile>) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked */ }
   subs.forEach((s) => s());
 }
+export const getProfile = () => state;
 export function useProfile() {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb); }; }, () => state, () => state);
 }

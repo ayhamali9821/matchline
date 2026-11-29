@@ -29,6 +29,8 @@ function Eligibility({ result }: { result: EligibilityResult }) {
 export interface ApplyState {
   message: string; setMessage: (v: string) => void;
   confirmed: boolean; setConfirmed: (v: boolean) => void;
+  /** Things to know before applying (below the company's threshold, a hidden company, verified-only roles). */
+  notes?: string[];
   submitting: boolean; error: string | null; submit: () => void;
 }
 
@@ -121,6 +123,7 @@ export function OpportunityDetails({
                         className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm" />
                     </div>
                     <p className="text-sm text-muted-foreground">{opp.companyName} will see your profile, your skills, this match score and your message.</p>
+                    {apply.notes?.map((n) => <p key={n} className="mb-2 flex items-start gap-2 rounded-md bg-status-waiting-bg p-3 text-sm text-status-waiting"><AlertCircle className="mt-0.5 size-4 shrink-0" />{n}</p>)}
                     <label className="flex cursor-pointer items-start gap-2 text-sm">
                       <input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={apply.confirmed} onChange={(e) => apply.setConfirmed(e.target.checked)} />
                       My profile is up to date and I agree to share it with {opp.companyName}.

@@ -124,6 +124,7 @@ export function StudentApplications() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [withdrawReason, setWithdrawReason] = useState(""), [withdrawText, setWithdrawText] = useState("");
   const [askTime, setAskTime] = useState(false);
   const [accepting, setAccepting] = useState(false);
   const [acceptNote, setAcceptNote] = useState("");
@@ -165,10 +166,19 @@ export function StudentApplications() {
   const waiting = apps.filter((a) => a.status === "Applied").length;
   const avgMatch = active.length ? Math.round(active.reduce((n, a) => n + a.matchScore, 0) / active.length) : 0;
 
+  // Withdraw in 3 stages (plan V2 student 6.8): before an interview the reason is optional; after
+  // accepting an interview time it's required and under 24 hours counts as a no-show; after
+  // accepting an offer it's required and the profile shows "Withdrew after accepting".
+  const stage: "applied" | "interview" | "offer" = selected?.status === "Matched" ? "offer" : selected?.status === "Interview" && selected.interviewDate ? "interview" : "applied";
+  const hoursToInterview = selected?.interviewDate ? (new Date(selected.interviewDate).getTime() - new Date(`${MOCK_TODAY}T12:00`).getTime()) / 3_600_000 : Infinity;
+  const late = stage === "interview" && hoursToInterview < 24;
+  const reasonOk = stage === "applied" || (!!withdrawReason && (withdrawReason !== "Other" || withdrawText.trim().length >= 5));
   const withdraw = () => {
-    if (!selected) return;
-    setApps((p) => p.map((a) => (a.id === selected.id ? { ...a, status: "Withdrawn", updatedAt: "2026-05-17", nextAction: "No action needed", history: [...a.history, { date: "Today", action: "Application withdrawn", actor: "You" }] } : a)));
-    setConfirmWithdraw(false);
+    if (!selected || !reasonOk) return;
+    const why = withdrawReason === "Other" ? withdrawText.trim() : withdrawReason;
+    const note = stage === "offer" ? "Withdrew after accepting" : late ? "Cancelled less than 24 hours before the interview" : "Application withdrawn";
+    setApps((p) => p.map((a) => (a.id === selected.id ? { ...a, status: "Withdrawn", updatedAt: "2026-05-17", nextAction: "No action needed", history: [...a.history, { date: "Today", action: why ? `${note}: ${why}` : note, actor: "You" }] } : a)));
+    setConfirmWithdraw(false); setWithdrawReason(""); setWithdrawText("");
     toast.success(`Application to ${oppOf(selected).companyName} withdrawn`);
   };
 
@@ -383,6 +393,9 @@ export function StudentApplications() {
           {selected.status === "Interview" && (
             <Button size="sm" variant="secondary" onClick={() => setAskTime(true)}>Ask to reschedule</Button>
           )}
+          {selected.status === "Interview" && selected.interviewDate && (
+            <Button size="sm" variant="secondary" onClick={() => navigate(`/student/interview-prep?o=${selected.opportunityId}`)}>Prepare</Button>
+          )}
           {!["In Training", "Rejected", "Withdrawn"].includes(selected.status) && (
             <Button size="sm" variant="danger" className="ml-auto" onClick={() => setConfirmWithdraw(true)}>Withdraw</Button>
           )}
@@ -450,9 +463,18 @@ export function StudentApplications() {
       <CenterDialog
         open={confirmWithdraw} onOpenChange={setConfirmWithdraw}
         title={sel ? `Withdraw from ${sel.companyName}?` : "Withdraw?"}
-        footer={<><Button variant="secondary" onClick={() => setConfirmWithdraw(false)}>Keep application</Button><Button variant="danger" onClick={withdraw}>Withdraw</Button></>}
+        footer={<><Button variant="secondary" onClick={() => setConfirmWithdraw(false)}>Keep application</Button><Button variant="danger" disabled={!reasonOk} onClick={withdraw}>Withdraw</Button></>}
       >
-        <p className="text-muted-foreground">The company will no longer see this application. You can apply again later if the role is still open.</p>
+        <div className="space-y-3">
+          {stage === "applied" && <p className="text-muted-foreground">The company will no longer see this application. You can apply again later if the role is still open.</p>}
+          {stage === "interview" && <p className={late ? "rounded-md bg-status-negative-bg p-3 text-sm text-status-negative" : "text-muted-foreground"}>{late ? "Your interview is less than 24 hours away. Cancelling now counts like a no-show on your profile." : "This cancels your interview. Cancelling 24 hours or more before has no effect on your profile."}</p>}
+          {stage === "offer" && <p className="rounded-md bg-status-negative-bg p-3 text-sm text-status-negative">You accepted this offer. Withdrawing shows "Withdrew after accepting" on your profile, because the seat was held for you.</p>}
+          <label className="block"><span className="mb-1 block font-medium">Reason {stage === "applied" ? <span className="font-normal text-muted-foreground">(optional)</span> : <span className="font-normal text-muted-foreground">(required, the company sees it)</span>}</span>
+            <select value={withdrawReason} onChange={(e) => setWithdrawReason(e.target.value)} className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm">
+              <option value="">Choose a reason</option>{["I accepted another offer", "The timing or length doesn't suit me", "The location or work mode doesn't suit me", "The role isn't what I expected", "Personal reasons", "Other"].map((r) => <option key={r}>{r}</option>)}
+            </select></label>
+          {withdrawReason === "Other" && <input value={withdrawText} onChange={(e) => setWithdrawText(e.target.value)} placeholder="Tell us briefly" aria-label="Other reason" className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm" />}
+        </div>
       </CenterDialog>
 
       <CenterDialog open={guide} onOpenChange={setGuide} title="Status guide" width="max-w-lg">
