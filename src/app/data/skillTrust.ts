@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { MOCK_TODAY, daysBetween } from "./opportunityDetails";
 import { getLimit } from "./config";
 import { needsProof } from "./taxonomy";
+import { pushSkills } from "../api/sync";
 
 // Skill trust (plan/FRONTEND_PLAN_V2.md ground rule 6, student 4b; BACKEND_HANDOFF.md section 4).
 // Students can only raise a skill, one step at a time, with a description; companies lower it.
@@ -110,6 +111,7 @@ export function raiseSkill(skillId: string, description: string, evidence: strin
     ...x, self: check.to, evidence: evidence.filter((e) => e.trim()), cooldownUntil: until,
     history: [...x.history, { at: MOCK_TODAY, from: x.self, to: check.to, by: "student", description: description.trim() }],
   } : x));
+  pushSkills(`/${skillId}/raise`, "POST", { description: description.trim(), evidence: evidence.filter((e) => e.trim()) });
 }
 
 /** Only skills no company has verified can be removed. */
@@ -117,8 +119,11 @@ export const canDelete = (s: StudentSkill) => s.verified === null;
 export function addSkill(skillId: string, level: number, evidence: string[]) {
   if (state.some((s) => s.skillId === skillId)) return;
   set([...state, { skillId, self: level, verified: null, verifiedBy: 0, evidence, strikes: 0, locked: false, history: [{ at: MOCK_TODAY, from: 0, to: level, by: "student" }] }]);
+  pushSkills("", "POST", { skillId, level, evidence: evidence.filter((e) => e.trim()) });
 }
 export function deleteSkill(skillId: string) {
   const s = state.find((x) => x.skillId === skillId);
-  if (s && canDelete(s)) set(state.filter((x) => x.skillId !== skillId));
+  if (s && canDelete(s)) { set(state.filter((x) => x.skillId !== skillId)); pushSkills(`/${skillId}`, "DELETE"); }
 }
+/** Replace all skills with the backend's copy (API mode). */
+export function replaceSkills(next: StudentSkill[]) { set(next); }

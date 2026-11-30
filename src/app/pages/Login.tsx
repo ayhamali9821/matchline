@@ -5,6 +5,8 @@ import { ArrowRight, Eye, EyeOff, LoaderCircle, Lock, ShieldCheck, GraduationCap
 import { AuthShell, type AuthRole } from "../components/auth/AuthShell";
 import { OtpInput } from "../components/forms/OtpInput";
 import { useLimit } from "../data/config";
+import { apiEnabled } from "../api/client";
+import { login } from "../api/sync";
 
 const roleCopy = {
   student: { title: "Welcome back", subtitle: "Sign in to continue your student journey.", login: "/student/dashboard", icon: GraduationCap, placeholder: "name@university.edu", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: { label: "Create an account", to: "/student/assessment" }, secure: "All data is encrypted and secure" },
@@ -53,8 +55,16 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
     if (window.matchMedia("(min-width: 1024px)").matches) emailRef.current?.focus();
   }, []);
 
-  const submitLogin = (event: React.FormEvent<HTMLFormElement>) => {
+  const [error, setError] = useState("");
+  const submitLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setError("");
+    if (apiEnabled) {
+      setLoading(true);
+      try { await login(email, String(new FormData(event.currentTarget).get("password") ?? ""), role); }
+      catch (e) { setLoading(false); setError((e as Error).message); return; }
+      setLoading(false);
+    }
     try {
       if (rememberMe) window.localStorage.setItem(rememberedEmailKey(role), email);
       else window.localStorage.removeItem(rememberedEmailKey(role));
@@ -62,7 +72,8 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
     // Companies use two-step sign-in (plan V2 5a) unless this device is trusted.
     if (role === "company" && !deviceTrusted()) { setCodeStep(true); return; }
     setLoading(true);
-    // The current project has no authentication API; keep its existing local mock redirect behavior.
+    if (apiEnabled) { navigate(copy.login); return; }
+    // Demo mode (no API): keep the local mock redirect.
     window.setTimeout(() => navigate(copy.login), 250);
   };
 
@@ -98,7 +109,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
             {copy.register ? <Link to={copy.register.to} className={`text-xs font-medium hover:underline ${copy.accentText}`}>{copy.register.label}</Link> : <span />}
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="size-4 rounded border-border accent-foreground" />Remember me</label>
           </div>
-          <div aria-live="polite" className="min-h-0" />
+          <div aria-live="polite" className="min-h-0">{error && <p role="alert" className="rounded-md bg-danger-tint px-3 py-2 text-sm text-danger">{error}</p>}</div>
           <button type="submit" disabled={loading} className={`flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 ${copy.button}`}>{loading ? <><LoaderCircle className="size-4 animate-spin" />Signing in…</> : <>Log in<ArrowRight className="size-4" /></>}</button>
         </form>
         <p className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground"><Lock className="size-3.5" />{copy.secure}</p>

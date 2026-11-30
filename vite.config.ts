@@ -34,6 +34,9 @@ export default defineConfig({
     },
   },
 
+  // /api goes to the backend in development (same origin, so the session cookie works).
+  server: { proxy: { '/api': { target: process.env.VITE_API_TARGET ?? 'http://localhost:3000', changeOrigin: true } } },
+
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })
