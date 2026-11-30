@@ -663,3 +663,10 @@ select:focus-visible {
 .auth-scene-panel.is-cinematic > :not(svg) { position: relative; z-index: 1; }
 .auth-scene-panel.is-cinematic .auth-benefit { margin-top: auto; }
 .auth-scene-panel.is-cinematic { background: linear-gradient(#0B0C0F, #0B0C0F 40%, #16222B 74%, #0A0B0D 74.1%); }
+/* Large animated logo above the login form; scene copy centred (owner, 2026-11-30) */
+.auth-logo-mark { width: clamp(2.5rem, 3.4vw, 4rem); height: auto; }
+.auth-logo-word { font-size: clamp(1.625rem, 2.3vw, 2.5rem); line-height: 1; }
+@media (min-width: 1024px) {
+  .auth-scene-panel.is-cinematic { align-items: center; text-align: center; }
+  .auth-scene-panel.is-cinematic .auth-scene-copy h1, .auth-scene-panel.is-cinematic .auth-scene-description { margin-inline: auto; }
+}
