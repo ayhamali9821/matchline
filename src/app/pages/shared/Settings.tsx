@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { logout } from "../../api/sync";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
@@ -149,6 +150,7 @@ export function Settings({ userType }: SettingsProps) {
 
   const handleLogout = () => {
     setShowLogoutModal(false);
+    void logout();
     navigate("/");
   };
 

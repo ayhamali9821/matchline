@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { SOFT_SKILL_GROUPS } from "./softSkills";
+import { pushProfile } from "../api/sync";
 
 // The signed-in student's profile (plan V2 student 4b). Mock data shaped like the backend:
 // background, track, preferences, interests, the 15 soft skill results and the interview history.
@@ -62,6 +63,8 @@ export function setProfile(patch: Partial<Profile>) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked */ }
   subs.forEach((s) => s());
 }
+/** A change made by the student: update locally, then save the backend-owned fields. */
+export function editProfile(patch: Partial<Profile>) { setProfile(patch); pushProfile(patch); }
 export const getProfile = () => state;
 export function useProfile() {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb); }; }, () => state, () => state);

@@ -11,7 +11,7 @@ import { OtpInput } from "../../components/forms/OtpInput";
 import { useLimit, withLimits } from "../../data/config";
 import { addDays, addSkill, canDelete, canRaise, deleteSkill, raiseProblems, raiseSkill, useSkillTrust, type StudentSkill } from "../../data/skillTrust";
 import { matches, needsProof, skillsForTrack, interestsForTrack, levelText, useTaxonomy } from "../../data/taxonomy";
-import { setProfile, useProfile } from "../../data/studentProfile";
+import { editProfile as setProfile, useProfile } from "../../data/studentProfile";
 import { submitUnlockRequest } from "../../data/admin";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
 import { cn } from "../../utils/cn";

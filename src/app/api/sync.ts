@@ -1,0 +1,71 @@
+import { toast } from "sonner";
+import { api, apiEnabled, ApiError, type Me } from "./client";
+import { getProfile, setProfile, type Profile } from "../data/studentProfile";
+import { replaceSkills, type StudentSkill } from "../data/skillTrust";
+
+// Keeps the local stores in step with the backend when the API is on. The stores stay the
+// single source for the UI; the backend is the source of truth for what it owns.
+
+let me: Me | null = null;
+export const currentUser = () => me;
+
+/** Profile fields the backend stores today. The rest stays local until its phase. */
+type ServerProfile = Profile & { assessmentDone: boolean };
+function applyProfile(p: ServerProfile) {
+  const local = getProfile();
+  setProfile({
+    ...p,
+    soft: Object.keys(p.soft).length ? p.soft : local.soft,
+    interviews: p.interviews.length ? p.interviews : local.interviews,
+  });
+}
+
+export async function hydrateStudent() {
+  const [profile, skills] = await Promise.all([api<ServerProfile>("/students/me"), api<StudentSkill[]>("/students/me/skills")]);
+  applyProfile(profile);
+  replaceSkills(skills);
+}
+
+/** On app start: restore the session, if any, and load the student's data. */
+export async function bootstrapApi() {
+  if (!apiEnabled) return;
+  try {
+    me = await api<Me>("/auth/me");
+    if (me.roles.includes("student")) await hydrateStudent();
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 401)) console.warn("API unavailable", e);
+  }
+}
+
+export async function login(email: string, password: string, role: "student" | "company" | "admin") {
+  me = await api<Me>("/auth/login", { method: "POST", body: { email, password, role } });
+  if (role === "student") await hydrateStudent();
+  return me;
+}
+
+export async function logout() {
+  if (!apiEnabled) return;
+  try { await api("/auth/logout", { method: "POST" }); } catch { /* already signed out */ }
+  me = null;
+}
+
+const PROFILE_KEYS = ["phone", "city", "linkedin", "portfolio", "interests"] as const;
+const PREF_KEYS = ["modes", "cities", "from", "to", "hours", "pay"] as const;
+/** Send the backend-owned part of a profile change. Called after the local store updates. */
+export function pushProfile(patch: Partial<Profile>) {
+  if (!apiEnabled || !me?.roles.includes("student")) return;
+  const body: Record<string, unknown> = {};
+  for (const k of PROFILE_KEYS) if (k in patch) body[k] = patch[k];
+  const prefs = Object.fromEntries(PREF_KEYS.filter((k) => k in patch).map((k) => [k, patch[k]]));
+  if (Object.keys(prefs).length) body.preferences = prefs;
+  if (!Object.keys(body).length) return;
+  api<ServerProfile>("/students/me", { method: "PATCH", body }).then(applyProfile).catch((e: Error) => toast.error(`Not saved: ${e.message}`));
+}
+
+/** Run a skill change on the backend and take its result; on error reload the true state. */
+export function pushSkills(path: string, method: "POST" | "DELETE", body?: unknown) {
+  if (!apiEnabled || !me?.roles.includes("student")) return;
+  api<StudentSkill[]>(`/students/me/skills${path}`, { method, body })
+    .then(replaceSkills)
+    .catch(async (e: Error) => { toast.error(`Not saved: ${e.message}`); replaceSkills(await api<StudentSkill[]>("/students/me/skills")); });
+}

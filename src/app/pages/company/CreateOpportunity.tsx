@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { api, apiEnabled } from "../../api/client";
 import { useNavigate, useSearchParams } from "react-router";
 import { AlertTriangle, History, Plus, Search, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -176,7 +177,15 @@ export function CreateOpportunity() {
       </dl>) },
   ];
 
-  const finish = (status: "Active" | "Draft") => {
+  const finish = async (status: "Active" | "Draft") => {
+    if (apiEnabled) {
+      const body = { title: d.title, summary: d.summary, description: d.description, tracks: d.tracks, who: d.who, seats: Number(d.seats), mode: d.mode, city: d.city,
+        start: d.start || undefined, weeks: Number(d.weeks), hours: Number(d.hours), paid: d.paid, amount: d.amount || undefined, jobChance: d.jobChance, deadline: d.deadline || undefined,
+        skills: d.skills.filter((s) => s.share > 0), soft: d.soft.map((s) => ({ skill: s.skill, share: s.share })), interests: d.interests,
+        technical: d.technical, threshold: d.threshold, supervisor: d.supervisor || undefined, phases: d.phases || undefined, learn: d.learn || undefined, publish: status === "Active" };
+      try { await api("/company/opportunities", { method: "POST", body }); }
+      catch (e) { toast.error(`Not saved: ${(e as Error).message}`); return; }
+    }
     try { const list = JSON.parse(localStorage.getItem("matchline-company-new-roles") ?? "[]"); localStorage.setItem("matchline-company-new-roles", JSON.stringify([{ ...d, status, postedFrom: past?.draft.title, at: new Date().toISOString() }, ...list])); } catch { /* storage blocked */ }
     clear(); try { localStorage.removeItem(`${KEY}:step`); } catch { /* storage blocked */ }
     toast.success(status === "Active" ? `${d.title} is live. ${count.atThreshold} students can see it.` : "Saved as a draft");
