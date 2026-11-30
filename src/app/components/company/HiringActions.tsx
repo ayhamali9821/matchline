@@ -5,9 +5,10 @@ import { Button } from "../ui/button";
 import { CenterDialog } from "../ui/SidePanel";
 import { RejectDialog } from "./RejectDialog";
 import { DecisionDialog } from "./DecisionDialog";
+import { reportOfferWithdrawn } from "../../data/admin";
 import { InterviewFields, formError, newInterviewForm } from "./InterviewFields";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
-import { candidateById, moveTo, needsDecision, scheduleInterview, waitingDays, type Entry } from "../../data/hiring";
+import { COMPANY_ID, COMPANY_NAME, rejectAtScreen, candidateById, moveTo, needsDecision, scheduleInterview, waitingDays, type Entry } from "../../data/hiring";
 
 export const roleTitle = (id: string) => OPPORTUNITIES.find((o) => o.id === id)?.title ?? "Role";
 export const fmtAt = (iso: string) => new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -49,6 +50,7 @@ export function NextActions({ e, size = "sm" }: { e: Entry; size?: "sm" | "md" }
   const [reject, setReject] = useState(false);
   const [schedule, setSchedule] = useState(false);
   const [decide, setDecide] = useState<"offer" | "not-selected" | null>(null);
+  const [pull, setPull] = useState(false), [pullWhy, setPullWhy] = useState("");
   const c = candidateById(e.candidateId);
   const stop = (fn: () => void) => (ev: React.MouseEvent) => { ev.stopPropagation(); fn(); };
   let buttons: React.ReactNode = null;
@@ -65,12 +67,19 @@ export function NextActions({ e, size = "sm" }: { e: Entry; size?: "sm" | "md" }
     <Button size={size} onClick={stop(() => setDecide("offer"))}><Check className="size-4" />Send offer</Button>
   </>;
   else if (e.stage === "Interview") buttons = <span className="text-sm text-muted-foreground">Interview {fmtAt(e.interview!.at)}</span>;
-  else if (e.stage === "Matched") buttons = <span className="text-sm text-muted-foreground">Offer sent, waiting for the student</span>;
-  else if (e.stage === "In Training") buttons = <span className="text-sm text-muted-foreground">In training</span>;
+  else if (e.stage === "Matched") buttons = <><span className="text-sm text-muted-foreground">Offer sent, waiting for the student</span><Button size={size} variant="quiet" onClick={stop(() => setPull(true))}>Withdraw offer</Button></>;
+  else if (e.stage === "In Training") buttons = <><span className="text-sm text-muted-foreground">In training</span><Button size={size} variant="quiet" onClick={stop(() => setPull(true))}>End or withdraw</Button></>;
   return (
     <span className="flex flex-wrap items-center justify-end gap-2" onClick={(ev) => ev.stopPropagation()}>
       {buttons}
       <RejectDialog entry={e} open={reject} onOpenChange={setReject} />
+      {pull && <CenterDialog open onOpenChange={(o) => !o && setPull(false)} title={`Withdraw ${c.name}'s offer?`}
+        footer={<><Button variant="quiet" onClick={() => setPull(false)}>Keep the offer</Button><Button variant="danger" disabled={pullWhy.trim().length < 10} onClick={() => {
+          if (e.stage === "In Training") reportOfferWithdrawn(COMPANY_ID, COMPANY_NAME, c.name, e.candidateId, roleTitle(e.opportunityId), pullWhy.trim());
+          rejectAtScreen(e.id); setPull(false); toast(e.stage === "In Training" ? "Withdrawn. The Matchline team was told automatically." : "Offer withdrawn. The student was told."); }}>Withdraw</Button></>}>
+        <div className="space-y-3">{e.stage === "In Training" && <p className="rounded-md bg-status-negative-bg p-3 text-sm text-status-negative">{c.name} accepted this offer and may have turned down others. Withdrawing goes to the Matchline team automatically and shows on your company record.</p>}
+          <textarea value={pullWhy} onChange={(ev) => setPullWhy(ev.target.value)} rows={3} aria-label="Reason" placeholder="Reason (required, the student sees it)" className="w-full rounded-md border border-input bg-card p-2.5 text-sm" /></div>
+      </CenterDialog>}
       {decide && <DecisionDialog entry={e} open initial={decide} onOpenChange={(o) => !o && setDecide(null)} />}
       {schedule && <ScheduleDialog entry={e} open={schedule} onOpenChange={setSchedule} />}
     </span>

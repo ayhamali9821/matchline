@@ -1000,6 +1000,7 @@ export function CompanyOpportunities() {
                     <option>Other</option>
                   </select>
                 </div>
+                <p className="rounded-md bg-muted p-3 text-sm">Everyone you haven't answered gets a polite automatic reply that the role is closed.</p>
                 <div>
                   <label className="text-sm font-semibold mb-2 block">Additional Note (Optional)</label>
                   <textarea

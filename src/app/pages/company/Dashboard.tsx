@@ -1,3 +1,5 @@
+import { companyReplyStatus, useAdmin } from "../../data/admin";
+import { toast } from "sonner";
 import React from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Eye, MapPin, MessageCircle, Plus, Video } from "lucide-react";
@@ -59,6 +61,7 @@ function List({ title, link, to, items, empty }: { title: string; link: string; 
 export function CompanyDashboard() {
   const navigate = useNavigate();
   const { entries } = useHiring();
+  const admin = useAdmin();
   const mine = entries.filter((e) => COMPANY_ROLES.includes(e.opportunityId));
   const decide = mine.filter(needsDecision).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
   const screen = mine.filter((e) => e.stage === "Applied").sort((a, b) => b.match - a.match);
@@ -73,8 +76,17 @@ export function CompanyDashboard() {
   const newApplicants = mine.filter((e) => daysBetween(e.appliedAt, MOCK_TODAY) <= 6).length;
   const reply = getReplyHours(COMPANY_ID);
 
+  const toConfirm = admin.statusRequests.filter((r) => r.companyId === COMPANY_ID && r.status === "Pending" && r.companyReply === "Waiting");
+
   return (
     <div className="space-y-8">
+      {toConfirm.map((r) => (
+        <section key={r.id} role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-status-waiting/40 bg-status-waiting-bg px-4 py-3 text-sm text-status-waiting">
+          <span className="min-w-0 flex-1"><b>Please confirm:</b> {r.student} asks to change their status from {r.current} to {r.requested} ({r.role}). The Matchline team decides; if you don't answer in 3 days, they decide without you.</span>
+          <Button size="sm" variant="secondary" onClick={() => { companyReplyStatus(r.id, "Denied"); toast("Sent: not correct"); }}>Not correct</Button>
+          <Button size="sm" onClick={() => { companyReplyStatus(r.id, "Confirmed"); toast.success("Confirmed"); }}>Confirm</Button>
+        </section>
+      ))}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
         <section className="flex flex-col justify-between gap-4 rounded-lg border border-card-border bg-card p-5 shadow-soft lg:row-span-2">
           <div>

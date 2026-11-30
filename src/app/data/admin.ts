@@ -494,6 +494,25 @@ export function closeLate(id: string, reason: string) {
       notify: [{ to: l.companyId, subject: `Late ${l.kind.toLowerCase()}: ${l.student}`, body: reason }] }); });
 }
 
+/** End-of-training review from the company (feeds the company's track record and accuracy). */
+export function submitTrainingReview(companyId: string, student: string, studentId: string, role: string, completion: TrainingRecord["completion"], performance: number, wouldHire: TrainingRecord["wouldHire"], onTime: boolean) {
+  set((s) => ({ ...s, trainings: [{ id: uid("t"), companyId, student, studentId, role, ended: MOCK_TODAY, completion, performance, wouldHire, reviewedOnTime: onTime }, ...s.trainings],
+    late: s.late.map((l) => (l.companyId === companyId && l.student === student && l.kind === "Training review" ? { ...l, status: "Closed" as const } : l)) }));
+}
+/** The linked company confirms or denies a student's status request (O1). */
+export function companyReplyStatus(id: string, reply: "Confirmed" | "Denied") {
+  set((s) => ({ ...s, statusRequests: upd(s.statusRequests, id, { companyReply: reply }) }));
+}
+/** A company asks the admin to review a student's review of it (Reports → Feedback disputes). */
+export function reportFeedbackToAdmin(companyId: string, company: string, author: string, authorId: string, quote: string, reason: string) {
+  set((s) => ({ ...s, reports: [{ id: uid("r"), kind: "Feedback disputes" as const, sub: "Report to Admin", from: company, fromId: companyId, against: author, againstId: authorId, at: stamp(), text: reason, quote, status: "Open" as const }, ...s.reports] }));
+}
+/** A company pulls an offer the student already accepted: always goes to the admin. */
+export function reportOfferWithdrawn(companyId: string, company: string, student: string, studentId: string, role: string, reason: string) {
+  set((s) => ({ ...s, reports: [{ id: uid("r"), kind: "Company reports" as const, sub: "Offer withdrawn", from: "Matchline (automatic)", fromId: "admin", against: company, againstId: companyId, at: stamp(), text: `${company} pulled ${student}'s offer (${role}). Reason given: "${reason}"`, status: "Open" as const }, ...s.reports] }));
+  void studentId;
+}
+
 /** A company reports a student (Reports → Student reports). */
 export function submitStudentReport(companyId: string, company: string, studentId: string, student: string, reason: string) {
   set((s) => ({ ...s, reports: [{ id: uid("r"), kind: "Student reports" as const, sub: "Report student", from: company, fromId: companyId, against: student, againstId: studentId, at: stamp(), text: reason, status: "Open" as const }, ...s.reports] }));

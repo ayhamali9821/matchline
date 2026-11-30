@@ -28,7 +28,7 @@ const SUMMARIES: Record<string, SummaryItem[]> = {
   "/company/candidates": [s(12, "candidates"), s(6, "new this week")],
   "/company/pipeline": [s(4, "applied"), s(4, "in interview"), s(1, "matched")],
   "/company/interviews": [s(2, "upcoming"), s(2, "need a decision")],
-  "/company/feedback": [s(2, "in training"), s(1, "under admin review")],
+  "/company/feedback": [s(2, "to write"), s(3, "from students")],
   "/company/insights": [s(128, "applicants"), s("84%", "average match")],
 };
 
