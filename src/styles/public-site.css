@@ -176,11 +176,11 @@ select:focus-visible {
   .auth-form-content form > div { min-height: auto; }
 }
 @media (min-width: 1024px) {
-  .auth-shell { grid-template-columns: 46fr 54fr; grid-template-areas: "scene form"; }
+  .auth-shell { grid-template-columns: 54fr 46fr; grid-template-areas: "form scene"; }
   .auth-content-panel { padding: 0 clamp(2rem, 5vw, 5rem); overflow-y: auto; }
   .auth-content { padding-top: 1rem !important; padding-bottom: 1rem !important; }
   .auth-corner-controls { padding: 1rem; }
-  .auth-scene-panel { min-height: 0; gap: .75rem; justify-content: space-between; border-top: 0; border-right: 1px solid var(--border); padding: 4.5rem clamp(2rem, 4vw, 4rem) .75rem; }
+  .auth-scene-panel { min-height: 0; gap: .75rem; justify-content: space-between; border-top: 0; border-left: 1px solid var(--border); padding: 4.5rem clamp(2rem, 4vw, 4rem) .75rem; }
   .auth-scene-copy h1 { max-width: 20ch; }
   .auth-brand { margin-top: .5rem; }
   .auth-network-container { width: min(100%, 420px, 50svh); }
