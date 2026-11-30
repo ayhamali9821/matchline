@@ -9,6 +9,7 @@ import { NextActions, WaitingTag, fmtAt, roleTitle } from "../../components/comp
 import { COMPANY_ROLES, STAGES, candidateById, needsDecision, useHiring, waitingDays, type Entry, type Stage } from "../../data/hiring";
 import { OPPORTUNITIES, MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 import { cn } from "../../utils/cn";
+import { getLimit } from "../../data/config";
 
 // Pipeline: Board (the default, like the student's My activity) or List with the stage
 // counts as a clickable bar (owner's pick C). Pipeline alerts come from plain rules.
@@ -17,8 +18,9 @@ import { cn } from "../../utils/cn";
 
 function alerts(entries: Entry[]) {
   const out: string[] = [];
-  const late = entries.filter((e) => needsDecision(e) && waitingDays(e) >= 3);
-  if (late.length) out.push(`${late.length} interview${late.length === 1 ? " is" : "s are"} waiting 3 days or more for your decision.`);
+  const limit = getLimit("interview.decision_days");
+  const late = entries.filter((e) => needsDecision(e) && waitingDays(e) >= limit);
+  if (late.length) out.push(`${late.length} interview${late.length === 1 ? " is" : "s are"} waiting ${limit} days or more for your decision. After that the Matchline team is told.`);
   for (const o of OPPORTUNITIES.filter((x) => COMPANY_ROLES.includes(x.id))) {
     const d = daysBetween(MOCK_TODAY, o.deadline);
     const filled = entries.filter((e) => e.opportunityId === o.id && (e.stage === "Matched" || e.stage === "In Training")).length;

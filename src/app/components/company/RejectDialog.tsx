@@ -32,6 +32,7 @@ export function RejectDialog({ entry, open, onOpenChange }: { entry: Entry | nul
   const [scores, setScores] = useState<Record<string, number>>({});
   const [traits, setTraits] = useState<Record<string, Severity>>({});
   const [step, setStep] = useState<"reason" | "detail" | "confirm">("reason");
+  const [quick, setQuick] = useState("");
 
   const cand = entry ? candidateById(entry.candidateId) : null;
   const opp = entry ? OPPORTUNITIES.find((o) => o.id === entry.opportunityId) : null;
@@ -44,7 +45,7 @@ export function RejectDialog({ entry, open, onOpenChange }: { entry: Entry | nul
     return cand.skills.filter((s) => required.includes(s.name.toLowerCase()));
   }, [cand, opp]);
 
-  const reset = () => { setReason(null); setScores({}); setTraits({}); setStep("reason"); };
+  const reset = () => { setQuick(""); setReason(null); setScores({}); setTraits({}); setStep("reason"); };
   const close = (o: boolean) => { if (!o) reset(); onOpenChange(o); };
   const needsSkills = reason === "skill" || reason === "both";
   const needsTraits = reason === "behavior" || reason === "both";
@@ -73,8 +74,12 @@ export function RejectDialog({ entry, open, onOpenChange }: { entry: Entry | nul
   if (!afterInterview) {
     return (
       <CenterDialog open={open} onOpenChange={close} title={`Not a fit: ${cand.name}?`}
-        footer={<><Button variant="secondary" onClick={() => close(false)}>Cancel</Button><Button variant="danger" onClick={confirm}>Reject</Button></>}>
-        <p className="text-muted-foreground">There was no interview, so this is a screening decision. The student's profile does not change and they can apply to your other roles.</p>
+        footer={<><Button variant="secondary" onClick={() => close(false)}>Cancel</Button><Button variant="danger" disabled={!quick} onClick={confirm}>Send answer</Button></>}>
+        <p className="text-muted-foreground">Every applicant gets an answer. There was no interview, so their profile doesn't change and they can apply to your other roles.</p>
+        <fieldset className="mt-3"><legend className="mb-2 font-medium">Quick reason <span className="font-normal text-muted-foreground">(the student sees it)</span></legend>
+          <div className="flex flex-wrap gap-2">{["Skills don't match yet", "Seats filled", "Availability doesn't match", "Looking for a different track"].map((q) => (
+            <button key={q} type="button" aria-pressed={quick === q} onClick={() => setQuick(q)} className={cn("rounded-full px-3 py-1.5 text-sm", quick === q ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted")}>{q}</button>))}</div>
+        </fieldset>
       </CenterDialog>
     );
   }

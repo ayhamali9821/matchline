@@ -44,8 +44,18 @@ export interface Interview {
 }
 export const interviewStatus = (i: Interview): InterviewStatus => i.status === "cancelled" ? "cancelled" : i.done ? "completed" : i.status ?? "scheduled";
 
+/** The company's decision after an interview (plan V2 company 5). The backend applies the effect. */
+export type Verdict = "as-described" | "stronger" | "weaker";
+export interface InterviewDecision {
+  decision: "offer" | "not-selected"; reason?: RejectReason;
+  skills: { name: string; declared: number; verdict: Verdict; gap?: number; evidence?: "valid" | "not-valid"; evidenceReason?: string }[];
+  soft: { name: string; verdict: Verdict; gap?: number }[];
+  feedback: string; privateNote: string; idChecked: boolean; date: string;
+}
 export interface Entry {
   id: string; candidateId: string; opportunityId: string; stage: Stage;
+  decision?: InterviewDecision;
+  noShow?: boolean;
   match: number; breakdown: { tech: number; behavior: number; culture: number };
   appliedAt: string; updatedAt: string;
   interview?: Interview;
@@ -228,6 +238,25 @@ export function rejectAfterInterview(id: string, r: Omit<Rejection, "when" | "da
     entries: s.entries.map((x) => (x.id === id ? { ...x, stage: "Rejected", rejection: { ...r, when: "interview", date: MOCK_TODAY }, updatedAt: MOCK_TODAY } : x)),
   }));
 }
+/** Decision after an interview: offer or not selected, with ratings for every shared skill. */
+export function decideAfterInterview(id: string, d: Omit<InterviewDecision, "date">) {
+  const e = state.entries.find((x) => x.id === id)!;
+  const recs: CalibrationRecord[] = [
+    ...d.skills.filter((k) => k.verdict === "weaker").map((k) => ({ candidateId: e.candidateId, companyId: COMPANY_ID, date: MOCK_TODAY, skill: k.name, declared: k.declared, observed: Math.max(0, k.declared - (k.gap ?? 1)) })),
+    ...d.soft.filter((k) => k.verdict === "weaker").map((k) => ({ candidateId: e.candidateId, companyId: COMPANY_ID, date: MOCK_TODAY, trait: k.name, severity: ((k.gap ?? 1) <= 2 ? "mild" : (k.gap ?? 1) <= 3 ? "clear" : "severe") as Severity })),
+  ];
+  const decision = { ...d, date: MOCK_TODAY };
+  set((s) => ({
+    ...s,
+    records: d.reason === "better-fit" ? s.records : [...s.records, ...recs],
+    entries: s.entries.map((x) => (x.id !== id ? x : d.decision === "offer"
+      ? { ...x, stage: "Matched" as Stage, offer: { sentAt: MOCK_TODAY }, decision, updatedAt: MOCK_TODAY }
+      : { ...x, stage: "Rejected" as Stage, rejection: { when: "interview", date: MOCK_TODAY, reason: d.reason, skills: d.skills.filter((k) => k.verdict === "weaker").map((k) => ({ name: k.name, declared: k.declared, observed: Math.max(0, k.declared - (k.gap ?? 1)) })) }, decision, updatedAt: MOCK_TODAY })),
+  }));
+}
+/** The student didn't come and didn't cancel in time. */
+export const markNoShow = (id: string) => set((s) => ({ ...s, entries: s.entries.map((x) => (x.id === id && x.interview ? { ...x, noShow: true, interview: { ...x.interview, status: "cancelled" as InterviewStatus }, updatedAt: MOCK_TODAY } : x)) }));
+
 export const requestReview = (candidateId: string) => set((s) => ({ ...s, appeals: s.appeals.includes(candidateId) ? s.appeals : [...s.appeals, candidateId] }));
 
 // ── Calibration (mirrors the planned backend rules) ─────────────────────────────
