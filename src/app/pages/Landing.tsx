@@ -12,7 +12,7 @@ import { HorizonLive, Constellation } from "../components/landing/Backgrounds";
 import { CandidatePreview, CvVersusProfile, HorizonStepper, ScoreBreakdown, StatusRail, WordCloud } from "../components/landing/Visuals";
 
 const EASE = [0.22, 1, 0.36, 1] as const; // M3, landing only
-const HEADLINE = "Your skills get you in. Not your CV.";
+const LINES = ["Your skills get you in.", "Not your CV."];
 
 function List({ items, mark = "check" }: { items: string[]; mark?: "check" | "cross" }) {
   return (
@@ -69,7 +69,7 @@ export function Landing() {
 
   useEffect(() => { document.title = "Matchline · Internships matched on skills"; }, []);
 
-  const words = HEADLINE.split(" ");
+  const words = LINES.join(" ").split(" ");
 
   return (
     <div className="landing-scope min-h-screen bg-background text-foreground">
@@ -78,23 +78,28 @@ export function Landing() {
 
       <main>
         {/* Hero */}
-        <section id="home" className="relative flex min-h-[100svh] flex-col items-center justify-start overflow-hidden px-6 pt-[max(7rem,14vh)] pb-16 text-center lg:px-10">
+        <section id="home" className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pt-20 pb-[24vh] text-center lg:px-10">
           <HorizonLive />
-          <h1 tabIndex={-1} className="relative max-w-[18ch] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.04] tracking-tight text-signal">
-            {words.map((w, i) => (
-              <motion.span
-                key={i}
-                className="inline-block"
-                initial={reduce ? false : { opacity: 0, y: 14 }}
-                animate={ready ? { opacity: 1, y: 0 } : undefined}
-                transition={{ delay: i * 0.06, duration: 0.62, ease: EASE }}
-              >
-                {w}&nbsp;
-              </motion.span>
+          <div className="relative -mt-[14vh] flex flex-col items-center">
+          <h1 tabIndex={-1} className="font-bold leading-[1.02] tracking-tight text-[clamp(2.75rem,6.5vw,5.25rem)]">
+            {LINES.map((line, li) => (
+              <span key={li} className={li ? "block text-signal" : "block text-foreground"}>
+                {line.split(" ").map((w, i) => (
+                  <motion.span
+                    key={i}
+                    className="inline-block"
+                    initial={reduce ? false : { opacity: 0, y: 14 }}
+                    animate={ready ? { opacity: 1, y: 0 } : undefined}
+                    transition={{ delay: (li * 5 + i) * 0.06, duration: 0.62, ease: EASE }}
+                  >
+                    {w}&nbsp;
+                  </motion.span>
+                ))}
+              </span>
             ))}
           </h1>
           <motion.p
-            className="relative mt-6 max-w-[56ch] text-lg text-muted-foreground"
+            className="relative mt-7 max-w-[52ch] text-lg text-muted-foreground"
             initial={reduce ? false : { opacity: 0 }}
             animate={ready ? { opacity: 1 } : undefined}
             transition={{ delay: words.length * 0.06 + 0.1, duration: 0.62 }}
@@ -110,7 +115,7 @@ export function Landing() {
             <Button size="lg" onClick={() => navigate("/student/assessment")}>Start your profile<ArrowRight className="size-4" /></Button>
             <Button size="lg" variant="secondary" onClick={() => navigate("/register/company")}>I'm hiring interns</Button>
           </motion.div>
-          <p className="relative mt-5 flex items-center gap-2 text-sm text-muted-foreground"><Check className="size-4 text-foreground" aria-hidden="true" />No CV needed for students.</p>
+          </div>
           {/* Start of the spine */}
           <div aria-hidden="true" className="absolute bottom-0 left-1/2 hidden h-24 w-0.5 -translate-x-1/2 bg-brand-accent lg:block" />
         </section>

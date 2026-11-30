@@ -16,9 +16,20 @@ const ROLES: Record<string, RoleStats> = {
   o3: { eligible: 22, viewed: 140, applied: 9, funnel: [["Applied", 9, 1], ["Shortlisted", 5, 2], ["Interview", 3, 4], ["Offer", 0, 0], ["Accepted", 0, 0]], lost: [["Location or work mode doesn't suit me", 2]], scarce: { skill: "Docker", level: 6, heldPct: 7, lowerTo: 5, adds: 18 } },
   o4: { eligible: 41, viewed: 96, applied: 31, funnel: [["Applied", 31, 3], ["Shortlisted", 9, 5], ["Interview", 4, 2], ["Offer", 1, 1], ["Accepted", 1, 0]], lost: [["Personal reasons", 1]], scarce: { skill: "Figma", level: 7, heldPct: 11, lowerTo: 6, adds: 12 } },
 };
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = React.useState(to);
+  React.useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(to); return; }
+    let raf = 0; const t0 = performance.now(), dur = 900;
+    const tick = (t: number) => { const p = Math.min(1, (t - t0) / dur); setN(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{n}</>;
+}
 const card = "rounded-lg border border-card-border bg-card p-5 shadow-soft";
 function Section({ q, children, action }: { q: string; children: React.ReactNode; action?: React.ReactNode }) {
-  return <section className={card}><h2 className="mb-3 font-semibold">{q}</h2>{children}{action && <p className="mt-3 flex items-start gap-2 rounded-md bg-signal-tint p-3 text-sm text-signal"><ArrowRight className="mt-0.5 size-4 shrink-0" />{action}</p>}</section>;
+  return <section className={cn(card, "flex flex-col")}><h2 className="mb-3 font-semibold">{q}</h2>{children}{action && <p className="mt-3 flex items-start gap-2 rounded-md bg-signal-tint p-3 text-sm text-signal"><ArrowRight className="mt-0.5 size-4 shrink-0" />{action}</p>}</section>;
 }
 
 export function CompanyInsights() {
@@ -53,8 +64,9 @@ export function CompanyInsights() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section q="Is this role reaching the right students?" action={viewToApply < 20 ? "Few apply after viewing. Make the summary concrete and show the pay." : undefined}>
-          <dl className="grid grid-cols-3 gap-3 text-center">
-            {[["Match your threshold", r.eligible], ["Viewed it", r.viewed], ["Applied", r.applied]].map(([k, v]) => <div key={k as string}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="text-2xl font-bold tabular-nums">{v}</dd></div>)}
+          <dl className="grid flex-1 grid-cols-3 content-center divide-x divide-divider py-4 text-center">
+            {([["Match your threshold", r.eligible], ["Viewed it", r.viewed], ["Applied", r.applied]] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col-reverse items-center gap-1 px-2"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="text-[clamp(2rem,5vw,3rem)] font-bold leading-none tabular-nums"><CountUp to={v} /></dd></div>))}
           </dl>
         </Section>
 

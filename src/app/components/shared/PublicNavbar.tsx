@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { LogoMark } from "../../layouts/shell/Logo";
 import { cn } from "../../utils/cn";
+import { RoleChooser, type ChooserMode } from "./RoleChooser";
 
 // Landing navbar, option F1: full width to the corners. Logo far left, links exactly
 // centred, "Log in" and "Start your profile" far right.
@@ -25,6 +26,8 @@ export function scrollToSection(id: string) {
 export function PublicNavbar({ logoHidden = false }: { logoHidden?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [chooser, setChooser] = useState<ChooserMode | null>(null);
+  const choose = (m: ChooserMode) => { setOpen(false); setChooser(m); };
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
     on();
@@ -45,8 +48,8 @@ export function PublicNavbar({ logoHidden = false }: { logoHidden?: boolean }) {
           ))}
         </ul>
         <div className="flex items-center justify-end gap-2">
-          <Link to="/login" className="hidden h-10 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-quiet-hover hover:text-foreground sm:inline-flex">Log in</Link>
-          <Link to="/student/assessment" className="hidden h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover sm:inline-flex">Start your profile</Link>
+          <button type="button" onClick={() => choose("login")} className="hidden h-10 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-quiet-hover hover:text-foreground sm:inline-flex">Log in</button>
+          <button type="button" onClick={() => choose("start")} className="hidden h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover sm:inline-flex">Start your profile</button>
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger asChild>
               <Button variant="quiet" size="sm" className="md:hidden" aria-label="Open menu"><Menu className="size-5" /></Button>
@@ -64,14 +67,15 @@ export function PublicNavbar({ logoHidden = false }: { logoHidden?: boolean }) {
                   ))}
                 </ul>
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <Link to="/login" className="inline-flex h-10 items-center justify-center rounded-md border border-secondary-border text-sm font-medium">Log in</Link>
-                  <Link to="/student/assessment" className="inline-flex h-10 items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground">Start your profile</Link>
+                  <button type="button" onClick={() => choose("login")} className="inline-flex h-10 items-center justify-center rounded-md border border-secondary-border text-sm font-medium">Log in</button>
+                  <button type="button" onClick={() => choose("start")} className="inline-flex h-10 items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground">Start your profile</button>
                 </div>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
         </div>
       </nav>
+      <RoleChooser mode={chooser} onModeChange={setChooser} onClose={() => setChooser(null)} />
     </header>
   );
 }
