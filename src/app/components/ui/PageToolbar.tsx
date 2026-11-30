@@ -73,7 +73,7 @@ export function ToolbarBox<K extends string, S extends string>({
   const sortLabel = sorts?.find((s) => s.key === sort)?.label;
   return (
     <div className={cn("space-y-4 rounded-lg border border-panel-border bg-panel p-4 shadow-soft", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={cn("flex flex-wrap items-center justify-between gap-2", inlineChips && "sm:grid sm:grid-cols-[1fr_auto_1fr]")}>
         {onSearch ? (
           <label className={cn(
             "flex h-10 w-full items-center gap-2 rounded-full border bg-card px-3 text-sm transition-[width,border-color,box-shadow] duration-200 sm:w-44",
@@ -94,7 +94,7 @@ export function ToolbarBox<K extends string, S extends string>({
           </label>
         ) : <span />}
         {inlineChips && chips && onToggle && (
-          <div className="flex flex-1 flex-wrap justify-center gap-2">
+          <div className="flex flex-1 flex-wrap justify-center gap-2 sm:justify-self-center">
             {chips.map((c) => {
               const on = active.includes(c.key);
               return (
@@ -107,7 +107,7 @@ export function ToolbarBox<K extends string, S extends string>({
             })}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 sm:justify-self-end">
           {children}
           {sorts && onSort && (
             <DropdownPrimitive.Root>
