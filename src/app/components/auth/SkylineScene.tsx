@@ -17,6 +17,11 @@ const ROLE: Record<AuthRole, { towers: [string, string, string]; line: string }>
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+// Shared clock so the form's logo moves in time with the scene (owner's pick, animation 3).
+let clock = 7.2; const listeners = new Set<() => void>();
+export const skylineClock = { get: () => clock, subscribe: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; } };
+const publish = (t: number) => { clock = t; listeners.forEach((f) => f()); };
+export const sceneCurves = (t: number) => ({ sun: out(seg(t, 2.4, 4.4)), beam: out(seg(t, 4.3, 5.6)), fade: 1 - seg(t, 9.2, LOOP) });
 const out = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
 const inOut = (x: number) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const rnd = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -34,7 +39,7 @@ export function SkylineScene({ role }: { role: AuthRole }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let start = performance.now();
     let paused = 0;
-    const tick = (now: number) => { setT(((now - start) / 1000) % LOOP); raf.current = requestAnimationFrame(tick); };
+    const tick = (now: number) => { const v = ((now - start) / 1000) % LOOP; setT(v); publish(v); raf.current = requestAnimationFrame(tick); };
     const vis = () => {
       if (document.hidden) { cancelAnimationFrame(raf.current); paused = performance.now(); }
       else { start += performance.now() - paused; raf.current = requestAnimationFrame(tick); }

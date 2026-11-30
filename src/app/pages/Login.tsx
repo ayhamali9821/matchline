@@ -1,4 +1,4 @@
-import { LogoMark } from "../layouts/shell/Logo";
+import { AuthLogo } from "../components/auth/AuthLogo";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Eye, EyeOff, LoaderCircle, Lock, ShieldCheck, GraduationCap, Building2 } from "lucide-react";
@@ -21,7 +21,7 @@ function CompanyCode({ onDone, onBack }: { onDone: () => void; onBack: () => voi
   const finish = () => { if (trust) { try { localStorage.setItem(TRUST_KEY, String(Date.now() + days * 86_400_000)); } catch { /* storage blocked */ } } onDone(); };
   return (
     <div className="space-y-5">
-      <div className="flex flex-col items-center text-center"><span className="mb-5 inline-flex items-center gap-2 text-base font-semibold"><LogoMark size={24} />Matchline</span>
+      <div className="flex flex-col items-center text-center"><AuthLogo />
         <h2 className="text-2xl font-bold">Enter your code</h2><p className="mt-2 text-sm text-muted-foreground">{backup ? "Type one of your backup codes." : "Open your authenticator app, or check your text messages."}</p></div>
       {backup ? <input aria-label="Backup code" placeholder="XXXX-XXXX" className="h-11 w-full rounded-md border border-input bg-muted/50 px-3 text-center font-mono text-sm uppercase" onChange={(e) => setCode(e.target.value.replace(/[^a-z0-9]/gi, "").slice(0, 8))} />
         : <OtpInput label="6-digit code" value={code} onChange={setCode} />}
@@ -73,7 +73,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
     <div className="w-full">
       {codeStep ? <CompanyCode onDone={() => navigate(copy.login)} onBack={() => setCodeStep(false)} /> : resetMode ? <>
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link to="/" aria-label="Matchline home" className="mb-5 inline-flex items-center gap-2 text-base font-semibold text-foreground"><LogoMark size={24} /><span>Matchline</span></Link>
+          <AuthLogo />
           <h2 className="text-2xl font-bold">Reset your password</h2>
           <p className="mt-2 text-sm text-muted-foreground">Enter your account email to request a reset link.</p>
         </div>
@@ -84,7 +84,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
         <button type="button" onClick={() => { setResetMode(false); setResetSent(false); }} className={`mt-5 min-h-11 text-sm font-medium hover:underline ${copy.accentText}`}>← Back to log in</button>
       </> : <>
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link to="/" aria-label="Matchline home" className="mb-5 inline-flex items-center gap-2 text-base font-semibold text-foreground"><LogoMark size={24} /><span>Matchline</span></Link>
+          <AuthLogo />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">{copy.title}</h2>
           <p className="auth-form-subtitle mt-2 text-sm text-muted-foreground">{copy.subtitle}</p>
         </div>
