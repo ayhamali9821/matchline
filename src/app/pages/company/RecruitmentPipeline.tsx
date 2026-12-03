@@ -46,7 +46,7 @@ function Card({ e, showRole }: { e: Entry; showRole: boolean }) {
         <span className="flex items-center gap-1 rounded bg-signal-tint px-2 py-1 text-xs font-medium text-signal"><CalendarDays className="size-3.5" />{e.interview.done ? "Done " : ""}{fmtAt(e.interview.at)}</span>
       )}
       <WaitingTag e={e} />
-      {(e.stage === "Applied" || e.stage === "Shortlisted" || needsDecision(e)) && <div className="border-t border-divider pt-2"><NextActions e={e} /></div>}
+      {(e.stage === "Applied" || e.stage === "Shortlisted" || needsDecision(e) || (e.stage === "In Training" && !e.trainingEnded)) && <div className="border-t border-divider pt-2"><NextActions e={e} /></div>}
     </div>
   );
 }

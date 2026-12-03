@@ -64,6 +64,8 @@ export interface Entry {
   offer?: { sentAt: string; accepted?: boolean };
   rejection?: Rejection;
   notes?: string;
+  /** API mode: when the training ended, and whether the company already reviewed it. */
+  trainingEndedAt?: string; trainingEnded?: "completed" | "ended_early"; trainingReviewed?: boolean;
 }
 
 export let COMPANY_ID = "c1";
@@ -173,7 +175,14 @@ export interface Remote {
   message(id: string, text: string): Promise<unknown>;
   decide(id: string, d: Omit<InterviewDecision, "date">): Promise<unknown>;
   invite(candidateId: string, opportunityId: string): Promise<unknown>;
+  withdrawOffer(id: string, reason: string): Promise<unknown>;
+  endTraining(id: string, completed: boolean): Promise<unknown>;
 }
+export const apiMode = () => !!remote;
+/** The company takes back an offer (or a placement) with a reason the student sees. */
+export const withdrawOffer = (id: string, reason: string) => viaApi((r) => r.withdrawOffer(id, reason)) || rejectAtScreen(id);
+/** API mode: the company ends a training (completed, or ended early). The training review comes due. */
+export const endTraining = (id: string, completed: boolean) => { viaApi((r) => r.endTraining(id, completed)); };
 let remote: Remote | null = null;
 export function setRemote(r: Remote, company: { id: string; name: string }) { remote = r; COMPANY_ID = company.id; COMPANY_NAME = company.name; }
 /** Replace the store with backend data (API mode). Not saved on the device. */
