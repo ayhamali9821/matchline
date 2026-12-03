@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { api } from "./client";
-import { loadAdminFromApi, setAdminRemote, type AccountRequest, type CompanyApp, type FeedbackItem, type LateItem, type LogLine, type Report, type StatusRequest, type StudentDoc } from "../data/admin";
+import { getAdmin, loadAdminFromApi, setAdminRemote, type AccountRequest, type AdminUser, type CompanyApp, type CompanyUser, type FeedbackItem, type Flag, type InterviewRating, type LateItem, type LogLine, type Note, type Report, type StatusRequest, type StudentDoc, type StudentUser, type TrainingRecord, type UnlockRequest } from "../data/admin";
 
 // API mode for the admin queues (admin phase 1): one read fills the store the pages already use.
 type Q = {
@@ -37,9 +37,17 @@ export async function hydrateAdmin() {
     authorWritten: 0, authorRejected: 0, edited: r.edited, decision: r.hiddenReason?.startsWith(TEAM) ? r.hiddenReason.slice(TEAM.length + 2) : undefined }));
   const late: LateItem[] = q.late.map((l) => ({ ...l, due: l.due.slice(0, 10), status: "Open" }));
   const logLines: LogLine[] = logs.items.map((l) => ({ id: String(l.id), at: local(l.createdAt), actor: l.actor, actorKind: l.actor === "Automatic" ? "System" : "Admin", action: l.action, target: l.target, reason: l.reason ?? undefined, page: l.page, kind: l.actor === "Automatic" ? "System" : "Admin actions" }));
-  // Credibility flags and skill unlocks come with admin phase 2; until then nothing fake is shown.
-  loadAdminFromApi({ companies, studentDocs, accountRequests, statusRequests, unlocks: [], reports, feedback, late, flags: [], logs: logLines }, { ...dash.platform, health: dash.health });
+  // Phase 2: people, every company's track record, credibility signals and locked skills.
+  const [people, cred] = await Promise.all([
+    api<{ students: StudentUser[]; companies: CompanyUser[]; admins: AdminUser[]; notes: Note[] }>("/admin/people"),
+    api<{ flags: Flag[]; unlocks: UnlockRequest[] }>("/admin/credibility"),
+  ]);
+  const records = await Promise.all(people.companies.map((c) => api<{ ratings: InterviewRating[]; trainings: TrainingRecord[] }>(`/admin/companies/${c.id}`).catch(() => ({ ratings: [], trainings: [] }))));
+  loadAdminFromApi({ companies, studentDocs, accountRequests, statusRequests, reports, feedback, late, logs: logLines,
+    students: people.students, companyUsers: people.companies, admins: people.admins, notes: people.notes,
+    ratings: records.flatMap((r) => r.ratings), trainings: records.flatMap((r) => r.trainings), flags: cred.flags, unlocks: cred.unlocks }, { ...dash.platform, health: dash.health });
 }
+const kindOf = (id: string) => (getAdmin().companyUsers.some((c) => c.id === id) ? "company" : "student");
 
 const after = (p: Promise<unknown>, ok: string) => p.then(() => hydrateAdmin()).then(() => ok && toast.success(ok)).catch((e: Error) => toast.error(e.message));
 
@@ -50,5 +58,11 @@ setAdminRemote({
   request: (id, approve, reason) => after(api(`/admin/requests/${id}`, { method: "POST", body: { approve, reason } }), approve ? "Request approved." : "Request declined."),
   report: (id, decision, reason, hideReview) => after(api(`/admin/reports/${id}/decision`, { method: "POST", body: { decision, reason, hideReview } }), "Report closed."),
   review: (id, action, reason) => after(api(`/admin/reviews/${id}`, { method: "POST", body: { action, reason } }), action === "hide" ? "Review hidden." : "Review published."),
+  suspend: (id, kind, length, reason) => after(api(`/admin/people/${kind === "Company" ? "company" : "student"}/${id}/suspend`, { method: "POST", body: { length, reason } }), "Account suspended."),
+  reactivate: (id, kind, reason) => after(api(`/admin/people/${kind === "Company" ? "company" : "student"}/${id}/reactivate`, { method: "POST", body: { reason } }), "Account active again."),
+  person: (id, action, body) => after(api(`/admin/people/${kindOf(id)}/${id}/${action}`, { method: "POST", body: body ?? {} }), action === "reset-password" ? "Reset link sent." : action === "warn" ? "Warning sent." : "Note saved."),
+  weight: (id, weight, difficulty, reason) => after(api(`/admin/companies/${id}/weight`, { method: "POST", body: { weight, difficulty, reason } }), "Saved."),
+  flag: (key, decision, reason) => after(api("/admin/credibility/decide", { method: "POST", body: { key, decision, reason } }), "Decision saved."),
+  unlock: (id, action, reason) => { const [student, skill] = id.split(":"); return after(api(`/admin/unlocks/${student}/${skill}`, { method: "POST", body: { action, reason } }), action === "unlock" ? "Skill unlocked." : "The lock stays."); },
   remind: (id, reason) => after(api(`/admin/late/${id}/remind`, { method: "POST", body: { reason } }), "Reminder sent to the company."),
 });

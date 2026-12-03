@@ -368,6 +368,13 @@ export interface AdminRemote {
   report(id: string, decision: "action_taken" | "no_action", reason: string, hideReview: boolean): Promise<unknown>;
   review(id: string, action: "hide" | "publish", reason: string): Promise<unknown>;
   remind(id: string, reason: string): Promise<unknown>;
+  // Phase 2: people, the company track record and credibility.
+  suspend(id: string, kind: "Student" | "Company", length: string, reason: string): Promise<unknown>;
+  reactivate(id: string, kind: "Student" | "Company", reason: string): Promise<unknown>;
+  person(id: string, action: "reset-password" | "warn" | "notes", body?: Record<string, string>): Promise<unknown>;
+  weight(id: string, weight: number, difficulty: number, reason: string): Promise<unknown>;
+  flag(key: string, decision: string, reason: string): Promise<unknown>;
+  unlock(id: string, action: "unlock" | "keep", reason: string): Promise<unknown>;
 }
 let remote: AdminRemote | null = null;
 export const setAdminRemote = (r: AdminRemote) => { remote = r; };
@@ -439,6 +446,7 @@ export function decideCompany(id: string, decision: "Approved" | "Needs info" | 
 
 // Users
 export function suspendUser(id: string, kind: "Student" | "Company", length: "7 days" | "30 days" | "Permanent", reason: string) {
+  if (remote) { void remote.suspend(id, kind, length, reason); return; }
   set((s) => {
     const until = length === "Permanent" ? undefined : (() => { const d = new Date(MOCK_TODAY); d.setDate(d.getDate() + (length === "7 days" ? 7 : 30)); return d.toISOString().slice(0, 10); })();
     const line = { at: MOCK_TODAY, text: `Suspended (${length}): ${reason}` };
@@ -450,6 +458,7 @@ export function suspendUser(id: string, kind: "Student" | "Company", length: "7 
   });
 }
 export function reactivateUser(id: string, kind: "Student" | "Company", reason: string) {
+  if (remote) { void remote.reactivate(id, kind, reason); return; }
   set((s) => {
     const line = { at: MOCK_TODAY, text: `Reactivated: ${reason}` };
     const next = kind === "Student"
@@ -460,9 +469,11 @@ export function reactivateUser(id: string, kind: "Student" | "Company", reason: 
   });
 }
 export function resetPassword(id: string, name: string) {
+  if (remote) { void remote.person(id, "reset-password"); return; }
   set((s) => act(s, { action: "Sent password reset link", target: name, page: "Users", link: `/admin/users?u=${id}`, notify: [{ to: id, subject: "Reset your password", body: "An admin sent you a link to reset your password. It works for 24 hours." }] }));
 }
 export function addNote(userId: string, text: string) {
+  if (remote) { void remote.person(userId, "notes", { text }); return; }
   set((s) => ({ ...s, notes: [{ id: uid("n"), userId, by: actorName(), at: stamp(), text }, ...s.notes] }));
 }
 export function decideAccount(id: string, decision: "Approved" | "Cancelled", reason: string) {
@@ -502,6 +513,7 @@ export function companyStats(s: State, companyId: string) {
     offers: ratings.filter((r) => r.decision === "Offer").length, enoughData: ratings.length >= getLimit("company.weight_review_after_interviews") };
 }
 export function setCompanyWeight(id: string, weight: number, difficulty: number, reason: string) {
+  if (remote) { void remote.weight(id, weight, difficulty, reason); return; }
   set((s) => {
     const c = s.companyUsers.find((x) => x.id === id)!;
     const before = `weight ${c.weight ?? getLimit("company.new_weight")}, difficulty ${c.difficulty ?? "-"}`;
@@ -510,6 +522,7 @@ export function setCompanyWeight(id: string, weight: number, difficulty: number,
   });
 }
 export function warnUser(id: string, name: string, reason: string) {
+  if (remote) { void remote.person(id, "warn", { reason }); return; }
   set((s) => act(s, { action: "Warned", target: name, reason, page: "Companies", link: `/admin/companies/${id}`, kind: "Warnings", notify: [{ to: id, subject: "A warning from Matchline", body: reason }] }));
 }
 
@@ -630,6 +643,7 @@ export function setStatusManually(studentId: string, status: StudentUser["status
   });
 }
 export function decideUnlock(id: string, decision: "Unlocked" | "Kept locked", reason: string) {
+  if (remote) { void remote.unlock(id, decision === "Unlocked" ? "unlock" : "keep", reason); return; }
   set((s) => {
     const r = s.unlocks.find((x) => x.id === id)!;
     let next = { ...s, unlocks: upd(s.unlocks, id, { status: decision, decision: reason }) };
@@ -653,6 +667,7 @@ export function decideReport(id: string, decision: string, reason: string) {
 
 // Credibility
 export function decideFlag(id: string, decision: string, reason: string) {
+  if (remote) { void remote.flag(id, decision, reason); return; }
   set((s) => {
     const f = s.flags.find((x) => x.id === id)!;
     let next = { ...s, flags: upd(s.flags, id, { status: "Closed" as const, decision }) };

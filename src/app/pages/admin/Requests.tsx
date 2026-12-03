@@ -7,7 +7,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { AdminTable, DecisionDialog, Facts, ModeratorNote, PanelSection, Timeline, Waiting, fmtDate, fmtDateTime, useCan, useParam } from "../../components/admin/AdminKit";
-import { daysAgo, decideStatus, decideUnlock, setStatusManually, useAdmin, type StatusRequest, type StudentUser } from "../../data/admin";
+import { adminApiMode, daysAgo, decideStatus, decideUnlock, setStatusManually, useAdmin, type StatusRequest, type StudentUser } from "../../data/admin";
 
 // Requests (plan section 4, replaces Status Override): status changes and skill unlocks.
 // O1: a status request also goes to the linked company; its reply shows here.
@@ -44,7 +44,7 @@ export function AdminRequests() {
         tabs={[{ id: "status", label: "Status changes", count: a.statusRequests.filter((r) => r.status === "Pending").length }, { id: "unlocks", label: "Skill unlocks", count: a.unlocks.filter((r) => r.status === "Pending").length }]} />
       <ToolbarBox search={search} onSearch={setSearch} placeholder="Search by student" inlineChips
         chips={[{ key: "all" as const, label: "Show decided too" }]} active={show === "all" ? ["all"] : []} onToggle={() => setShow(show === "all" ? "open" : "all")}>
-        {tab === "status" && can("requests") && <Button variant="secondary" size="sm" onClick={() => { setManualFor(a.students[0].id); setManualStatus(a.students[0].status); setDialog("manual"); }}>Change a status manually</Button>}
+        {tab === "status" && can("requests") && !adminApiMode() && <Button variant="secondary" size="sm" onClick={() => { setManualFor(a.students[0].id); setManualStatus(a.students[0].status); setDialog("manual"); }}>Change a status manually</Button>}
       </ToolbarBox>
 
       {tab === "status" ? (
