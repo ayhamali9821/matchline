@@ -3,6 +3,8 @@ import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { apiEnabled } from "../../api/client";
+import { companyRoles, loadProfile, profile as apiProfile, saveProfile, uploadImage, type CompanyProfile as ApiProfile } from "../../api/companyData";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
@@ -125,6 +127,15 @@ const PROFILE_OPPORTUNITIES = [
   { id: "design-training", title: "Product Design Training", type: "Training",   location: "On-site", deadline: "May 30, 2026",  status: "Active" },
 ].slice(0, 3);
 
+/** API mode: the backend profile in the page's shape. Name and sector are the verified ones. */
+const fromApi = (p: ApiProfile): CompanyProfileData => ({ id: p.id, name: p.name, tagline: p.tagline, industry: p.sector, city: p.city, country: p.country, size: p.size, yearFounded: p.yearFounded,
+  workModel: p.workModel, address: p.address, description: p.description, website: p.website, contactEmail: p.contactEmail, phone: p.phone, linkedIn: p.linkedIn, logo: p.logo, cover: p.cover,
+  verified: p.verified, specialties: p.specialties, workEnvironment: p.workEnvironment, studentLearning: p.studentLearning });
+const BLANK: CompanyProfileData = { ...INITIAL_PROFILE, id: "", name: "", tagline: "", industry: "", city: "", country: "", size: "", yearFounded: "", workModel: "", description: "", website: "", specialties: [], workEnvironment: "", studentLearning: "", verified: false };
+const start = () => (!apiEnabled ? INITIAL_PROFILE : apiProfile ? fromApi(apiProfile) : BLANK);
+/** API mode: up to 3 of the company's published roles. */
+const liveRoles = () => companyRoles.filter((o) => o.status === "published").slice(0, 3).map((o) => ({ id: o.id, title: o.title, type: "Internship", location: o.mode === "Online" ? "Remote" : `${o.mode} · ${o.city}`, deadline: o.deadline, status: "Active" }));
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function isValidUrl(v: string) {
@@ -191,7 +202,7 @@ function SectionEmpty({
   );
 }
 
-function OpportunityCard({ opp }: { opp: (typeof PROFILE_OPPORTUNITIES)[number] }) {
+function OpportunityCard({ opp }: { opp: { id: string; title: string; type: string; location: string; deadline: string; status: string } }) {
   const navigate = useNavigate();
   return (
     <button
@@ -253,8 +264,12 @@ function InterviewersCard({ editing }: { editing: boolean }) {
 
 export function CompanyProfile() {
   const navigate = useNavigate();
-  const [saved, setSaved] = useState<CompanyProfileData>(INITIAL_PROFILE);
-  const [draft, setDraft] = useState<CompanyProfileData>(INITIAL_PROFILE);
+  const [saved, setSaved] = useState<CompanyProfileData>(start);
+  const [draft, setDraft] = useState<CompanyProfileData>(start);
+  // API mode: always show the latest saved page.
+  useEffect(() => { if (apiEnabled) loadProfile().then((p) => { const v = fromApi(p); setSaved(v); setDraft((d) => (editing ? d : v)); }).catch(() => undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [files, setFiles] = useState<{ logo?: File; cover?: File }>({});
+  const roles = apiEnabled ? liveRoles() : PROFILE_OPPORTUNITIES;
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof CompanyProfileData | "specialtyInput", string>>>({});
@@ -324,6 +339,9 @@ export function CompanyProfile() {
       return;
     }
     const reader = new FileReader();
+    if (apiEnabled && file.type === "image/webp") { toast.error("Upload a PNG or JPG image."); e.target.value = ""; return; }
+    const kind = e.target === logoInputRef.current ? "logo" : "cover";
+    setFiles((f) => ({ ...f, [kind]: file }));
     reader.onload = (ev) => onSuccess(ev.target?.result as string);
     reader.readAsDataURL(file);
     e.target.value = "";
@@ -377,6 +395,22 @@ export function CompanyProfile() {
     }
     setSaving(true);
     try {
+      if (apiEnabled) {
+        // Images first (to file storage), then the page. Name and sector are not sent: they stay verified.
+        const keys: { logoKey?: string; coverKey?: string } = {};
+        for (const kind of ["logo", "cover"] as const) {
+          const f = files[kind];
+          if (f) { try { keys[`${kind}Key`] = await uploadImage(kind, f); } catch (err) { toast.error(`The ${kind} wasn't uploaded: ${(err as Error).message}`); } }
+        }
+        const p = await saveProfile({ tagline: draft.tagline, city: draft.city, country: draft.country, size: draft.size, yearFounded: draft.yearFounded, workModel: draft.workModel, address: draft.address,
+          description: draft.description, website: draft.website, contactEmail: draft.contactEmail, phone: draft.phone, linkedIn: draft.linkedIn, specialties: draft.specialties,
+          workEnvironment: draft.workEnvironment, studentLearning: draft.studentLearning, ...keys });
+        const next = fromApi(p);
+        setSaved({ ...next, logo: next.logo || (keys.logoKey ? draftLogoPreview ?? "" : saved.logo), cover: next.cover || (keys.coverKey ? draftCoverPreview ?? "" : saved.cover) });
+        setFiles({}); setDraftLogoPreview(null); setDraftCoverPreview(null); setEditing(false);
+        toast.success("Company page saved. Students see it now.");
+        return;
+      }
       await new Promise<void>((res) => setTimeout(res, 900));
       const logo  = draftLogoPreview  ?? draft.logo;
       const cover = draftCoverPreview ?? draft.cover;
@@ -385,8 +419,8 @@ export function CompanyProfile() {
       setDraftCoverPreview(null);
       setEditing(false);
       toast.success("Company profile updated successfully.");
-    } catch {
-      toast.error("We couldn't save your changes. Please try again.");
+    } catch (err) {
+      toast.error(apiEnabled ? `Not saved: ${(err as Error).message}` : "We couldn't save your changes. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -405,6 +439,7 @@ export function CompanyProfile() {
       optional?: boolean;
       icon?: React.ReactNode;
       hint?: string;
+      disabled?: boolean;
     } = {}
   ) {
     const err = errors[field] as string | undefined;
@@ -428,6 +463,7 @@ export function CompanyProfile() {
             value={(draft[field] as string) ?? ""}
             onChange={(e) => setField(field, e.target.value as CompanyProfileData[typeof field])}
             placeholder={opts.placeholder}
+            disabled={opts.disabled}
             aria-describedby={err ? `err-${id}` : opts.hint ? `hint-${id}` : undefined}
             aria-invalid={!!err}
             {...(isFirst ? { "data-first-error": "" } : {})}
@@ -509,7 +545,8 @@ export function CompanyProfile() {
         {!editing ? (
           <div className="flex shrink-0 gap-2">
             <Button type="button" variant="secondary" onClick={() => window.open("/student/companies/c1", "_blank", "noopener")}>See it as a student</Button>
-            <Button type="button" onClick={startEdit}>
+            {/* Distinct keys: otherwise React reuses this button as the Save (submit) button during the click and the form submits at once. */}
+            <Button key="edit" type="button" onClick={startEdit}>
               <Edit className="w-4 h-4" />
               Edit profile
             </Button>
@@ -519,7 +556,7 @@ export function CompanyProfile() {
             <Button type="button" variant="outline" onClick={cancelEdit} disabled={saving} className="min-h-[44px]">
               Cancel
             </Button>
-            <Button type="submit" disabled={saving} className="min-h-[44px]">
+            <Button key="save" type="submit" disabled={saving} className="min-h-[44px]">
               {saving ? "Saving…" : "Save Changes"}
             </Button>
           </div>
@@ -583,7 +620,7 @@ export function CompanyProfile() {
             <div className="flex-1 min-w-0 sm:mt-10">
               {editing ? (
                 <div className="space-y-3">
-                  {textInput("company-name", "name", "Company Name", { required: true, placeholder: "Your company name" })}
+                  {textInput("company-name", "name", "Company Name", apiEnabled ? { disabled: true, hint: "This is your verified name. Ask the Matchline team to change it." } : { required: true, placeholder: "Your company name" })}
                   {textInput("tagline", "tagline", "Tagline", { placeholder: "A short description of what you do" })}
                 </div>
               ) : (
@@ -658,7 +695,7 @@ export function CompanyProfile() {
           {/* Facts grid */}
           {editing ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-[var(--border-main)]">
-              {selectInput("industry", "industry", "Industry", INDUSTRY_OPTIONS)}
+              {!apiEnabled && selectInput("industry", "industry", "Industry", INDUSTRY_OPTIONS)}
               {selectInput("size", "size", "Company Size", SIZE_OPTIONS)}
               {textInput("year-founded", "yearFounded", "Year Founded", { placeholder: "e.g. 2018" })}
               {textInput("city", "city", "City", { placeholder: "e.g. San Francisco" })}
@@ -822,9 +859,9 @@ export function CompanyProfile() {
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          {PROFILE_OPPORTUNITIES.length > 0 ? (
+          {roles.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {PROFILE_OPPORTUNITIES.map((opp) => (
+              {roles.map((opp) => (
                 <OpportunityCard key={opp.id} opp={opp} />
               ))}
             </div>
