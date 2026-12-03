@@ -317,7 +317,11 @@ export function getCompanyById(id: string): CompanyFullProfile | undefined {
 }
 
 /** Returns Published opportunities for a company from the shared MOCK_OPPORTUNITIES store. */
+// API mode: the student's real open roles (set by the student adapter), in place of the mock list.
+let apiRoles: (typeof MOCK_OPPORTUNITIES)[number][] | null = null;
+export function setCompanyRoles(roles: unknown[]) { apiRoles = roles as typeof apiRoles; }
 export function getOpportunitiesForCompany(companyId: string) {
+  if (apiRoles) return apiRoles.filter((o) => o.companyId === companyId);
   return MOCK_OPPORTUNITIES.filter(
     (o) => o.companyId === companyId && o.status === "Published"
   );
@@ -342,7 +346,7 @@ export function getAverageRating(companyId: string): number {
 
 // ── Reply time ───────────────────────────────────────────────────────────────
 // Median hours a company takes to answer an application (computed by the backend later).
-const REPLY_HOURS: Record<string, number> = { c1: 18, c2: 30, c3: 9, c4: 52 };
+export const REPLY_HOURS: Record<string, number> = { c1: 18, c2: 30, c3: 9, c4: 52 };
 export const FAST_REPLY_HOURS = 24;
 export function getReplyHours(companyId: string): number | null {
   return REPLY_HOURS[companyId] ?? null;
@@ -354,5 +358,5 @@ export function repliesFast(companyId: string) {
 export function replyLabel(companyId: string) {
   const h = getReplyHours(companyId);
   if (h === null) return null;
-  return h < 24 ? `Replies in about ${h} hours` : `Replies in about ${Math.round(h / 24)} day${Math.round(h / 24) === 1 ? "" : "s"}`;
+  return h < 24 ? `Replies in about ${h} hour${h === 1 ? "" : "s"}` : `Replies in about ${Math.round(h / 24)} day${Math.round(h / 24) === 1 ? "" : "s"}`;
 }

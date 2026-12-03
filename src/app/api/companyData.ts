@@ -14,7 +14,7 @@ const toCandidate = (s: ApiStudent): Candidate => ({ id: s.id, name: s.name, uni
 type ApiRow = {
   id: string; opportunityId: string; stage: string; match: number; appliedAt: string; updatedAt: string; rejectReason: string | null;
   student: ApiStudent;
-  interview: { id: string; at: string; durationMin: number; mode: string; link: string | null; place: string | null; status: string; cancelReason: string | null; messages: { from: "student" | "company"; by: string; text: string; at: string }[] } | null;
+  interview: { id: string; at: string; durationMin: number; mode: string; link: string | null; place: string | null; status: string; cancelReason: string | null; requestNote?: string | null; messages: { from: "student" | "company"; by: string; text: string; at: string }[] } | null;
   decision: { decision: string; feedback: string; at: string } | null;
   placement: { status: string; endedAt: string | null } | null;
   trainingReviewed: boolean;
@@ -56,12 +56,12 @@ export async function hydrateCompany() {
     if (!people.has(s.id)) people.set(s.id, toCandidate(s));
     const iv = r.interview;
     if (iv) interviewIds.set(r.id, iv.id);
-    const status: InterviewStatus = iv?.status === "done" ? "completed" : iv?.status === "cancelled" ? "cancelled" : "scheduled";
+    const status: InterviewStatus = iv?.status === "done" ? "completed" : iv?.status === "cancelled" ? "cancelled" : iv?.requestNote ? "reschedule-requested" : "scheduled";
     const stage: Stage = STAGE[r.stage] ?? "Rejected";
     return {
       id: r.id, candidateId: s.id, opportunityId: r.opportunityId, stage, match: r.match, breakdown: { tech: r.match, behavior: r.match, culture: r.match },
       appliedAt: day(r.appliedAt), updatedAt: day(r.updatedAt),
-      interview: iv ? { at: local(iv.at), mode: iv.mode === "online" ? "Online" : "On site", done: iv.status === "done", status, duration: iv.durationMin, link: iv.link ?? undefined, location: iv.place ?? undefined, cancelReason: iv.cancelReason ?? undefined,
+      interview: iv ? { at: local(iv.at), mode: iv.mode === "online" ? "Online" : "On site", done: iv.status === "done", status, duration: iv.durationMin, link: iv.link ?? undefined, location: iv.place ?? undefined, cancelReason: iv.cancelReason ?? undefined, requestNote: iv.requestNote ?? undefined,
         messages: iv.messages.map((m) => ({ from: m.from, text: m.text, at: local(m.at), by: m.from === "company" ? m.by : undefined, read: true })) } : undefined,
       offer: ["matched", "in_training", "completed", "ended_early"].includes(r.stage) ? { sentAt: day(r.decision?.at ?? r.updatedAt), accepted: r.stage !== "matched" } : undefined,
       trainingEndedAt: r.placement?.endedAt ? day(r.placement.endedAt) : undefined, trainingEnded: r.placement && r.placement.status !== "active" ? r.placement.status as "completed" | "ended_early" : undefined, trainingReviewed: r.trainingReviewed,
@@ -85,6 +85,7 @@ const remote = {
       interviewerId: getHiring().interviewers.find((i) => i.name === extra.interviewer)?.id } }), "Interview sent to the student."),
   interviewers: (list: { id?: string; name: string; title: string }[]) => after(api("/company/me/interviewers", { method: "PUT", body: { list } }), ""),
   cancel: (id: string, reason: string) => after(api(`/company/interviews/${ivOf(id)}/cancel`, { method: "POST", body: { reason: reason.length >= 10 ? reason : `${reason} (cancelled by the company)` } }), "Interview cancelled."),
+  keep: (id: string) => after(api(`/company/interviews/${ivOf(id)}/keep`, { method: "POST" }), ""),
   done: (id: string) => after(api(`/company/interviews/${ivOf(id)}/done`, { method: "POST" }), "Marked as done. Now record your decision."),
   message: (id: string, text: string) => after(api(`/company/interviews/${ivOf(id)}/messages`, { method: "POST", body: { text } }), "Reply sent."),
   decide: (id: string, d: { decision: "offer" | "not-selected"; feedback: string; skills: { name: string; verdict: "as-described" | "stronger" | "weaker"; gap?: number }[] }) => {

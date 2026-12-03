@@ -172,6 +172,7 @@ export interface Remote {
   schedule(id: string, at: string, mode: InterviewMode, extra: Partial<Interview>): Promise<unknown>;
   cancel(id: string, reason: string): Promise<unknown>;
   done(id: string): Promise<unknown>;
+  keep(id: string): Promise<unknown>;
   message(id: string, text: string): Promise<unknown>;
   decide(id: string, d: Omit<InterviewDecision, "date">): Promise<unknown>;
   invite(candidateId: string, opportunityId: string): Promise<unknown>;
@@ -242,7 +243,7 @@ export const markRepliesRead = (id: string) => {
 /** Student side: accept an interview invitation, or ask for another time. */
 export const studentAcceptInterview = (id: string) => patchInterview(id, { status: "scheduled" });
 export const studentRequestReschedule = (id: string, note: string) => patchInterview(id, { status: "reschedule-requested", requestNote: note });
-export const acceptRequestedTime = (id: string) => patchInterview(id, { status: "scheduled", requestNote: undefined });
+export const acceptRequestedTime = (id: string) => viaApi((r) => r.keep(id)) || patchInterview(id, { status: "scheduled", requestNote: undefined });
 
 /** Talent search: invite a student who has not applied, and the company's saved list. */
 export const inviteToApply = (candidateId: string, opportunityId: string) =>
