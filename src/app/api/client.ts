@@ -26,4 +26,4 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   return data as T;
 }
 
-export type Me = { id: string; email: string; name: string; roles: ("student" | "company" | "admin")[] };
+export type Me = { id: string; email: string; name: string; roles: ("student" | "company" | "admin")[]; mfa?: "setup" | "code" | null };

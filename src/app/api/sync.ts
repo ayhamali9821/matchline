@@ -2,6 +2,7 @@ import { toast } from "sonner";
 import { api, apiEnabled, ApiError, type Me } from "./client";
 import { getProfile, setProfile, type Profile } from "../data/studentProfile";
 import { replaceSkills, type StudentSkill } from "../data/skillTrust";
+import { addAdminMessage, getMessagesForUser } from "../data/adminMessages";
 
 // Keeps the local stores in step with the backend when the API is on. The stores stay the
 // single source for the UI; the backend is the source of truth for what it owns.
@@ -32,15 +33,30 @@ export async function bootstrapApi() {
   try {
     me = await api<Me>("/auth/me");
     if (me.roles.includes("student")) await hydrateStudent();
+    void pullNotifications();
   } catch (e) {
     if (!(e instanceof ApiError && e.status === 401)) console.warn("API unavailable", e);
   }
 }
 
+/** Server notifications appear in the bell (shown with the existing message list). Polled every minute. */
+const DEMO_IDS = { student: "user-1", company: "user-3", admin: "user-5" } as const;
+const seen = new Set<string>();
+async function pullNotifications() {
+  if (!me) return;
+  const role = me.roles[0] as keyof typeof DEMO_IDS;
+  try {
+    const { items } = await api<{ items: { id: string; subject: string; body: string; readAt: string | null }[] }>("/notifications?unread=1");
+    const existing = new Set(getMessagesForUser(DEMO_IDS[role]).map((m) => m.subject + m.body));
+    for (const n of items.reverse()) if (!seen.has(n.id) && !existing.has(n.subject + n.body)) { seen.add(n.id); addAdminMessage({ recipientUserId: DEMO_IDS[role], senderAdminId: "matchline", senderLabel: "Matchline", subject: n.subject, body: n.body }); }
+  } catch { /* offline or signed out */ }
+}
+if (apiEnabled) window.setInterval(pullNotifications, 60_000);
+
 export async function login(email: string, password: string, role: "student" | "company" | "admin") {
   me = await api<Me>("/auth/login", { method: "POST", body: { email, password, role } });
   if (role === "student") await hydrateStudent();
-  return me;
+  return me; // me.mfa: "setup" | "code" asks for the second step (companies and admins)
 }
 
 export async function logout() {

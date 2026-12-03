@@ -4,6 +4,9 @@ import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { AuthShell } from "../../components/auth/AuthShell";
 import { LogoMark } from "../../layouts/shell/Logo";
 import { OtpInput } from "../../components/forms/OtpInput";
+import { apiEnabled } from "../../api/client";
+import { login } from "../../api/sync";
+import { MfaApiStep } from "../../components/auth/MfaApiStep";
 import { adminSession, lockMinutesLeft, recordAdminFailure, startAdminSession, useNoIndex } from "../../data/adminSession";
 
 // Admin sign-in at the secret URL only (plan V2 admin 1): password, then the authenticator code.
@@ -17,6 +20,8 @@ export function AdminLogin() {
   const [step, setStep] = useState<"password" | "code">("password");
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [code, setCode] = useState("");
   const [show, setShow] = useState(false), [error, setError] = useState(""), [locked, setLocked] = useState(lockMinutesLeft());
+  const [mfa, setMfa] = useState<"setup" | "code" | null>(null);
+  const done = () => { startAdminSession(email); navigate(params.get("next") || "/admin/dashboard", { replace: true }); };
   useEffect(() => { if (adminSession()) navigate("/admin/dashboard", { replace: true }); }, [navigate]);
 
   const fail = () => {
@@ -24,14 +29,15 @@ export function AdminLogin() {
     if (left === 0) { setLocked(lockMinutesLeft()); setError(""); }
     else setError(`Email, password or code is incorrect. ${left} ${left === 1 ? "try" : "tries"} left.`);
   };
-  const submitPassword = (e: React.FormEvent) => { e.preventDefault(); if (lockMinutesLeft()) return setLocked(lockMinutesLeft()); if (password.length >= 8) { setError(""); setStep("code"); } else fail(); };
+  const submitPassword = async (e: React.FormEvent) => { e.preventDefault();
+    if (apiEnabled) { try { const me = await login(email, password, "admin"); if (me.mfa) setMfa(me.mfa); else done(); } catch (err) { setError((err as Error).message); } return; } if (lockMinutesLeft()) return setLocked(lockMinutesLeft()); if (password.length >= 8) { setError(""); setStep("code"); } else fail(); };
   const submitCode = (e: React.FormEvent) => { e.preventDefault(); if (lockMinutesLeft()) return setLocked(lockMinutesLeft());
     if (code.length === 6) { startAdminSession(email); navigate(params.get("next") || "/admin/dashboard", { replace: true }); } else fail(); };
 
   const input = "h-11 w-full rounded-md border border-input bg-muted/50 px-3 text-sm outline-none focus:border-signal";
   return (
     <AuthShell role="admin" contentClassName="max-w-sm">
-      <div className="w-full">
+      {mfa ? <div className="w-full"><MfaApiStep mode={mfa} onDone={done} onBack={() => setMfa(null)} /></div> : <div className="w-full">
         <div className="mb-6 flex flex-col items-center text-center">
           <span className="mb-5 inline-flex items-center gap-2 text-base font-semibold"><LogoMark size={24} /><span>Matchline</span></span>
           <h1 className="text-2xl font-bold">{step === "password" ? "Admin sign in" : "Enter your code"}</h1>
@@ -59,7 +65,7 @@ export function AdminLogin() {
           </form>
         )}
         <p className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground"><Lock className="size-3.5" />Admin accounts are created by invitation only.</p>
-      </div>
+      </div>}
     </AuthShell>
   );
 }

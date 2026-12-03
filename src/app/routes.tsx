@@ -65,6 +65,7 @@ import { AdminSettings } from "./pages/admin/SettingsPage";
 import { AdminLogin } from "./pages/admin/AdminLogin";
 import { AdminCompanyPage } from "./pages/admin/CompanyPage";
 import { AdminSection, Moved } from "./pages/admin/AdminSection";
+import { ResetPassword } from "./pages/ResetPassword";
 
 export const router = createBrowserRouter([
   {
@@ -97,6 +98,7 @@ export const router = createBrowserRouter([
     element: <StudentRegister />,
   },
   { path: "/register/student", element: <StudentRegister /> },
+  { path: "/reset-password", element: <ResetPassword /> },
   { path: "/student/scenarios", element: <StudentScenarios /> },
   {
     path: "/student/profile-generated",
