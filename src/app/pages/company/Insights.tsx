@@ -6,6 +6,8 @@ import { roleTitle } from "../../components/company/HiringActions";
 import { COMPANY_ID, COMPANY_ROLES } from "../../data/hiring";
 import { companyStats, useAdmin } from "../../data/admin";
 import { cn } from "../../utils/cn";
+import { apiEnabled } from "../../api/client";
+import { InsightsApi } from "../../components/company/InsightsApi";
 
 // Company Insights (plan V2 company 7). Every number answers a question and comes with an action;
 // no vanity charts. The backend computes these; mock values shaped like its response.
@@ -33,6 +35,10 @@ function Section({ q, children, action }: { q: string; children: React.ReactNode
 }
 
 export function CompanyInsights() {
+  return apiEnabled ? <InsightsApi /> : <InsightsDemo />;
+}
+
+function InsightsDemo() {
   const [params, setParams] = useSearchParams();
   const role = params.get("role") ?? "o1";
   const period = params.get("period") ?? "90";
