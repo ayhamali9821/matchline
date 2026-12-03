@@ -12,7 +12,7 @@ import { CenterDialog, SidePanel } from "../../components/ui/SidePanel";
 import { MOCK_STUDENTS } from "../../data/mockData";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { apiEnabled } from "../../api/client";
-import { activityApps, hydrateActivity, replyOffer, withdrawApp } from "../../api/studentData";
+import { activityApps, askReschedule, hydrateActivity, replyOffer, setReminder, withdrawApp } from "../../api/studentData";
 import { getCompanyById } from "../../data/companyData";
 import { cn } from "../../utils/cn";
 import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
@@ -144,13 +144,22 @@ export function StudentApplications() {
 
   const prefs = usePrefs();
   // Interviews tomorrow with a reminder on: shown as a banner (the backend will also email it).
-  const dueTomorrow = apps.filter((a) => a.status === "Interview" && a.interviewDate && prefs.reminders.includes(a.id) && daysBetween(MOCK_TODAY, a.interviewDate.slice(0, 10)) === 1);
-  const toggleReminder = (a: Application) => {
+  type ApiExtra = { interviewId?: string; requestNote?: string; remind?: boolean };
+  const extra = (a: Application) => a as Application & ApiExtra;
+  const reminderOn = (a: Application) => (apiEnabled ? !!extra(a).remind : prefs.reminders.includes(a.id));
+  const toggleReminder = async (a: Application) => {
+    if (apiEnabled) {
+      const id = extra(a).interviewId; if (!id) return;
+      try { await setReminder(id, !extra(a).remind); setApps((await hydrateActivity()) as Application[]); toast(!extra(a).remind ? "We'll remind you a day before the interview." : "Reminder turned off."); }
+      catch (e) { toast.error((e as Error).message); }
+      return;
+    }
     const on = !prefs.reminders.includes(a.id);
     setPrefs((p) => ({ ...p, reminders: toggleIn(p.reminders, a.id) }));
     toast(on ? "We'll remind you a day before the interview." : "Reminder turned off.");
   };
 
+  const dueTomorrow = apps.filter((a) => a.status === "Interview" && a.interviewDate && reminderOn(a) && daysBetween(MOCK_TODAY, a.interviewDate.slice(0, 10)) === 1);
   // A closed or filled role drops out of the open list, so fall back to what the application itself carries.
   const oppOf = (a: Application) => OPPORTUNITIES.find((o) => o.id === a.opportunityId) ?? ({ id: a.opportunityId, title: (a as { title?: string }).title ?? "Closed role", companyName: (a as { companyName?: string }).companyName ?? "", companyId: (a as { companyId?: string }).companyId ?? "", city: "" } as unknown as (typeof OPPORTUNITIES)[number]);
 
@@ -214,7 +223,7 @@ export function StudentApplications() {
         {a.interviewDate && a.status === "Interview" ? (
           <span className="flex items-center gap-1 rounded bg-signal-tint px-2 py-1 text-xs font-medium text-signal">
             <CalendarDays className="size-3.5" aria-hidden="true" />{fmtTime(a.interviewDate)}
-            {prefs.reminders.includes(a.id) && <BellRing className="ml-auto size-3.5" aria-label="Reminder on" />}
+            {reminderOn(a) && <BellRing className="ml-auto size-3.5" aria-label="Reminder on" />}
           </span>
         ) : (
           <span className="block text-xs text-muted-foreground">{a.nextAction}</span>
@@ -348,7 +357,7 @@ export function StudentApplications() {
                         {o.companyName} · Applied {fmtDay(a.appliedAt)}
                         {prefs.notes[a.id] && <StickyNote className="size-3.5 shrink-0" aria-label="Has a note" />}
                         {entryFor(a) && unreadReplies(entryFor(a)!) > 0 && <span className="rounded-sm bg-signal px-1.5 text-[11px] font-semibold text-on-signal">New reply</span>}
-                        {prefs.reminders.includes(a.id) && a.status === "Interview" && <BellRing className="size-3.5 shrink-0 text-signal" aria-label="Reminder on" />}
+                        {reminderOn(a) && a.status === "Interview" && <BellRing className="size-3.5 shrink-0 text-signal" aria-label="Reminder on" />}
                       </span>
                     </span>
                   </span>
@@ -403,7 +412,7 @@ export function StudentApplications() {
           {selected.status === "Interview" && entryFor(selected)?.interview?.status === "pending" && (
             <Button size="sm" onClick={() => setAccepting(true)}>Accept interview</Button>
           )}
-          {selected.status === "Interview" && (
+          {selected.status === "Interview" && !(apiEnabled && extra(selected).requestNote) && (!apiEnabled || extra(selected).interviewId) && (
             <Button size="sm" variant="secondary" onClick={() => setAskTime(true)}>Ask to reschedule</Button>
           )}
           {selected.status === "Interview" && selected.interviewDate && (
@@ -430,6 +439,9 @@ export function StudentApplications() {
                 {selected.interviewDate ? `Interview on ${fmtTime(selected.interviewDate)}` : `Training starts ${fmtDay(selected.trainingStartDate!)}`}
               </p>
             )}
+            {apiEnabled && extra(selected).requestNote && (
+              <p className="rounded-md bg-status-waiting-bg px-3 py-2.5 text-sm text-status-waiting">You asked for another time: "{extra(selected).requestNote}". The time above stays until {sel?.companyName || "the company"} answers.</p>
+            )}
             {apiEnabled && (selected as { interviewId?: string }).interviewId && <InterviewThreadApi interviewId={(selected as { interviewId?: string }).interviewId!} />}
             {entryFor(selected)?.interview && (
               <InterviewThread e={entryFor(selected)!} side="student" title="Question about this interview" companyName={COMPANY_NAME} />
@@ -437,7 +449,7 @@ export function StudentApplications() {
             {selected.status === "Interview" && (
               <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-card-border px-3 py-2.5 text-sm">
                 <span className="flex items-center gap-2"><BellRing className="size-4 text-signal" aria-hidden="true" />Remind me a day before</span>
-                <input type="checkbox" role="switch" checked={prefs.reminders.includes(selected.id)} onChange={() => toggleReminder(selected)} className="size-4 accent-[var(--signal)]" />
+                <input type="checkbox" role="switch" checked={reminderOn(selected)} onChange={() => void toggleReminder(selected)} className="size-4 accent-[var(--signal)]" />
               </label>
             )}
             <section>
@@ -515,13 +527,21 @@ export function StudentApplications() {
       </CenterDialog>
       <CenterDialog open={askTime} onOpenChange={setAskTime} title="Ask for another time"
         footer={<><Button variant="secondary" onClick={() => setAskTime(false)}>Cancel</Button>
-          <Button onClick={() => {
+          <Button disabled={apiEnabled && askNote.trim().length < 10} onClick={async () => {
+            if (apiEnabled) {
+              const id = selected && extra(selected).interviewId; if (!id) return;
+              try { await askReschedule(id, askNote); setApps((await hydrateActivity()) as Application[]); }
+              catch (err) { toast.error((err as Error).message); return; }
+              setAskTime(false); setAskNote("");
+              toast.success(`Request sent to ${sel?.companyName}. They will keep the time or propose a new one.`);
+              return;
+            }
             const e = selected && entryFor(selected);
             if (e) studentRequestReschedule(e.id, askNote);
             setAskTime(false);
             toast.success(`Request sent to ${sel?.companyName}. They will propose a new time.`);
           }}>Send request</Button></>}>
-        <label className="block space-y-1"><span className="font-medium">When works for you?</span>
+        <label className="block space-y-1"><span className="font-medium">When works for you?</span>{apiEnabled && <span className="block text-xs text-muted-foreground">At least 10 characters, e.g. "Any time Sunday or Monday afternoon".</span>}
           <textarea rows={3} value={askNote} onChange={(ev) => setAskNote(ev.target.value)} className="w-full rounded-md border border-input bg-card px-3 py-2" /></label>
       </CenterDialog>
     </div>
