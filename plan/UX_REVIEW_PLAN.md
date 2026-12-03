@@ -124,23 +124,81 @@ Goal: anyone, technical or not, finds every screen easy. Each choice reveals the
 - **Dashboard, option D3:** a slim highlighted next-step bar at the top: icon, one line, one button. It changes with the student's state: assessment unfinished, profile incomplete, no applications, waiting, interview, offer, in training. The rest of the dashboard stays as today: path, profile, this week, matches.
 - **Welcome for new accounts, option W3:** one centred card with a single "Start the assessment" button ("about 60 minutes · pause any time"), and the 3 steps as a small line below.
 
-## 3. Admin navigation (proposed; owner to confirm the open points)
-- **Today:** 11 sidebar tabs (Home | Verification, Users, Requests, Reports | Trust, Feedback moderation, Skills, Algorithm | Rules, Logs), all equally weighted. Daily queue work is mixed with rare platform settings.
-- **Proposal: 5 tabs. No page is removed; pages are grouped as inner tabs.**
+## 3. Admin (owner decisions)
 
-  | Tab | Inner tabs |
-  |---|---|
-  | **Home** | Summary of what is waiting and overdue |
-  | **📥 Waiting for you** (count badge) | Verification · Requests · Reports · Feedback moderation; each with its count; oldest first; over 48 h highlighted |
-  | **👥 People** | Users (students and companies) · Trust and credibility |
-  | **⚙️ Platform** | Skills and tracks · Algorithm · Rules and limits |
-  | **📜 Logs** | Audit log |
+### One admin type
+- One role, **"Admin"**. The "Super admin" / "Moderator" split is removed.
+- Every admin can do everything. Every decision is logged with its reason.
 
-- **Open points (my recommendation in brackets):**
-  1. Confirm the 5-tab split [yes].
-  2. Trust and credibility under People or Platform [People].
-  3. The admin's own settings (password, MFA) stay in the avatar menu [yes].
+### Navigation: 6 tabs instead of 11 (13 pages). No page is removed; pages become inner tabs.
 
+| Tab | Inner tabs | Old pages |
+|---|---|---|
+| 🏠 Home | What is waiting, what is overdue, platform numbers | Dashboard |
+| 📥 Waiting for you (count badge) | Company verification · Serious reports · Edge cases | Verification, Reports, Requests, Feedback moderation |
+| 👥 People | Students · Companies · Admins · Trust and credibility | Users, Credibility |
+| 🎯 Matching | Skills and tracks · Assessment · Algorithm | Skills, Assessment, Algorithm |
+| ⚙️ Settings | Rules and limits · Universities and sectors | Rules, Settings |
+| 📜 Log | Audit log, including every automatic decision | Logs |
+
+- **Navigation details:**
+  - Old links still open the right inner tab.
+  - The last inner tab is remembered.
+  - Mobile bar: Home, Waiting, People, More.
+- **The admin's own settings** (password, MFA) stay in the avatar menu.
+
+### Automation: the admin handles only sensitive work
+Every automatic decision is a backend rule. It is written to the log ("Automatic: university email matched"). An admin can reverse it, and every number in the rules is a platform setting.
+
+**Fully automatic:**
+- **Skill unlock:** the lock after a company lowers a skill has a duration and ends by itself; there is no request to send.
+- **Reminders for stuck applications:** sent after X days, then escalated.
+- **Late training reviews:** closed after the deadline and counted against the company as late.
+- **Withdrawn offers:** recorded; the company's trust weight drops; the student is notified.
+- **Student verification:**
+  - Automatic: a university email from a known university, or a document with a valid student number.
+  - Admin (edge case): an unclear document or an unknown university.
+- **Student review of a company:**
+  - Automatic: published unless it has personal data, abuse, or no meaningful content (then held).
+  - Admin: no.
+- **Name fix:**
+  - Automatic: a small difference that matches the verified document.
+  - Admin (edge case): a large change.
+- **Account deletion:**
+  - Automatic: after a 14-day grace period (can be undone).
+  - Admin (edge case): active training or an open dispute.
+- **Status change:**
+  - Automatic: applied directly.
+  - Admin (edge case): it conflicts with a company record (for example, active training).
+- **Disputed skill level (student vs company), no admin:**
+  - One company's rating is one signal, weighted by that company's accuracy (trust weight).
+  - A later company that confirms the higher level restores it.
+  - The student can add evidence and raise the level the normal way after the lock.
+- **Company unhappy with a student review, no admin:**
+  - The company has a **public right of reply** under the review.
+  - The backend fact-checks claims against the records (for example, "nobody replied" when the record shows a reply in 2 days); such a review is marked "doesn't match the record" and hidden.
+  - Personal data and abuse are hidden automatically.
+
+**Always the admin:**
+1. **Company verification.**
+   - The backend prepares checks as ✓/⚠: domain matches the website, registry number format, duplicates.
+   - The admin calls the company. A call checklist: log the call (done / no answer / call back), suggested questions (nature of the training, supervisor, capacity), and notes.
+   - Decision: approve, reject with a reason, or ask for more information.
+2. **Serious reports:** harassment, threats, discrimination, fraud, forged documents. A company reports a review to the admin only for abuse, threats or discrimination.
+3. **Edge cases** sent by the automatic rules.
+
+The "Waiting for you" tab therefore holds only these 3 kinds.
+
+### Unverified company: one waiting page (owner)
+- **The page:** until an admin verifies it, a company that signs in sees **one page only**: no sidebar, no navigation, no other feature.
+  - A large, friendly message: "Your company is being verified. The Matchline team will contact you within 48 hours at most."
+  - The submitted details (read-only), the current status, and sign out.
+  - If the admin asked for more information, the page shows the request and a form to answer it.
+  - If rejected: the reason, and how to apply again.
+- **Backend enforcement:**
+  - Every company endpoint returns 403 "Your company isn't verified yet" until the status is verified, except: sign-in, sign-out, `me`, verification status, and answering a more-information request.
+  - This replaces the earlier rule that let unverified companies save drafts.
+- **48-hour commitment:** shown to the company. Verification requests older than 48 h are highlighted as overdue for admins (settings value).
 ## Status
 - Planning only. Nothing is built until the review is finished and priorities are set.
 - **Next to review (owner):** remaining screens, and any more algorithm points the owner wants to revisit.
