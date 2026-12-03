@@ -98,3 +98,20 @@ Goal: anyone, technical or not, finds every screen easy. Each choice reveals the
 - **Summary:** section by section, each with "Edit".
 - **Publish:** opens a confirmation ("This reaches 312 students. Publish?").
 - **After publishing:** a success screen with three buttons: view it, copy it, back to opportunities.
+
+### Editing after publishing (owner decisions)
+- **Same 4 steps:** "Edit" opens the four steps pre-filled.
+- **On save, the system asks one question:** does this change affect anyone who applied?
+  - **No** (description, extending the deadline, more seats, details): saved at once.
+  - **Yes:** a confirmation shows who is affected before saving ("3 applicants no longer match and will be removed with an apology; 11 stay", with "See names").
+- **"No longer matches" means either:**
+  - (a) the student now fails "who can apply"; or
+  - (b) the student was at or above the threshold when applying and is below it after the edit.
+  - Students who applied while already below the threshold stay.
+- **Stages:**
+  - **Applied and under review:** removed automatically by the rule above.
+  - **Interview and later:** never removed automatically. The company decides per student ("continue or cancel"). Cancelling follows the post-interview rejection flow, with a reason and a notification.
+- **Apology notification to removed students:** the company and opportunity, the exact reason (for example "React now requires Strong; your level is Working"), and 3 similar opportunities that fit them.
+- **Notifications to remaining applicants:** only for important changes (pay, work mode, start date).
+- **Change history:** "Last edited 3 Dec · see changes" on the opportunity page, for the company and the admin.
+- **Seats can't go below the number already accepted.**
