@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import { ADMIN_LOGIN_PATH, adminSession, touchAdminSession, useNoIndex } from "../data/adminSession";
+import { useWaitingCount } from "../pages/admin/AdminSection";
 import { DashboardLayout } from "../layouts/DashboardLayout";
 import { LayoutDashboard, ShieldCheck, Users, Inbox, Flag, Gauge, MessageSquare, Tags, ClipboardCheck, SlidersHorizontal, History } from "lucide-react";
 
@@ -21,18 +22,14 @@ export function AdminPortal() {
   if (!signedIn) return <Navigate to={`${ADMIN_LOGIN_PATH}?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   // Notifications removed — bell in AdminHeader navigates to /admin/notifications.
   // Settings removed — accessible from the bottom account menu.
+  const waiting = useWaitingCount();
   const navItems = [
-    { label: "Dashboard",          href: "/admin/dashboard",           icon: LayoutDashboard },
-    { label: "Verification",       href: "/admin/verification",        icon: ShieldCheck },
-    { label: "Users",              href: "/admin/users",               icon: Users },
-    { label: "Requests",           href: "/admin/requests",            icon: Inbox },
-    { label: "Reports",            href: "/admin/reports",             icon: Flag },
-    { label: "Credibility & Flags", href: "/admin/credibility",        icon: Gauge },
-    { label: "Feedback",           href: "/admin/feedback-moderation", icon: MessageSquare },
-    { label: "Skills & Interests", href: "/admin/skills",              icon: Tags },
-    { label: "Algorithm",          href: "/admin/algorithm",           icon: ClipboardCheck },
-    { label: "Rules",              href: "/admin/rules",               icon: SlidersHorizontal },
-    { label: "Audit logs",         href: "/admin/logs",                icon: History },
+    { label: "Home",            href: "/admin/dashboard", icon: LayoutDashboard },
+    { label: "Waiting for you", href: "/admin/queue",     icon: Inbox, count: waiting || undefined },
+    { label: "People",          href: "/admin/people",    icon: Users },
+    { label: "Matching",        href: "/admin/matching",  icon: Tags },
+    { label: "Settings",        href: "/admin/settings",  icon: SlidersHorizontal },
+    { label: "Log",             href: "/admin/logs",      icon: History },
   ];
 
   return (

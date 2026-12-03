@@ -64,6 +64,7 @@ import { AdminNotifications } from "./pages/admin/NotificationsPage";
 import { AdminSettings } from "./pages/admin/SettingsPage";
 import { AdminLogin } from "./pages/admin/AdminLogin";
 import { AdminCompanyPage } from "./pages/admin/CompanyPage";
+import { AdminSection, Moved } from "./pages/admin/AdminSection";
 
 export const router = createBrowserRouter([
   {
@@ -152,22 +153,44 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: "dashboard", element: <AdminDashboard /> },
-      { path: "verification", element: <AdminVerification /> },
-      { path: "users", element: <AdminUsers /> },
+      { path: "queue", element: <AdminSection id="queue" />, children: [
+        { index: true, element: <Navigate to="verification" replace /> },
+        { path: "verification", element: <AdminVerification /> },
+        { path: "reports", element: <AdminReports /> },
+        { path: "requests", element: <AdminRequests /> },
+        { path: "feedback", element: <AdminFeedbackModeration /> },
+      ] },
+      { path: "people", element: <AdminSection id="people" />, children: [
+        { index: true, element: <Navigate to="users" replace /> },
+        { path: "users", element: <AdminUsers /> },
+        { path: "trust", element: <AdminCredibility /> },
+      ] },
+      { path: "matching", element: <AdminSection id="matching" />, children: [
+        { index: true, element: <Navigate to="skills" replace /> },
+        { path: "skills", element: <AdminSkills /> },
+        { path: "algorithm", element: <AdminAlgorithm /> },
+      ] },
+      { path: "settings", element: <AdminSection id="settings" />, children: [
+        { index: true, element: <Navigate to="rules" replace /> },
+        { path: "rules", element: <AdminRules /> },
+        { path: "lists", element: <AdminSettings /> },
+      ] },
       { path: "companies/:id", element: <AdminCompanyPage /> },
-      { path: "requests", element: <AdminRequests /> },
-      { path: "reports", element: <AdminReports /> },
-      { path: "credibility", element: <AdminCredibility /> },
-      { path: "skills", element: <AdminSkills /> },
-      { path: "algorithm", element: <AdminAlgorithm /> },
-      { path: "assessment", element: <Navigate to="/admin/algorithm?tab=assessment" replace /> },
-      { path: "rules", element: <AdminRules /> },
-      { path: "questions", element: <Navigate to="/admin/algorithm?tab=assessment" replace /> },
-      { path: "override", element: <Navigate to="/admin/requests" replace /> },
-      { path: "feedback-moderation", element: <AdminFeedbackModeration /> },
       { path: "logs", element: <AdminLogs /> },
+      // Old addresses (links, notifications, bookmarks) keep working.
+      { path: "verification", element: <Moved to="/admin/queue/verification" /> },
+      { path: "reports", element: <Moved to="/admin/queue/reports" /> },
+      { path: "requests", element: <Moved to="/admin/queue/requests" /> },
+      { path: "override", element: <Moved to="/admin/queue/requests" /> },
+      { path: "feedback-moderation", element: <Moved to="/admin/queue/feedback" /> },
+      { path: "users", element: <Moved to="/admin/people/users" /> },
+      { path: "credibility", element: <Moved to="/admin/people/trust" /> },
+      { path: "skills", element: <Moved to="/admin/matching/skills" /> },
+      { path: "algorithm", element: <Moved to="/admin/matching/algorithm" /> },
+      { path: "assessment", element: <Navigate to="/admin/matching/algorithm?tab=assessment" replace /> },
+      { path: "questions", element: <Navigate to="/admin/matching/algorithm?tab=assessment" replace /> },
+      { path: "rules", element: <Moved to="/admin/settings/rules" /> },
       { path: "notifications", element: <AdminNotifications /> },
-      { path: "settings", element: <AdminSettings /> },
       { path: "*", element: <div>Admin Page Placeholder</div> }
     ]
   }

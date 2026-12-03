@@ -136,20 +136,18 @@ export function Timeline({ items }: { items: { at: string; text: string; down?: 
   );
 }
 
-const MODERATOR_PAGES = ["feedback", "credibility", "reports"];
-/** Moderators see only feedback, credibility and reports actions; other actions are hidden, not disabled. */
+/** One admin role (owner's decision): every admin can do everything; every decision is logged with a reason. */
 export function useCan() {
   const { role } = useAdmin();
   return {
     role: role as AdminRole,
     can: (area: "feedback" | "credibility" | "reports" | "verification" | "users" | "requests" | "skills" | "rules" | "settings") =>
-      role === "Super admin" || MODERATOR_PAGES.includes(area),
+      void area || true,
   };
 }
 
-export function ModeratorNote() {
-  return <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">You are signed in as a Moderator. You can view this page; decisions here are for Super admins.</p>;
-}
+/** Kept so existing pages compile; there is no read-only admin any more. */
+export function ModeratorNote() { return null; }
 
 /** Read a URL param and keep it in sync (tab, selected id).
  *  Several setters called in the same click (e.g. change tab and clear the selection) are merged
