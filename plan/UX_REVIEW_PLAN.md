@@ -83,3 +83,18 @@ Goal: anyone, technical or not, finds every screen easy. Each choice reveals the
   - No Essential skill.
 - **At least one skill is required.**
 - **Interests:** stay in step 2 below the skills, optional, **pre-selected from the chosen skills** through the interest–skill links; the company can add or remove them.
+
+### Step 3 details
+- **Live counter at the top:** the number of matching students, a small distribution chart and the count above 80%. It updates on every change (300 ms delay), with a plain-language line ("enough to expect applicants" or "⚠ few: try wider settings").
+- **Weight cards:** Smart is preselected and shows the computed split read-only. Each card has a one-line explanation. Clicking a card updates the counter.
+- **Threshold cards:** each shows its student count; Balanced is preselected.
+- **Training details:**
+  - Required: **supervisor** (name and title) and **what the student will learn** (1–2 sentences).
+  - Optional and collapsed: **phases**.
+- **Next with defaults:** the company can go Next with every default untouched.
+
+### Step 4 details
+- **Preview:** the card exactly as students see it, plus "See full page".
+- **Summary:** section by section, each with "Edit".
+- **Publish:** opens a confirmation ("This reaches 312 students. Publish?").
+- **After publishing:** a success screen with three buttons: view it, copy it, back to opportunities.
