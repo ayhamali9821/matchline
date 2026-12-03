@@ -58,7 +58,7 @@ export function AdminCompanyPage() {
         <InitialsAvatar name={c.name} kind="company" className="size-14" />
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold">{c.name}</h2>
-          <p className="text-sm text-muted-foreground">{c.industry} · {c.city} · verified {fmtDate(c.verifiedAt)}</p>
+          <p className="text-sm text-muted-foreground">{[c.industry, c.city, c.verifiedAt && `verified ${fmtDate(c.verifiedAt)}`].filter(Boolean).join(" · ")}</p>
           <div className="mt-2 flex flex-wrap gap-2"><Badge variant={c.status === "Suspended" ? "status-negative" : "status-positive"}>{c.status}</Badge><Badge variant={strengthVariant(st.strength)}>{st.strength}</Badge></div>
         </div>
         {can("users") && <div className="flex flex-wrap gap-2">
@@ -87,7 +87,7 @@ export function AdminCompanyPage() {
       {tab === "overview" && (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
-            <PanelSection title="Company"><Facts items={[["Email", c.email], ["City", c.city], ["Sector", c.industry], ["Open roles", c.openRoles], ["Joined", fmtDate(c.joinedAt)], ["Last sign-in", fmtDate(c.lastSignIn)]]} /></PanelSection>
+            <PanelSection title="Company"><Facts items={[["Email", c.email], ["City", c.city], ["Sector", c.industry || "Not set"], ["Open roles", c.openRoles], ["Joined", fmtDate(c.joinedAt)], ["Last sign-in", fmtDate(c.lastSignIn)]]} /></PanelSection>
           </section>
           <section className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
             <PanelSection title="Track record"><Facts items={[["Interviews rated", st.ratings.length], ["Offers", st.offers], ["Trainings finished", st.trainings.length], ["Average training performance", st.avgPerformance === null ? "–" : `${st.avgPerformance.toFixed(1)} / 5`], ["Reviews on time", st.onTime === null ? "–" : `${st.onTime}%`], ["Students' rating", `${c.rating.toFixed(1)} / 5`]]} /></PanelSection>
