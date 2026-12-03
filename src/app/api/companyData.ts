@@ -6,7 +6,7 @@ import { loadFromApi, setRemote, setRemoteErrorHandler, candidateById, entryById
 // API mode for the company: fill the hiring store and the role list from the backend, and send
 // each hiring action to the backend, then reload.
 
-type ApiRole = { id: string; status: string; publishedAt: string | null; company: { id: string; name: string }; title: string; summary: string; description: string; mode: string; city: string; start: string; weeks: number; hours: number; paid: string; deadline: string; seats: number; interests: string[]; skills: { id: string; required: boolean }[] };
+export type ApiRole = { id: string; status: string; publishedAt: string | null; company: { id: string; name: string }; title: string; summary: string; description: string; mode: string; city: string; start: string; weeks: number; hours: number; paid: string; deadline: string; seats: number; interests: string[]; skills: { id: string; min: number; required: boolean; share: number }[]; soft: { skill: string; share: number; target?: string }[]; tracks: string[]; who: string; amount: string; jobChance: string; technical: number; threshold: number; supervisor: string; phases: string; learn: string };
 type ApiRow = {
   id: string; opportunityId: string; stage: string; match: number; appliedAt: string; updatedAt: string; rejectReason: string | null;
   student: { id: string; name: string; university: string | null; major: string | null; gradYear: number | null; available: boolean; skills: { id: string; name: string; level: number }[]; soft: { name: string; score: number }[]; interests: string[] };
@@ -20,11 +20,14 @@ const STAGE: Record<string, Stage> = { applied: "Applied", shortlisted: "Shortli
 const local = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
 const day = (iso: string) => local(iso).slice(0, 10);
 
+/** The company's roles as the backend returns them (full drafts, for the list and the edit form). */
+export let companyRoles: ApiRole[] = [];
 let interviewIds = new Map<string, string>(); // application id → latest interview id
 
 export async function hydrateCompany() {
   const [roles, { company, applications: rows }] = await Promise.all([api<ApiRole[]>("/company/opportunities"), api<{ company: { id: string; name: string }; applications: ApiRow[] }>("/company/pipeline")]);
   setRemote(remote, company);
+  companyRoles = roles;
 
   // Roles: shape them like the student-side list so roleTitle and the dashboards work.
   const mapped = roles.map((o) => {
@@ -82,3 +85,5 @@ const remote = {
 };
 
 setRemoteErrorHandler((e) => toast.error(e.message));
+
+export const setRoleStatus = (id: string, status: "published" | "closed") => api(`/company/opportunities/${id}/status`, { method: "PATCH", body: { status } }).then(reload);
