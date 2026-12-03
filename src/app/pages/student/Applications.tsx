@@ -17,6 +17,7 @@ import { getCompanyById } from "../../data/companyData";
 import { cn } from "../../utils/cn";
 import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
 import { InterviewThread } from "../../components/InterviewThread";
+import { InterviewThreadApi } from "../../components/student/InterviewThreadApi";
 import { MESSAGE_MAX, addInterviewMessage, markRepliesRead, unreadReplies } from "../../data/hiring";
 import { COMPANY_NAME, acceptOffer, requestReview, studentAcceptInterview, studentRequestReschedule, studentTips, useHiring } from "../../data/hiring";
 import { MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
@@ -428,6 +429,7 @@ export function StudentApplications() {
                 {selected.interviewDate ? `Interview on ${fmtTime(selected.interviewDate)}` : `Training starts ${fmtDay(selected.trainingStartDate!)}`}
               </p>
             )}
+            {apiEnabled && (selected as { interviewId?: string }).interviewId && <InterviewThreadApi interviewId={(selected as { interviewId?: string }).interviewId!} />}
             {entryFor(selected)?.interview && (
               <InterviewThread e={entryFor(selected)!} side="student" title="Question about this interview" companyName={COMPANY_NAME} />
             )}
