@@ -13,7 +13,7 @@ type UserType = "Student" | "Company" | "Admin";
 
 // Links grouped by spacing only (plan: Navigation and header). Each inner array is a group of hrefs.
 const GROUPS: Record<UserType, string[][]> = {
-  Student: [["/student/dashboard"], ["/student/companies", "/student/opportunities"], ["/student/my-activity", "/student/feedback"]],
+  Student: [["/student/dashboard"], ["/student/companies", "/student/opportunities"], ["/student/my-activity", "/student/feedback"], ["/student/profile"]],
   Company: [["/company/dashboard"], ["/company/opportunities", "/company/candidates"], ["/company/pipeline", "/company/interviews", "/company/feedback", "/company/insights"]],
   Admin: [["/admin/dashboard"], ["/admin/verification", "/admin/users", "/admin/requests", "/admin/reports"], ["/admin/credibility", "/admin/feedback-moderation", "/admin/skills", "/admin/algorithm"], ["/admin/rules", "/admin/logs"]],
 };
@@ -111,7 +111,7 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       to={item.href}
-      aria-label={item.label}
+      aria-label={item.count ? `${item.label} (${item.count})` : item.label}
       aria-current={active ? "page" : undefined}
       onMouseEnter={() => setShown(true)}
       onMouseLeave={() => setShown(false)}
@@ -119,6 +119,7 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
       onBlur={() => setShown(false)}
       className="group relative block focus-visible:outline-none"
     >
+      {!!item.count && <span aria-hidden="true" className="absolute -right-1 -top-1 z-10 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-[11px] font-bold text-white">{item.count}</span>}
       <span
         className={cn(
           "grid size-12 place-items-center rounded-md transition-colors duration-[var(--dur-m2-hover)]",

@@ -7,6 +7,7 @@ import { CenterDialog } from "../../components/ui/SidePanel";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
+import { markFeedbackSeen } from "../../data/feedbackDue";
 import { useLimit } from "../../data/config";
 import { useProfile, setProfile, type InterviewRecord } from "../../data/studentProfile";
 import { submitCompanyReview, submitReviewRequest } from "../../data/admin";
@@ -47,6 +48,8 @@ export function StudentFeedback() {
   const [note, setNote] = useState("");
 
   const happened = p.interviews.filter((i) => i.result !== "Waiting");
+  // Opening "Received" marks company feedback as read, so the tab can hide once nothing is left.
+  React.useEffect(() => { if (tab === "received") markFeedbackSeen(happened.filter((i) => i.feedback).map((i) => i.id)); }, [tab, happened.length]);
   const toWrite = happened.filter((i) => !i.rated && !given.some((g) => g.company === i.company && g.interviewDate === i.date))
     .map((i) => ({ i, left: windowDays - daysBetween(i.date, MOCK_TODAY) })).filter((x) => x.left > 0);
   const editable = (g: Given) => (new Date(`${MOCK_TODAY}T12:00`).getTime() - new Date(g.at).getTime()) / 3_600_000 < editHours;

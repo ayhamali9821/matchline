@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { CenterDialog } from "../../components/ui/SidePanel";
 import { demoStudentStrength } from "../../data/profileStrength";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, ClipboardCheck, Video } from "lucide-react";
+import { useProfile } from "../../data/studentProfile";
 import { Button } from "../../components/ui/button";
 import { MOCK_STUDENTS } from "../../data/mockData";
 import { OPPORTUNITIES, MOCK_TODAY } from "../../data/opportunityDetails";
@@ -41,7 +42,40 @@ function weekFrom(iso: string) {
 }
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+/** One next action, picked from where the student is (plan/UX_REVIEW_PLAN.md, option D3). */
+function nextStep(current: number, profileStep?: { label: string }) {
+  if (current <= 0 && profileStep) return { icon: ClipboardCheck, text: `Finish your profile: ${profileStep.label.toLowerCase()}`, cta: "Update profile", to: "/student/update-profile" };
+  if (current === 1) return { icon: ArrowRight, text: "Your applications are with companies. Replies usually come within 5 days.", cta: "Track applications", to: "/student/my-activity?tab=applications" };
+  if (current === 2) return { icon: Video, text: "Interview with Stellar Cloud · Monday 10:00 · Online", cta: "Prepare for the interview", to: "/student/my-activity?tab=applications" };
+  if (current === 3) return { icon: Check, text: "You have an offer. Reply before it expires.", cta: "See the offer", to: "/student/my-activity?tab=applications" };
+  return { icon: ArrowRight, text: "New internships match your profile.", cta: "See matches", to: "/student/opportunities" };
+}
+
+/** First visit before the assessment: one focused action (option W3). */
+function Welcome({ name }: { name: string }) {
+  const navigate = useNavigate();
+  return (
+    <section className="mx-auto mt-4 max-w-2xl rounded-2xl border border-card-border bg-card p-8 text-center shadow-soft sm:p-12">
+      <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-signal-tint text-signal"><ClipboardCheck className="size-8" /></span>
+      <h1 className="mt-6 text-3xl font-bold">Welcome, {name.split(" ")[0]} 👋</h1>
+      <p className="mt-3 text-lg text-muted-foreground">Your first step is a short assessment of how you work with people and solve problems. Companies use it to find you.</p>
+      <Button size="lg" className="mt-8" onClick={() => navigate("/student/assessment")}>Start the assessment<ArrowRight className="size-4" /></Button>
+      <p className="mt-3 text-sm text-muted-foreground">About 60 minutes · pause any time</p>
+      <ol className="mt-10 flex items-center justify-center gap-3 text-sm text-muted-foreground"><li className="font-semibold text-foreground">① Assessment</li><li aria-hidden="true">→</li><li>② Skills</li><li aria-hidden="true">→</li><li>③ Matches</li></ol>
+    </section>
+  );
+}
+
 export function StudentDashboard() {
+  const profile = useProfile() as ReturnType<typeof useProfile> & { assessmentDone?: boolean };
+  let demoNew = false;
+  try { demoNew = localStorage.getItem("matchline-demo-new-student") === "1"; } catch { /* storage blocked */ }
+  const assessed = profile.assessmentDone ?? (Object.keys(profile.soft).length > 0 && !demoNew);
+  if (!assessed) return <Welcome name={profile.name} />;
+  return <DashboardBody />;
+}
+
+function DashboardBody() {
   const navigate = useNavigate();
   const student = MOCK_STUDENTS[0];
   const [saved, setSaved] = useState<string[]>([]);
@@ -54,6 +88,12 @@ export function StudentDashboard() {
 
   return (
     <div className="space-y-8">
+      {(() => { const n = nextStep(CURRENT, next); const I = n.icon; return (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border-l-4 border-signal bg-signal-tint px-5 py-4">
+          <I className="size-5 shrink-0 text-signal" aria-hidden="true" />
+          <p className="min-w-0 flex-1"><span className="font-semibold">Your next step: </span>{n.text}</p>
+          <Button className="shrink-0" onClick={() => navigate(n.to)}>{n.cta}<ArrowRight className="size-4" /></Button>
+        </div>); })()}
 
       {/* Your path */}
       <section className="rounded-lg border border-card-border bg-card p-5 shadow-soft sm:p-6" aria-labelledby="path-title">
@@ -79,10 +119,6 @@ export function StudentDashboard() {
             );
           })}
         </ol>
-        <div className="mt-6 flex flex-col gap-3 rounded-md bg-muted p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm"><span className="font-semibold">Next:</span> prepare for your Stellar Cloud interview on Monday at 10:00.</p>
-          <Button className="shrink-0" onClick={() => navigate("/student/my-activity?tab=applications")}>See interview details<ArrowRight className="size-4" /></Button>
-        </div>
       </section>
 
       {/* Profile strength: the one step that raises the most matches */}
