@@ -23,6 +23,10 @@ export interface CompanyApp {
   submittedAt: string; status: "Pending" | "Needs info" | "Approved" | "Rejected";
   docs: { licence: boolean; tax: boolean; profile: boolean };
   missing?: string[]; answeredAt?: string; reason?: string;
+  /** API mode: what the backend knows instead of uploaded documents. */
+  phone?: string; contactName?: string; registryNumber?: string; about?: string; answer?: string;
+  checks?: { label: string; ok: boolean }[];
+  calls?: { id: string; outcome: string; notes: string; callBackAt: string | null; createdAt: string }[];
 }
 export interface StudentUser {
   id: string; name: string; email: string; university: string; gradYear: number;
@@ -44,7 +48,7 @@ export interface CompanyUser {
 export interface StudentDoc {
   id: string; studentId: string; name: string; university: string; document: string; at: string;
   reason: string; source: "Failed check" | "Random sample"; checks: { label: string; ok: boolean | null }[];
-  status: "Pending" | "Approved" | "Rejected"; decision?: string;
+  status: "Pending" | "Approved" | "Rejected"; decision?: string; documentUrl?: string | null; studentNumber?: string | null;
 }
 // Late company deadlines that reach the admin queue (plan V2 admin 11).
 export interface LateItem { id: string; kind: "Interview decision" | "Training review"; companyId: string; company: string; student: string; due: string; status: "Open" | "Closed" }
@@ -62,7 +66,7 @@ export interface TrainingRecord {
   reviewedOnTime: boolean;
 }
 export interface AdminUser { id: string; name: string; email: string; role: AdminRole; lastSignIn: string }
-export interface AccountRequest { id: string; userId: string; kind: "Student" | "Company"; name: string; reason: string; at: string; status: "Pending" | "Approved" | "Cancelled"; decision?: string }
+export interface AccountRequest { id: string; userId: string; kind: "Student" | "Company"; name: string; reason: string; at: string; status: "Pending" | "Approved" | "Cancelled"; decision?: string; /** API mode: delete or name fix */ title?: string }
 export interface Note { id: string; userId: string; by: string; at: string; text: string }
 
 export interface StatusRequest {
@@ -352,6 +356,29 @@ export function useAdmin() {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => state, () => state);
 }
 export const getAdmin = () => state;
+
+// ---------- API mode ----------
+// The backend fills the queues; decisions go to the backend, which writes the audit line and
+// sends the notifications, then the queues load again. Nothing here is saved on the device.
+export interface AdminRemote {
+  company(id: string, decision: "approve" | "reject" | "more_info", reason: string): Promise<unknown>;
+  call(id: string, outcome: "done" | "no_answer" | "call_back", notes: string, callBackAt?: string): Promise<unknown>;
+  studentDoc(id: string, approve: boolean, reason: string): Promise<unknown>;
+  request(id: string, approve: boolean, reason: string): Promise<unknown>;
+  report(id: string, decision: "action_taken" | "no_action", reason: string, hideReview: boolean): Promise<unknown>;
+  review(id: string, action: "hide" | "publish", reason: string): Promise<unknown>;
+  remind(id: string, reason: string): Promise<unknown>;
+}
+let remote: AdminRemote | null = null;
+export const setAdminRemote = (r: AdminRemote) => { remote = r; };
+export const adminApiMode = () => !!remote;
+/** Platform numbers from the backend dashboard (API mode). */
+export let platform: { students: number; newStudents: number; verifiedCompanies: number; activeCompanies: number; suspended: number; activeTrainings: number; applicationsWeek: number; interviewsWeek: number; assessment: { started: number; finished: number }; health?: { noReply: number; noDecision: number; closing: number; funnel: { label: string; n: number }[] } } | null = null;
+export function loadAdminFromApi(patch: Partial<State>, p?: typeof platform) {
+  if (p) platform = p;
+  state = { ...state, ...patch };
+  subs.forEach((s) => s());
+}
 export function resetAdmin() { set(() => seed()); }
 
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -377,6 +404,10 @@ export function setRole(role: AdminRole) { set((s) => ({ ...s, role })); }
 
 // Verification
 export function riskOf(c: CompanyApp): { level: "High" | "Medium" | "Low"; reasons: string[] } {
+  if (c.checks) { // API mode: the backend's automatic checks
+    const failed = c.checks.filter((x) => !x.ok).map((x) => x.label);
+    return { level: failed.length >= 2 ? "High" : failed.length === 1 ? "Medium" : "Low", reasons: failed };
+  }
   const on = (id: string) => state.rules.find((r) => r.id === id)?.on;
   const reasons: string[] = [];
   let level: "High" | "Medium" | "Low" = "Low";
@@ -387,12 +418,14 @@ export function riskOf(c: CompanyApp): { level: "High" | "Medium" | "Low"; reaso
   return { level, reasons };
 }
 export function duplicateOf(c: CompanyApp): string | undefined {
+  if (c.checks) return undefined; // API mode: the duplicate check is one of the backend checks
   const norm = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "");
   const root = norm(c.name).slice(0, 8);
   const hit = state.companyUsers.find((u) => norm(u.name).slice(0, 8) === root || u.email.split("@")[1] === c.website);
   return hit && hit.name !== c.name ? hit.name : undefined;
 }
 export function decideCompany(id: string, decision: "Approved" | "Needs info" | "Rejected", reason: string, missing?: string[]) {
+  if (remote) { void remote.company(id, decision === "Approved" ? "approve" : decision === "Rejected" ? "reject" : "more_info", missing?.length ? `${reason} Missing: ${missing.join(", ")}.` : reason); return; }
   set((s) => {
     const c = s.companies.find((x) => x.id === id)!;
     const next = { ...s, companies: upd(s.companies, id, { status: decision, reason, missing: decision === "Needs info" ? missing : c.missing, answeredAt: undefined }) };
@@ -433,6 +466,7 @@ export function addNote(userId: string, text: string) {
   set((s) => ({ ...s, notes: [{ id: uid("n"), userId, by: actorName(), at: stamp(), text }, ...s.notes] }));
 }
 export function decideAccount(id: string, decision: "Approved" | "Cancelled", reason: string) {
+  if (remote) { void remote.request(id, decision === "Approved", reason); return; }
   set((s) => {
     const r = s.accountRequests.find((x) => x.id === id)!;
     return act({ ...s, accountRequests: upd(s.accountRequests, id, { status: decision, decision: reason }) }, {
@@ -480,6 +514,7 @@ export function warnUser(id: string, name: string, reason: string) {
 }
 
 export function decideStudentDoc(id: string, decision: "Approved" | "Rejected", reason: string) {
+  if (remote) { void remote.studentDoc(id, decision === "Approved", reason); return; }
   set((s) => {
     const d = s.studentDocs.find((x) => x.id === id)!;
     let next = { ...s, studentDocs: upd(s.studentDocs, id, { status: decision, decision: reason }) };
@@ -489,6 +524,7 @@ export function decideStudentDoc(id: string, decision: "Approved" | "Rejected", 
   });
 }
 export function closeLate(id: string, reason: string) {
+  if (remote) { void remote.remind(id, reason); return; }
   set((s) => { const l = s.late.find((x) => x.id === id)!;
     return act({ ...s, late: upd(s.late, id, { status: "Closed" as const }) }, { action: `Reminded about a late ${l.kind.toLowerCase()}`, target: l.company, reason, page: "Dashboard", link: `/admin/companies/${l.companyId}`,
       notify: [{ to: l.companyId, subject: `Late ${l.kind.toLowerCase()}: ${l.student}`, body: reason }] }); });
@@ -576,6 +612,7 @@ export function submitStatusRequest(r: StudentStatusRequest) {
 }
 
 export function decideStatus(id: string, decision: "Approved" | "Rejected", reason: string) {
+  if (remote) { void remote.request(id, decision === "Approved", reason); return; }
   set((s) => {
     const r = s.statusRequests.find((x) => x.id === id)!;
     let next = { ...s, statusRequests: upd(s.statusRequests, id, { status: decision, decision: reason }) };
@@ -604,6 +641,7 @@ export function decideUnlock(id: string, decision: "Unlocked" | "Kept locked", r
 
 // Reports
 export function decideReport(id: string, decision: string, reason: string) {
+  if (remote) { void remote.report(id, ["Keep", "Dismiss"].includes(decision) ? "no_action" : "action_taken", `${decision}: ${reason}`, decision === "Hide"); return; }
   set((s) => {
     const r = s.reports.find((x) => x.id === id)!;
     let next = { ...s, reports: upd(s.reports, id, { status: "Closed" as const, decision, reason }) };
@@ -626,6 +664,7 @@ export function decideFlag(id: string, decision: string, reason: string) {
 
 // Feedback
 export function decideFeedback(id: string, decision: "Published" | "Hidden", reason: string, editedText?: string) {
+  if (remote) { void remote.review(id, decision === "Hidden" ? "hide" : "publish", reason); return; }
   set((s) => {
     const f = s.feedback.find((x) => x.id === id)!;
     const edited = editedText !== undefined && editedText !== f.text;
@@ -735,3 +774,6 @@ export const ASSESSMENT = {
   dropOff: [{ q: 12, left: 41 }, { q: 20, left: 79 }, { q: 33, left: 52 }, { q: 45, left: 31 }, { q: 52, left: 25 }],
   stuck: [{ id: "s5", name: "Yazan Khalil", startedAt: "2026-05-06", at: 22 }, { id: "s8", name: "Rania Ziad", startedAt: "2026-05-09", at: 9 }, { id: "x1", name: "Khaled Amin", startedAt: "2026-05-02", at: 37 }, { id: "x2", name: "Dana Fares", startedAt: "2026-05-08", at: 18 }],
 };
+
+/** API mode: log a verification call. */
+export const logCall = (id: string, outcome: "done" | "no_answer" | "call_back", notes: string, callBackAt?: string) => remote?.call(id, outcome, notes, callBackAt);

@@ -5,7 +5,7 @@ import { Button } from "../../components/ui/button";
 import { KpiCard } from "../../components/ui/KpiCard";
 import { Badge } from "../../components/ui/Badge";
 import { Waiting, fmtDateTime, toggleIn } from "../../components/admin/AdminKit";
-import { isLate, openCounts, riskOf, useAdmin, workQueue, ASSESSMENT, type QueueKind } from "../../data/admin";
+import { isLate, openCounts, platform, riskOf, useAdmin, workQueue, ASSESSMENT, type QueueKind } from "../../data/admin";
 import { cn } from "../../utils/cn";
 
 // Admin dashboard, layout C (plan section 1): "Needs you now" and the work queue on top,
@@ -41,7 +41,8 @@ export function AdminDashboard() {
   if (high.length) alerts.push({ text: `${high.length} high-risk compan${high.length === 1 ? "y is" : "ies are"} waiting for verification.`, to: "/admin/verification?sort=risk" });
   const locked = a.flags.filter((f) => f.status === "Open" && f.signal === "Locked").length;
   if (rule("ru9").on && locked) alerts.push({ text: `${locked} student skill${locked === 1 ? " was" : "s were"} locked after ${rule("ru9").value} strikes.`, to: "/admin/credibility?chip=Locked" });
-  if (rule("ru13").on) alerts.push({ text: `${rule("ru13").matched} roles close within ${rule("ru13").value} days with seats still open.`, to: "/admin/rules" });
+  const closing = platform?.health ? platform.health.closing : rule("ru13").matched;
+  if (rule("ru13").on && closing) alerts.push({ text: `${closing} role${closing === 1 ? "" : "s"} close within ${rule("ru13").value} days with seats still open.`, to: "/admin/rules" });
 
   const funnel = [
     { label: "Signed up", n: 184 }, { label: "Finished assessment", n: 151 }, { label: "Applied", n: 97 }, { label: "Interviewed", n: 41 }, { label: "Offer accepted", n: 12 },
@@ -112,26 +113,34 @@ export function AdminDashboard() {
         <KpiCard label="Feedback to review" value={n.feedback} hint={`${a.feedback.filter((f) => f.status === "Flagged").length} flagged by rules`} onClick={() => navigate("/admin/feedback-moderation?tab=Flagged")} />
       </Row>
       <Row title="People">
+        {platform ? <>
+          <KpiCard label="Students" value={platform.students} hint={`${platform.newStudents} new this week`} onClick={() => navigate("/admin/users")} />
+          <KpiCard label="Companies" value={platform.verifiedCompanies} hint={`${platform.activeCompanies} active`} onClick={() => navigate("/admin/users?tab=companies")} />
+          <KpiCard label="In training" value={platform.activeTrainings} onClick={() => navigate("/admin/users?chip=In+training")} />
+          <KpiCard label="Suspended" value={platform.suspended} onClick={() => navigate("/admin/users?chip=Suspended")} />
+        </> : <>
         <KpiCard label="Students" value={a.students.length} hint={`${a.students.filter((s) => s.joinedAt >= "2026-05-11").length} new this week`} onClick={() => navigate("/admin/users")} />
         <KpiCard label="Companies" value={a.companyUsers.length} hint={`${a.companyUsers.filter((c) => c.status === "Active").length} active`} onClick={() => navigate("/admin/users?tab=companies")} />
         <KpiCard label="In training" value={a.students.filter((s) => s.status === "In training").length} onClick={() => navigate("/admin/users?chip=In+training")} />
         <KpiCard label="Suspended" value={a.students.filter((s) => s.status === "Suspended").length + a.companyUsers.filter((c) => c.status === "Suspended").length} onClick={() => navigate("/admin/users?chip=Suspended")} />
+        </>}
       </Row>
       <Row title="Matching">
-        <KpiCard label="Applications this week" value={312} hint="All companies" />
-        <KpiCard label="Interviews this week" value={58} />
+        <KpiCard label="Applications this week" value={platform ? platform.applicationsWeek : 312} hint="All companies" />
+        <KpiCard label="Interviews this week" value={platform ? platform.interviewsWeek : 58} hint={platform ? "Past 7 days and next 7" : undefined} />
         <KpiCard label="Open credibility flags" value={n.credibility} onClick={() => navigate("/admin/credibility")} />
-        <KpiCard label="Finished the assessment" value={`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`} hint="Of students who started" onClick={() => navigate("/admin/algorithm?tab=assessment")} />
+        <KpiCard label="Finished the assessment" value={platform ? (platform.assessment?.started ? `${Math.round((platform.assessment!.finished / platform.assessment?.started) * 100)}%` : "—") : `${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`} hint="Of students who started" onClick={() => navigate("/admin/algorithm?tab=assessment")} />
       </Row>
 
       {/* Health strip: two numbers only */}
       <section aria-label="Platform health" className="grid gap-3 sm:grid-cols-2">
         {[["ru11", "Students waiting with no reply", "over 7 days"], ["ru12", "Interviews with no decision", "over 5 days"]].map(([id, label]) => {
           const r = rule(id);
+          const n = platform?.health ? (id === "ru11" ? platform.health.noReply : platform.health.noDecision) : r.matched;
           return (
             <Link key={id} to="/admin/rules" className="flex items-center justify-between gap-3 rounded-lg border border-card-border bg-card p-4 shadow-soft hover:border-secondary-border-hover">
               <span><span className="block font-medium">{label}</span><span className="text-sm text-muted-foreground">Over {r.value} {r.unit}</span></span>
-              <span className={cn("text-3xl font-bold tabular-nums", r.matched > 0 && "text-danger")}>{r.matched}</span>
+              <span className={cn("text-3xl font-bold tabular-nums", n > 0 && "text-danger")}>{n}</span>
             </Link>
           );
         })}
@@ -140,13 +149,13 @@ export function AdminDashboard() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {/* Funnel */}
         <section aria-labelledby="funnel-title" className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
-          <h2 id="funnel-title" className="font-semibold">Students who signed up in May</h2>
+          <h2 id="funnel-title" className="font-semibold">Students who signed up in {platform?.health ? new Date().toLocaleString("en-US", { month: "long" }) : "May"}</h2>
           <p className="mb-4 text-sm text-muted-foreground">Where this month's students are now.</p>
           <ol className="space-y-3">
-            {funnel.map((f, i) => (
+            {(platform?.health?.funnel ?? funnel).map((f, i, all) => (
               <li key={f.label}>
-                <div className="flex justify-between text-sm"><span className="font-medium">{f.label}</span><span className="tabular-nums">{f.n}{i > 0 && <span className="ml-2 text-muted-foreground">{Math.round((f.n / funnel[i - 1].n) * 100)}% of previous</span>}</span></div>
-                <div className="mt-1 h-2.5 rounded-full bg-muted"><div className="h-full rounded-full bg-signal" style={{ width: `${(f.n / funnel[0].n) * 100}%` }} /></div>
+                <div className="flex justify-between text-sm"><span className="font-medium">{f.label}</span><span className="tabular-nums">{f.n}{i > 0 && <span className="ml-2 text-muted-foreground">{all[i - 1].n ? Math.round((f.n / all[i - 1].n) * 100) : 0}% of previous</span>}</span></div>
+                <div className="mt-1 h-2.5 rounded-full bg-muted"><div className="h-full rounded-full bg-signal" style={{ width: `${all[0].n ? (f.n / all[0].n) * 100 : 0}%` }} /></div>
               </li>
             ))}
           </ol>

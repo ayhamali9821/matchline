@@ -6,7 +6,7 @@ import { SidePanel } from "../../components/ui/SidePanel";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { AdminTable, DecisionDialog, Facts, PanelSection, Waiting, fmtDateTime, toggleIn, useParam } from "../../components/admin/AdminKit";
-import { decideFeedback, useAdmin, type FeedbackItem } from "../../data/admin";
+import { decideFeedback, useAdmin, type FeedbackItem, adminApiMode } from "../../data/admin";
 
 // Feedback moderation (plan section 7). F1: rules flag feedback; everything else publishes on its
 // own. F2: edits are transparent ("Edited by Matchline", the author is told what changed).
@@ -36,7 +36,7 @@ export function AdminFeedbackModeration() {
   const inTab = a.feedback.filter((f) => f.status === tab);
   const rows = inTab.filter((f) => (chips.length === 0 || chips.includes(f.authorKind)) && (!q || [f.author, f.subject, f.text].some((x) => x.toLowerCase().includes(q)))).sort((x, y) => x.at.localeCompare(y.at));
   const f = selected;
-  const canDecide = f && (f.status === "Pending" || f.status === "Flagged");
+  const canDecide = f && (f.status === "Pending" || f.status === "Flagged" || adminApiMode()); // API mode: reviews go live at once, so the admin can hide or restore any
 
   return (
     <div className="space-y-5">
@@ -55,9 +55,9 @@ export function AdminFeedbackModeration() {
 
       <SidePanel open={!!f} onOpenChange={(o) => !o && setSel("")} width="max-w-xl" title={f && `${f.author} → ${f.subject}`} subtitle={f && <>{f.authorKind} feedback · {fmtDateTime(f.at)}</>}
         footer={canDecide && <>
-          <Button onClick={() => setDialog("publish")}>{editing && draft !== f!.text ? "Publish with edits" : "Publish"}</Button>
-          {!editing && <Button variant="secondary" onClick={() => setEditing(true)}>Edit before publishing</Button>}
-          <Button variant="danger" onClick={() => setDialog("hide")}>Reject</Button>
+          {f!.status !== "Published" && <Button onClick={() => setDialog("publish")}>{editing && draft !== f!.text ? "Publish with edits" : "Publish"}</Button>}
+          {!editing && !adminApiMode() && <Button variant="secondary" onClick={() => setEditing(true)}>Edit before publishing</Button>}
+          {f!.status !== "Hidden" && <Button variant="danger" onClick={() => setDialog("hide")}>{f!.status === "Published" ? "Hide" : "Reject"}</Button>}
         </>}>
         {f && <>
           <div className="flex flex-wrap items-center gap-2"><Stars n={f.rating} />{f.flags.map((g) => <Badge key={g} variant="status-waiting">{g}</Badge>)}{f.edited && <Badge variant="status-neutral">Edited by Matchline</Badge>}</div>

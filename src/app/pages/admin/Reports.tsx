@@ -6,7 +6,7 @@ import { SidePanel } from "../../components/ui/SidePanel";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { AdminTable, DecisionDialog, Facts, PanelSection, Waiting, fmtDateTime, toggleIn, useParam, type DecisionOption } from "../../components/admin/AdminKit";
-import { decideReport, isLate, useAdmin, type Report, type ReportKind } from "../../data/admin";
+import { decideReport, isLate, useAdmin, type Report, type ReportKind, adminApiMode } from "../../data/admin";
 
 // Reports (plan section 5): feedback disputes, behaviour reports, and "Evidence not valid"
 // cases from companies with the students' appeals. Both sides are told the decision.
@@ -14,6 +14,8 @@ import { decideReport, isLate, useAdmin, type Report, type ReportKind } from "..
 const TABS: ReportKind[] = ["Feedback disputes", "Company reports", "Student reports", "Evidence"];
 
 function optionsFor(r: Report): DecisionOption[] {
+  // API mode: the backend can keep or hide a review, not edit its text.
+  if (r.kind === "Feedback disputes" && adminApiMode()) return [{ key: "Keep", label: "Keep the feedback", hint: "It stays as it is." }, { key: "Hide", label: "Hide it", tone: "danger", hint: "The student sees why." }];
   if (r.kind === "Feedback disputes") return [{ key: "Keep", label: "Keep the feedback", hint: "It stays as it is." }, { key: "Edit", label: "Edit it", hint: "Remove the part that breaks the rules; the card shows \"Edited by Matchline\"." }, { key: "Hide", label: "Hide it", tone: "danger" }];
   if (r.kind === "Evidence" && r.appeal) return [{ key: "Reverse", label: "Accept the appeal", hint: "The skill level comes back and the strike is removed." }, { key: "Keep", label: "Keep the decision", tone: "danger" }];
   if (r.kind === "Evidence") return [{ key: "Confirm", label: "Confirm: evidence not valid", tone: "danger", hint: "The backend lowers the skill. The student can appeal." }, { key: "Dismiss", label: "Dismiss", hint: "The evidence stays and nothing changes." }];

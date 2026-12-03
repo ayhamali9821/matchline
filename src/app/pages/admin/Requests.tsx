@@ -13,6 +13,7 @@ import { daysAgo, decideStatus, decideUnlock, setStatusManually, useAdmin, type 
 // O1: a status request also goes to the linked company; its reply shows here.
 
 function CompanyReply({ r }: { r: StatusRequest }) {
+  if (!r.company) return <span className="text-sm text-muted-foreground">Conflicts with an active training</span>;
   if (r.companyReply === "Confirmed") return <span className="inline-flex items-center gap-1 text-sm text-status-positive"><CheckCircle2 className="size-4" />{r.company} confirmed</span>;
   if (r.companyReply === "Denied") return <span className="inline-flex items-center gap-1 text-sm text-danger"><XCircle className="size-4" />{r.company} denied</span>;
   if (daysAgo(r.at) >= 3) return <span className="inline-flex items-center gap-1 text-sm font-medium text-status-waiting"><Clock className="size-4" />No reply from company</span>;

@@ -6,7 +6,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { AdminTable, DecisionDialog, Facts, ModeratorNote, PanelSection, Waiting, fmtDateTime, toggleIn, useCan, useParam } from "../../components/admin/AdminKit";
-import { decideCompany, decideStudentDoc, duplicateOf, isLate, riskOf, useAdmin, type CompanyApp } from "../../data/admin";
+import { decideCompany, decideStudentDoc, duplicateOf, isLate, logCall, riskOf, useAdmin, type CompanyApp } from "../../data/admin";
 import { getLimit } from "../../data/config";
 import { cn } from "../../utils/cn";
 
@@ -89,6 +89,16 @@ export function AdminVerification() {
           <PanelSection title="Company">
             <Facts items={[["Email", c.email], ["Website", <a href={`https://${c.website}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">{c.website}<ExternalLink className="size-3.5" /></a>], ["Industry", c.industry], ["City", c.city], ["Size", c.size]]} />
           </PanelSection>
+          {c.checks ? <>
+            {c.answer && <p className="rounded-md bg-status-progress-bg px-3 py-2 text-sm text-status-progress"><b>Their answer:</b> {c.answer}</p>}
+            <PanelSection title="Details they sent">
+              <Facts items={[["Registry number", c.registryNumber || "—"], ["Phone", c.phone || "—"], ["Contact person", c.contactName || "—"], ["About", c.about || "—"]]} />
+            </PanelSection>
+            <PanelSection title="Automatic checks">
+              <ul className="space-y-1.5 text-sm">{c.checks.map((k) => <li key={k.label} className="flex items-center justify-between gap-3"><span>{k.label}</span><Badge variant={k.ok ? "status-positive" : "status-waiting"}>{k.ok ? "Pass" : "Check"}</Badge></li>)}</ul>
+            </PanelSection>
+            <Calls c={c} />
+          </> : <>
           <PanelSection title="Documents">
             <ul className="space-y-2">
               {([["Business licence", c.docs.licence], ["Tax number", c.docs.tax], ["Company profile", c.docs.profile]] as const).map(([label, ok]) => (
@@ -99,10 +109,11 @@ export function AdminVerification() {
               ))}
             </ul>
           </PanelSection>
+          </>}
           {c.status !== "Approved" && c.status !== "Rejected" && can("verification") && (
             <PanelSection title="Before you approve">
               <div className="space-y-2">
-                {[["docs", "Documents are valid"], ["web", "Website matches the company"], ["contact", "Contact is verified"]].map(([k, l]) => (
+                {[["docs", c.checks ? "Details and registry number checked" : "Documents are valid"], ["web", "Website matches the company"], ["contact", c.checks ? "Called and confirmed the contact" : "Contact is verified"]].map(([k, l]) => (
                   <label key={k} className={cn("flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm", checks.includes(k) ? "border-signal bg-signal-tint" : "border-card-border")}>
                     <input type="checkbox" checked={checks.includes(k)} onChange={() => setChecks(toggleIn(checks, k))} className="size-4 accent-[var(--signal)]" />{l}
                   </label>
@@ -135,6 +146,30 @@ export function AdminVerification() {
   );
 }
 
+// API mode: the verification call log (owner: every company gets a call before approval).
+function Calls({ c }: { c: CompanyApp }) {
+  const { can } = useCan();
+  const [outcome, setOutcome] = useState<"done" | "no_answer" | "call_back">("done");
+  const [notes, setNotes] = useState(""), [when, setWhen] = useState("");
+  const LABEL = { done: "Talked to them", no_answer: "No answer", call_back: "Call back later" } as const;
+  return (
+    <PanelSection title={`Calls (${c.calls?.length ?? 0})`}>
+      <ul className="space-y-2 text-sm">{(c.calls ?? []).map((x) => (
+        <li key={x.id} className="rounded-md border border-card-border px-3 py-2"><span className="font-medium">{LABEL[x.outcome as keyof typeof LABEL] ?? x.outcome}</span>
+          <span className="ml-2 text-xs text-muted-foreground">{fmtDateTime(x.createdAt.slice(0, 16))}{x.callBackAt && ` · call back ${fmtDateTime(x.callBackAt.slice(0, 16))}`}</span>
+          <p className="mt-1 text-muted-foreground">{x.notes}</p></li>))}</ul>
+      {can("verification") && c.status !== "Approved" && c.status !== "Rejected" && (
+        <div className="mt-3 space-y-2 rounded-md border border-card-border p-3 text-sm">
+          <div className="flex flex-wrap gap-2">{(Object.keys(LABEL) as (keyof typeof LABEL)[]).map((k) => <button key={k} type="button" aria-pressed={outcome === k} onClick={() => setOutcome(k)} className={cn("rounded-full px-3 py-1.5", outcome === k ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted")}>{LABEL[k]}</button>)}</div>
+          <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What did they say?" className="w-full rounded-md border border-input bg-card px-3 py-2" />
+          {outcome === "call_back" && <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="h-10 rounded-md border border-input bg-card px-3" />}
+          <Button size="sm" disabled={notes.trim().length < 3} onClick={async () => { await logCall(c.id, outcome, notes.trim(), outcome === "call_back" && when ? new Date(when).toISOString() : undefined); setNotes(""); setWhen(""); }}>Log call</Button>
+        </div>
+      )}
+    </PanelSection>
+  );
+}
+
 // Student documents (plan V2 admin 5): only the cases the automatic check could not settle,
 // plus a random sample of automatic approvals so admins can see the check works.
 function StudentDocuments() {
@@ -157,12 +192,12 @@ function StudentDocuments() {
       <SidePanel open={!!d} onOpenChange={(o) => !o && setSel("")} title={d?.name} subtitle={d && <>{d.university} · {d.document} · {fmtDateTime(d.at)}</>}
         footer={d?.status === "Pending" && <Button onClick={() => setDeciding(true)}>Decide</Button>}>
         {d && <>
-          <PanelSection title="Automatic checks">
+          {d.checks.length > 0 && <PanelSection title="Automatic checks">
             <ul className="space-y-1.5 text-sm">{d.checks.map((c) => (
               <li key={c.label} className="flex items-center justify-between gap-3"><span>{c.label}</span>
                 <Badge variant={c.ok === true ? "status-positive" : c.ok === false ? "status-negative" : "status-waiting"}>{c.ok === true ? "Pass" : c.ok === false ? "Fail" : "Unclear"}</Badge></li>))}</ul>
-          </PanelSection>
-          <PanelSection title="Document"><button type="button" onClick={() => window.alert(`${d.document} preview`)} className="flex w-full items-center gap-2 rounded-md border border-card-border px-3 py-2 text-sm"><FileText className="size-4 text-muted-foreground" />Open {d.document}</button></PanelSection>
+          </PanelSection>}
+          <PanelSection title="Document"><button type="button" onClick={() => d.documentUrl ? window.open(d.documentUrl, "_blank", "noopener") : window.alert(d.documentUrl === null ? "The file can't be opened: file storage isn't set up on this server." : `${d.document} preview`)} className="flex w-full items-center gap-2 rounded-md border border-card-border px-3 py-2 text-sm"><FileText className="size-4 text-muted-foreground" />Open {d.document}</button></PanelSection>
           {d.decision && <p className="rounded-md bg-muted px-3 py-2 text-sm"><b>{d.status}:</b> {d.decision}</p>}
         </>}
       </SidePanel>

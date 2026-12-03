@@ -4,6 +4,7 @@ import { getProfile, setProfile, type Profile } from "../data/studentProfile";
 import { replaceSkills, type StudentSkill } from "../data/skillTrust";
 import { hydrateStudentOpportunities } from "./studentData";
 import { hydrateCompany } from "./companyData";
+import { hydrateAdmin } from "./adminData";
 import { addAdminMessage, getMessagesForUser } from "../data/adminMessages";
 
 // Keeps the local stores in step with the backend when the API is on. The stores stay the
@@ -37,6 +38,7 @@ export async function bootstrapApi() {
     me = await api<Me>("/auth/me");
     if (me.roles.includes("student")) await hydrateStudent();
     if (me.roles.includes("company") && !me.mfa) await hydrateCompany().catch((e) => console.warn("Company data", e));
+    if (me.roles.includes("admin") && !me.mfa) await hydrateAdmin().catch((e) => console.warn("Admin data", e));
     void pullNotifications();
   } catch (e) {
     if (!(e instanceof ApiError && e.status === 401)) console.warn("API unavailable", e);
@@ -94,4 +96,5 @@ export function pushSkills(path: string, method: "POST" | "DELETE", body?: unkno
 /** After the second sign-in step: load the company's data before the first page shows. */
 export async function afterMfa() {
   if (me?.roles.includes("company")) await hydrateCompany().catch(() => undefined);
+  if (me?.roles.includes("admin")) await hydrateAdmin().catch(() => undefined);
 }

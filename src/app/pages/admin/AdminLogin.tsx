@@ -5,7 +5,7 @@ import { AuthShell } from "../../components/auth/AuthShell";
 import { LogoMark } from "../../layouts/shell/Logo";
 import { OtpInput } from "../../components/forms/OtpInput";
 import { apiEnabled } from "../../api/client";
-import { login } from "../../api/sync";
+import { afterMfa, login } from "../../api/sync";
 import { MfaApiStep } from "../../components/auth/MfaApiStep";
 import { adminSession, lockMinutesLeft, recordAdminFailure, startAdminSession, useNoIndex } from "../../data/adminSession";
 
@@ -21,7 +21,7 @@ export function AdminLogin() {
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [code, setCode] = useState("");
   const [show, setShow] = useState(false), [error, setError] = useState(""), [locked, setLocked] = useState(lockMinutesLeft());
   const [mfa, setMfa] = useState<"setup" | "code" | null>(null);
-  const done = () => { startAdminSession(email); navigate(params.get("next") || "/admin/dashboard", { replace: true }); };
+  const done = () => { startAdminSession(email); void afterMfa().then(() => navigate(params.get("next") || "/admin/dashboard", { replace: true })); };
   useEffect(() => { if (adminSession()) navigate("/admin/dashboard", { replace: true }); }, [navigate]);
 
   const fail = () => {
