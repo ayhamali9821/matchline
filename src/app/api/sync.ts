@@ -100,3 +100,18 @@ export async function afterMfa() {
   if (me?.roles.includes("company")) await hydrateCompany().catch(() => undefined);
   if (me?.roles.includes("admin")) await hydrateAdmin().catch(() => undefined);
 }
+
+// Student sign-up (Register.tsx). The account is created at the account step so the email code
+// can be sent; the rest of the wizard is saved in one call when the student finishes it.
+export async function registerStudentAccount(body: { name: string; email: string; password: string; type: string; phone: string }) {
+  await api("/auth/register/student", { method: "POST", body });
+  me = await api<Me>("/auth/me");
+  await api("/auth/signup-code", { method: "POST" });
+  return me;
+}
+export const resendSignupCode = () => api<{ verified: boolean }>("/auth/signup-code", { method: "POST" });
+export const confirmSignupCode = (code: string) => api<{ verified: boolean }>("/auth/signup-code/confirm", { method: "POST", body: { code } });
+export async function saveOnboarding(body: Record<string, unknown>) {
+  await api("/students/me/onboarding", { method: "PUT", body });
+  await hydrateStudent();
+}

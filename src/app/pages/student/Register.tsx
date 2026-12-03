@@ -10,6 +10,8 @@ import { Button } from "../../components/ui/button";
 import { useLimit } from "../../data/config";
 import { matches, needsProof, skillsForTrack, interestsForTrack, useTaxonomy } from "../../data/taxonomy";
 import { cn } from "../../utils/cn";
+import { apiEnabled } from "../../api/client";
+import { confirmSignupCode, currentUser, registerStudentAccount, resendSignupCode, saveOnboarding } from "../../api/sync";
 
 // Student sign-up (plan/FRONTEND_PLAN_V2.md phase 4a). Any email; the account is confirmed with an
 // email code and a phone code (one account per phone). University proof is optional and checked
@@ -31,6 +33,7 @@ export interface Draft {
   skills: { id: string; level: number; evidence: string[] }[];
   interests: string[];
   suggested: string[];
+  account?: boolean; // API mode: the account exists (created at the account step)
 }
 export const EMPTY_DRAFT: Draft = {
   type: "", name: "", email: "", password: "", phone: "", terms: false, emailCode: "", emailOk: false, phoneCode: "", phoneOk: false,
@@ -64,8 +67,8 @@ function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; c
 function Note({ tone = "info", children }: { tone?: "info" | "warn"; children: React.ReactNode }) {
   return <p className={cn("flex items-start gap-2 rounded-md p-3 text-sm", tone === "warn" ? "bg-status-waiting-bg text-status-waiting" : "bg-muted")}>{tone === "warn" ? <AlertTriangle className="mt-0.5 size-4 shrink-0" /> : <Info className="mt-0.5 size-4 shrink-0" />}{children}</p>;
 }
-const passwordOk = (p: string) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
-const strength = (p: string) => (!p ? 0 : passwordOk(p) ? (p.length >= 12 ? 3 : 2) : 1);
+const passwordOk = (p: string) => p.length >= 10 && /[A-Za-z]/.test(p) && /\d/.test(p);
+const strength = (p: string) => (!p ? 0 : passwordOk(p) ? (p.length >= 14 ? 3 : 2) : 1);
 
 export function StudentRegister() {
   const navigate = useNavigate();
@@ -81,7 +84,41 @@ export function StudentRegister() {
   const highCount = d.skills.filter((s) => s.level >= 9).length;
   const proofMissing = d.skills.filter((s) => needsProof(s.level) && !s.evidence.some((e) => e.trim()));
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email);
+  const [busy, setBusy] = useState(false), [codeError, setCodeError] = useState("");
+  // API mode: a student who already has an account (came back later) skips account creation.
+  const hasAccount = apiEnabled && (!!d.account || !!currentUser()?.roles.includes("student"));
+  const createAccount = async () => {
+    setBusy(true);
+    try { await registerStudentAccount({ name: d.name.trim(), email: d.email.trim(), password: d.password, type: d.type, phone: d.phone.trim() }); up({ account: true, password: "" }); toast.success(`Account created. We sent a code to ${d.email}.`); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't create the account. Try again."); }
+    finally { setBusy(false); }
+  };
+  const checkCode = async (v: string) => {
+    up({ emailCode: v }); setCodeError("");
+    if (v.length !== 6) return;
+    try { await confirmSignupCode(v); up({ emailCode: v, emailOk: true }); }
+    catch (e) { setCodeError(e instanceof Error ? e.message : "That code is wrong."); }
+  };
   const phoneValid = /^\+?\d[\d\s]{7,}$/.test(d.phone);
+
+  const apiAccount = () => (
+    <div className="space-y-4">
+      <Field label="Full name"><input value={d.name} disabled={hasAccount} onChange={(e) => up({ name: e.target.value })} autoComplete="name" className={input} /></Field>
+      <Field label="Email" error={d.email && !emailValid ? "Enter a valid email." : undefined}><input type="email" value={d.email} disabled={hasAccount} onChange={(e) => up({ email: e.target.value, emailOk: false, emailCode: "" })} autoComplete="email" className={input} /></Field>
+      {!hasAccount && <Field label="Password" hint="(10+ characters with a letter and a number)">
+        <input type="password" value={d.password} onChange={(e) => up({ password: e.target.value })} autoComplete="new-password" className={input} />
+        <span className="flex gap-1" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className={cn("h-1 flex-1 rounded-full", strength(d.password) >= n ? (strength(d.password) === 1 ? "bg-status-negative" : strength(d.password) === 2 ? "bg-status-waiting" : "bg-status-positive") : "bg-muted")} />)}</span>
+        <span className="sr-only">Strength {["none", "weak", "good", "strong"][strength(d.password)]}</span>
+      </Field>}
+      <Field label="Phone" hint="(one account per phone number)" error={d.phone && !phoneValid ? "Enter a valid phone number." : undefined}><input type="tel" value={d.phone} disabled={hasAccount} onChange={(e) => up({ phone: e.target.value })} autoComplete="tel" placeholder="+962 7X XXX XXXX" className={input} /></Field>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.terms} onChange={(e) => up({ terms: e.target.checked })} className="mt-0.5 size-4 accent-[var(--signal)]" />I agree to the <a href="/" target="_blank" rel="noreferrer" className="underline">terms</a> and the <a href="/" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.</label>
+      {!hasAccount
+        ? <Button loading={busy} disabled={!d.name.trim() || !emailValid || !passwordOk(d.password) || !phoneValid || !d.terms} onClick={() => void createAccount()}>Create my account</Button>
+        : d.emailOk ? <Note>Email confirmed.</Note>
+        : <div className="rounded-lg border border-card-border p-4"><OtpInput label={`Code sent to ${d.email}`} value={d.emailCode} error={codeError || undefined} onChange={(v) => void checkCode(v)} onResend={() => { void resendSignupCode().then((r) => { if (r.verified) up({ emailOk: true }); else toast("New code sent"); }).catch((e: Error) => toast.error(e.message)); }} /></div>}
+      {!hasAccount && <p className="text-sm text-muted-foreground">Already have an account? <Link to="/student/login" className="underline underline-offset-2">Sign in</Link> and come back here to finish.</p>}
+    </div>
+  );
 
   const steps: WizardStep[] = [
     { id: "type", title: "Which describes you best?", hint: "Matchline is for anyone starting out: students, graduates, course learners and career switchers.", valid: !!d.type, render: () => (
@@ -93,11 +130,13 @@ export function StudentRegister() {
           </button>
         ))}
       </div>) },
-    { id: "account", title: "Create your account", hint: "Any email works. We confirm your email and your phone with a code.", valid: !!d.name.trim() && emailValid && passwordOk(d.password) && phoneValid && d.terms && d.emailOk && d.phoneOk, render: () => (
+    { id: "account", title: "Create your account", hint: apiEnabled ? "Any email works. We confirm your email with a code." : "Any email works. We confirm your email and your phone with a code.", valid: apiEnabled ? hasAccount && d.emailOk && phoneValid && d.terms : !!d.name.trim() && emailValid && passwordOk(d.password) && phoneValid && d.terms && d.emailOk && d.phoneOk, render: () => apiEnabled ? (
+      apiAccount()
+    ) : (
       <div className="space-y-4">
         <Field label="Full name"><input value={d.name} onChange={(e) => up({ name: e.target.value })} autoComplete="name" className={input} /></Field>
         <Field label="Email" error={d.email && !emailValid ? "Enter a valid email." : undefined}><input type="email" value={d.email} onChange={(e) => up({ email: e.target.value, emailOk: false, emailCode: "" })} autoComplete="email" className={input} /></Field>
-        <Field label="Password" hint="(8+ characters with a letter and a number)">
+        <Field label="Password" hint="(10+ characters with a letter and a number)">
           <input type="password" value={d.password} onChange={(e) => up({ password: e.target.value })} autoComplete="new-password" className={input} />
           <span className="flex gap-1" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className={cn("h-1 flex-1 rounded-full", strength(d.password) >= n ? (strength(d.password) === 1 ? "bg-status-negative" : strength(d.password) === 2 ? "bg-status-waiting" : "bg-status-positive") : "bg-muted")} />)}</span>
           <span className="sr-only">Strength {["none", "weak", "good", "strong"][strength(d.password)]}</span>
@@ -245,7 +284,7 @@ export function StudentRegister() {
     { id: "intro", title: "Last step: the scenario assessment", hint: "It measures 15 soft skills through short work situations. There are no right answers to memorise.", render: () => (
       <div className="space-y-4">
         <ul className="space-y-2 rounded-lg border border-card-border bg-card p-5 text-sm">
-          <li>• About 80 to 100 short situations. Most people need around 25 minutes.</li>
+          <li>• 60 short situations, then a few optional ones. Most people need around 25 minutes.</li>
           <li>• You can pause any time and continue later from the same question. A break is offered every 10 questions.</li>
           <li>• <b>You can take it once.</b> Results can't be retaken or edited; companies may adjust some of them after an interview.</li>
           <li>• Companies don't see you until you finish it and generate your profile.</li>
@@ -254,10 +293,28 @@ export function StudentRegister() {
       </div>) },
   ];
 
+  const finishApi = async () => {
+    setBusy(true);
+    try {
+      await saveOnboarding({
+        type: d.type, phone: d.phone.trim(), city: d.city, linkedin: d.linkedin.trim(), portfolio: d.portfolio.trim(),
+        university: d.university, major: d.major.trim(), gradYear: d.gradYear ? Number(d.gradYear) : undefined,
+        courses: d.courses.filter((c) => c.name.trim()), experience: d.experience.filter((x) => x.company.trim()),
+        track: d.track, track2: d.track2 || undefined,
+        preferences: { modes: d.modes, cities: d.cities, from: d.from, to: d.to, hours: d.hours ? Number(d.hours) : 0, pay: d.pay },
+        interests: d.interests, skills: d.skills.map((s) => ({ skillId: s.id, level: s.level, evidence: s.evidence.filter((e) => e.trim()) })),
+      });
+      clear(); try { localStorage.removeItem(`${DRAFT_KEY}:step`); } catch { /* storage blocked */ }
+      navigate("/student/scenarios");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't save. Try again."); }
+    finally { setBusy(false); }
+  };
+
   return (
     <div className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 sm:py-12">
       <Link to="/" aria-label="Matchline home" className="mx-auto mb-8 flex w-fit items-center gap-2 font-semibold"><LogoMark size={24} />Matchline</Link>
-      <StepWizard storageKey={DRAFT_KEY} steps={steps} finishLabel="Start the assessment" onFinish={() => {
+      <StepWizard storageKey={DRAFT_KEY} steps={steps} finishLabel="Start the assessment" saving={busy} onFinish={() => {
+        if (apiEnabled) { void finishApi(); return; }
         try { localStorage.setItem("matchline-student-profile", JSON.stringify({ ...d, password: undefined, emailCode: undefined, phoneCode: undefined, createdAt: new Date().toISOString() })); } catch { /* storage blocked */ }
         void clear; navigate("/student/scenarios");
       }} />
