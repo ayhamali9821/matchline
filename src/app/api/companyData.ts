@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { api } from "./client";
 import { OPPORTUNITIES, type Opportunity, type WorkModel } from "../data/opportunityDetails";
-import { loadFromApi, setRemote, setRemoteErrorHandler, candidateById, entryById, type Candidate, type Entry, type InterviewStatus, type Stage } from "../data/hiring";
+import { getHiring, loadFromApi, setRemote, setRemoteErrorHandler, candidateById, entryById, type Candidate, type Entry, type InterviewStatus, type Stage } from "../data/hiring";
 
 // API mode for the company: fill the hiring store and the role list from the backend, and send
 // each hiring action to the backend, then reload.
@@ -32,6 +32,7 @@ let interviewIds = new Map<string, string>(); // application id → latest inter
 export async function hydrateCompany() {
   const [roles, { company, applications: rows }, talent] = await Promise.all([api<ApiRole[]>("/company/opportunities"), api<{ company: { id: string; name: string }; applications: ApiRow[] }>("/company/pipeline"),
     api<(ApiStudent & { scores: Record<string, number> })[]>("/company/talent").catch(() => [])]);
+  profile = await api<CompanyProfile>("/company/me").catch(() => profile);
   setRemote(remote, company);
   companyRoles = roles;
 
@@ -69,7 +70,7 @@ export async function hydrateCompany() {
   });
   // Talent search: students who reach a role's threshold, scored by the backend.
   for (const t of talent) if (!people.has(t.id)) people.set(t.id, toCandidate(t));
-  loadFromApi(entries, [...people.values()], mapped.map((o) => o.id), Object.fromEntries(talent.map((t) => [t.id, t.scores])));
+  loadFromApi(entries, [...people.values()], mapped.map((o) => o.id), Object.fromEntries(talent.map((t) => [t.id, t.scores])), profile?.interviewers ?? []);
 }
 
 const reload = () => hydrateCompany();
@@ -79,8 +80,10 @@ const ivOf = (appId: string) => { const id = interviewIds.get(appId); if (!id) t
 
 const remote = {
   move: (id: string, stage: "shortlisted" | "rejected", reason?: string) => after(api(`/company/applications/${id}/stage`, { method: "POST", body: { stage, reason } }), stage === "shortlisted" ? "Moved to Shortlisted." : "Marked as not selected."),
-  schedule: (id: string, at: string, mode: "Online" | "On site", extra: { duration?: number; link?: string; location?: string }) =>
-    after(api(`/company/applications/${id}/interview`, { method: "POST", body: { at: new Date(at).toISOString(), durationMin: extra.duration ?? 45, mode: mode === "Online" ? "online" : "on_site", link: extra.link || undefined, place: extra.location || undefined } }), "Interview sent to the student."),
+  schedule: (id: string, at: string, mode: "Online" | "On site", extra: { duration?: number; link?: string; location?: string; interviewer?: string }) =>
+    after(api(`/company/applications/${id}/interview`, { method: "POST", body: { at: new Date(at).toISOString(), durationMin: extra.duration ?? 45, mode: mode === "Online" ? "online" : "on_site", link: extra.link || undefined, place: extra.location || undefined,
+      interviewerId: getHiring().interviewers.find((i) => i.name === extra.interviewer)?.id } }), "Interview sent to the student."),
+  interviewers: (list: { id?: string; name: string; title: string }[]) => after(api("/company/me/interviewers", { method: "PUT", body: { list } }), ""),
   cancel: (id: string, reason: string) => after(api(`/company/interviews/${ivOf(id)}/cancel`, { method: "POST", body: { reason: reason.length >= 10 ? reason : `${reason} (cancelled by the company)` } }), "Interview cancelled."),
   done: (id: string) => after(api(`/company/interviews/${ivOf(id)}/done`, { method: "POST" }), "Marked as done. Now record your decision."),
   message: (id: string, text: string) => after(api(`/company/interviews/${ivOf(id)}/messages`, { method: "POST", body: { text } }), "Reply sent."),
@@ -107,3 +110,18 @@ const COMPLETION = { Completed: "completed", "Left early": "partly", "Stopped by
 export const sendTrainingReview = (appId: string, r: { completion: keyof typeof COMPLETION; performance: number; wouldHire: "Yes" | "Maybe" | "No"; feedback: string }) =>
   api<{ onTime: boolean }>(`/company/applications/${appId}/training-review`, { method: "POST", body: { completion: COMPLETION[r.completion], performance: r.performance, wouldHire: r.wouldHire.toLowerCase(), feedback: r.feedback } }).then(async (x) => { await reload(); return x; });
 export const REPORT_CATEGORIES: [string, string][] = [["harassment", "Harassment"], ["threat", "Threat"], ["discrimination", "Discrimination"], ["fraud", "Fraud"], ["forged_document", "Forged document"]];
+
+// ── The company's own page ──
+export type CompanyProfile = { id: string; name: string; status: string; verified: boolean; sector: string; city: string; country: string; size: string; yearFounded: string; workModel: string; address: string;
+  description: string; website: string; contactEmail: string; phone: string; linkedIn: string; tagline: string; specialties: string[]; workEnvironment: string; studentLearning: string;
+  logo: string; cover: string; logoKey: string; coverKey: string; interviewers: { id: string; name: string; title: string }[] };
+export let profile: CompanyProfile | null = null;
+export const loadProfile = async () => (profile = await api<CompanyProfile>("/company/me"));
+export const saveProfile = async (d: Partial<CompanyProfile>) => (profile = await api<CompanyProfile>("/company/me", { method: "PUT", body: d }));
+/** Upload a logo or cover to file storage; returns the key to save on the profile. */
+export async function uploadImage(kind: "logo" | "cover", file: File) {
+  const { key, url } = await api<{ key: string; url: string }>("/company/me/image-url", { method: "POST", body: { kind, contentType: file.type, size: file.size } });
+  const res = await fetch(url, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
+  if (!res.ok) throw new Error("The upload didn't go through. Try again.");
+  return key;
+}

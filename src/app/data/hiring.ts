@@ -136,7 +136,7 @@ const OTHER_RECORDS: CalibrationRecord[] = [
   { candidateId: "s1", companyId: "c2", date: "2026-04-20", skill: "Node.js", declared: 6, observed: 4 },
 ];
 
-export interface Interviewer { name: string; title: string }
+export interface Interviewer { id?: string; name: string; title: string }
 type State = { entries: Entry[]; records: CalibrationRecord[]; appeals: string[]; invites: { candidateId: string; opportunityId: string; date: string }[]; saved: string[]; interviewers: Interviewer[] };
 const INTERVIEWERS: Interviewer[] = [{ name: "Sarah Park", title: "Senior Frontend Engineer" }, { name: "John Smith", title: "Engineering Manager" }];
 export const COMPANY_ADDRESS = "Building A, Room 301, 500 Market St, San Francisco";
@@ -177,6 +177,7 @@ export interface Remote {
   invite(candidateId: string, opportunityId: string): Promise<unknown>;
   withdrawOffer(id: string, reason: string): Promise<unknown>;
   endTraining(id: string, completed: boolean): Promise<unknown>;
+  interviewers(list: Interviewer[]): Promise<unknown>;
 }
 export const apiMode = () => !!remote;
 /** The company takes back an offer (or a placement) with a reason the student sees. */
@@ -187,11 +188,11 @@ let remote: Remote | null = null;
 export function setRemote(r: Remote, company: { id: string; name: string }) { remote = r; COMPANY_ID = company.id; COMPANY_NAME = company.name; }
 /** Replace the store with backend data (API mode). Not saved on the device. */
 let apiScores: Record<string, Record<string, number>> | null = null;
-export function loadFromApi(entries: Entry[], candidates: Candidate[], roles: string[], scores: Record<string, Record<string, number>> = {}) {
+export function loadFromApi(entries: Entry[], candidates: Candidate[], roles: string[], scores: Record<string, Record<string, number>> = {}, interviewers: Interviewer[] = []) {
   apiScores = scores;
   CANDIDATES.splice(0, CANDIDATES.length, ...candidates);
   COMPANY_ROLES.splice(0, COMPANY_ROLES.length, ...roles);
-  state = { ...state, entries, records: [], appeals: [], invites: [] };
+  state = { ...state, entries, records: [], appeals: [], invites: [], interviewers };
   subs.forEach((s) => s());
 }
 /** Runs a backend action; on failure the reason shows as a toast (the caller already updated nothing). */
@@ -204,12 +205,12 @@ export const moveTo = (id: string, stage: Stage) => { if (stage === "Shortlisted
 export const scheduleInterview = (id: string, at: string, mode: InterviewMode, extra: Partial<Interview> = {}) =>
   viaApi((r) => r.schedule(id, at, mode, extra)) || patch(id, { stage: "Interview", interview: { at, mode, done: false, status: "pending", duration: 45, invitedAt: `${MOCK_TODAY}T09:00`, ...extra } });
 /** Interviewers are managed in the company profile; schedule dialogs list only these. */
-export const setInterviewers = (list: Interviewer[]) => set((s) => ({ ...s, interviewers: list }));
+export const setInterviewers = (list: Interviewer[]) => viaApi((r) => r.interviewers(list)) || set((s) => ({ ...s, interviewers: list }));
 const patchInterview = (id: string, p: Partial<Interview>) => {
   const e = state.entries.find((x) => x.id === id);
   if (e?.interview) patch(id, { interview: { ...e.interview, ...p } });
 };
-export const rescheduleInterview = (id: string, at: string, p: Partial<Interview> = {}) => patchInterview(id, { at, status: "pending", requestNote: undefined, ...p });
+export const rescheduleInterview = (id: string, at: string, p: Partial<Interview> = {}) => viaApi((r) => r.schedule(id, at, p.mode ?? state.entries.find((x) => x.id === id)?.interview?.mode ?? "Online", p)) || patchInterview(id, { at, status: "pending", requestNote: undefined, ...p });
 export const cancelInterview = (id: string, reason: string) => {
   if (viaApi((r) => r.cancel(id, reason))) return;
   const e = state.entries.find((x) => x.id === id);
