@@ -16,7 +16,8 @@ type ApiRow = {
   student: ApiStudent;
   interview: { id: string; at: string; durationMin: number; mode: string; link: string | null; place: string | null; status: string; cancelReason: string | null; messages: { from: "student" | "company"; by: string; text: string; at: string }[] } | null;
   decision: { decision: string; feedback: string; at: string } | null;
-  placement: { status: string } | null;
+  placement: { status: string; endedAt: string | null } | null;
+  trainingReviewed: boolean;
 };
 
 const STAGE: Record<string, Stage> = { applied: "Applied", shortlisted: "Shortlisted", interview: "Interview", matched: "Matched", in_training: "In Training", completed: "In Training", ended_early: "In Training" };
@@ -62,6 +63,7 @@ export async function hydrateCompany() {
       interview: iv ? { at: local(iv.at), mode: iv.mode === "online" ? "Online" : "On site", done: iv.status === "done", status, duration: iv.durationMin, link: iv.link ?? undefined, location: iv.place ?? undefined, cancelReason: iv.cancelReason ?? undefined,
         messages: iv.messages.map((m) => ({ from: m.from, text: m.text, at: local(m.at), by: m.from === "company" ? m.by : undefined, read: true })) } : undefined,
       offer: ["matched", "in_training", "completed", "ended_early"].includes(r.stage) ? { sentAt: day(r.decision?.at ?? r.updatedAt), accepted: r.stage !== "matched" } : undefined,
+      trainingEndedAt: r.placement?.endedAt ? day(r.placement.endedAt) : undefined, trainingEnded: r.placement && r.placement.status !== "active" ? r.placement.status as "completed" | "ended_early" : undefined, trainingReviewed: r.trainingReviewed,
       rejection: stage === "Rejected" ? { when: r.decision ? "interview" : "screen", date: day(r.updatedAt) } : undefined,
     } as Entry;
   });
@@ -87,9 +89,21 @@ const remote = {
     const skills = d.skills.map((k) => ({ skillId: e?.skills.find((x) => x.name === k.name)?.id ?? k.name, verdict: k.verdict, gap: k.verdict === "as-described" ? undefined : k.gap ?? 1 }));
     return after(api(`/company/applications/${id}/decision`, { method: "POST", body: { decision: d.decision === "offer" ? "offer" : "not_selected", feedback: d.feedback.trim().length >= 20 ? d.feedback : d.decision === "offer" ? `We would like to offer you this role. ${d.feedback}`.trim() : d.feedback, skills } }), d.decision === "offer" ? "Offer sent." : "Decision sent to the student.");
   },
+  withdrawOffer: (id: string, reason: string) => after(api(`/company/applications/${id}/stage`, { method: "POST", body: { stage: "rejected", reason } }), ""),
+  endTraining: (id: string, completed: boolean) => after(api(`/company/applications/${id}/training/end`, { method: "POST", body: { completed } }), ""),
   invite: (candidateId: string, opportunityId: string) => after(api("/company/invitations", { method: "POST", body: { studentId: candidateId, opportunityId, message: "We think you'd be a good fit for this role. Have a look and apply if it interests you." } }), "Invitation sent."),
 };
 
 setRemoteErrorHandler((e) => toast.error(e.message));
 
 export const setRoleStatus = (id: string, status: "published" | "closed") => api(`/company/opportunities/${id}/status`, { method: "PATCH", body: { status } }).then(reload);
+
+// ── Feedback ──
+export type CompanyReview = { id: string; rating: number; text: string; basedOn: string; at: string; author: string | null; reply: string | null };
+export const loadReviews = () => api<{ rating: number | null; count: number; reviews: CompanyReview[] }>("/company/reviews");
+export const replyToReview = (id: string, text: string) => api(`/company/reviews/${id}/reply`, { method: "POST", body: { text } });
+export const reportReview = (id: string, category: string, text: string) => api("/reports", { method: "POST", body: { targetType: "review", targetId: id, category, text } });
+const COMPLETION = { Completed: "completed", "Left early": "partly", "Stopped by company": "not_completed" } as const;
+export const sendTrainingReview = (appId: string, r: { completion: keyof typeof COMPLETION; performance: number; wouldHire: "Yes" | "Maybe" | "No"; feedback: string }) =>
+  api<{ onTime: boolean }>(`/company/applications/${appId}/training-review`, { method: "POST", body: { completion: COMPLETION[r.completion], performance: r.performance, wouldHire: r.wouldHire.toLowerCase(), feedback: r.feedback } }).then(async (x) => { await reload(); return x; });
+export const REPORT_CATEGORIES: [string, string][] = [["harassment", "Harassment"], ["threat", "Threat"], ["discrimination", "Discrimination"], ["fraud", "Fraud"], ["forged_document", "Forged document"]];
