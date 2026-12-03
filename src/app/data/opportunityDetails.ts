@@ -16,8 +16,9 @@ export interface OpportunityDetails {
   description: string;
 }
 
-/** Mock "today" for the demo data (the mock dates are in May 2026). */
-export const MOCK_TODAY = "2026-05-17";
+/** "Today" for date maths. Demo mode pins it to the mock data (May 2026); API mode uses the real date. */
+const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
+export const MOCK_TODAY = import.meta.env.VITE_USE_API === "true" ? localToday() : "2026-05-17";
 
 const DETAILS: Record<string, OpportunityDetails> = {
   o1: { city: "Remote", workModel: "Remote", field: "Engineering", deadline: "2026-06-01", seats: 3, durationWeeks: 12, description: "Build product features with the web team: React components, API integration and testing. Weekly mentoring with a senior engineer." },

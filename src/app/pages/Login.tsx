@@ -6,7 +6,7 @@ import { AuthShell, type AuthRole } from "../components/auth/AuthShell";
 import { OtpInput } from "../components/forms/OtpInput";
 import { useLimit } from "../data/config";
 import { apiEnabled } from "../api/client";
-import { login } from "../api/sync";
+import { afterMfa, login } from "../api/sync";
 import { api } from "../api/client";
 import { MfaApiStep } from "../components/auth/MfaApiStep";
 
@@ -87,7 +87,7 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
 
   return <AuthShell role={role} contentClassName="max-w-sm">
     <div className="w-full">
-      {mfa ? <MfaApiStep mode={mfa} onDone={() => navigate(copy.login)} onBack={() => setMfa(null)} /> : codeStep ? <CompanyCode onDone={() => navigate(copy.login)} onBack={() => setCodeStep(false)} /> : resetMode ? <>
+      {mfa ? <MfaApiStep mode={mfa} onDone={() => { void afterMfa().then(() => navigate(copy.login)); }} onBack={() => setMfa(null)} /> : codeStep ? <CompanyCode onDone={() => navigate(copy.login)} onBack={() => setCodeStep(false)} /> : resetMode ? <>
         <div className="mb-6 flex flex-col items-center text-center">
           <AuthLogo />
           <h2 className="text-2xl font-bold">Reset your password</h2>

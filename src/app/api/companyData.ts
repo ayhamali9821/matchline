@@ -1,0 +1,84 @@
+import { toast } from "sonner";
+import { api } from "./client";
+import { OPPORTUNITIES, type Opportunity, type WorkModel } from "../data/opportunityDetails";
+import { loadFromApi, setRemote, setRemoteErrorHandler, candidateById, entryById, type Candidate, type Entry, type InterviewStatus, type Stage } from "../data/hiring";
+
+// API mode for the company: fill the hiring store and the role list from the backend, and send
+// each hiring action to the backend, then reload.
+
+type ApiRole = { id: string; status: string; publishedAt: string | null; company: { id: string; name: string }; title: string; summary: string; description: string; mode: string; city: string; start: string; weeks: number; hours: number; paid: string; deadline: string; seats: number; interests: string[]; skills: { id: string; required: boolean }[] };
+type ApiRow = {
+  id: string; opportunityId: string; stage: string; match: number; appliedAt: string; updatedAt: string; rejectReason: string | null;
+  student: { id: string; name: string; university: string | null; major: string | null; gradYear: number | null; available: boolean; skills: { id: string; name: string; level: number }[]; soft: { name: string; score: number }[]; interests: string[] };
+  interview: { id: string; at: string; durationMin: number; mode: string; link: string | null; place: string | null; status: string; cancelReason: string | null; messages: { from: "student" | "company"; by: string; text: string; at: string }[] } | null;
+  decision: { decision: string; feedback: string; at: string } | null;
+  placement: { status: string } | null;
+};
+
+const STAGE: Record<string, Stage> = { applied: "Applied", shortlisted: "Shortlisted", interview: "Interview", matched: "Matched", in_training: "In Training", completed: "In Training", ended_early: "In Training" };
+/** "2026-12-06T10:00:00.000Z" → local "2026-12-06T12:00", the format the pages use. */
+const local = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
+const day = (iso: string) => local(iso).slice(0, 10);
+
+let interviewIds = new Map<string, string>(); // application id → latest interview id
+
+export async function hydrateCompany() {
+  const [roles, { company, applications: rows }] = await Promise.all([api<ApiRole[]>("/company/opportunities"), api<{ company: { id: string; name: string }; applications: ApiRow[] }>("/company/pipeline")]);
+  setRemote(remote, company);
+
+  // Roles: shape them like the student-side list so roleTitle and the dashboards work.
+  const mapped = roles.map((o) => {
+    const workModel: WorkModel = o.mode === "Online" ? "Remote" : o.mode === "Hybrid" ? "Hybrid" : "On site";
+    return { id: o.id, companyId: o.company.id, companyName: o.company.name, title: o.title, type: "Internship", location: workModel === "Remote" ? "Remote" : `${workModel} (${o.city})`, matchScore: 0,
+      matchDetails: { strong: o.skills.filter((k) => k.required).map((k) => k.id), missing: o.skills.filter((k) => !k.required).map((k) => k.id), explanation: "" },
+      status: o.status === "published" ? "Published" : o.status === "closed" ? "Closed" : "Draft", applicantsCount: rows.filter((r) => r.opportunityId === o.id).length, postedAt: (o.publishedAt ?? "").slice(0, 10),
+      city: o.city, workModel, field: "Engineering", deadline: o.deadline, seats: o.seats, durationWeeks: o.weeks, description: o.description || o.summary, paid: o.paid === "paid", startDate: o.start,
+      hours: o.hours >= 30 ? "Full-time" : "Part-time", companyVerified: true, interests: o.interests } as unknown as Opportunity;
+  });
+  const ids = new Set(mapped.map((o) => o.id));
+  OPPORTUNITIES.splice(0, OPPORTUNITIES.length, ...OPPORTUNITIES.filter((o) => !ids.has(o.id)), ...mapped);
+
+  // Applicants: one candidate per student, one entry per application.
+  const people = new Map<string, Candidate>();
+  interviewIds = new Map();
+  const entries: Entry[] = rows.map((r) => {
+    const s = r.student;
+    if (!people.has(s.id)) people.set(s.id, { id: s.id, name: s.name, university: s.university ?? "", major: s.major ?? "", year: s.gradYear ?? 0, available: s.available,
+      skills: s.skills.map((k) => ({ id: k.id, name: k.name, level: k.level })), traits: s.soft.map((k) => ({ name: k.name, level: Math.round(k.score / 2) })), interests: s.interests } as Candidate);
+    const iv = r.interview;
+    if (iv) interviewIds.set(r.id, iv.id);
+    const status: InterviewStatus = iv?.status === "done" ? "completed" : iv?.status === "cancelled" ? "cancelled" : "scheduled";
+    const stage: Stage = STAGE[r.stage] ?? "Rejected";
+    return {
+      id: r.id, candidateId: s.id, opportunityId: r.opportunityId, stage, match: r.match, breakdown: { tech: r.match, behavior: r.match, culture: r.match },
+      appliedAt: day(r.appliedAt), updatedAt: day(r.updatedAt),
+      interview: iv ? { at: local(iv.at), mode: iv.mode === "online" ? "Online" : "On site", done: iv.status === "done", status, duration: iv.durationMin, link: iv.link ?? undefined, location: iv.place ?? undefined, cancelReason: iv.cancelReason ?? undefined,
+        messages: iv.messages.map((m) => ({ from: m.from, text: m.text, at: local(m.at), by: m.from === "company" ? m.by : undefined, read: true })) } : undefined,
+      offer: ["matched", "in_training", "completed", "ended_early"].includes(r.stage) ? { sentAt: day(r.decision?.at ?? r.updatedAt), accepted: r.stage !== "matched" } : undefined,
+      rejection: stage === "Rejected" ? { when: r.decision ? "interview" : "screen", date: day(r.updatedAt) } : undefined,
+    } as Entry;
+  });
+  loadFromApi(entries, [...people.values()], mapped.map((o) => o.id));
+}
+
+const reload = () => hydrateCompany();
+// The pages already show their own success message; here we only reload, and errors become a toast.
+const after = (p: Promise<unknown>, _ok: string) => p.then(reload);
+const ivOf = (appId: string) => { const id = interviewIds.get(appId); if (!id) throw new Error("This application has no interview yet."); return id; };
+
+const remote = {
+  move: (id: string, stage: "shortlisted" | "rejected", reason?: string) => after(api(`/company/applications/${id}/stage`, { method: "POST", body: { stage, reason } }), stage === "shortlisted" ? "Moved to Shortlisted." : "Marked as not selected."),
+  schedule: (id: string, at: string, mode: "Online" | "On site", extra: { duration?: number; link?: string; location?: string }) =>
+    after(api(`/company/applications/${id}/interview`, { method: "POST", body: { at: new Date(at).toISOString(), durationMin: extra.duration ?? 45, mode: mode === "Online" ? "online" : "on_site", link: extra.link || undefined, place: extra.location || undefined } }), "Interview sent to the student."),
+  cancel: (id: string, reason: string) => after(api(`/company/interviews/${ivOf(id)}/cancel`, { method: "POST", body: { reason: reason.length >= 10 ? reason : `${reason} (cancelled by the company)` } }), "Interview cancelled."),
+  done: (id: string) => after(api(`/company/interviews/${ivOf(id)}/done`, { method: "POST" }), "Marked as done. Now record your decision."),
+  message: (id: string, text: string) => after(api(`/company/interviews/${ivOf(id)}/messages`, { method: "POST", body: { text } }), "Reply sent."),
+  decide: (id: string, d: { decision: "offer" | "not-selected"; feedback: string; skills: { name: string; verdict: "as-described" | "stronger" | "weaker"; gap?: number }[] }) => {
+    const app = entryById(id), e = app ? candidateById(app.candidateId) : undefined;
+    const skills = d.skills.map((k) => ({ skillId: e?.skills.find((x) => x.name === k.name)?.id ?? k.name, verdict: k.verdict, gap: k.verdict === "as-described" ? undefined : k.gap ?? 1 }));
+    return after(api(`/company/applications/${id}/decision`, { method: "POST", body: { decision: d.decision === "offer" ? "offer" : "not_selected", feedback: d.feedback.trim().length >= 20 ? d.feedback : d.decision === "offer" ? `We would like to offer you this role. ${d.feedback}`.trim() : d.feedback, skills } }), d.decision === "offer" ? "Offer sent." : "Decision sent to the student.");
+  },
+  invite: (candidateId: string, opportunityId: string) => after(api("/company/invitations", { method: "POST", body: { studentId: candidateId, opportunityId, message: "We think you'd be a good fit for this role. Have a look and apply if it interests you." } }), "Invitation sent."),
+};
+
+setRemoteErrorHandler((e) => toast.error(e.message));
