@@ -55,3 +55,16 @@ Goal: anyone, technical or not, finds every screen easy. Each choice reveals the
 - (a) Templates per track.
 - (b) Live hints while writing ("this level is rare").
 - (c) Editing after publishing: same steps; changes don't affect students who already applied.
+
+### Form errors (rule for every form on the site)
+- "Next" and "Publish" are never disabled.
+- On click with problems:
+  - Scroll to the first problem and put the cursor in it.
+  - The field gets a red border, an ⚠ icon and a specific message under it ("Choose the application deadline", not "Required").
+  - With 2+ problems, a summary box at the top of the step: "2 things left", each line linking to its field.
+- Errors clear as soon as the field is fixed. Format checks run when the user leaves a field; empty fields are reported only on Next.
+- Mark "(optional)" on the few optional fields instead of asterisks on everything.
+- The bottom bar shows "2 left" next to Next.
+- On mobile, scroll so the keyboard doesn't cover the field.
+- Steps in the progress bar can be visited freely; a step with problems shows ⚠. Publish lists everything missing from all steps.
+- Screen-reader support beyond the basics is not a goal (owner).
