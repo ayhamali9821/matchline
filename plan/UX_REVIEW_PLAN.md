@@ -68,3 +68,18 @@ Goal: anyone, technical or not, finds every screen easy. Each choice reveals the
 - On mobile, scroll so the keyboard doesn't cover the field.
 - Steps in the progress bar can be visited freely; a step with problems shows ⚠. Publish lists everything missing from all steps.
 - Screen-reader support beyond the basics is not a goal (owner).
+
+### Step 1 details (owner accepted recommendations)
+- **Order:** title, then field (cards), then the tracks of that field, then who can apply, work mode (city only if on site or hybrid), dates (week presets 4/8/12/24; deadline before start), seats (−/+), paid (amount and monthly/total only if paid), job chance, summary (150 characters) and description (with a writing hint).
+- **Live preview:** a card preview on the side on desktop; a "Preview" button on mobile.
+- **"Copy a past opportunity":** at the top of step 1 and on the opportunities page.
+
+### Step 2 details
+- **Technical skills:** the chosen track's skills first ("most requested"), with search for the rest. Choosing a skill opens level buttons (with the field's level description) and importance buttons. **Default: Working + Important.** Suggestions from similar opportunities.
+- **Soft skills:** the 15 grouped by the 5 groups; same level and importance buttons.
+- **Hints (owner: useful):**
+  - A rare level ("React Strong: 6% of students").
+  - More than 8 soft skills ("weakens each one"; 3–6 recommended).
+  - No Essential skill.
+- **At least one skill is required.**
+- **Interests:** stay in step 2 below the skills, optional, **pre-selected from the chosen skills** through the interest–skill links; the company can add or remove them.
