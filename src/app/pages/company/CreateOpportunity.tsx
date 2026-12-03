@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { api, apiEnabled } from "../../api/client";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
+import { companyRoles, hydrateCompany, type ApiRole } from "../../api/companyData";
+import { CenterDialog } from "../../components/ui/SidePanel";
 import { AlertTriangle, History, Plus, Search, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { StepWizard, useAutosave, type WizardStep } from "../../components/forms/StepWizard";
@@ -54,12 +56,24 @@ function Shares<T extends { share: number }>({ items, label, total, name, onChan
   );
 }
 
+/** API mode: a saved role as a form draft (edit, or "post again" without the dates). */
+const toDraft = (o: ApiRole, copy: boolean): RoleDraft => ({
+  title: o.title, summary: o.summary, description: o.description, tracks: o.tracks, who: o.who as RoleDraft["who"], seats: o.seats, mode: o.mode, city: o.city,
+  start: copy ? "" : o.start, weeks: o.weeks, hours: o.hours, paid: o.paid as RoleDraft["paid"], amount: o.amount, jobChance: o.jobChance as RoleDraft["jobChance"], deadline: copy ? "" : o.deadline,
+  skills: o.skills, soft: o.soft as RoleDraft["soft"], interests: o.interests, technical: o.technical, threshold: o.threshold, supervisor: o.supervisor, phases: o.phases, learn: o.learn,
+});
+type Impact = { removed: { name: string; reason: string }[]; decide: { name: string; stage: string; reason: string }[]; stay: number; seatsTooLow: number | null };
+
 export function CreateOpportunity() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const t = useTaxonomy();
   const from = PAST_ROLES.find((r) => r.id === params.get("from"));
-  const [d, setD, clear] = useAutosave<RoleDraft & { fromId?: string }>(KEY, from ? { ...from.draft, start: "", deadline: "", fromId: from.id } : EMPTY);
+  const { id: editId } = useParams();
+  const source = companyRoles.find((o) => o.id === (editId ?? params.get("copy")));
+  const key = editId ? `matchline-edit-${editId}` : source ? `matchline-copy-${source.id}` : KEY;
+  const [d, setD, clear] = useAutosave<RoleDraft & { fromId?: string }>(key, source ? toDraft(source, !editId) : from ? { ...from.draft, start: "", deadline: "", fromId: from.id } : EMPTY);
+  const [impact, setImpact] = useState<Impact | null>(null), [saving, setSaving] = useState(false);
   const up = (patch: Partial<RoleDraft>) => setD((x) => ({ ...x, ...patch }));
   const [skillQ, setSkillQ] = useState(""), [openSkill, setOpenSkill] = useState("");
   const past = PAST_ROLES.find((r) => r.id === d.fromId);
@@ -74,7 +88,7 @@ export function CreateOpportunity() {
   const steps: WizardStep[] = [
     { id: "basics", title: "The internship", hint: "Students see this first. Keep the summary short and concrete.", valid: !!d.title.trim() && !!d.summary.trim() && d.summary.length <= 150 && d.description.trim().length >= 50 && d.tracks.length > 0 && !!d.mode && !!d.start && !!d.deadline && d.seats > 0, render: () => (
       <div className="space-y-5">
-        {!past && (
+        {!past && !source && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-card-border bg-card p-4">
             <History className="size-5 text-muted-foreground" /><span className="flex-1 text-sm">Start from a past opportunity?</span>
             <select onChange={(e) => e.target.value && startFrom(e.target.value)} defaultValue="" aria-label="Start from a past opportunity" className="h-10 w-full min-w-0 max-w-full rounded-md border border-input bg-card px-2 text-sm sm:w-auto">
@@ -177,25 +191,59 @@ export function CreateOpportunity() {
       </dl>) },
   ];
 
-  const finish = async (status: "Active" | "Draft") => {
-    if (apiEnabled) {
-      const body = { title: d.title, summary: d.summary, description: d.description, tracks: d.tracks, who: d.who, seats: Number(d.seats), mode: d.mode, city: d.city,
+  const body = () => ({ title: d.title, summary: d.summary, description: d.description, tracks: d.tracks, who: d.who, seats: Number(d.seats), mode: d.mode, city: d.city,
         start: d.start || undefined, weeks: Number(d.weeks), hours: Number(d.hours), paid: d.paid, amount: d.amount || undefined, jobChance: d.jobChance, deadline: d.deadline || undefined,
         skills: d.skills.filter((s) => s.share > 0), soft: d.soft.map((s) => ({ skill: s.skill, share: s.share })), interests: d.interests,
-        technical: d.technical, threshold: d.threshold, supervisor: d.supervisor || undefined, phases: d.phases || undefined, learn: d.learn || undefined, publish: status === "Active" };
-      try { await api("/company/opportunities", { method: "POST", body }); }
+        technical: d.technical, threshold: d.threshold, supervisor: d.supervisor || undefined, phases: d.phases || undefined, learn: d.learn || undefined });
+  const done = () => { clear(); try { localStorage.removeItem(`${key}:step`); } catch { /* storage blocked */ } };
+  // Edit (API mode): first show who the change affects, then save on confirm.
+  const checkEdit = async () => {
+    setSaving(true);
+    try { setImpact(await api<Impact>(`/company/opportunities/${editId}/edit-impact`, { method: "POST", body: body() })); }
+    catch (e) { toast.error(`Not checked: ${(e as Error).message}`); }
+    setSaving(false);
+  };
+  const saveEdit = async () => {
+    setSaving(true);
+    try { await api(`/company/opportunities/${editId}`, { method: "PUT", body: body() }); }
+    catch (e) { setSaving(false); toast.error(`Not saved: ${(e as Error).message}`); return; }
+    await hydrateCompany().catch(() => undefined);
+    done(); setSaving(false);
+    toast.success(impact?.removed.length ? `Saved. ${impact.removed.length} applicant${impact.removed.length > 1 ? "s were" : " was"} told with an apology.` : "Changes saved.");
+    navigate("/company/opportunities");
+  };
+
+  const finish = async (status: "Active" | "Draft") => {
+    if (apiEnabled) {
+      try { await api("/company/opportunities", { method: "POST", body: { ...body(), publish: status === "Active" } }); await hydrateCompany().catch(() => undefined); }
       catch (e) { toast.error(`Not saved: ${(e as Error).message}`); return; }
     }
     try { const list = JSON.parse(localStorage.getItem("matchline-company-new-roles") ?? "[]"); localStorage.setItem("matchline-company-new-roles", JSON.stringify([{ ...d, status, postedFrom: past?.draft.title, at: new Date().toISOString() }, ...list])); } catch { /* storage blocked */ }
-    clear(); try { localStorage.removeItem(`${KEY}:step`); } catch { /* storage blocked */ }
+    done();
     toast.success(status === "Active" ? `${d.title} is live. ${count.atThreshold} students can see it.` : "Saved as a draft");
     navigate("/company/opportunities");
   };
 
   return (
     <div className="space-y-4">
-      <StepWizard storageKey={KEY} steps={steps} finishLabel="Publish" onFinish={() => finish("Active")} />
-      <div className="mx-auto flex max-w-3xl justify-end"><Button variant="quiet" onClick={() => finish("Draft")}>Save as draft</Button></div>
+      <StepWizard storageKey={key} steps={steps} finishLabel={editId ? "Save changes" : "Publish"} saving={saving} onFinish={() => (editId ? checkEdit() : finish("Active"))} />
+      {!editId && <div className="mx-auto flex max-w-3xl justify-end"><Button variant="quiet" onClick={() => finish("Draft")}>Save as draft</Button></div>}
+      {impact && (
+        <CenterDialog open onOpenChange={(o) => !o && setImpact(null)} title="Before you save" width="max-w-lg"
+          footer={<><Button variant="secondary" onClick={() => setImpact(null)}>Keep editing</Button><Button variant={impact.removed.length ? "danger" : "primary"} loading={saving} disabled={!!impact.seatsTooLow} onClick={saveEdit}>Save changes</Button></>}>
+          <div className="space-y-4 text-sm">
+            {impact.seatsTooLow && <p role="alert" className="rounded-md bg-danger-tint px-3 py-2 text-danger">You already accepted {impact.seatsTooLow} students. Seats can't go below that.</p>}
+            {impact.removed.length === 0 && impact.decide.length === 0 && <p>No applicant is affected. {impact.stay} stay as they are.</p>}
+            {impact.removed.length > 0 && <section><h3 className="mb-1 flex items-center gap-2 font-medium"><AlertTriangle className="size-4 text-danger" />{impact.removed.length} applicant{impact.removed.length > 1 ? "s" : ""} will be removed</h3>
+              <p className="mb-2 text-muted-foreground">They no longer match. Each gets an apology with the exact reason and similar opportunities.</p>
+              <ul className="space-y-1">{impact.removed.map((r) => <li key={r.name} className="rounded-md bg-muted px-3 py-2"><span className="font-medium">{r.name}</span>: {r.reason}</li>)}</ul></section>}
+            {impact.decide.length > 0 && <section><h3 className="mb-1 font-medium">{impact.decide.length} applicant{impact.decide.length > 1 ? "s" : ""} in interview or later no longer match</h3>
+              <p className="mb-2 text-muted-foreground">They stay. You decide about them in the pipeline.</p>
+              <ul className="space-y-1">{impact.decide.map((r) => <li key={r.name} className="rounded-md bg-muted px-3 py-2"><span className="font-medium">{r.name}</span> ({r.stage}): {r.reason}</li>)}</ul></section>}
+            {(impact.removed.length > 0 || impact.decide.length > 0) && <p className="text-muted-foreground">{impact.stay} other applicant{impact.stay === 1 ? "" : "s"} stay as they are.</p>}
+          </div>
+        </CenterDialog>
+      )}
     </div>
   );
 }

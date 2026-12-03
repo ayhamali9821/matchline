@@ -137,6 +137,7 @@ export const router = createBrowserRouter([
       { path: "dashboard", element: <CompanyDashboard /> },
       { path: "opportunities", element: <CompanyOpportunities /> },
       { path: "opportunities/create", element: <CreateOpportunity /> },
+      { path: "opportunities/:id/edit", element: <CreateOpportunity /> },
       { path: "candidates", element: <CompanyCandidates /> },
       { path: "candidates/:id", element: <CompanyStudentProfile /> },
       { path: "pipeline", element: <RecruitmentPipeline /> },
