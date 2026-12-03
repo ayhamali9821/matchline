@@ -9,7 +9,7 @@ import { MOCK_TODAY, daysBetween } from "./opportunityDetails";
 export type Stage = "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected";
 export const STAGES: Stage[] = ["Applied", "Shortlisted", "Interview", "Matched", "In Training"];
 
-export interface CandidateSkill { name: string; level: number; project?: string; achievement?: string }
+export interface CandidateSkill { id?: string; name: string; level: number; project?: string; achievement?: string }
 export interface Candidate {
   id: string; name: string; university: string; major: string; year: number; available: boolean;
   skills: CandidateSkill[];          // technical, level 0 to 10 as the student declared it
@@ -64,8 +64,8 @@ export interface Entry {
   notes?: string;
 }
 
-export const COMPANY_ID = "c1";
-export const COMPANY_NAME = "Stellar Cloud";
+export let COMPANY_ID = "c1";
+export let COMPANY_NAME = "Stellar Cloud";
 export const COMPANY_ROLES = ["o1", "o3", "o4"];
 
 const P = (n: string, l: number, project?: string, achievement?: string): CandidateSkill => ({ name: n, level: l, project, achievement });
@@ -156,11 +156,40 @@ export function useHiring() {
 export function resetHiring() { set(() => ({ entries: INITIAL, records: OTHER_RECORDS, appeals: [], invites: [], saved: [], interviewers: INTERVIEWERS })); }
 
 export const candidateById = (id: string) => CANDIDATES.find((c) => c.id === id)!;
+export const getHiring = () => state;
+export const entryById = (id: string) => state.entries.find((e) => e.id === id);
+
+// ── API mode ──
+// The company pages keep reading this store. With the API on, companyData.ts fills it from the
+// backend and registers `remote`: each action below then asks the backend and reloads, instead of
+// changing the local copy.
+export interface Remote {
+  move(id: string, stage: "shortlisted" | "rejected", reason?: string): Promise<unknown>;
+  schedule(id: string, at: string, mode: InterviewMode, extra: Partial<Interview>): Promise<unknown>;
+  cancel(id: string, reason: string): Promise<unknown>;
+  done(id: string): Promise<unknown>;
+  message(id: string, text: string): Promise<unknown>;
+  decide(id: string, d: Omit<InterviewDecision, "date">): Promise<unknown>;
+  invite(candidateId: string, opportunityId: string): Promise<unknown>;
+}
+let remote: Remote | null = null;
+export function setRemote(r: Remote, company: { id: string; name: string }) { remote = r; COMPANY_ID = company.id; COMPANY_NAME = company.name; }
+/** Replace the store with backend data (API mode). Not saved on the device. */
+export function loadFromApi(entries: Entry[], candidates: Candidate[], roles: string[]) {
+  CANDIDATES.splice(0, CANDIDATES.length, ...candidates);
+  COMPANY_ROLES.splice(0, COMPANY_ROLES.length, ...roles);
+  state = { ...state, entries, records: [], appeals: [], invites: [] };
+  subs.forEach((s) => s());
+}
+/** Runs a backend action; on failure the reason shows as a toast (the caller already updated nothing). */
+let onRemoteError: (e: Error) => void = () => undefined;
+export const setRemoteErrorHandler = (fn: (e: Error) => void) => { onRemoteError = fn; };
+const viaApi = (fn: (r: Remote) => Promise<unknown>) => { if (!remote) return false; fn(remote).catch(onRemoteError); return true; };
 const patch = (id: string, p: Partial<Entry>) => set((s) => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, ...p, updatedAt: MOCK_TODAY } : e)) }));
 
-export const moveTo = (id: string, stage: Stage) => patch(id, { stage });
+export const moveTo = (id: string, stage: Stage) => { if (stage === "Shortlisted" && viaApi((r) => r.move(id, "shortlisted"))) return; patch(id, { stage }); };
 export const scheduleInterview = (id: string, at: string, mode: InterviewMode, extra: Partial<Interview> = {}) =>
-  patch(id, { stage: "Interview", interview: { at, mode, done: false, status: "pending", duration: 45, invitedAt: `${MOCK_TODAY}T09:00`, ...extra } });
+  viaApi((r) => r.schedule(id, at, mode, extra)) || patch(id, { stage: "Interview", interview: { at, mode, done: false, status: "pending", duration: 45, invitedAt: `${MOCK_TODAY}T09:00`, ...extra } });
 /** Interviewers are managed in the company profile; schedule dialogs list only these. */
 export const setInterviewers = (list: Interviewer[]) => set((s) => ({ ...s, interviewers: list }));
 const patchInterview = (id: string, p: Partial<Interview>) => {
@@ -169,6 +198,7 @@ const patchInterview = (id: string, p: Partial<Interview>) => {
 };
 export const rescheduleInterview = (id: string, at: string, p: Partial<Interview> = {}) => patchInterview(id, { at, status: "pending", requestNote: undefined, ...p });
 export const cancelInterview = (id: string, reason: string) => {
+  if (viaApi((r) => r.cancel(id, reason))) return;
   const e = state.entries.find((x) => x.id === id);
   if (e?.interview) patch(id, { stage: "Shortlisted", interview: { ...e.interview, status: "cancelled", cancelReason: reason } });
 };
@@ -177,6 +207,7 @@ export const sendReminder = (id: string) => patchInterview(id, { remindedAt: `${
 export const addInterviewMessage = (id: string, from: "student" | "company", text: string, by?: string) => {
   const e = state.entries.find((x) => x.id === id);
   if (!e?.interview || !text.trim()) return;
+  if (from === "company" && viaApi((r) => r.message(id, text.trim()))) return;
   const msg: InterviewMessage = { from, text: text.trim().slice(0, MESSAGE_MAX), at: `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}`, by };
   patchInterview(id, { messages: [...(e.interview.messages ?? []), msg] });
 };
@@ -201,9 +232,10 @@ export const acceptRequestedTime = (id: string) => patchInterview(id, { status: 
 
 /** Talent search: invite a student who has not applied, and the company's saved list. */
 export const inviteToApply = (candidateId: string, opportunityId: string) =>
-  set((s) => ({ ...s, invites: s.invites.some((i) => i.candidateId === candidateId && i.opportunityId === opportunityId) ? s.invites : [...s.invites, { candidateId, opportunityId, date: MOCK_TODAY }] }));
+  viaApi((r) => r.invite(candidateId, opportunityId)) || set((s) => ({ ...s, invites: s.invites.some((i) => i.candidateId === candidateId && i.opportunityId === opportunityId) ? s.invites : [...s.invites, { candidateId, opportunityId, date: MOCK_TODAY }] }));
 export const toggleSaved = (candidateId: string) => set((s) => ({ ...s, saved: s.saved.includes(candidateId) ? s.saved.filter((x) => x !== candidateId) : [...s.saved, candidateId] }));
 export const markInterviewDone = (id: string) => {
+  if (viaApi((r) => r.done(id))) return;
   const e = state.entries.find((x) => x.id === id);
   if (e?.interview) patch(id, { interview: { ...e.interview, done: true, status: "completed" } });
 };
@@ -223,7 +255,7 @@ export const acceptOffer = (id: string) => {
 export const setEntryNotes = (id: string, notes: string) => set((s) => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, notes } : e)) }));
 
 /** Screening rejection (before an interview): no calibration, no effect on the student. */
-export const rejectAtScreen = (id: string) => patch(id, { stage: "Rejected", rejection: { when: "screen", date: MOCK_TODAY } });
+export const rejectAtScreen = (id: string) => viaApi((r) => r.move(id, "rejected", "The company chose other applicants for this role.")) || patch(id, { stage: "Rejected", rejection: { when: "screen", date: MOCK_TODAY } });
 
 /** Post-interview rejection with calibration. */
 export function rejectAfterInterview(id: string, r: Omit<Rejection, "when" | "date">) {
@@ -240,6 +272,7 @@ export function rejectAfterInterview(id: string, r: Omit<Rejection, "when" | "da
 }
 /** Decision after an interview: offer or not selected, with ratings for every shared skill. */
 export function decideAfterInterview(id: string, d: Omit<InterviewDecision, "date">) {
+  if (viaApi((r) => r.decide(id, d))) return;
   const e = state.entries.find((x) => x.id === id)!;
   const recs: CalibrationRecord[] = [
     ...d.skills.filter((k) => k.verdict === "weaker").map((k) => ({ candidateId: e.candidateId, companyId: COMPANY_ID, date: MOCK_TODAY, skill: k.name, declared: k.declared, observed: Math.max(0, k.declared - (k.gap ?? 1)) })),
