@@ -5,6 +5,8 @@ import { LogoMark } from "../../layouts/shell/Logo";
 import { Button } from "../../components/ui/button";
 import { useAutosave } from "../../components/forms/StepWizard";
 import { cn } from "../../utils/cn";
+import { apiEnabled } from "../../api/client";
+import { LiveScenarios } from "./LiveScenarios";
 
 // Scenario assessment (plan V2 student 4a, step 10; BACKEND_HANDOFF.md section 10).
 // The backend picks each next situation adaptively and keeps the keys; the student only sends the
@@ -24,6 +26,10 @@ const DEMO: { context: string; prompt: string; options: string[] }[] = [
 const BREAK_EVERY = 4; // the real assessment offers a break every 10
 
 export function StudentScenarios() {
+  return apiEnabled ? <LiveScenarios /> : <DemoScenarios />;
+}
+
+function DemoScenarios() {
   const navigate = useNavigate();
   const [s, setS] = useAutosave("matchline-scenarios", { i: 0, answers: [] as number[], done: false, onBreak: false });
   const [pick, setPick] = useState<number | null>(null);

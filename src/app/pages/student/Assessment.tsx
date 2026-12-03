@@ -1,10 +1,11 @@
-import { demoStudentStrength } from "../../data/profileStrength";
 import React from "react";
 import { useNavigate } from "react-router";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
 import { CheckCircle2 } from "lucide-react";
+import { apiEnabled } from "../../api/client";
+import { studentStrength } from "../../api/studentView";
 
 // Sign-up moved to Register.tsx and the scenarios to Scenarios.tsx (plan V2 phase 4a).
 
@@ -23,11 +24,11 @@ export function ProfileGenerated() {
           </div>
           <h1 className="text-3xl font-bold mb-4">Profile Generated Successfully!</h1>
           <p className="text-[var(--text-muted)] mb-8">
-            Your assessment is complete. Your profile strength is <strong className="text-status-positive">{demoStudentStrength().score}%</strong>. 
+            Your assessment is complete. Your profile strength is <strong className="text-status-positive">{studentStrength().score}%</strong>. 
             You are ready to be matched with top companies.
           </p>
           
-          <div className="w-full bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border-main)] shadow-sm mb-8 text-left space-y-4">
+          {!apiEnabled && <div className="w-full bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border-main)] shadow-sm mb-8 text-left space-y-4">
             <div className="flex justify-between items-center pb-4 border-b border-[var(--border-main)]">
               <span className="font-semibold text-lg flex items-center gap-2">Profile summary</span>
             </div>
@@ -39,7 +40,7 @@ export function ProfileGenerated() {
               <Badge variant="blue">Collaborative</Badge>
               <Badge variant="blue">Problem Solver</Badge>
             </div>
-          </div>
+          </div>}
           
           <Button size="lg" onClick={() => navigate("/student/dashboard")}>
             Go to Dashboard
