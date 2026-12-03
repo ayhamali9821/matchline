@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { apiEnabled } from "../../api/client";
+import { currentStudent } from "../../api/studentView";
 import { BadgeCheck, CalendarDays, ChevronRight, Copy, Edit, Eye, Link2, Lock, MapPin, MessageSquare, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { SidePanel, CenterDialog } from "../../components/ui/SidePanel";
@@ -8,7 +10,6 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { TrustTag } from "../../components/trust/TrustTag";
-import { MOCK_STUDENTS } from "../../data/mockData";
 import { demoStudentStrength } from "../../data/profileStrength";
 import { useProfile, softRanked, type InterviewRecord } from "../../data/studentProfile";
 import { useSkillTrust } from "../../data/skillTrust";
@@ -44,7 +45,7 @@ export function StudentProfile() {
   const [open, setOpen] = useState<InterviewRecord | null>(null);
   const [review, setReview] = useState<{ iv: InterviewRecord; skill: string; from: number; to: number } | null>(null);
   const [note, setNote] = useState("");
-  const legacy = MOCK_STUDENTS[0];
+  const legacy = currentStudent();
   const strength = demoStudentStrength();
 
   const skillName = (id: string) => t.skills.find((s) => s.id === id)?.name ?? id;
@@ -83,7 +84,8 @@ export function StudentProfile() {
           <div className="flex flex-wrap gap-2 sm:flex-col">
             <Button onClick={() => navigate("/student/update-profile")}><Edit className="size-4" />Edit profile</Button>
             <Button variant="secondary" onClick={() => setPreview(true)}><Eye className="size-4" />See it as a company</Button>
-            <Button variant="quiet" onClick={() => setShare(true)}><Link2 className="size-4" />Share</Button>
+            {/* The public link needs a backend page first (owner to decide); hidden in API mode. */}
+            {!apiEnabled && <Button variant="quiet" onClick={() => setShare(true)}><Link2 className="size-4" />Share</Button>}
           </div>
         </div>
         {best && bestSoft && (

@@ -1,3 +1,4 @@
+import { currentUser } from "../api/sync";
 import React from "react";
 import { Outlet, useLocation } from "react-router";
 import { DashboardLayout } from "../layouts/DashboardLayout";
@@ -25,7 +26,7 @@ export function StudentPortal() {
   return (
     <DashboardLayout
       userType="Student"
-      userName={student.name}
+      userName={currentUser()?.name ?? student.name}
       userEmail={student.email}
       navItems={navItems}
     >

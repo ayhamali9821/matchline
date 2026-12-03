@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { currentStudent } from "../../api/studentView";
 import { toast } from "sonner";
 import { Lightbulb, BellRing, CalendarDays, Check, ChevronDown, Columns3, HelpCircle, List, StickyNote } from "lucide-react";
 import { Badge } from "../../components/ui/Badge";
@@ -9,7 +10,6 @@ import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { KpiCard, KpiRow } from "../../components/ui/KpiCard";
 import { ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
 import { CenterDialog, SidePanel } from "../../components/ui/SidePanel";
-import { MOCK_STUDENTS } from "../../data/mockData";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { apiEnabled } from "../../api/client";
 import { activityApps, askReschedule, hydrateActivity, replyOffer, setReminder, withdrawApp } from "../../api/studentData";
@@ -103,7 +103,7 @@ function Stepper({ status }: { status: AppStatus }) {
 
 export function StudentApplications() {
   const navigate = useNavigate();
-  const student = MOCK_STUDENTS[0];
+  const student = currentStudent();
   const [rawApps, setApps] = useState<Application[]>(() => (apiEnabled ? (activityApps as Application[]) : INITIAL));
   // Applications to Stellar Cloud follow the company's decisions (shared hiring data).
   const hiring = useHiring();

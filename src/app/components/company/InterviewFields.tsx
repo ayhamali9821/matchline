@@ -1,9 +1,12 @@
 import React from "react";
 import { Link } from "react-router";
+import { apiEnabled } from "../../api/client";
+import { MOCK_TODAY } from "../../data/opportunityDetails";
 import { MapPin, Video } from "lucide-react";
 import { COMPANY_ADDRESS, useHiring, type InterviewMode } from "../../data/hiring";
 import { TZ } from "./HiringActions";
 import { cn } from "../../utils/cn";
+const inDays = (n: number) => { const d = new Date(MOCK_TODAY + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
 // Shared interview fields for Schedule and Reschedule. The type is fixed to two values:
 // Online (needs a meeting link) or On site (needs a place, the company address by default).
@@ -14,8 +17,8 @@ export interface InterviewForm {
   link: string; location: string; interviewer: string;
 }
 export const newInterviewForm = (p: Partial<InterviewForm> = {}): InterviewForm => ({
-  date: "2026-05-20", time: "10:00", duration: 45, mode: "Online",
-  link: "https://meet.example.com/new-call", location: COMPANY_ADDRESS, interviewer: "", ...p,
+  date: inDays(3), time: "10:00", duration: 45, mode: "Online",
+  link: apiEnabled ? "" : "https://meet.example.com/new-call", location: COMPANY_ADDRESS, interviewer: "", ...p,
 });
 export function formError(f: InterviewForm) {
   if (!f.interviewer) return "Choose an interviewer.";

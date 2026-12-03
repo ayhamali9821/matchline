@@ -70,6 +70,7 @@ export function useSkillTrust() {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb); }; }, () => state, () => state);
 }
 export function resetSkillTrust() { set(SEED); }
+export const getSkillTrust = () => state;
 
 /** Add days to a YYYY-MM-DD date without time-zone shifts. */
 export const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };

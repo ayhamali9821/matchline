@@ -10,6 +10,7 @@ import { AdminTable, DecisionDialog, Facts, PanelSection, Timeline, Waiting, fmt
 import { addNote, decideAccount, reactivateUser, resetPassword, suspendUser, useAdmin, type StudentUser, type CompanyUser } from "../../data/admin";
 import { downloadCsv } from "../../utils/csv";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
+const weekAgo = (() => { const d = new Date(MOCK_TODAY + "T12:00"); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); })();
 
 // Users (plan section 3): Students, Companies, Admins, Account requests.
 // U2 open cases, U3 roles (Moderators do not see Suspend), U4 internal notes, U5 timed suspension.
@@ -35,7 +36,7 @@ export function AdminUsers() {
   const [note, setNote] = useState("");
 
   const q = search.trim().toLowerCase();
-  const isNew = (j: string) => j >= "2026-05-11";
+  const isNew = (j: string) => j >= weekAgo;
   const chipOk = (status: string, joined: string) => chips.length === 0 || chips.some((c) => c === "New" ? isNew(joined) : c === status);
   const students = a.students.filter((s) => (!q || s.name.toLowerCase().includes(q) || s.email.includes(q)) && chipOk(s.status, s.joinedAt) && (uni === "any" || s.university === uni) && (year === "any" || String(s.gradYear) === year) && (utype === "any" || s.userType === utype) && (verif === "any" || s.verification === verif));
   const companies = a.companyUsers.filter((c) => (!q || c.name.toLowerCase().includes(q) || c.email.includes(q)) && chipOk(c.status, c.joinedAt) && (city === "any" || c.city === city) && (industry === "any" || c.industry === industry));

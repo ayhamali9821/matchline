@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { MOCK_TODAY } from "../../data/opportunityDetails";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { KpiCard } from "../../components/ui/KpiCard";
@@ -7,6 +8,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Waiting, fmtDateTime, toggleIn } from "../../components/admin/AdminKit";
 import { isLate, openCounts, platform, riskOf, useAdmin, workQueue, ASSESSMENT, type QueueKind } from "../../data/admin";
 import { cn } from "../../utils/cn";
+const weekAgo = (() => { const d = new Date(MOCK_TODAY + "T12:00"); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); })();
 
 // Admin dashboard, layout C (plan section 1): "Needs you now" and the work queue on top,
 // rule-based alerts, three rows of numbers, a 2-number health strip, this month's funnel
@@ -119,7 +121,7 @@ export function AdminDashboard() {
           <KpiCard label="In training" value={platform.activeTrainings} onClick={() => navigate("/admin/users?chip=In+training")} />
           <KpiCard label="Suspended" value={platform.suspended} onClick={() => navigate("/admin/users?chip=Suspended")} />
         </> : <>
-        <KpiCard label="Students" value={a.students.length} hint={`${a.students.filter((s) => s.joinedAt >= "2026-05-11").length} new this week`} onClick={() => navigate("/admin/users")} />
+        <KpiCard label="Students" value={a.students.length} hint={`${a.students.filter((s) => s.joinedAt >= weekAgo).length} new this week`} onClick={() => navigate("/admin/users")} />
         <KpiCard label="Companies" value={a.companyUsers.length} hint={`${a.companyUsers.filter((c) => c.status === "Active").length} active`} onClick={() => navigate("/admin/users?tab=companies")} />
         <KpiCard label="In training" value={a.students.filter((s) => s.status === "In training").length} onClick={() => navigate("/admin/users?chip=In+training")} />
         <KpiCard label="Suspended" value={a.students.filter((s) => s.status === "Suspended").length + a.companyUsers.filter((c) => c.status === "Suspended").length} onClick={() => navigate("/admin/users?chip=Suspended")} />

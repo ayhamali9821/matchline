@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { CenterDialog } from "../../components/ui/SidePanel";
-import { demoStudentStrength } from "../../data/profileStrength";
+import { studentPath, studentStrength } from "../../api/studentView";
+import { apiEnabled } from "../../api/client";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Check, ClipboardCheck, Video } from "lucide-react";
 import { useProfile } from "../../data/studentProfile";
 import { Button } from "../../components/ui/button";
-import { MOCK_STUDENTS } from "../../data/mockData";
 import { OPPORTUNITIES, MOCK_TODAY } from "../../data/opportunityDetails";
 import { cn } from "../../utils/cn";
 import { OpportunityCard } from "./opportunities/OpportunityCard";
@@ -13,17 +13,17 @@ import { OpportunityCard } from "./opportunities/OpportunityCard";
 // Student dashboard, owner's pick option 2 "Your path" (plan stage 7):
 // journey stepper with the next step, a 7-day week strip, then new matches as D5 cards.
 
-const PATH = [
+const DEMO_PATH = [
   { label: "Profile", sub: "Done" },
   { label: "Applied", sub: "6 roles" },
   { label: "Interview", sub: "Stellar Cloud, Mon" },
   { label: "Offer", sub: "" },
   { label: "Training", sub: "" },
 ];
-const CURRENT = 2;
+const DEMO_CURRENT = 2;
 
 type Event = { day: string; kind: string; what: string; to: string; urgent?: boolean };
-const EVENTS: Event[] = [
+const DEMO_EVENTS: Event[] = [
   { day: "2026-05-18", kind: "Interview", what: "Stellar Cloud 10:00", to: "/student/my-activity?tab=applications", urgent: true },
   { day: "2026-05-19", kind: "Reply by", what: "DataPulse invite", to: "/student/my-activity?tab=invitations", urgent: true },
   { day: "2026-05-20", kind: "Deadline", what: "Product Design Training", to: "/student/opportunities?opportunity=o4" },
@@ -43,10 +43,10 @@ function weekFrom(iso: string) {
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** One next action, picked from where the student is (plan/UX_REVIEW_PLAN.md, option D3). */
-function nextStep(current: number, profileStep?: { label: string }) {
+function nextStep(current: number, profileStep?: { label: string }, interview?: string) {
   if (current <= 0 && profileStep) return { icon: ClipboardCheck, text: `Finish your profile: ${profileStep.label.toLowerCase()}`, cta: "Update profile", to: "/student/update-profile" };
   if (current === 1) return { icon: ArrowRight, text: "Your applications are with companies. Replies usually come within 5 days.", cta: "Track applications", to: "/student/my-activity?tab=applications" };
-  if (current === 2) return { icon: Video, text: "Interview with Stellar Cloud · Monday 10:00 · Online", cta: "Prepare for the interview", to: "/student/my-activity?tab=applications" };
+  if (current === 2) return { icon: Video, text: interview ?? "Interview with Stellar Cloud · Monday 10:00 · Online", cta: "Prepare for the interview", to: "/student/my-activity?tab=applications" };
   if (current === 3) return { icon: Check, text: "You have an offer. Reply before it expires.", cta: "See the offer", to: "/student/my-activity?tab=applications" };
   return { icon: ArrowRight, text: "New internships match your profile.", cta: "See matches", to: "/student/opportunities" };
 }
@@ -77,18 +77,23 @@ export function StudentDashboard() {
 
 function DashboardBody() {
   const navigate = useNavigate();
-  const student = MOCK_STUDENTS[0];
   const [saved, setSaved] = useState<string[]>([]);
   const week = weekFrom(MOCK_TODAY);
-  const strength = demoStudentStrength();
+  const strength = studentStrength();
+  const live = apiEnabled ? studentPath() : null;
+  const CURRENT = live?.current ?? DEMO_CURRENT;
+  const PATH = live ? DEMO_PATH.map((p, i) => ({ ...p, sub: live.subs[i] })) : DEMO_PATH;
+  const EVENTS = live?.events ?? DEMO_EVENTS;
+  const ivText = live?.nextIv ? `Interview with ${live.nextIv.companyName} · ${new Date(live.nextIv.interviewDate!).toLocaleString("en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" })}` : undefined;
   const next = strength.steps[0];
   const [how, setHow] = useState(false);
-  const missingSql = OPPORTUNITIES.filter((o) => o.matchDetails.missing.includes("SQL")).length;
+  // The skill missing in most of the student's matching roles (the dashboard tip).
+  const missingTop = (() => { const n = new Map<string, number>(); for (const o of OPPORTUNITIES) for (const k of o.matchDetails.missing) n.set(k, (n.get(k) ?? 0) + 1); return [...n.entries()].sort((a, b) => b[1] - a[1])[0]; })();
   const matches = [...OPPORTUNITIES].sort((a, b) => b.matchScore - a.matchScore).slice(0, 3);
 
   return (
     <div className="space-y-8">
-      {(() => { const n = nextStep(CURRENT, next); const I = n.icon; return (
+      {(() => { const n = nextStep(CURRENT, next, ivText); const I = n.icon; return (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border-l-4 border-signal bg-signal-tint px-5 py-4">
           <I className="size-5 shrink-0 text-signal" aria-hidden="true" />
           <p className="min-w-0 flex-1"><span className="font-semibold">Your next step: </span>{n.text}</p>
@@ -136,7 +141,7 @@ function DashboardBody() {
         <div className="min-w-0">
           <h2 className="hidden text-lg font-semibold sm:block">Your profile is {strength.score}% complete</h2>
           <p className="text-sm text-muted-foreground">
-            {next ? <><span className="font-medium text-foreground">Next: {next.next}.</span> Worth up to {Math.round(next.weight * (1 - next.earned))} points.{next.key === "skills" && ` SQL is a good one: it is missing in ${missingSql} of your ${OPPORTUNITIES.length} matching roles.`}</> : "Your profile is complete."}
+            {next ? <><span className="font-medium text-foreground">Next: {next.next}.</span> Worth up to {Math.round(next.weight * (1 - next.earned))} points.{next.key === "skills" && missingTop && ` ${missingTop[0]} is a good one: it is missing in ${missingTop[1]} of your ${OPPORTUNITIES.length} matching roles.`}</> : "Your profile is complete."}
             {" "}<button type="button" onClick={() => setHow(true)} className="underline underline-offset-2">How is this calculated?</button>
           </p>
         </div>

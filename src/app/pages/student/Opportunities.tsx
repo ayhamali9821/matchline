@@ -1,5 +1,7 @@
 import { getLimit } from "../../data/config";
 import { useProfile } from "../../data/studentProfile";
+import { currentStudent } from "../../api/studentView";
+import { getTaxonomy } from "../../data/taxonomy";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -7,7 +9,6 @@ import { Bookmark, Building2, CheckCircle2, SearchX, X } from "lucide-react";
 import { FilterSelect, PageTabs, ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
 import { Button } from "../../components/ui/button";
 import { MatchScore } from "../../components/ui/MatchScore";
-import { MOCK_STUDENTS } from "../../data/mockData";
 import { getCompanyById } from "../../data/companyData";
 import { evaluateEligibility, ELIGIBILITY_POLICY } from "../../data/eligibilityPolicy";
 import { OPPORTUNITIES, daysLeft, type Opportunity } from "../../data/opportunityDetails";
@@ -22,16 +23,15 @@ import { toast } from "sonner";
 type TabType = "discover" | "saved" | "applied";
 type SortKey = "match" | "newest" | "closing";
 type FilterKey = string;
-const student0 = MOCK_STUDENTS[0];
 
 // Quick filters (centred row): work model, score, deadline, then the student's own
 // registration interests, so the chips change with each student.
-const FILTERS: { key: FilterKey; label: string; test: (o: Opportunity) => boolean }[] = [
+const filtersFor = (interests: string[]): { key: FilterKey; label: string; test: (o: Opportunity) => boolean }[] => [
   { key: "remote", label: "Remote", test: (o) => o.workModel === "Remote" },
   { key: "hybrid", label: "Hybrid", test: (o) => o.workModel === "Hybrid" },
   { key: "match70", label: "Match 70%+", test: (o) => o.matchScore >= 70 },
   { key: "closing", label: "Closing this week", test: (o) => daysLeft(o) >= 0 && daysLeft(o) <= 7 },
-  ...student0.interests.map((i) => ({ key: `i:${i}`, label: i, test: (o: Opportunity) => o.interests.includes(i) })),
+  ...interests.map((i) => ({ key: `i:${i}`, label: i, test: (o: Opportunity) => o.interests.some((x) => x === i || getTaxonomy().interests.find((t) => t.id === x)?.name === i) })),
 ];
 
 // Filters panel (drop-downs). No "verified" filter: only verified companies can post.
@@ -59,7 +59,8 @@ const COMPANY_THRESHOLD = 70;
 const VERIFIED_ONLY = ["o2"];
 
 export function StudentOpportunities() {
-  const student = MOCK_STUDENTS[0];
+  const student = currentStudent();
+  const FILTERS = filtersFor(student.interests);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const companyFilterId = searchParams.get("company");

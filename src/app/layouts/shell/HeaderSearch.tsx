@@ -5,12 +5,17 @@ import { Search } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { MOCK_OPPORTUNITIES, MOCK_STUDENTS } from "../../data/mockData";
 import { COMPANY_PROFILES } from "../../data/companyData";
+import { OPPORTUNITIES } from "../../data/opportunityDetails";
+import { getAdmin } from "../../data/admin";
+import { apiEnabled } from "../../api/client";
+import { companyRoles } from "../../api/companyData";
 
 type UserType = "Student" | "Company" | "Admin";
 interface Result { kind: string; title: string; sub: string; href: string; terms?: string }
 
 // Search (C3): the current portal's mock data, results listed under the field as links.
 function sources(userType: UserType): Result[] {
+  if (apiEnabled) return liveSources(userType);
   const opps = MOCK_OPPORTUNITIES.map((o) => ({ kind: "Opportunity", title: o.title, sub: o.companyName, href: userType === "Company" ? "/company/opportunities" : "/student/opportunities" }));
   const companies = COMPANY_PROFILES.map((c) => ({ kind: "Company", title: c.name, sub: c.industry, href: userType === "Admin" ? "/admin/verification" : `/student/companies/${c.id}` }));
   const students = MOCK_STUDENTS.map((st) => ({
@@ -23,6 +28,20 @@ function sources(userType: UserType): Result[] {
   if (userType === "Student") return [...opps, ...companies];
   if (userType === "Company") return [...students, ...opps.filter((o) => o.sub === "Stellar Cloud")];
   return [...students, ...companies];
+}
+
+// API mode: the data the stores loaded from the backend, never the demo lists.
+function liveSources(userType: UserType): Result[] {
+  if (userType === "Student") return [
+    ...OPPORTUNITIES.map((o) => ({ kind: "Opportunity", title: o.title, sub: o.companyName, href: `/student/opportunities?opportunity=${o.id}` })),
+    ...COMPANY_PROFILES.map((c) => ({ kind: "Company", title: c.name, sub: c.industry, href: `/student/companies/${c.id}` })),
+  ];
+  if (userType === "Company") return OPPORTUNITIES.filter((o) => companyRoles.some((r) => r.id === o.id)).map((o) => ({ kind: "Opportunity", title: o.title, sub: o.status ?? "", href: "/company/opportunities" }));
+  const a = getAdmin();
+  return [
+    ...a.students.map((st) => ({ kind: "Student", title: st.name, sub: st.university ?? "", href: "/admin/people/users" })),
+    ...a.companyUsers.map((c) => ({ kind: "Company", title: c.name, sub: c.industry, href: `/admin/companies/${c.id}` })),
+  ];
 }
 
 export function HeaderSearch({ userType }: { userType: UserType }) {

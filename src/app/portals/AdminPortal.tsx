@@ -1,3 +1,4 @@
+import { currentUser } from "../api/sync";
 import React, { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import { ADMIN_LOGIN_PATH, adminSession, touchAdminSession, useNoIndex } from "../data/adminSession";
@@ -35,7 +36,7 @@ export function AdminPortal() {
   return (
     <DashboardLayout 
       userType="Admin" 
-      userName="System Admin" 
+      userName={currentUser()?.name ?? "System Admin"} 
       navItems={navItems}
     >
       <Outlet />
