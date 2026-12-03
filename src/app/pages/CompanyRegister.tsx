@@ -189,6 +189,7 @@ export function CompanyRegister() {
       <Link to="/" aria-label="Matchline home" className="mx-auto mb-8 flex w-fit items-center gap-2 font-semibold"><LogoMark size={24} />Matchline</Link>
       <StepWizard storageKey={KEY} steps={steps} finishLabel="Submit for review" onFinish={() => {
         const dup = submitCompanyRegistration({ name: d.trading || d.legal, industry: t.sectors.find((s) => s.id === d.sector)?.name ?? "Other", city: d.locations.find((l) => l.city)?.city ?? "", size: d.size.replace(" employees", ""), email: d.email, website: d.website, licence: !!d.licence, tax: !!d.tax, profile: !!d.profile });
+        if (!dup) { try { localStorage.setItem("matchline-company-registration", d.trading || d.legal); } catch { /* storage blocked */ } }
         setSubmitted(dup ?? "done");
       }} />
       <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-muted-foreground">Already registered? <Link to="/company/login" className="underline underline-offset-2">Sign in</Link></p>

@@ -11,9 +11,11 @@ import {
   BarChart3,
 } from "lucide-react";
 import { MOCK_COMPANIES } from "../data/mockData";
+import { CompanyWaiting, useCompanyVerification } from "../components/company/CompanyWaiting";
 
 export function CompanyPortal() {
   const company = MOCK_COMPANIES[0];
+  const verification = useCompanyVerification();
 
   const navItems = [
     { label: "Dashboard",     href: "/company/dashboard",     icon: LayoutDashboard },
@@ -24,6 +26,10 @@ export function CompanyPortal() {
     { label: "Feedback",      href: "/company/feedback",      icon: MessageSquare },
     { label: "Insights",      href: "/company/insights",      icon: BarChart3 },
   ];
+
+  // Unverified companies see one waiting page only: no sidebar, no features (owner's rule).
+  if (verification === null) return null;
+  if (verification !== "verified") return <CompanyWaiting v={verification} />;
 
   return (
     <DashboardLayout 
