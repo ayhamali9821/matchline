@@ -2,6 +2,7 @@ import { toast } from "sonner";
 import { api, apiEnabled, ApiError, type Me } from "./client";
 import { getProfile, setProfile, type Profile } from "../data/studentProfile";
 import { replaceSkills, type StudentSkill } from "../data/skillTrust";
+import { hydrateStudentOpportunities } from "./studentData";
 import { addAdminMessage, getMessagesForUser } from "../data/adminMessages";
 
 // Keeps the local stores in step with the backend when the API is on. The stores stay the
@@ -25,6 +26,7 @@ export async function hydrateStudent() {
   const [profile, skills] = await Promise.all([api<ServerProfile>("/students/me"), api<StudentSkill[]>("/students/me/skills")]);
   applyProfile(profile);
   replaceSkills(skills);
+  await hydrateStudentOpportunities().catch(() => undefined);
 }
 
 /** On app start: restore the session, if any, and load the student's data. */
