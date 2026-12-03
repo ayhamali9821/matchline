@@ -16,7 +16,7 @@ export const isLate = (iso: string) => daysAgo(iso) >= 2; // "Over 48 hours"
 const USER_ID: Record<string, string> = { s1: "user-1", c1: "user-3" };
 export const userIdFor = (id: string) => USER_ID[id] ?? `user-${id}`;
 
-export type AdminRole = "Super admin" | "Moderator";
+export type AdminRole = "Admin";
 
 export interface CompanyApp {
   id: string; name: string; industry: string; city: string; size: string; email: string; website: string;
@@ -156,8 +156,8 @@ const COMPANY_USERS: CompanyUser[] = [
 ];
 
 const ADMINS: AdminUser[] = [
-  { id: "a1", name: "System Admin", email: "admin@matchline.jo", role: "Super admin", lastSignIn: "2026-05-17T08:00" },
-  { id: "a2", name: "Hala Mansour", email: "hala@matchline.jo", role: "Moderator", lastSignIn: "2026-05-16T16:20" },
+  { id: "a1", name: "System Admin", email: "admin@matchline.jo", role: "Admin", lastSignIn: "2026-05-17T08:00" },
+  { id: "a2", name: "Hala Mansour", email: "hala@matchline.jo", role: "Admin", lastSignIn: "2026-05-16T16:20" },
 ];
 
 const ACCOUNT_REQUESTS: AccountRequest[] = [
@@ -329,7 +329,7 @@ const LATE: LateItem[] = [
 const DOMAINS = ["ju.edu.jo", "psut.edu.jo", "yu.edu.jo", "just.edu.jo", "hu.edu.jo", "gju.edu.jo", "aau.edu.jo"];
 
 const seed = (): State => ({
-  role: "Super admin", companies: COMPANIES, students: STUDENTS, companyUsers: COMPANY_USERS, admins: ADMINS,
+  role: "Admin", companies: COMPANIES, students: STUDENTS, companyUsers: COMPANY_USERS, admins: ADMINS,
   accountRequests: ACCOUNT_REQUESTS, notes: [{ id: "n1", userId: "s7", by: "System Admin", at: "2026-05-10T09:35", text: "Called the student; they said they had exams. Check again after the suspension ends." }],
   statusRequests: STATUS_REQUESTS, unlocks: UNLOCKS, reports: REPORTS, flags: FLAGS, feedback: FEEDBACK,
   skills: SKILLS, interests: INTERESTS, suggestions: SUGGESTIONS, rules: RULES, logs: LOGS, domains: DOMAINS,
@@ -356,7 +356,7 @@ export function resetAdmin() { set(() => seed()); }
 
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const stamp = () => { const d = new Date(); return `${MOCK_TODAY}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-const actorName = () => state.role === "Super admin" ? "System Admin" : "Hala Mansour";
+const actorName = () => "System Admin";
 
 interface Notify { to: string; subject: string; body: string }
 /** Every admin decision: an Audit Log line plus a notification to each person involved. */

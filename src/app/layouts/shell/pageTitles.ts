@@ -31,6 +31,9 @@ export const COMPANY_TITLES: Record<string, string> = {
 
 export const ADMIN_TITLES: Record<string, string> = {
   "/admin/dashboard":           "Dashboard",
+  "/admin/queue":               "Waiting for you",
+  "/admin/people":              "People",
+  "/admin/matching":            "Matching",
   "/admin/verification":        "Company Verification",
   "/admin/users":               "Users",
   "/admin/companies":           "Company",
