@@ -275,7 +275,7 @@ const RULES: Rule[] = [
   { id: "ru7", group: "Feedback flags", name: "Many negative reviews", check: "Author wrote this many negative reviews in 7 days", value: 3, unit: "reviews", on: true, matched: 2, shows: "Feedback → Flagged" },
   { id: "ru8", group: "Credibility", name: "Big gap", check: "Company rating is lower than the student's own level by at least", value: 3, unit: "levels (or 30%)", on: true, matched: 11, shows: "Credibility → Students" },
   { id: "ru9", group: "Credibility", name: "Strikes before lock", check: "Raises lowered again by companies before the skill locks", value: 3, unit: "strikes", on: true, matched: 1, shows: "Credibility → Locked" },
-  { id: "ru10", group: "Credibility", name: "Company rates everyone lower", check: "Share of a company's ratings below the student's level, last 60 days", value: 80, unit: "%", on: true, matched: 1, shows: "Credibility → Companies" },
+  { id: "ru10", group: "Credibility", name: "Company rates everyone lower", check: "Share of a company's ratings below the student's level, last 60 days", value: 60, unit: "%", on: true, matched: 1, shows: "Credibility → Companies" },
   { id: "ru11", group: "Dashboard alerts", name: "Students waiting with no reply", check: "Applied and no reply from the company for", value: 7, unit: "days", on: true, matched: 14, shows: "Dashboard health strip" },
   { id: "ru12", group: "Dashboard alerts", name: "Interview with no decision", check: "Interview done and no decision for", value: 5, unit: "days", on: true, matched: 6, shows: "Dashboard health strip" },
   { id: "ru13", group: "Dashboard alerts", name: "Role closing with open seats", check: "Deadline within this many days and seats still open", value: 3, unit: "days", on: true, matched: 2, shows: "Dashboard alert strip" },
@@ -375,6 +375,7 @@ export interface AdminRemote {
   weight(id: string, weight: number, difficulty: number, reason: string): Promise<unknown>;
   flag(key: string, decision: string, reason: string): Promise<unknown>;
   unlock(id: string, action: "unlock" | "keep", reason: string): Promise<unknown>;
+  rules(map: Record<string, { on: boolean; value: number | string }>, what: string): Promise<unknown>;
 }
 let remote: AdminRemote | null = null;
 export const setAdminRemote = (r: AdminRemote) => { remote = r; };
@@ -385,6 +386,10 @@ export function loadAdminFromApi(patch: Partial<State>, p?: typeof platform) {
   if (p) platform = p;
   state = { ...state, ...patch };
   subs.forEach((s) => s());
+}
+/** Rule switches and values saved on the server (GET /settings "rules"). */
+export function applyServerRules(saved: Record<string, { on: boolean; value: number | string }>) {
+  loadAdminFromApi({ rules: state.rules.map((r) => (saved[r.id] ? { ...r, on: saved[r.id].on, value: saved[r.id].value } : r)) });
 }
 export function resetAdmin() { set(() => seed()); }
 
@@ -735,6 +740,12 @@ export function markSuggestion(id: string, status: Suggestion["status"], mappedT
 
 // Rules
 export function updateRule(id: string, patch: Partial<Pick<Rule, "on" | "value">>) {
+  if (remote) {
+    const rules = upd(state.rules, id, patch);
+    loadAdminFromApi({ rules });
+    void remote.rules(Object.fromEntries(rules.map((r) => [r.id, { on: r.on, value: r.value }])), `${rules.find((r) => r.id === id)!.name}: ${patch.on !== undefined ? (patch.on ? "on" : "off") : patch.value}`);
+    return;
+  }
   set((s) => {
     const r = s.rules.find((x) => x.id === id)!;
     const what = patch.on !== undefined ? (patch.on ? "Turned on rule" : "Turned off rule") : `Changed rule ${r.value} → ${patch.value}`;

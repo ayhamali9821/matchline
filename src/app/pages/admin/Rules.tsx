@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Switch } from "../../components/ui/switch";
 import { Button } from "../../components/ui/button";
 import { ModeratorNote, useCan } from "../../components/admin/AdminKit";
-import { updateRule, useAdmin, type Rule } from "../../data/admin";
+import { adminApiMode, updateRule, useAdmin, type Rule } from "../../data/admin";
 import { cn } from "../../utils/cn";
 import { PlatformLimits } from "../../components/admin/PlatformLimits";
 
@@ -36,7 +36,7 @@ function RuleRow({ r, edit }: { r: Rule; edit: boolean }) {
           {changed && <Button size="sm" onClick={() => { updateRule(r.id, { value: Number(v) }); toast.success("Rule updated"); }}>Save</Button>}
         </> : <span className="text-sm"><b>{r.value}</b> {r.unit}</span>}
       </span>
-      <span className="text-sm tabular-nums text-muted-foreground"><b className="text-foreground">{r.matched}</b> matched<span className="block text-xs">last 30 days</span></span>
+      {adminApiMode() ? <span /> : <span className="text-sm tabular-nums text-muted-foreground"><b className="text-foreground">{r.matched}</b> matched<span className="block text-xs">last 30 days</span></span>}
       <Switch checked={r.on} disabled={!edit} onCheckedChange={(on) => { updateRule(r.id, { on }); toast(`${r.name} turned ${on ? "on" : "off"}`); }} aria-label={`${r.name} on or off`} />
     </li>
   );

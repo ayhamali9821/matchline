@@ -64,5 +64,6 @@ setAdminRemote({
   weight: (id, weight, difficulty, reason) => after(api(`/admin/companies/${id}/weight`, { method: "POST", body: { weight, difficulty, reason } }), "Saved."),
   flag: (key, decision, reason) => after(api("/admin/credibility/decide", { method: "POST", body: { key, decision, reason } }), "Decision saved."),
   unlock: (id, action, reason) => { const [student, skill] = id.split(":"); return after(api(`/admin/unlocks/${student}/${skill}`, { method: "POST", body: { action, reason } }), action === "unlock" ? "Skill unlocked." : "The lock stays."); },
+  rules: (map, what) => api("/admin/settings/rules", { method: "PUT", body: { value: map, reason: what } }).then(() => undefined).catch((e) => toast.error(e instanceof Error ? e.message : "Couldn't save the rule.")),
   remind: (id, reason) => after(api(`/admin/late/${id}/remind`, { method: "POST", body: { reason } }), "Reminder sent to the company."),
 });
