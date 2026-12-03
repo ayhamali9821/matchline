@@ -119,9 +119,9 @@ export function AdminUsers() {
       )}
       {tab === "requests" && (
         <AdminTable label="Account requests" rows={[...requests].sort((x, y) => (x.status === "Pending" ? 0 : 1) - (y.status === "Pending" ? 0 : 1) || x.at.localeCompare(y.at))} onOpen={(r) => setReqSel(r.id)} empty="No delete-account requests." columns={[
-          { key: "n", label: "Account", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{r.kind}</span></span></span> },
+          { key: "n", label: "Account", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{r.kind}{r.title && ` · ${r.title}`}</span></span></span> },
           { key: "w", label: "Why", render: (r) => <span className="line-clamp-1 text-muted-foreground">{r.reason}</span> },
-          { key: "s", label: "Status", render: (r) => r.status === "Pending" ? <Waiting at={r.at} /> : <Badge variant={r.status === "Approved" ? "status-negative" : "status-neutral"}>{r.status === "Approved" ? "Deletion approved" : "Cancelled"}</Badge> },
+          { key: "s", label: "Status", render: (r) => r.status === "Pending" ? <Waiting at={r.at} /> : <Badge variant={r.status === "Approved" ? "status-negative" : "status-neutral"}>{r.status === "Approved" ? (r.title && r.title !== "Delete account" ? "Approved" : "Deletion approved") : "Cancelled"}</Badge> },
         ]} />
       )}
 
@@ -186,8 +186,8 @@ export function AdminUsers() {
         <DecisionDialog open={dialog === "reactivate"} onOpenChange={(o) => !o && setDialog(null)} title={`Reactivate ${person.name}`}
           options={[{ key: "r", label: "Reactivate" }]} onConfirm={(_, r) => reactivateUser(person.id, kind, r)} />
       </>}
-      {req && <DecisionDialog open={dialog === "account"} onOpenChange={(o) => !o && setDialog(null)} title={`Delete request from ${req.name}`}
-        options={[{ key: "Approved", label: "Approve deletion", tone: "danger", hint: "The account and its data are deleted after 14 days." }, { key: "Cancelled", label: "Cancel the request", hint: "The account stays as it is." }]}
+      {req && <DecisionDialog open={dialog === "account"} onOpenChange={(o) => !o && setDialog(null)} title={`${req.title && req.title !== "Delete account" ? req.title : "Delete request"} from ${req.name}`}
+        options={req.title && req.title !== "Delete account" ? [{ key: "Approved", label: "Approve the change" }, { key: "Cancelled", label: "Decline", hint: "The name stays as it is." }] : [{ key: "Approved", label: "Approve deletion", tone: "danger", hint: "The account and its data are deleted after 14 days." }, { key: "Cancelled", label: "Cancel the request", hint: "The account stays as it is." }]}
         onConfirm={(k, r) => decideAccount(req.id, k as "Approved" | "Cancelled", r)} />}
     </div>
   );

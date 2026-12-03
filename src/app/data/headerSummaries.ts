@@ -6,7 +6,7 @@ import { demoStudentStrength } from "./profileStrength";
 import { COMPANY_PROFILES } from "./companyData";
 import { getTaxonomy } from "./taxonomy";
 import { getProfile } from "./studentProfile";
-import { getAdmin, openCounts, isLate, riskOf, ASSESSMENT } from "./admin";
+import { getAdmin, openCounts, isLate, riskOf, platform, ASSESSMENT } from "./admin";
 import { COMPANY_ROLES, getHiring, needsDecision } from "./hiring";
 import { OPPORTUNITIES } from "./opportunityDetails";
 import { activityApps } from "../api/studentData";
@@ -45,17 +45,21 @@ function adminSummary(path: string): SummaryItem[] | undefined {
   const map: Record<string, SummaryItem[]> = {
     "/admin/dashboard": [s(n.companies + n.students + n.feedback + n.requests + n.credibility + n.accounts + n.reports + n.late, "open cases")],
     "/admin/verification": [s(pending.length, "pending"), s(pending.filter((c) => riskOf(c).level === "High").length, "high risk"), s(late(pending.map((c) => ({ at: c.submittedAt }))), "over 48 hours")],
-    "/admin/users": [s(a.students.length, "students"), s(a.companyUsers.length, "companies"), s(n.accounts, "account requests")],
+    "/admin/users": platform ? [s(platform.students, "students"), s(platform.verifiedCompanies, "companies"), s(n.accounts, "account requests")] : [s(a.students.length, "students"), s(a.companyUsers.length, "companies"), s(n.accounts, "account requests")],
     "/admin/requests": [s(n.requests, "open requests")],
     "/admin/reports": [s(n.reports, "open reports"), s(late(a.reports.filter((r) => r.status === "Open")), "over 48 hours")],
     "/admin/credibility": [s(n.credibility, "open flags")],
     "/admin/feedback-moderation": [s(a.feedback.filter((f) => f.status === "Flagged").length, "flagged"), s(a.feedback.filter((f) => f.status === "Pending").length, "pending")],
     "/admin/skills": [s(getTaxonomy().skills.length, "skills"), s(getTaxonomy().tracks.length, "tracks"), s(a.suggestions.filter((g) => g.status === "Open").length, "suggestions")],
-    "/admin/algorithm": [s(`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`, "finished"), s(`${ASSESSMENT.avgMinutes} min`, "average")],
+    "/admin/algorithm": platform ? [s(platform.assessment?.started ? `${Math.round((platform.assessment!.finished / platform.assessment?.started) * 100)}%` : "—", "finished the assessment")] : [s(`${Math.round((ASSESSMENT.finished / ASSESSMENT.started) * 100)}%`, "finished"), s(`${ASSESSMENT.avgMinutes} min`, "average")],
     "/admin/rules": [s(a.rules.filter((r) => r.on).length, "rules on")],
     "/admin/logs": [s(a.logs.length, "lines")],
   };
-  return map[path];
+  // The admin pages moved under sections; the header follows them.
+  const MOVED: Record<string, string> = { "/admin/queue/verification": "/admin/verification", "/admin/queue/reports": "/admin/reports", "/admin/queue/requests": "/admin/requests",
+    "/admin/queue/feedback": "/admin/feedback-moderation", "/admin/people/users": "/admin/users", "/admin/people/trust": "/admin/credibility", "/admin/matching/skills": "/admin/skills",
+    "/admin/matching/algorithm": "/admin/algorithm", "/admin/settings/rules": "/admin/rules" };
+  return map[MOVED[path] ?? path];
 }
 
 function studentFeedbackSummary(): SummaryItem[] {
