@@ -1,0 +1,57 @@
+# UX and logic review (December 2026)
+
+Agreed with the owner, one decision at a time. Nothing here is built yet; it becomes the next implementation plan.
+Goal: anyone, technical or not, finds every screen easy. Each choice reveals the next one.
+
+## Review order
+1. Company: create and edit an opportunity.
+2. Student dashboard: where to go next.
+3. Admin tabs: fewer and grouped.
+4. Remaining screens.
+
+## 1. Create opportunity
+
+### Structure: 4 steps
+1. **"What is the opportunity?"**
+   - Title and field/track first. Then one question at a time: who can apply, seats, work mode (city only if on site), dates and length, paid (amount only if paid), summary and description.
+   - "Copy a past opportunity" at the top fills every step.
+2. **"What should they know?"**
+   - Only the skills of the chosen track. Choosing a skill reveals its level and its importance.
+   - Soft skills work the same way.
+   - Suggestions from similar opportunities.
+3. **"Who should see it?"**
+   - Weight preset card, threshold card, live student count, and training details (optional).
+4. **"Review and publish"**
+   - A preview of the card exactly as students see it.
+   - "Edit" next to each section jumps back to its step.
+   - Publish, or save as a draft.
+
+**On every step:**
+- Back always works. On step 1 it asks "Save as draft?" and leaves.
+- Drafts autosave.
+- A progress bar with step names; finished steps can be clicked.
+- An exit button.
+
+### Company never types a number, except the one ordered custom slider
+- **Technical level (word, hidden minimum):** Basic (3), Working (5), Strong (8).
+- **Soft-skill level:** Good (50), Strong (70), Excellent (85).
+- **Importance per skill:** Essential (= Required), Important (Preferred, weight 2), Nice to have (Preferred, weight 1). Weights inside each side are 3/2/1 normalised to 100.
+- **Technical vs soft, as cards:**
+  - **Smart (default):** starts from the track (IT 70/30, marketing and media 50/50), adjusted by how many skills and how many essentials each side has, kept between 40 and 80.
+  - **Balanced:** 60/40.
+  - **Skills first:** 80/20.
+  - **People first:** 40/60.
+  - **Custom:** one slider, 20–80 in steps of 5, always adding to 100. It shows the live count while moving and has "Back to Smart".
+  - Per-skill weights are **never** numbers, in any card.
+- **Who sees it, as cards:** Wide (55), Balanced (65, default), Selective (80).
+- **Result line:** the computed split ("Technical 68% · Soft 32%") is shown read-only.
+
+### Matching precision (owner's goal: same profile shape, different %)
+- Students are always compared by their exact numbers; words exist only on the company side.
+- **Soft-skill bonus above the target is gradual:** +1/3 percentage point per point above, up to +5% at 15 points above. This replaces the flat bonus in matching decision M2.
+- **Match % display:** whole numbers. Ranking uses the full raw value.
+
+### Options still open
+- (a) Templates per track.
+- (b) Live hints while writing ("this level is rare").
+- (c) Editing after publishing: same steps; changes don't affect students who already applied.
