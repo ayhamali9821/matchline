@@ -115,3 +115,11 @@ Goal: anyone, technical or not, finds every screen easy. Each choice reveals the
 - **Notifications to remaining applicants:** only for important changes (pay, work mode, start date).
 - **Change history:** "Last edited 3 Dec · see changes" on the opportunity page, for the company and the admin.
 - **Seats can't go below the number already accepted.**
+
+## 2. Student dashboard and navigation (owner decisions)
+- **Navigation:** keep the current tabs (Home, Companies, Opportunities, My activity, Feedback).
+  - **Profile** moves out of the avatar menu into the sidebar.
+  - **Feedback** appears only while there is something to do: a review the student must write (with a count), or new unread company feedback. It hides again once done and read.
+  - Past feedback lives in My activity (per application) and in the profile's interview history. The page still opens from a direct link or a notification.
+- **Dashboard, option D3:** a slim highlighted next-step bar at the top: icon, one line, one button. It changes with the student's state: assessment unfinished, profile incomplete, no applications, waiting, interview, offer, in training. The rest of the dashboard stays as today: path, profile, this week, matches.
+- **Welcome for new accounts, option W3:** one centred card with a single "Start the assessment" button ("about 60 minutes · pause any time"), and the 3 steps as a small line below.
