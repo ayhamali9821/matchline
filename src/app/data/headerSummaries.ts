@@ -9,6 +9,7 @@ import { getProfile } from "./studentProfile";
 import { getAdmin, openCounts, isLate, riskOf, ASSESSMENT } from "./admin";
 import { COMPANY_ROLES, getHiring, needsDecision } from "./hiring";
 import { OPPORTUNITIES } from "./opportunityDetails";
+import { activityApps } from "../api/studentData";
 
 const API = import.meta.env.VITE_USE_API === "true";
 
@@ -79,9 +80,27 @@ function companySummary(path: string): SummaryItem[] | undefined {
   return map[path];
 }
 
+// API mode: student numbers come from the opportunities and applications the backend fills.
+function studentSummary(path: string): SummaryItem[] | undefined {
+  const today = new Date(), day = 864e5;
+  const live = activityApps.filter((a) => a.status !== "Rejected" && a.status !== "Withdrawn" && a.status !== "In Training");
+  const week = live.filter((a) => a.interviewDate && new Date(a.interviewDate).getTime() - today.getTime() < 7 * day && new Date(a.interviewDate) >= today).length;
+  const offers = live.filter((a) => a.status === "Matched").length;
+  const matched = OPPORTUNITIES.filter((o) => o.matchScore > 0);
+  const fresh = matched.filter((o) => o.postedAt && today.getTime() - new Date(o.postedAt).getTime() < 7 * day).length;
+  const closing = matched.filter((o) => o.deadline && new Date(o.deadline).getTime() - today.getTime() < 7 * day && new Date(o.deadline) >= today).length;
+  const map: Record<string, SummaryItem[]> = {
+    "/student/dashboard": [s(offers, "offers to answer"), s(matched.length, "matches"), s(week, "interviews this week")],
+    "/student/opportunities": [s(matched.length, "matches"), s(fresh, "new this week"), s(closing, "closing soon")],
+    "/student/my-activity": [s(live.length, "active applications"), s(live.filter((a) => a.status === "Interview").length, "interviews"), s(offers, "offers to answer")],
+  };
+  return map[path];
+}
+
 export function getHeaderSummary(pathname: string): SummaryItem[] {
   const path = pathname.replace(/\/$/, "");
   if (API && path.startsWith("/company/")) return companySummary(path) ?? [];
+  if (API && path.startsWith("/student/")) return studentSummary(path) ?? [];
   if (API && !path.startsWith("/admin/")) return [];
   if (path === "/student/feedback") return studentFeedbackSummary();
   return (path.startsWith("/admin/") ? adminSummary(path) : undefined) ?? SUMMARIES[path] ?? [];

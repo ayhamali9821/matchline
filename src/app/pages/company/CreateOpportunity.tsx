@@ -76,6 +76,8 @@ export function CreateOpportunity() {
   const [impact, setImpact] = useState<Impact | null>(null), [saving, setSaving] = useState(false);
   const up = (patch: Partial<RoleDraft>) => setD((x) => ({ ...x, ...patch }));
   const [skillQ, setSkillQ] = useState(""), [openSkill, setOpenSkill] = useState("");
+  // Fields first; one opens at a time. Editing opens the field of the first picked track.
+  const [openField, setOpenField] = useState(() => t.tracks.find((x) => x.id === d.tracks[0])?.field ?? "");
   const past = PAST_ROLES.find((r) => r.id === d.fromId);
   const skillName = (id: string) => t.skills.find((s) => s.id === id)?.name;
   const missingSkills = d.skills.filter((s) => !skillName(s.id));
@@ -107,7 +109,8 @@ export function CreateOpportunity() {
         <Field label="Short summary" hint={`(${d.summary.length}/150)`}><input value={d.summary} maxLength={150} onChange={(e) => up({ summary: e.target.value })} className={input} /></Field>
         <Field label="Full description" hint="(at least 50 characters)"><textarea value={d.description} onChange={(e) => up({ description: e.target.value })} rows={4} className="w-full rounded-md border border-input bg-card p-3 text-sm outline-none focus:border-signal" /></Field>
         <fieldset><legend className="mb-2 text-sm font-medium">Tracks this role is for</legend>
-          {t.fields.map((f) => <div key={f.id} className="mb-2"><span className="mb-1 block text-xs text-muted-foreground">{f.name}</span><div className="flex flex-wrap gap-1.5">{t.tracks.filter((x) => x.field === f.id && !x.hidden).map((x) => <Chip key={x.id} on={d.tracks.includes(x.id)} onClick={() => up({ tracks: d.tracks.includes(x.id) ? d.tracks.filter((y) => y !== x.id) : [...d.tracks, x.id] })}>{x.name}</Chip>)}</div></div>)}
+          <div className="flex flex-wrap gap-2">{t.fields.map((f) => { const n = d.tracks.filter((x) => t.tracks.find((y) => y.id === x)?.field === f.id).length; return <button key={f.id} type="button" aria-expanded={openField === f.id} onClick={() => setOpenField(openField === f.id ? "" : f.id)} className={cn("rounded-md border px-4 py-2 text-sm", openField === f.id ? "border-signal bg-signal-tint font-medium text-signal" : n ? "border-signal/50" : "border-input hover:bg-quiet-hover")}>{f.name}{n > 0 && <span className="ml-1.5 text-signal">· {n}</span>}</button>; })}</div>
+          {openField && <div className="mt-3 flex flex-wrap gap-1.5">{t.tracks.filter((x) => x.field === openField && !x.hidden).map((x) => <Chip key={x.id} on={d.tracks.includes(x.id)} onClick={() => up({ tracks: d.tracks.includes(x.id) ? d.tracks.filter((y) => y !== x.id) : [...d.tracks, x.id] })}>{x.name}</Chip>)}</div>}
         </fieldset>
         <fieldset><legend className="mb-2 text-sm font-medium">Who can apply</legend>
           <div className="grid gap-2 sm:grid-cols-3">{WHO.map((w) => <button key={w.id} type="button" aria-pressed={d.who === w.id} onClick={() => up({ who: w.id })} className={cn("rounded-md border p-3 text-left", d.who === w.id ? "border-signal bg-signal-tint" : "border-card-border bg-card")}><span className="block text-sm font-medium">{w.label}</span><span className="text-xs text-muted-foreground">{w.text}</span></button>)}</div>
