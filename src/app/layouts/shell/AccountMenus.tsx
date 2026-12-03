@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "../../utils/cn";
 import {
-  Bell, Sun, Moon, Menu, User, Settings, LogOut,
+  Bell, Sun, Moon, Menu, Settings, LogOut,
   ChevronDown, ChevronLeft, ChevronRight, Building2,
   Shield, ArrowRight, X,
 } from "lucide-react";
@@ -58,14 +58,7 @@ export function StudentAccountMenuContent({
       </div>
       <div className="mx-4 h-px bg-[var(--border-main)]" />
       <div className="py-2">
-        <button
-          role="menuitem"
-          className="flex items-center gap-3 w-full px-4 h-11 text-sm text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors"
-          onClick={() => onAction(() => navigate("/student/profile"))}
-        >
-          <User className="w-5 h-5 text-[var(--text-secondary)] shrink-0" />
-          View Profile
-        </button>
+        {/* No "View Profile" here: Profile is already a tab in the student sidebar. */}
         <button
           role="menuitem"
           className="flex items-center gap-3 w-full px-4 h-11 text-sm text-[var(--text-main)] hover:bg-[var(--hover-bg)] transition-colors"
