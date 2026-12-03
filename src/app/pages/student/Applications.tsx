@@ -151,7 +151,8 @@ export function StudentApplications() {
     toast(on ? "We'll remind you a day before the interview." : "Reminder turned off.");
   };
 
-  const oppOf = (a: Application) => OPPORTUNITIES.find((o) => o.id === a.opportunityId)!;
+  // A closed or filled role drops out of the open list, so fall back to what the application itself carries.
+  const oppOf = (a: Application) => OPPORTUNITIES.find((o) => o.id === a.opportunityId) ?? ({ id: a.opportunityId, title: (a as { title?: string }).title ?? "Closed role", companyName: (a as { companyName?: string }).companyName ?? "", companyId: (a as { companyId?: string }).companyId ?? "", city: "" } as unknown as (typeof OPPORTUNITIES)[number]);
 
   const base = useMemo(() => {
     const q = search.trim().toLowerCase();
