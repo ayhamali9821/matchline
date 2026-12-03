@@ -5,6 +5,7 @@ import { Button } from "../ui/button";
 import { CenterDialog } from "../ui/SidePanel";
 import { Badge } from "../ui/Badge";
 import { useCan } from "./AdminKit";
+import { pushMerge, pushTaxonomy } from "../../api/platformData";
 import { setTaxonomy, useTaxonomy, type Sector, type University } from "../../data/taxonomy";
 import { logAdminAction, useAdmin } from "../../data/admin";
 
@@ -23,6 +24,7 @@ export function UniversitiesSettings() {
   const [edit, setEdit] = useState<University | null>(null);
   const save = (u: University) => {
     const exists = t.universities.some((x) => x.id === u.id);
+    pushTaxonomy("universities", u);
     setTaxonomy((s) => ({ ...s, universities: exists ? s.universities.map((x) => (x.id === u.id ? u : x)) : [...s.universities, u] }));
     logAdminAction(exists ? "Edited university" : "Added university", u.name, undefined, "Settings", "/admin/settings#universities");
     setEdit(null); toast.success("Saved");
@@ -68,11 +70,12 @@ export function SectorsSettings() {
   const [merge, setMerge] = useState<{ from: string; into: string } | null>(null);
   // Demo companies store a short industry; map it to a sector id (the backend stores sector_id).
   const SECTOR_OF: Record<string, string> = { Cloud: "software", Data: "software", Software: "software" };
-  const companiesIn = (s: Sector) => a.companyUsers.filter((c) => (SECTOR_OF[c.industry] ?? "other") === s.id).length;
-  const toggle = (s: Sector) => { setTaxonomy((x) => ({ ...x, sectors: x.sectors.map((y) => (y.id === s.id ? { ...y, hidden: !y.hidden } : y)) })); logAdminAction(s.hidden ? "Showed sector" : "Hid sector", s.name, undefined, "Settings", "/admin/settings#sectors"); };
+  const companiesIn = (s: Sector) => a.companyUsers.filter((c) => (SECTOR_OF[c.industry] ?? t.sectors.find((x) => x.name === c.industry)?.id ?? "other") === s.id).length;
+  const toggle = (s: Sector) => { pushTaxonomy("sectors", { ...s, hidden: !s.hidden }); setTaxonomy((x) => ({ ...x, sectors: x.sectors.map((y) => (y.id === s.id ? { ...y, hidden: !y.hidden } : y)) })); logAdminAction(s.hidden ? "Showed sector" : "Hid sector", s.name, undefined, "Settings", "/admin/settings#sectors"); };
   const doMerge = () => {
     if (!merge || merge.from === merge.into) return;
     const from = t.sectors.find((s) => s.id === merge.from)!, into = t.sectors.find((s) => s.id === merge.into)!;
+    pushMerge("sectors", from.id, into.id);
     setTaxonomy((x) => ({ ...x, sectors: x.sectors.filter((s) => s.id !== from.id).map((s) => (s.id === into.id ? { ...s, aliases: [...s.aliases, from.name, ...from.aliases] } : s)) }));
     logAdminAction(`Merged ${from.name} into ${into.name}`, into.name, "Companies and students' hide settings moved over.", "Settings", "/admin/settings#sectors");
     setMerge(null); toast.success("Merged. Companies and students' hide settings moved over.");
@@ -101,7 +104,7 @@ export function SectorsSettings() {
         <ul className="flex flex-wrap gap-2">{SECTOR_SUGGESTIONS.map((g) => <li key={g.text} className="rounded-full bg-muted px-3 py-1 text-sm">{g.text} · {g.count}</li>)}</ul>
       </div>
       <CenterDialog open={!!adding} onOpenChange={(o) => !o && setAdding(null)} title="Add a sector"
-        footer={<><Button variant="quiet" onClick={() => setAdding(null)}>Cancel</Button><Button disabled={!adding?.name.trim()} onClick={() => { const n = adding!; setTaxonomy((x) => ({ ...x, sectors: [...x.sectors, { ...n, name: n.name.trim() }] })); logAdminAction("Added sector", n.name, undefined, "Settings", "/admin/settings#sectors"); setAdding(null); toast.success("Added"); }}>Add</Button></>}>
+        footer={<><Button variant="quiet" onClick={() => setAdding(null)}>Cancel</Button><Button disabled={!adding?.name.trim()} onClick={() => { const n = adding!; pushTaxonomy("sectors", { ...n, name: n.name.trim() }); setTaxonomy((x) => ({ ...x, sectors: [...x.sectors, { ...n, name: n.name.trim() }] })); logAdminAction("Added sector", n.name, undefined, "Settings", "/admin/settings#sectors"); setAdding(null); toast.success("Added"); }}>Add</Button></>}>
         {adding && <div className="space-y-3">
           <label className="block"><span className="mb-1 block font-medium">Name</span><input value={adding.name} onChange={(e) => setAdding({ ...adding, name: e.target.value })} className={field + " w-full"} /></label>
           <label className="block"><span className="mb-1 block font-medium">Arabic name</span><input dir="rtl" value={adding.nameAr} onChange={(e) => setAdding({ ...adding, nameAr: e.target.value })} className={field + " w-full"} /></label>

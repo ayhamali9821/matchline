@@ -1,10 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { PageTabs, FilterSelect } from "../../components/ui/PageToolbar";
+import { Badge } from "../../components/ui/Badge";
 import { KpiCard } from "../../components/ui/KpiCard";
 import { AdminTable, fmtDate, useParam } from "../../components/admin/AdminKit";
 import { AssessmentTab } from "./Assessment";
-import { ASSESS_VS_COMPANY, ASSESSMENT_VERSION, GAP_SKILLS, MATCH_BANDS, SELF_VS_VERIFIED, SKILL_RATING_STATS as SR, VERSIONS } from "../../data/algorithm";
+import * as MOCK from "../../data/algorithm";
+import { ASSESSMENT_VERSION } from "../../data/algorithm";
+import { api, apiEnabled } from "../../api/client";
+import { VersionEditor, type AlgoData } from "../../components/admin/VersionEditor";
 import { cn } from "../../utils/cn";
 
 // Algorithm (plan V2 admin 7; replaces Assessment). Shows whether the three algorithms work:
@@ -21,10 +25,17 @@ export function AdminAlgorithm() {
   const [tab, setTab] = useParam("tab", "matching");
   const [period, setPeriod] = useParam("period", "90");
   const [field, setField] = useParam("field", "any");
+  const [data, setData] = useState<AlgoData | null>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => { if (apiEnabled) api<AlgoData>(`/admin/algorithm?period=${period}`).then(setData).catch(() => setData(null)); }, [period, tick]);
+  // API mode shows the backend's numbers; the assessment comparison waits for company soft-skill ratings.
+  const MATCH_BANDS = data?.matchBands ?? MOCK.MATCH_BANDS, GAP_SKILLS = data?.gapSkills ?? MOCK.GAP_SKILLS, SELF_VS_VERIFIED = data?.selfVsVerified ?? MOCK.SELF_VS_VERIFIED;
+  const SR = data?.ratingStats ?? MOCK.SKILL_RATING_STATS, ASSESS_VS_COMPANY = apiEnabled ? [] : MOCK.ASSESS_VS_COMPANY;
+  const VERSIONS = data?.versions ?? MOCK.VERSIONS;
   const top = MATCH_BANDS[0];
   const matchingSuccess = pct(top.offered, top.applied);
-  const reliability = Math.round(100 - ASSESS_VS_COMPANY.reduce((n, r) => n + Math.abs(r.assessment - r.companies), 0) / ASSESS_VS_COMPANY.length * 2);
-  const selfAccuracy = Math.round(100 - (SELF_VS_VERIFIED.reduce((n, r) => n + r.gap, 0) / SELF_VS_VERIFIED.length) * 10);
+  const reliability = !ASSESS_VS_COMPANY.length ? 0 : Math.round(100 - ASSESS_VS_COMPANY.reduce((n, r) => n + Math.abs(r.assessment - r.companies), 0) / ASSESS_VS_COMPANY.length * 2);
+  const selfAccuracy = !SELF_VS_VERIFIED.length ? 0 : Math.round(100 - (SELF_VS_VERIFIED.reduce((n, r) => n + r.gap, 0) / SELF_VS_VERIFIED.length) * 10);
   const offerRates = MATCH_BANDS.map((b) => pct(b.offered, b.applied));
   const separates = offerRates.every((r, i) => i === 0 || r < offerRates[i - 1]);
 
@@ -32,7 +43,7 @@ export function AdminAlgorithm() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <KpiCard label="Matching success" value={`${matchingSuccess}%`} hint="Students with 80%+ match who got an offer" onClick={() => setTab("matching")} />
-        <KpiCard label="Assessment reliability" value={`${reliability}%`} hint="How close the assessment is to companies' ratings" onClick={() => setTab("assessment")} />
+        <KpiCard label="Assessment reliability" value={ASSESS_VS_COMPANY.length ? `${reliability}%` : "—"} hint="How close the assessment is to companies' ratings" onClick={() => setTab("assessment")} />
         <KpiCard label="Self-rating accuracy" value={`${selfAccuracy}%`} hint="How close students' own levels are to verified ones" onClick={() => setTab("ratings")} />
       </div>
       <div className="flex flex-wrap justify-center gap-2">
@@ -76,6 +87,7 @@ export function AdminAlgorithm() {
         <section className="rounded-lg border border-card-border bg-card p-5 shadow-soft">
           <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-semibold">Assessment vs companies</h2><span className="text-sm text-muted-foreground">Assessment version {ASSESSMENT_VERSION}</span></div>
           <p className="mb-4 text-sm text-muted-foreground">For the 6 soft skills companies can see in an interview. A big gap means the scenarios score higher or lower than real behaviour.</p>
+          {!ASSESS_VS_COMPANY.length && <p className="text-sm text-muted-foreground">Not enough data yet. This fills in once companies rate soft skills in interviews.</p>}
           <ul className="space-y-3">{ASSESS_VS_COMPANY.map((r) => { const gap = r.assessment - r.companies; return (
             <li key={r.skill} className="grid items-center gap-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)_7rem]">
               <span className={cn("font-medium", Math.abs(gap) >= 10 && "text-danger")}>{r.skill}</span>
@@ -103,10 +115,11 @@ export function AdminAlgorithm() {
         </section>
       </>}
 
+      {tab === "versions" && data && <VersionEditor data={data} onDone={() => setTick((n) => n + 1)} />}
       {tab === "versions" && (
-        <AdminTable label="Versions and changes" rows={VERSIONS.map((v, i) => ({ id: String(i), ...v }))} columns={[
+        <AdminTable label="Versions and changes" rows={VERSIONS.map((v, i) => ({ id: String(i), ...v, active: "active" in v && v.active }))} columns={[
           { key: "a", label: "When", className: "md:w-32", render: (v) => <span className="text-muted-foreground">{fmtDate(v.at)}</span> },
-          { key: "w", label: "What changed", render: (v) => <span className="font-medium">{v.what}</span> },
+          { key: "w", label: "What changed", render: (v) => <span className="font-medium">{v.what}{v.active && <Badge variant="status-positive" className="ml-2">Active</Badge>}</span> },
           { key: "e", label: "Effect", render: (v) => <span className="text-muted-foreground">{v.effect}</span> },
         ]} />
       )}

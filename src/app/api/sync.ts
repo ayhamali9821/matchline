@@ -5,6 +5,7 @@ import { replaceSkills, type StudentSkill } from "../data/skillTrust";
 import { hydrateStudentOpportunities } from "./studentData";
 import { hydrateCompany } from "./companyData";
 import { hydrateAdmin } from "./adminData";
+import { loadPlatform } from "./platformData";
 import { addAdminMessage, getMessagesForUser } from "../data/adminMessages";
 
 // Keeps the local stores in step with the backend when the API is on. The stores stay the
@@ -34,6 +35,7 @@ export async function hydrateStudent() {
 /** On app start: restore the session, if any, and load the student's data. */
 export async function bootstrapApi() {
   if (!apiEnabled) return;
+  await loadPlatform();
   try {
     me = await api<Me>("/auth/me");
     if (me.roles.includes("student")) await hydrateStudent();

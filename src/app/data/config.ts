@@ -104,7 +104,22 @@ export function setLimit(key: string, value: number, plan: PlanId = "free"): num
   const v = Math.min(def.max, Math.max(def.min, value));
   values = { ...values, [key]: def.perPlan ? { ...(values[key] as Record<PlanId, number>), [plan]: v } : v };
   save();
+  sink?.(key, values[key]);
   return v;
+}
+
+let sink: ((key: string, value: number | Record<PlanId, number>) => void) | null = null;
+/** The API layer sends admin changes to the server through this. */
+export function setLimitSink(fn: typeof sink) { sink = fn; }
+/** Values from the server (GET /settings); keys that aren't limits are ignored. */
+export function applyServerLimits(server: Record<string, unknown>) {
+  const next = { ...values };
+  for (const d of DEFAULT_LIMITS) {
+    const v = server[d.key];
+    if (typeof v === "number") next[d.key] = d.perPlan ? { ...(next[d.key] as Record<PlanId, number>), free: v } : v;
+    else if (d.perPlan && v && typeof v === "object") next[d.key] = { ...(next[d.key] as Record<PlanId, number>), ...(v as Record<PlanId, number>) };
+  }
+  values = next; save();
 }
 export function resetLimits() { values = defaults(); save(); }
 
