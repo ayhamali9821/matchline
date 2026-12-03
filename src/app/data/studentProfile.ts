@@ -23,6 +23,8 @@ export interface Profile {
   interests: string[];
   soft: Record<string, number>;
   interviews: InterviewRecord[];
+  /** From the backend (API mode): "Active" | "In Training" | "Not looking". */
+  status?: string;
 }
 
 const SOFT: Record<string, number> = {

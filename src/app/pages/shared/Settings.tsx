@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { currentUser, logout } from "../../api/sync";
+import { currentStudent } from "../../api/studentView";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
-import { MOCK_STUDENTS } from "../../data/mockData";
 import { toast } from "sonner";
 import { api, apiEnabled } from "../../api/client";
 import { CenterDialog } from "../../components/ui/SidePanel";
@@ -101,7 +101,7 @@ export function Settings({ userType }: SettingsProps) {
   const input = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm";
 
   // Student-specific
-  const student = MOCK_STUDENTS[0];
+  const student = currentStudent();
   const displayStatus =
     student.status === "Active" ? "Active / Available" : student.status;
   const studentRequests = useStudentRequests("s1");

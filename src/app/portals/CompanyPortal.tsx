@@ -1,3 +1,5 @@
+import { currentUser } from "../api/sync";
+import { apiEnabled } from "../api/client";
 import React from "react";
 import { Outlet } from "react-router";
 import { DashboardLayout } from "../layouts/DashboardLayout";
@@ -34,8 +36,8 @@ export function CompanyPortal() {
   return (
     <DashboardLayout 
       userType="Company" 
-      userName={company.name} 
-      userAvatar={company.logo}
+      userName={currentUser()?.name ?? company.name} 
+      userAvatar={apiEnabled ? undefined : company.logo}
       navItems={navItems}
     >
       <Outlet />

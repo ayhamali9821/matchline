@@ -7,6 +7,7 @@ import { AdminTable, fmtDateTime, toggleIn } from "../../components/admin/AdminK
 import { useAdmin, type LogLine } from "../../data/admin";
 import { downloadCsv } from "../../utils/csv";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
+const shift = (n: number) => { const d = new Date(MOCK_TODAY + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
 // Audit logs (plan section 11): one line per action, read only. Lines are never edited or deleted.
 
@@ -20,7 +21,7 @@ export function AdminLogs() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [who, setWho] = useState("any"), [page, setPage] = useState("any"), [range, setRange] = useState("any");
   const q = search.trim().toLowerCase();
-  const since = range === "today" ? MOCK_TODAY : range === "7" ? "2026-05-10" : range === "30" ? "2026-04-17" : "";
+  const since = range === "today" ? MOCK_TODAY : range === "7" ? shift(-7) : range === "30" ? shift(-30) : "";
   const rows = a.logs.filter((l) => (kinds.length === 0 || kinds.includes(l.kind)) && (who === "any" || l.actor === who) && (page === "any" || l.page === page) && (!since || l.at >= since)
     && (!q || [l.actor, l.action, l.target, l.reason ?? ""].some((x) => x.toLowerCase().includes(q))));
   const opts = (xs: string[]) => [["any", "Any"], ...[...new Set(xs)].sort().map((x) => [x, x])] as [string, string][];

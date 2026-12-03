@@ -24,7 +24,9 @@ type Tab = "write" | "received" | "given";
 interface Given { id: string; company: string; role: string; interviewDate: string; rating: number; text: string; anonymous: boolean; at: string; status: "Waiting for review" | "Published" | "Hidden"; hiddenReason?: string | null }
 type ApiDue = { applicationId: string; company: { id: string; name: string }; opportunity: string; basedOn: string; daysLeft: number };
 type ApiReview = { id: string; applicationId: string; rating: number; text: string; anonymous: boolean; status: string; hiddenReason: string | null; createdAt: string };
+// Demo only: in API mode training reviews arrive with the interview records.
 const TRAINING_REVIEWS = [{ id: "tr1", company: "BrightLabs", role: "Web Intern", ended: "2026-04-15", completion: "Completed", performance: 4, wouldHire: "Maybe", text: "Reliable and quick to learn. Ask more questions early when a task is unclear." }];
+const TRAINING_REVIEWS_SHOWN = apiEnabled ? [] : TRAINING_REVIEWS;
 const card = "rounded-lg border border-card-border bg-card p-5 shadow-soft";
 const fmt = (iso: string) => new Date(iso.slice(0, 10) + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -95,7 +97,7 @@ export function StudentFeedback() {
   return (
     <div className="space-y-6">
       <PageTabs label="Feedback sections" value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })}
-        tabs={[{ id: "write", label: "To write", count: toWrite.length }, { id: "received", label: "Received", count: happened.filter((i) => i.feedback).length + TRAINING_REVIEWS.length }, { id: "given", label: "Given", count: given.length }]} />
+        tabs={[{ id: "write", label: "To write", count: toWrite.length }, { id: "received", label: "Received", count: happened.filter((i) => i.feedback).length + TRAINING_REVIEWS_SHOWN.length }, { id: "given", label: "Given", count: given.length }]} />
       <p className="text-center text-sm text-muted-foreground">You can review a company only after an interview with it, within {windowDays} days.</p>
 
       {tab === "write" && (
@@ -127,7 +129,7 @@ export function StudentFeedback() {
               </article>
             );
           })}
-          {TRAINING_REVIEWS.map((r) => (
+          {TRAINING_REVIEWS_SHOWN.map((r) => (
             <article key={r.id} className={cn(card, "space-y-3")}>
               <header className="flex flex-wrap items-center gap-3"><InitialsAvatar name={r.company} kind="company" size="sm" /><span className="min-w-0 flex-1"><span className="block font-semibold">{r.company} · {r.role}</span><span className="text-sm text-muted-foreground">Training review · ended {fmt(r.ended)}</span></span>
                 <Badge variant="status-positive">{r.completion}</Badge></header>
