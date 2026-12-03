@@ -18,6 +18,8 @@ const TYPES: UserType[] = ["University student", "University student", "Recent g
 const hash = (s: string) => [...s].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 
 export function trustExtras(c: Candidate): TrustExtras {
+  // API mode: only what the backend gives a company. No contact details in search.
+  if (c.real) return { type: c.real.type as UserType, verifiedStudent: c.real.verified, track: c.major, city: "", mode: "", verifiedSkills: c.real.verifiedSkills, soft: c.real.soft, hiddenFromUs: false, email: "", phone: "" };
   const h = hash(c.id);
   const type = TYPES[h % TYPES.length];
   const verifiedSkills = Object.fromEntries(c.skills.filter((_, i) => (h + i) % 3 === 0).map((s, i) => [s.name, 1 + ((h + i) % 3)]));

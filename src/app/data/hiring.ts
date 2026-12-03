@@ -15,6 +15,8 @@ export interface Candidate {
   skills: CandidateSkill[];          // technical, level 0 to 10 as the student declared it
   traits: { name: string; level: number }[]; // behavioural traits, 0 to 5
   interests: string[];
+  /** API mode: real trust data from the backend (otherwise candidateTrust makes demo values). */
+  real?: { type: string; verified: boolean; verifiedSkills: Record<string, number>; soft: Record<string, number> };
 }
 
 export type RejectReason = "better-fit" | "skill" | "behavior" | "both";
@@ -175,7 +177,9 @@ export interface Remote {
 let remote: Remote | null = null;
 export function setRemote(r: Remote, company: { id: string; name: string }) { remote = r; COMPANY_ID = company.id; COMPANY_NAME = company.name; }
 /** Replace the store with backend data (API mode). Not saved on the device. */
-export function loadFromApi(entries: Entry[], candidates: Candidate[], roles: string[]) {
+let apiScores: Record<string, Record<string, number>> | null = null;
+export function loadFromApi(entries: Entry[], candidates: Candidate[], roles: string[], scores: Record<string, Record<string, number>> = {}) {
+  apiScores = scores;
   CANDIDATES.splice(0, CANDIDATES.length, ...candidates);
   COMPANY_ROLES.splice(0, COMPANY_ROLES.length, ...roles);
   state = { ...state, entries, records: [], appeals: [], invites: [] };
@@ -337,6 +341,7 @@ export const needsDecision = (e: Entry) => e.stage === "Interview" && !!e.interv
  *  Interests 15%: overlap with the role's interest areas. The backend will own this. */
 import { OPPORTUNITIES as ALL_OPPS } from "./opportunityDetails";
 export function roleMatch(c: Candidate, opportunityId: string) {
+  if (apiScores) return apiScores[c.id]?.[opportunityId] ?? 0;
   const o = ALL_OPPS.find((x) => x.id === opportunityId);
   if (!o) return 0;
   const req = [...o.matchDetails.strong, ...o.matchDetails.missing].map((s) => s.toLowerCase());

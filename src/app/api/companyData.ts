@@ -7,9 +7,13 @@ import { loadFromApi, setRemote, setRemoteErrorHandler, candidateById, entryById
 // each hiring action to the backend, then reload.
 
 export type ApiRole = { id: string; status: string; publishedAt: string | null; company: { id: string; name: string }; title: string; summary: string; description: string; mode: string; city: string; start: string; weeks: number; hours: number; paid: string; deadline: string; seats: number; interests: string[]; skills: { id: string; min: number; required: boolean; share: number }[]; soft: { skill: string; share: number; target?: string }[]; tracks: string[]; who: string; amount: string; jobChance: string; technical: number; threshold: number; supervisor: string; phases: string; learn: string };
+type ApiStudent = { id: string; name: string; university: string | null; major: string | null; gradYear: number | null; available: boolean; verified: boolean; type: string; skills: { id: string; name: string; level: number; verified: boolean }[]; soft: { name: string; score: number }[]; interests: string[] };
+const toCandidate = (s: ApiStudent): Candidate => ({ id: s.id, name: s.name, university: s.university ?? "", major: s.major ?? "", year: s.gradYear ?? 0, available: s.available,
+  skills: s.skills.map((k) => ({ id: k.id, name: k.name, level: k.level })), traits: s.soft.map((k) => ({ name: k.name, level: Math.round(k.score / 2) })), interests: s.interests,
+  real: { type: s.type, verified: s.verified, verifiedSkills: Object.fromEntries(s.skills.filter((k) => k.verified).map((k) => [k.name, 1])), soft: Object.fromEntries(s.soft.map((k) => [k.name, Math.round(k.score * 10)])) } });
 type ApiRow = {
   id: string; opportunityId: string; stage: string; match: number; appliedAt: string; updatedAt: string; rejectReason: string | null;
-  student: { id: string; name: string; university: string | null; major: string | null; gradYear: number | null; available: boolean; skills: { id: string; name: string; level: number }[]; soft: { name: string; score: number }[]; interests: string[] };
+  student: ApiStudent;
   interview: { id: string; at: string; durationMin: number; mode: string; link: string | null; place: string | null; status: string; cancelReason: string | null; messages: { from: "student" | "company"; by: string; text: string; at: string }[] } | null;
   decision: { decision: string; feedback: string; at: string } | null;
   placement: { status: string } | null;
@@ -25,7 +29,8 @@ export let companyRoles: ApiRole[] = [];
 let interviewIds = new Map<string, string>(); // application id → latest interview id
 
 export async function hydrateCompany() {
-  const [roles, { company, applications: rows }] = await Promise.all([api<ApiRole[]>("/company/opportunities"), api<{ company: { id: string; name: string }; applications: ApiRow[] }>("/company/pipeline")]);
+  const [roles, { company, applications: rows }, talent] = await Promise.all([api<ApiRole[]>("/company/opportunities"), api<{ company: { id: string; name: string }; applications: ApiRow[] }>("/company/pipeline"),
+    api<(ApiStudent & { scores: Record<string, number> })[]>("/company/talent").catch(() => [])]);
   setRemote(remote, company);
   companyRoles = roles;
 
@@ -46,8 +51,7 @@ export async function hydrateCompany() {
   interviewIds = new Map();
   const entries: Entry[] = rows.map((r) => {
     const s = r.student;
-    if (!people.has(s.id)) people.set(s.id, { id: s.id, name: s.name, university: s.university ?? "", major: s.major ?? "", year: s.gradYear ?? 0, available: s.available,
-      skills: s.skills.map((k) => ({ id: k.id, name: k.name, level: k.level })), traits: s.soft.map((k) => ({ name: k.name, level: Math.round(k.score / 2) })), interests: s.interests } as Candidate);
+    if (!people.has(s.id)) people.set(s.id, toCandidate(s));
     const iv = r.interview;
     if (iv) interviewIds.set(r.id, iv.id);
     const status: InterviewStatus = iv?.status === "done" ? "completed" : iv?.status === "cancelled" ? "cancelled" : "scheduled";
@@ -61,7 +65,9 @@ export async function hydrateCompany() {
       rejection: stage === "Rejected" ? { when: r.decision ? "interview" : "screen", date: day(r.updatedAt) } : undefined,
     } as Entry;
   });
-  loadFromApi(entries, [...people.values()], mapped.map((o) => o.id));
+  // Talent search: students who reach a role's threshold, scored by the backend.
+  for (const t of talent) if (!people.has(t.id)) people.set(t.id, toCandidate(t));
+  loadFromApi(entries, [...people.values()], mapped.map((o) => o.id), Object.fromEntries(talent.map((t) => [t.id, t.scores])));
 }
 
 const reload = () => hydrateCompany();
