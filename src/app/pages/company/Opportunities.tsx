@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { COMPANY_ROLES } from "../../data/hiring";
+import { COMPANY_ROLES, getHiring } from "../../data/hiring";
+import { apiEnabled } from "../../api/client";
+import { companyRoles, setRoleStatus } from "../../api/companyData";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
 import { downloadCsv } from "../../utils/csv";
 import { PAST_ROLES } from "../../data/companyRoles";
@@ -17,6 +19,7 @@ import {
 
 interface Opportunity {
   id: number;
+  apiId?: string;          // API mode: the backend id
   title: string;
   type: string;
   field: string;
@@ -42,8 +45,21 @@ interface Opportunity {
   behavioralWeight?: number;
 }
 
+// API mode: the company's real roles, with counts from the hiring store.
+const fmtDay = (d: string) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "Not posted");
+function fromApi(): Opportunity[] {
+  const entries = getHiring().entries;
+  return companyRoles.map((o, i) => {
+    const mine = entries.filter((e) => e.opportunityId === o.id);
+    return { id: i + 1, apiId: o.id, title: o.title, type: "Internship", field: "Internship", postedDate: o.publishedAt ? fmtDay(o.publishedAt) : "Not posted", deadline: o.deadline,
+      status: o.status === "published" ? "Active" : o.status === "closed" ? "Closed" : "Draft", applicants: mine.length, interviews: mine.filter((e) => e.interview).length,
+      avgMatchScore: mine.length ? Math.round(mine.reduce((n, e) => n + e.match, 0) / mine.length) : 0, description: o.summary, workMode: o.mode, location: o.city, seats: o.seats,
+      technicalWeight: o.technical, softSkillsWeight: 100 - o.technical };
+  });
+}
+
 // Links from this table to Candidates and Pipeline use the shared role ids.
-const roleIdFor = (title: string) => COMPANY_ROLES.find((id) => OPPORTUNITIES.find((o) => o.id === id)?.title === title);
+const roleIdFor = (title: string) => companyRoles.find((o) => o.title === title)?.id ?? COMPANY_ROLES.find((id) => OPPORTUNITIES.find((o) => o.id === id)?.title === title);
 
 export function CompanyOpportunities() {
   const navigate = useNavigate();
@@ -192,6 +208,7 @@ export function CompanyOpportunities() {
     }
   ];
   const [opportunities, setOpportunities] = useState<Opportunity[]>(() => {
+    if (apiEnabled) return fromApi();
     // Roles posted from the create form (plan V2 5b) appear first.
     try {
       const added = JSON.parse(localStorage.getItem("matchline-company-new-roles") ?? "[]") as { title: string; status: string; deadline: string; seats: number; technical: number; mode: string; city: string; summary: string }[];
@@ -207,11 +224,13 @@ export function CompanyOpportunities() {
   // "Post again" (plan V2 company 4): open the create form with everything copied except dates and stats.
   const pastIdFor = (o: Opportunity) => PAST_ROLES.find((r) => r.draft.title === o.title)?.id;
   const postAgain = (o: Opportunity) => {
+    if (o.apiId) { navigate(`/company/opportunities/create?copy=${o.apiId}`); return; }
     try { localStorage.removeItem("matchline-new-role"); localStorage.removeItem("matchline-new-role:step"); } catch { /* storage blocked */ }
     const id = pastIdFor(o);
     navigate(id ? `/company/opportunities/create?from=${id}` : "/company/opportunities/create");
   };
   const duplicate = (o: Opportunity) => {
+    if (o.apiId) { postAgain(o); return; }
     const copy = { ...o, id: Math.max(...opportunities.map((x) => x.id)) + 1, title: `${o.title} (copy)`, status: "Draft", applicants: 0, interviews: 0, avgMatchScore: 0, postedDate: "Not posted" };
     setOpportunities((p) => [copy, ...p]);
     toast.success(`Draft created from ${o.title}. Edit it, then publish.`);
@@ -252,6 +271,7 @@ export function CompanyOpportunities() {
   };
 
   const handleEditOpportunity = () => {
+    if (selectedOpportunity?.apiId) { navigate(`/company/opportunities/${selectedOpportunity.apiId}/edit`); return; }
     if (selectedOpportunity) {
       setEditFormData({
         title: selectedOpportunity.title,
@@ -308,7 +328,14 @@ export function CompanyOpportunities() {
     setShowCloseConfirm(true);
   };
 
-  const confirmClose = () => {
+  // API mode: status changes go to the backend, then the list reloads.
+  const changeStatus = async (status: "published" | "closed") => {
+    if (!selectedOpportunity?.apiId) return true;
+    try { await setRoleStatus(selectedOpportunity.apiId, status); setOpportunities(fromApi()); return true; }
+    catch (e) { toast.error((e as Error).message); return false; }
+  };
+  const confirmClose = async () => {
+    if (!(await changeStatus("closed"))) return;
     setShowCloseConfirm(false);
     setShowCloseSuccess(true);
     setCloseReason("");
@@ -344,7 +371,9 @@ export function CompanyOpportunities() {
     setShowArchiveModal(true);
   };
 
-  const confirmPublish = () => {
+  const confirmPublish = async () => {
+    if (!(await changeStatus("published"))) return;
+    if (selectedOpportunity?.apiId) toast.success(`${selectedOpportunity.title} is live.`);
     setShowPublishModal(false);
   };
 

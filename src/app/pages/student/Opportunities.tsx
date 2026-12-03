@@ -11,6 +11,8 @@ import { MOCK_STUDENTS } from "../../data/mockData";
 import { getCompanyById } from "../../data/companyData";
 import { evaluateEligibility, ELIGIBILITY_POLICY } from "../../data/eligibilityPolicy";
 import { OPPORTUNITIES, daysLeft, type Opportunity } from "../../data/opportunityDetails";
+import { apiEnabled } from "../../api/client";
+import { appliedIds, applyTo, hydrateStudentOpportunities } from "../../api/studentData";
 import { OpportunityCard } from "./opportunities/OpportunityCard";
 import { OpportunityDetails } from "./opportunities/OpportunityDetails";
 import { CompareDialog } from "./opportunities/CompareDialog";
@@ -72,7 +74,7 @@ export function StudentOpportunities() {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreCount = (Object.keys(more) as (keyof More)[]).filter((k) => more[k] !== "any").length;
   const [saved, setSaved] = useState<string[]>([]);
-  const [applied, setApplied] = useState<string[]>([]);
+  const [applied, setApplied] = useState<string[]>(() => (apiEnabled ? appliedIds : []));
 
   // Details panel + apply form
   const [selected, setSelected] = useState<Opportunity | null>(null);
@@ -97,8 +99,10 @@ export function StudentOpportunities() {
 
   const isSaved = (id: string) => saved.includes(id);
   const isApplied = (id: string) => applied.includes(id);
-  const eligibilityFor = (o: Opportunity) =>
-    evaluateEligibility({
+  // API mode: the backend decides eligibility when the student applies; the panel always offers Apply.
+  const eligibilityFor = (o: Opportunity): ReturnType<typeof evaluateEligibility> => apiEnabled
+    ? (isApplied(o.id) ? { status: "already_applied", reasons: [] } as unknown as ReturnType<typeof evaluateEligibility> : { status: "eligible", reasons: [] } as unknown as ReturnType<typeof evaluateEligibility>)
+    : evaluateEligibility({
       studentStatus: student.status,
       opportunityStatus: o.status,
       matchScore: o.matchScore,
@@ -153,10 +157,10 @@ export function StudentOpportunities() {
   ];
   const submit = async () => {
     if (!selected || submitting) return;
-    if (openNow >= openLimit) { setSubmitError(`You have ${openNow} open applications, the most allowed is ${openLimit}. Withdraw one or wait for an answer.`); return; }
-    if (VERIFIED_ONLY.includes(selected.id) && !profile.verified) { setSubmitError("This role is open to verified university students only. Verify in Settings → Verification."); return; }
+    if (!apiEnabled && openNow >= openLimit) { setSubmitError(`You have ${openNow} open applications, the most allowed is ${openLimit}. Withdraw one or wait for an answer.`); return; }
+    if (!apiEnabled && VERIFIED_ONLY.includes(selected.id) && !profile.verified) { setSubmitError("This role is open to verified university students only. Verify in Settings → Verification."); return; }
     const recheck = eligibilityFor(selected);
-    if (recheck.status !== "eligible") {
+    if (!apiEnabled && recheck.status !== "eligible") {
       setSubmitError(recheck.status === "already_applied" ? "You have already applied to this role." : recheck.reasons[0] ?? "You can't apply to this role yet.");
       return;
     }
@@ -164,12 +168,13 @@ export function StudentOpportunities() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await new Promise<void>((res) => setTimeout(res, 900));
+      if (apiEnabled) { await applyTo(selected.id, message); void hydrateStudentOpportunities(); }
+      else await new Promise<void>((res) => setTimeout(res, 900));
       setApplied((prev) => [...prev, selected.id]);
       setDetailsOpen(false);
       setSuccess(selected);
-    } catch {
-      setSubmitError("Something went wrong and your application was not sent. Please try again.");
+    } catch (e) {
+      setSubmitError(apiEnabled ? (e as Error).message : "Something went wrong and your application was not sent. Please try again.");
     } finally {
       setSubmitting(false);
     }

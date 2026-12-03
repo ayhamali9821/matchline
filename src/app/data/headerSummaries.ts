@@ -7,6 +7,10 @@ import { COMPANY_PROFILES } from "./companyData";
 import { getTaxonomy } from "./taxonomy";
 import { getProfile } from "./studentProfile";
 import { getAdmin, openCounts, isLate, riskOf, ASSESSMENT } from "./admin";
+import { COMPANY_ROLES, getHiring, needsDecision } from "./hiring";
+import { OPPORTUNITIES } from "./opportunityDetails";
+
+const API = import.meta.env.VITE_USE_API === "true";
 
 export interface SummaryItem {
   value: string;
@@ -58,8 +62,27 @@ function studentFeedbackSummary(): SummaryItem[] {
   return [s(done.filter((i) => !i.rated).length, "to write"), s(done.filter((i) => i.feedback).length + 1, "received")];
 }
 
+// API mode: company numbers come from the hiring store the backend fills.
+function companySummary(path: string): SummaryItem[] | undefined {
+  const mine = getHiring().entries.filter((e) => COMPANY_ROLES.includes(e.opportunityId));
+  const roles = OPPORTUNITIES.filter((o) => COMPANY_ROLES.includes(o.id));
+  const upcoming = mine.filter((e) => e.interview && !e.interview.done && e.interview.status !== "cancelled").length;
+  const decide = mine.filter(needsDecision).length;
+  const active = mine.filter((e) => e.stage !== "Rejected");
+  const map: Record<string, SummaryItem[]> = {
+    "/company/dashboard": [s(decide, "waiting for a decision"), s(upcoming, "interviews coming up")],
+    "/company/opportunities": [s(roles.filter((o) => o.status === "Published").length, "published"), s(roles.filter((o) => o.status === "Draft").length, "draft")],
+    "/company/candidates": [s(active.length, "applicants")],
+    "/company/pipeline": [s(active.filter((e) => e.stage === "Applied").length, "applied"), s(active.filter((e) => e.stage === "Interview").length, "in interview"), s(active.filter((e) => e.stage === "Matched").length, "matched")],
+    "/company/interviews": [s(upcoming, "upcoming"), s(decide, "need a decision")],
+  };
+  return map[path];
+}
+
 export function getHeaderSummary(pathname: string): SummaryItem[] {
   const path = pathname.replace(/\/$/, "");
+  if (API && path.startsWith("/company/")) return companySummary(path) ?? [];
+  if (API && !path.startsWith("/admin/")) return [];
   if (path === "/student/feedback") return studentFeedbackSummary();
   return (path.startsWith("/admin/") ? adminSummary(path) : undefined) ?? SUMMARIES[path] ?? [];
 }

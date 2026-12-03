@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { api, apiEnabled } from "../../api/client";
 import { Link, useSearchParams } from "react-router";
 import { Clock, EyeOff, MessageSquareWarning, Pencil, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -20,7 +21,9 @@ import { cn } from "../../utils/cn";
 //  - Given: your reviews of companies, their status, editable for a short time.
 
 type Tab = "write" | "received" | "given";
-interface Given { id: string; company: string; role: string; interviewDate: string; rating: number; text: string; anonymous: boolean; at: string; status: "Waiting for review" | "Published" | "Hidden" }
+interface Given { id: string; company: string; role: string; interviewDate: string; rating: number; text: string; anonymous: boolean; at: string; status: "Waiting for review" | "Published" | "Hidden"; hiddenReason?: string | null }
+type ApiDue = { applicationId: string; company: { id: string; name: string }; opportunity: string; basedOn: string; daysLeft: number };
+type ApiReview = { id: string; applicationId: string; rating: number; text: string; anonymous: boolean; status: string; hiddenReason: string | null; createdAt: string };
 const TRAINING_REVIEWS = [{ id: "tr1", company: "BrightLabs", role: "Web Intern", ended: "2026-04-15", completion: "Completed", performance: 4, wouldHire: "Maybe", text: "Reliable and quick to learn. Ask more questions early when a task is unclear." }];
 const card = "rounded-lg border border-card-border bg-card p-5 shadow-soft";
 const fmt = (iso: string) => new Date(iso.slice(0, 10) + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -50,13 +53,34 @@ export function StudentFeedback() {
   const happened = p.interviews.filter((i) => i.result !== "Waiting");
   // Opening "Received" marks company feedback as read, so the tab can hide once nothing is left.
   React.useEffect(() => { if (tab === "received") markFeedbackSeen(happened.filter((i) => i.feedback).map((i) => i.id)); }, [tab, happened.length]);
-  const toWrite = happened.filter((i) => !i.rated && !given.some((g) => g.company === i.company && g.interviewDate === i.date))
+  // API mode: what to review and what was given come from the backend (it checks and publishes).
+  const [apiDue, setApiDue] = useState<ApiDue[]>([]);
+  const loadApi = async () => {
+    const [due, mine] = await Promise.all([api<ApiDue[]>("/students/me/reviews/due"), api<ApiReview[]>("/students/me/reviews")]);
+    setApiDue(due);
+    setGiven(mine.map((r) => ({ id: r.id, company: "", role: "", interviewDate: r.createdAt.slice(0, 10), rating: r.rating, text: r.text, anonymous: r.anonymous, at: r.createdAt, status: r.status === "published" ? "Published" : "Hidden", hiddenReason: r.hiddenReason })));
+  };
+  React.useEffect(() => { if (apiEnabled) void loadApi().catch(() => undefined); }, []);
+  const toWriteDemo = happened.filter((i) => !i.rated && !given.some((g) => g.company === i.company && g.interviewDate === i.date))
     .map((i) => ({ i, left: windowDays - daysBetween(i.date, MOCK_TODAY) })).filter((x) => x.left > 0);
+  const toWrite = apiEnabled
+    ? apiDue.map((d) => ({ i: { id: d.applicationId, company: d.company.name, companyId: d.company.id, role: d.opportunity, date: new Date().toISOString().slice(0, 10), mode: "Online", result: "Offer", matchThen: 0, changes: [], questions: [] } as InterviewRecord, left: d.daysLeft }))
+    : toWriteDemo;
   const editable = (g: Given) => (new Date(`${MOCK_TODAY}T12:00`).getTime() - new Date(g.at).getTime()) / 3_600_000 < editHours;
   const isGiven = (x: InterviewRecord | Given): x is Given => "anonymous" in x;
 
-  const submit = () => {
+  const submit = async () => {
     if (!writing) return;
+    if (apiEnabled) {
+      try {
+        const r = isGiven(writing)
+          ? await api<ApiReview>(`/students/me/reviews/${writing.id}`, { method: "PATCH", body: { rating: form.rating, text: form.text.trim(), anonymous: form.anonymous } })
+          : await api<ApiReview>("/students/me/reviews", { method: "POST", body: { applicationId: writing.id, rating: form.rating, text: form.text.trim(), anonymous: form.anonymous } });
+        if (r.status === "hidden") toast(`Saved but not published: ${r.hiddenReason}`); else toast.success("Thanks. Your review is published.");
+        await loadApi(); setWriting(null);
+      } catch (e) { toast.error((e as Error).message); }
+      return;
+    }
     if (isGiven(writing)) { save(given.map((g) => (g.id === writing.id ? { ...g, ...form, status: "Waiting for review" } : g))); toast.success("Review updated"); }
     else {
       const g: Given = { id: `g-${Date.now()}`, company: writing.company, role: writing.role, interviewDate: writing.date, ...form, at: `${MOCK_TODAY}T12:00`, status: "Waiting for review" };
@@ -120,6 +144,7 @@ export function StudentFeedback() {
             <li key={g.id} className={cn(card, "space-y-2")}>
               <div className="flex flex-wrap items-center gap-3"><span className="min-w-0 flex-1"><span className="block font-semibold">{g.company} · {g.role}</span><span className="text-sm text-muted-foreground">Based on the interview on {fmt(g.interviewDate)}</span></span>
                 <Stars value={g.rating} size="size-4" /><Badge variant={g.status === "Published" ? "status-positive" : g.status === "Hidden" ? "status-neutral" : "status-waiting"}>{g.status}</Badge></div>
+                {g.hiddenReason && <p className="text-sm text-status-waiting">{g.hiddenReason} Edit it to publish.</p>}
               <p className="text-sm">{g.text}</p>
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 {g.anonymous && <span className="inline-flex items-center gap-1"><EyeOff className="size-3.5" />Anonymous to the company</span>}

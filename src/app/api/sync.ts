@@ -2,6 +2,8 @@ import { toast } from "sonner";
 import { api, apiEnabled, ApiError, type Me } from "./client";
 import { getProfile, setProfile, type Profile } from "../data/studentProfile";
 import { replaceSkills, type StudentSkill } from "../data/skillTrust";
+import { hydrateStudentOpportunities } from "./studentData";
+import { hydrateCompany } from "./companyData";
 import { addAdminMessage, getMessagesForUser } from "../data/adminMessages";
 
 // Keeps the local stores in step with the backend when the API is on. The stores stay the
@@ -25,6 +27,7 @@ export async function hydrateStudent() {
   const [profile, skills] = await Promise.all([api<ServerProfile>("/students/me"), api<StudentSkill[]>("/students/me/skills")]);
   applyProfile(profile);
   replaceSkills(skills);
+  await hydrateStudentOpportunities().catch(() => undefined);
 }
 
 /** On app start: restore the session, if any, and load the student's data. */
@@ -33,6 +36,7 @@ export async function bootstrapApi() {
   try {
     me = await api<Me>("/auth/me");
     if (me.roles.includes("student")) await hydrateStudent();
+    if (me.roles.includes("company") && !me.mfa) await hydrateCompany().catch((e) => console.warn("Company data", e));
     void pullNotifications();
   } catch (e) {
     if (!(e instanceof ApiError && e.status === 401)) console.warn("API unavailable", e);
@@ -56,6 +60,7 @@ if (apiEnabled) window.setInterval(pullNotifications, 60_000);
 export async function login(email: string, password: string, role: "student" | "company" | "admin") {
   me = await api<Me>("/auth/login", { method: "POST", body: { email, password, role } });
   if (role === "student") await hydrateStudent();
+  if (role === "company" && !me.mfa) await hydrateCompany().catch(() => undefined);
   return me; // me.mfa: "setup" | "code" asks for the second step (companies and admins)
 }
 
@@ -84,4 +89,9 @@ export function pushSkills(path: string, method: "POST" | "DELETE", body?: unkno
   api<StudentSkill[]>(`/students/me/skills${path}`, { method, body })
     .then(replaceSkills)
     .catch(async (e: Error) => { toast.error(`Not saved: ${e.message}`); replaceSkills(await api<StudentSkill[]>("/students/me/skills")); });
+}
+
+/** After the second sign-in step: load the company's data before the first page shows. */
+export async function afterMfa() {
+  if (me?.roles.includes("company")) await hydrateCompany().catch(() => undefined);
 }

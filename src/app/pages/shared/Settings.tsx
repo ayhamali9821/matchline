@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { logout } from "../../api/sync";
+import { currentUser, logout } from "../../api/sync";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { MOCK_STUDENTS } from "../../data/mockData";
 import { toast } from "sonner";
+import { api, apiEnabled } from "../../api/client";
 import { CenterDialog } from "../../components/ui/SidePanel";
 import {
   User, Bell, LogOut, AlertCircle, RefreshCw,
@@ -58,10 +59,31 @@ export function Settings({ userType }: SettingsProps) {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   // Account dialogs (email, password, delete). Mock only: the backend will do the real change.
   const [dialog, setDialog] = useState<null | "email" | "password" | "delete">(null);
-  const [field, setField] = useState({ email: "", current: "", next: "", confirm: "", typed: "" });
+  const [field, setField] = useState({ email: "", current: "", next: "", confirm: "", typed: "", reason: "" });
   const [fieldError, setFieldError] = useState("");
-  const closeDialog = () => { setDialog(null); setField({ email: "", current: "", next: "", confirm: "", typed: "" }); setFieldError(""); };
+  const closeDialog = () => { setDialog(null); setField({ email: "", current: "", next: "", confirm: "", typed: "", reason: "" }); setFieldError(""); };
+  const [busy, setBusy] = useState(false);
+  // API mode: real account changes. Demo mode keeps the local messages below.
+  const saveDialogApi = async () => {
+    setFieldError("");
+    if (dialog === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.email)) return setFieldError("Enter a valid email address.");
+    if (dialog === "email" && !field.current) return setFieldError("Enter your password.");
+    if (dialog === "password" && (field.next.length < 10 || !/[A-Za-z]/.test(field.next) || !/\d/.test(field.next))) return setFieldError("Use at least 10 characters with letters and numbers.");
+    if (dialog === "password" && !field.current) return setFieldError("Enter your current password.");
+    if (dialog === "password" && field.next !== field.confirm) return setFieldError("The new passwords don't match.");
+    if (dialog === "delete" && field.typed !== "DELETE") return setFieldError("Type DELETE to confirm.");
+    setBusy(true);
+    try {
+      if (dialog === "email") { await api("/auth/email", { method: "POST", body: { password: field.current, email: field.email } }); toast.success(`We sent a confirmation link to ${field.email}. Your email changes when you open it.`); }
+      if (dialog === "password") { await api("/auth/password", { method: "POST", body: { current: field.current, password: field.next } }); toast.success("Password updated. Other devices were signed out."); }
+      if (dialog === "delete") { const r = await api<{ status: string; message?: string; runAt?: string }>("/me/delete", { method: "POST", body: { reason: field.reason.trim() || "No reason given" } });
+        toast(r.message ?? `Your account will be deleted on ${r.runAt ? new Date(r.runAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "the scheduled date"}. Sign in before then to cancel.`); }
+      closeDialog();
+    } catch (e) { setFieldError((e as Error).message); }
+    setBusy(false);
+  };
   const saveDialog = () => {
+    if (apiEnabled) { void saveDialogApi(); return; }
     if (dialog === "email") {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.email)) return setFieldError("Enter a valid email address.");
       toast.success(`We sent a confirmation link to ${field.email}.`);
@@ -176,9 +198,10 @@ export function Settings({ userType }: SettingsProps) {
             <div>
               <h4 className="font-semibold mb-1">Email Address</h4>
               <p className="text-sm text-[var(--text-muted)]">
+                {apiEnabled ? currentUser()?.email : <>
                 {userType === "Student" && "alex.c@stanford.edu"}
                 {userType === "Company" && "hr@stellarcloud.com"}
-                {userType === "Admin" && "admin@internmatch.ai"}
+                {userType === "Admin" && "admin@internmatch.ai"}</>}
               </p>
             </div>
             <Button size="sm" variant="outline" onClick={() => setDialog("email")}>
@@ -189,7 +212,7 @@ export function Settings({ userType }: SettingsProps) {
             <div>
               <h4 className="font-semibold mb-1">Password</h4>
               <p className="text-sm text-[var(--text-muted)]">
-                Last changed 30 days ago
+                {apiEnabled ? "Use at least 10 characters with letters and numbers." : "Last changed 30 days ago"}
               </p>
             </div>
             <Button size="sm" variant="outline" onClick={() => setDialog("password")}>
@@ -683,7 +706,7 @@ export function Settings({ userType }: SettingsProps) {
         title={dialog === "email" ? "Change email" : dialog === "password" ? "Update password" : "Delete account?"}
         footer={<>
           <Button variant="secondary" onClick={closeDialog}>Cancel</Button>
-          <Button variant={dialog === "delete" ? "danger" : "primary"} onClick={saveDialog}>{dialog === "delete" ? "Delete account" : "Save"}</Button>
+          <Button variant={dialog === "delete" ? "danger" : "primary"} loading={busy} onClick={saveDialog}>{dialog === "delete" ? "Delete account" : "Save"}</Button>
         </>}
       >
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); saveDialog(); }}>
@@ -691,13 +714,19 @@ export function Settings({ userType }: SettingsProps) {
             <label className="block space-y-1"><span className="font-medium">New email</span>
               <input type="email" autoFocus className={input} value={field.email} onChange={(e) => setField({ ...field, email: e.target.value })} /></label>
           )}
+          {dialog === "email" && apiEnabled && (
+            <label className="block space-y-1"><span className="font-medium">Your password</span>
+              <input type="password" autoComplete="current-password" className={input} value={field.current} onChange={(e) => setField({ ...field, current: e.target.value })} /></label>
+          )}
           {dialog === "password" && (["current", "next", "confirm"] as const).map((k) => (
             <label key={k} className="block space-y-1"><span className="font-medium">{k === "current" ? "Current password" : k === "next" ? "New password" : "Confirm new password"}</span>
               <input type="password" autoFocus={k === "current"} className={input} value={field[k]} onChange={(e) => setField({ ...field, [k]: e.target.value })} /></label>
           ))}
           {dialog === "delete" && (
             <>
-              <p className="text-muted-foreground">Your profile, applications and feedback will be removed. This can't be undone.</p>
+              <p className="text-muted-foreground">{apiEnabled ? "Your account is deleted after a short waiting period. Sign in before then to cancel. After that, your profile, applications and feedback are removed for good." : "Your profile, applications and feedback will be removed. This can't be undone."}</p>
+              {apiEnabled && <label className="block space-y-1"><span className="font-medium">Why are you leaving? <span className="font-normal text-muted-foreground">(optional)</span></span>
+                <input className={input} value={field.reason} onChange={(e) => setField({ ...field, reason: e.target.value })} /></label>}
               <label className="block space-y-1"><span className="font-medium">Type DELETE to confirm</span>
                 <input autoFocus className={input} value={field.typed} onChange={(e) => setField({ ...field, typed: e.target.value })} /></label>
             </>

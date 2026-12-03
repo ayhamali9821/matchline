@@ -11,10 +11,13 @@ import { ResultsLine, ToolbarBox } from "../../components/ui/PageToolbar";
 import { CenterDialog, SidePanel } from "../../components/ui/SidePanel";
 import { MOCK_STUDENTS } from "../../data/mockData";
 import { OPPORTUNITIES } from "../../data/opportunityDetails";
+import { apiEnabled } from "../../api/client";
+import { activityApps, hydrateActivity, replyOffer, withdrawApp } from "../../api/studentData";
 import { getCompanyById } from "../../data/companyData";
 import { cn } from "../../utils/cn";
 import { usePrefs, setPrefs, toggleIn } from "../../data/studentPrefs";
 import { InterviewThread } from "../../components/InterviewThread";
+import { InterviewThreadApi } from "../../components/student/InterviewThreadApi";
 import { MESSAGE_MAX, addInterviewMessage, markRepliesRead, unreadReplies } from "../../data/hiring";
 import { COMPANY_NAME, acceptOffer, requestReview, studentAcceptInterview, studentRequestReschedule, studentTips, useHiring } from "../../data/hiring";
 import { MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
@@ -101,11 +104,11 @@ function Stepper({ status }: { status: AppStatus }) {
 export function StudentApplications() {
   const navigate = useNavigate();
   const student = MOCK_STUDENTS[0];
-  const [rawApps, setApps] = useState<Application[]>(INITIAL);
+  const [rawApps, setApps] = useState<Application[]>(() => (apiEnabled ? (activityApps as Application[]) : INITIAL));
   // Applications to Stellar Cloud follow the company's decisions (shared hiring data).
   const hiring = useHiring();
   const apps = useMemo(() => rawApps.map((a) => {
-    const e = hiring.entries.find((x) => x.candidateId === "s1" && x.opportunityId === a.opportunityId);
+    const e = apiEnabled ? undefined : hiring.entries.find((x) => x.candidateId === "s1" && x.opportunityId === a.opportunityId);
     if (!e || a.status === "Withdrawn") return a;
     const status: AppStatus = e.stage === "Rejected" ? "Rejected" : e.stage;
     if (status === a.status && e.interview?.at === a.interviewDate) return a;
@@ -173,9 +176,14 @@ export function StudentApplications() {
   const hoursToInterview = selected?.interviewDate ? (new Date(selected.interviewDate).getTime() - new Date(`${MOCK_TODAY}T12:00`).getTime()) / 3_600_000 : Infinity;
   const late = stage === "interview" && hoursToInterview < 24;
   const reasonOk = stage === "applied" || (!!withdrawReason && (withdrawReason !== "Other" || withdrawText.trim().length >= 5));
-  const withdraw = () => {
+  const withdraw = async () => {
     if (!selected || !reasonOk) return;
     const why = withdrawReason === "Other" ? withdrawText.trim() : withdrawReason;
+    if (apiEnabled) {
+      try { await withdrawApp(selected.id, why || "No reason given"); setApps((await hydrateActivity()) as Application[]); setConfirmWithdraw(false); setWithdrawReason(""); setWithdrawText(""); toast.success(`Application to ${oppOf(selected).companyName} withdrawn`); }
+      catch (e) { toast.error((e as Error).message); }
+      return;
+    }
     const note = stage === "offer" ? "Withdrew after accepting" : late ? "Cancelled less than 24 hours before the interview" : "Application withdrawn";
     setApps((p) => p.map((a) => (a.id === selected.id ? { ...a, status: "Withdrawn", updatedAt: "2026-05-17", nextAction: "No action needed", history: [...a.history, { date: "Today", action: why ? `${note}: ${why}` : note, actor: "You" }] } : a)));
     setConfirmWithdraw(false); setWithdrawReason(""); setWithdrawText("");
@@ -378,7 +386,11 @@ export function StudentApplications() {
         footer={selected && sel && <>
           <Button size="sm" variant="secondary" onClick={() => navigate(`/student/opportunities?opportunity=${sel.id}`)}>View role</Button>
           <Button size="sm" variant="secondary" onClick={() => navigate(`/student/companies/${sel.companyId}`)}>View company</Button>
-          {selected.status === "Matched" && entryFor(selected)?.offer && !entryFor(selected)?.offer?.accepted && (
+          {apiEnabled && selected.status === "Matched" && <>
+            <Button size="sm" variant="secondary" onClick={async () => { try { await replyOffer(selected.id, false); setApps((await hydrateActivity()) as Application[]); toast("Offer declined."); } catch (e) { toast.error((e as Error).message); } }}>Decline offer</Button>
+            <Button size="sm" onClick={async () => { try { await replyOffer(selected.id, true); setApps((await hydrateActivity()) as Application[]); toast.success("Offer accepted. Training starts and your other applications are closed."); } catch (e) { toast.error((e as Error).message); } }}>Accept offer</Button>
+          </>}
+          {!apiEnabled && selected.status === "Matched" && entryFor(selected)?.offer && !entryFor(selected)?.offer?.accepted && (
             <Button size="sm" onClick={() => {
               acceptOffer(entryFor(selected)!.id);
               // Training lock: every other open application closes.
@@ -417,6 +429,7 @@ export function StudentApplications() {
                 {selected.interviewDate ? `Interview on ${fmtTime(selected.interviewDate)}` : `Training starts ${fmtDay(selected.trainingStartDate!)}`}
               </p>
             )}
+            {apiEnabled && (selected as { interviewId?: string }).interviewId && <InterviewThreadApi interviewId={(selected as { interviewId?: string }).interviewId!} />}
             {entryFor(selected)?.interview && (
               <InterviewThread e={entryFor(selected)!} side="student" title="Question about this interview" companyName={COMPANY_NAME} />
             )}
