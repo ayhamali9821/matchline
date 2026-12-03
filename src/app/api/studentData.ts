@@ -28,7 +28,27 @@ export async function hydrateStudentOpportunities() {
     } as unknown as Opportunity;
   });
   OPPORTUNITIES.splice(0, OPPORTUNITIES.length, ...mapped.sort((a, b) => b.matchScore - a.matchScore));
+  await hydrateActivity();
   appliedIds = apps.filter((a) => !["withdrawn", "removed"].includes(a.stage)).map((a) => a.opportunityId);
 }
 
 export const applyTo = (opportunityId: string, note: string) => api("/students/me/applications", { method: "POST", body: { opportunityId, note: note.trim() || undefined } });
+
+// ── My activity: applications in the shape the page already uses ──
+export type ActivityApp = { id: string; opportunityId: string; status: "Applied" | "Shortlisted" | "Interview" | "Matched" | "In Training" | "Rejected" | "Withdrawn"; matchScore: number; appliedAt: string; updatedAt: string; interviewDate?: string; nextAction: string; history: { date: string; action: string; actor: string; note?: string }[] };
+type ApiAppFull = { id: string; opportunityId: string; stage: string; matchAtApply: number; appliedAt: string; updatedAt: string; opportunity: { title: string; company: { name: string } }; history: { toStage: string; reason: string | null; createdAt: string; changedByUserId: string | null }[] };
+const STATUS: Record<string, ActivityApp["status"]> = { applied: "Applied", shortlisted: "Shortlisted", interview: "Interview", matched: "Matched", in_training: "In Training", completed: "In Training", ended_early: "In Training", rejected: "Rejected", removed: "Rejected", withdrawn: "Withdrawn", declined: "Withdrawn" };
+const NEXT: Record<string, string> = { applied: "Waiting for the company to review", shortlisted: "Waiting for an interview invite", interview: "Attend the interview", matched: "Accept or decline the offer", in_training: "Training has started", completed: "Training completed", ended_early: "Training ended", rejected: "No action needed", removed: "No action needed", withdrawn: "No action needed", declined: "No action needed" };
+const ACTION: Record<string, string> = { applied: "Application sent", shortlisted: "Shortlisted", interview: "Interview invite", matched: "Offer received", in_training: "Offer accepted, training started", completed: "Training completed", ended_early: "Training ended early", rejected: "Not selected", removed: "Removed after the company changed the role", withdrawn: "Withdrawn", declined: "Offer declined" };
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export let activityApps: ActivityApp[] = [];
+export async function hydrateActivity() {
+  const apps = await api<ApiAppFull[]>("/students/me/applications");
+  activityApps = apps.map((a) => ({
+    id: a.id, opportunityId: a.opportunityId, status: STATUS[a.stage] ?? "Applied", matchScore: a.matchAtApply, appliedAt: a.appliedAt.slice(0, 10), updatedAt: a.updatedAt.slice(0, 10), nextAction: NEXT[a.stage] ?? "",
+    history: a.history.map((h) => ({ date: when(h.createdAt), action: ACTION[h.toStage] ?? h.toStage, actor: h.changedByUserId ? (h.toStage === "applied" || h.toStage === "withdrawn" ? "You" : a.opportunity.company.name) : "Matchline", note: h.reason ?? undefined })),
+  }));
+  return activityApps;
+}
+export const withdrawApp = (id: string, reason: string) => api(`/students/me/applications/${id}/withdraw`, { method: "POST", body: { reason } });
+export const replyOffer = (id: string, accept: boolean) => api(`/students/me/applications/${id}/offer`, { method: "POST", body: { accept } });
