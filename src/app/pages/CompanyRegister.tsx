@@ -9,6 +9,9 @@ import { MfaSetup } from "../components/forms/MfaSetup";
 import { Button } from "../components/ui/button";
 import { useTaxonomy } from "../data/taxonomy";
 import { submitCompanyRegistration } from "../data/admin";
+import { api, apiEnabled } from "../api/client";
+import { MfaApiStep } from "../components/auth/MfaApiStep";
+import { toast } from "sonner";
 import { cn } from "../utils/cn";
 
 // Company sign-up (plan/FRONTEND_PLAN_V2.md phase 5a). Six steps with autosave: account with an
@@ -84,6 +87,7 @@ export function CompanyRegister() {
   const [d, setD, clear] = useAutosave<Draft>(KEY, EMPTY);
   const up = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const [submitted, setSubmitted] = useState<"" | "done" | string>("");
+  const [mfaSetup, setMfaSetup] = useState(false);
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email);
   const passOk = d.password.length >= 10 && /[A-Za-z]/.test(d.password) && /\d/.test(d.password);
   const phoneOk = /^\+?\d[\d\s]{7,}$/.test(d.phone);
@@ -93,6 +97,11 @@ export function CompanyRegister() {
   const domainMismatch = !!siteDomain && !!emailDomain && !freeEmail && !siteDomain.endsWith(emailDomain) && !emailDomain.endsWith(siteDomain);
   const descLen = d.description.trim().length;
 
+  if (mfaSetup) return (
+    <div className="grid min-h-screen place-items-center bg-background px-4 text-foreground"><div className="w-full max-w-sm rounded-lg border border-card-border bg-card p-8 shadow-soft">
+      <MfaApiStep mode="setup" onDone={() => { clear(); try { localStorage.removeItem(`${KEY}:step`); } catch { /* storage blocked */ } window.location.assign("/company/dashboard"); }} onBack={() => setMfaSetup(false)} />
+    </div></div>
+  );
   if (submitted === "done") return (
     <div className="grid min-h-screen place-items-center bg-background px-4 text-foreground">
       <div className="w-full max-w-lg space-y-5 rounded-lg border border-card-border bg-card p-8 text-center shadow-soft">
@@ -187,7 +196,16 @@ export function CompanyRegister() {
   return (
     <div className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 sm:py-12">
       <Link to="/" aria-label="Matchline home" className="mx-auto mb-8 flex w-fit items-center gap-2 font-semibold"><LogoMark size={24} />Matchline</Link>
-      <StepWizard storageKey={KEY} steps={steps} finishLabel="Submit for review" onFinish={() => {
+      <StepWizard storageKey={KEY} steps={steps} finishLabel="Submit for review" onFinish={async () => {
+        if (apiEnabled) {
+          const loc = d.locations.find((l) => l.city) ?? { city: "", address: "" };
+          try {
+            await api("/auth/register/company", { method: "POST", body: { contactName: d.name, email: d.email, password: d.password, name: d.trading || d.legal, legalName: d.legal, registryNumber: d.licenceNo || d.taxNo,
+              sectorId: d.sector, size: d.size, city: loc.city, address: loc.address, website: d.website, phone: d.phone, about: d.description } });
+            setMfaSetup(true);
+          } catch (e) { toast.error((e as Error).message); }
+          return;
+        }
         const dup = submitCompanyRegistration({ name: d.trading || d.legal, industry: t.sectors.find((s) => s.id === d.sector)?.name ?? "Other", city: d.locations.find((l) => l.city)?.city ?? "", size: d.size.replace(" employees", ""), email: d.email, website: d.website, licence: !!d.licence, tax: !!d.tax, profile: !!d.profile });
         if (!dup) { try { localStorage.setItem("matchline-company-registration", d.trading || d.legal); } catch { /* storage blocked */ } }
         setSubmitted(dup ?? "done");

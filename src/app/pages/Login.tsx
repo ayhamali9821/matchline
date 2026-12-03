@@ -7,6 +7,8 @@ import { OtpInput } from "../components/forms/OtpInput";
 import { useLimit } from "../data/config";
 import { apiEnabled } from "../api/client";
 import { login } from "../api/sync";
+import { api } from "../api/client";
+import { MfaApiStep } from "../components/auth/MfaApiStep";
 
 const roleCopy = {
   student: { title: "Welcome back", subtitle: "Sign in to continue your student journey.", login: "/student/dashboard", icon: GraduationCap, placeholder: "name@university.edu", logoIcon: "text-foreground", accentText: "text-foreground", button: "bg-primary hover:bg-primary-hover focus-visible:ring-ring", register: { label: "Create an account", to: "/student/assessment" }, secure: "All data is encrypted and secure" },
@@ -56,21 +58,24 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
   }, []);
 
   const [error, setError] = useState("");
+  const [mfa, setMfa] = useState<"setup" | "code" | null>(null);
   const submitLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     if (apiEnabled) {
       setLoading(true);
-      try { await login(email, String(new FormData(event.currentTarget).get("password") ?? ""), role); }
+      let me;
+      try { me = await login(email, String(new FormData(event.currentTarget).get("password") ?? ""), role); }
       catch (e) { setLoading(false); setError((e as Error).message); return; }
       setLoading(false);
+      if (me.mfa) { setMfa(me.mfa); return; }
     }
     try {
       if (rememberMe) window.localStorage.setItem(rememberedEmailKey(role), email);
       else window.localStorage.removeItem(rememberedEmailKey(role));
     } catch { /* Storage may be disabled; login should still continue. */ }
     // Companies use two-step sign-in (plan V2 5a) unless this device is trusted.
-    if (role === "company" && !deviceTrusted()) { setCodeStep(true); return; }
+    if (!apiEnabled && role === "company" && !deviceTrusted()) { setCodeStep(true); return; }
     setLoading(true);
     if (apiEnabled) { navigate(copy.login); return; }
     // Demo mode (no API): keep the local mock redirect.
@@ -82,13 +87,13 @@ export function Login({ role = "student" }: { role?: AuthRole }) {
 
   return <AuthShell role={role} contentClassName="max-w-sm">
     <div className="w-full">
-      {codeStep ? <CompanyCode onDone={() => navigate(copy.login)} onBack={() => setCodeStep(false)} /> : resetMode ? <>
+      {mfa ? <MfaApiStep mode={mfa} onDone={() => navigate(copy.login)} onBack={() => setMfa(null)} /> : codeStep ? <CompanyCode onDone={() => navigate(copy.login)} onBack={() => setCodeStep(false)} /> : resetMode ? <>
         <div className="mb-6 flex flex-col items-center text-center">
           <AuthLogo />
           <h2 className="text-2xl font-bold">Reset your password</h2>
           <p className="mt-2 text-sm text-muted-foreground">Enter your account email to request a reset link.</p>
         </div>
-        {resetSent ? <p className="rounded-lg border border-border bg-muted/50 p-4 text-sm text-foreground" role="status">If an account exists for this email, we've sent a reset link.</p> : <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); setResetSent(true); }}>
+        {resetSent ? <p className="rounded-lg border border-border bg-muted/50 p-4 text-sm text-foreground" role="status">If an account exists for this email, we've sent a reset link.</p> : <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); const em = String(new FormData(event.currentTarget).get("email") ?? ""); if (apiEnabled) api("/auth/forgot", { method: "POST", body: { email: em } }).catch(() => undefined); setResetSent(true); }}>
           <label className="block space-y-2" htmlFor={`${role}-reset-email`}><span className={labelClass}>Email</span><input id={`${role}-reset-email`} name="email" type="email" autoComplete="email" required className={inputClass} /></label>
           <button type="submit" className={`h-11 w-full rounded-lg px-4 text-sm font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${copy.button}`}>Send reset link</button>
         </form>}
