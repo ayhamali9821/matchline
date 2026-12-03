@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { api, apiEnabled } from "../../api/client";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { CalendarDays, Clock, Inbox } from "lucide-react";
@@ -14,7 +15,7 @@ import { MOCK_TODAY, daysBetween } from "../../data/opportunityDetails";
 
 type InviteStatus = "pending" | "accepted" | "declined";
 interface Invitation {
-  id: number; company: string; role: string; opportunityId: string; matchScore: number;
+  id: number | string; company: string; role: string; opportunityId: string; matchScore: number;
   invitedAt: string; expiresAt: string; status: InviteStatus; message: string;
 }
 
@@ -24,19 +25,24 @@ const INITIAL: Invitation[] = [
   { id: 3, company: "TechNova", role: "Mobile Development Intern", opportunityId: "o6", matchScore: 91, invitedAt: "2026-05-10", expiresAt: "2026-05-17", status: "accepted", message: "Your frontend skills are exactly what our mobile team is looking for." },
 ];
 
+type ApiInvite = { id: string; company: string; role: string; opportunityId: string; matchScore: number | null; createdAt: string; expiresAt: string; status: string; message: string };
+const fromApi = (x: ApiInvite): Invitation => ({ id: x.id, company: x.company, role: x.role, opportunityId: x.opportunityId, matchScore: x.matchScore ?? 0, invitedAt: x.createdAt.slice(0, 10), expiresAt: x.expiresAt.slice(0, 10), status: (x.status === "expired" ? "declined" : x.status) as InviteStatus, message: x.message });
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 type ChipKey = InviteStatus;
 
 export function StudentInvitations(_props: { hideHeader?: boolean }) {
   const navigate = useNavigate();
-  const [items, setItems] = useState<Invitation[]>(INITIAL);
+  const [items, setItems] = useState<Invitation[]>(apiEnabled ? [] : INITIAL);
+  const load = () => api<ApiInvite[]>("/students/me/invitations").then((r) => setItems(r.map(fromApi))).catch(() => undefined);
+  React.useEffect(() => { if (apiEnabled) void load(); }, []);
+  const respond = async (i: Invitation, accept: boolean) => { try { await api(`/students/me/invitations/${i.id}/respond`, { method: "POST", body: { accept } }); await load(); return true; } catch (e) { toast.error((e as Error).message); return false; } };
   const [chips, setChips] = useState<ChipKey[]>([]);
   const [search, setSearch] = useState("");
   const [declining, setDeclining] = useState<Invitation | null>(null);
 
-  const set = (id: number, status: InviteStatus) => setItems((p) => p.map((i) => (i.id === id ? { ...i, status } : i)));
-  const accept = (i: Invitation) => { set(i.id, "accepted"); toast.success(`Invitation from ${i.company} accepted. They will send the interview time.`); };
-  const decline = () => { if (!declining) return; set(declining.id, "declined"); toast(`Invitation from ${declining.company} declined`); setDeclining(null); };
+  const set = (id: number | string, status: InviteStatus) => setItems((p) => p.map((i) => (i.id === id ? { ...i, status } : i)));
+  const accept = async (i: Invitation) => { if (apiEnabled) { if (await respond(i, true)) toast.success(`Accepted. You applied to ${i.role}.`); return; } set(i.id, "accepted"); toast.success(`Invitation from ${i.company} accepted. They will send the interview time.`); };
+  const decline = async () => { if (!declining) return; if (apiEnabled) { if (await respond(declining, false)) toast(`Invitation from ${declining.company} declined`); setDeclining(null); return; } set(declining.id, "declined"); toast(`Invitation from ${declining.company} declined`); setDeclining(null); };
 
   const pending = items.filter((i) => i.status === "pending");
   const soonest = [...pending].sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0];

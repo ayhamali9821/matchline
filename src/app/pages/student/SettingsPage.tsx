@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { apiEnabled } from "../../api/client";
+import { VerifyApi } from "../../components/student/VerifyApi";
 import { useNavigate, useSearchParams } from "react-router";
 import { BadgeCheck, CheckCircle2, Clock, Download, FileUp, LogOut, Monitor, Pause, Search, Smartphone, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -145,6 +147,8 @@ export function StudentSettings() {
           {upload === "passed" ? (
             <div className="space-y-2 text-sm"><p className="flex items-center gap-2 text-status-positive"><CheckCircle2 className="size-4" />Checked and verified. The badge ends with the semester; upload next semester's document to keep it.</p>
               <Button variant="secondary" onClick={() => { setUpload("idle"); setTries(0); }}>Upload a newer document</Button></div>
+          ) : apiEnabled ? (
+            <VerifyApi onVerified={(until) => { setProfile({ verified: true, verifiedUntil: until.slice(0, 10) }); setUpload("passed"); toast.success("You're a verified student."); }} />
           ) : (
             <div className="space-y-3">
               {upload === "unclear" && <p className="flex items-start gap-2 rounded-md bg-status-waiting-bg p-3 text-sm text-status-waiting"><XCircle className="mt-0.5 size-4 shrink-0" />We couldn't read the semester date. Upload a clearer copy or another document. After two unclear tries, a person checks it.</p>}
