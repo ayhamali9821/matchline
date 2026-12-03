@@ -123,3 +123,24 @@ Goal: anyone, technical or not, finds every screen easy. Each choice reveals the
   - Past feedback lives in My activity (per application) and in the profile's interview history. The page still opens from a direct link or a notification.
 - **Dashboard, option D3:** a slim highlighted next-step bar at the top: icon, one line, one button. It changes with the student's state: assessment unfinished, profile incomplete, no applications, waiting, interview, offer, in training. The rest of the dashboard stays as today: path, profile, this week, matches.
 - **Welcome for new accounts, option W3:** one centred card with a single "Start the assessment" button ("about 60 minutes · pause any time"), and the 3 steps as a small line below.
+
+## 3. Admin navigation (proposed; owner to confirm the open points)
+- **Today:** 11 sidebar tabs (Home | Verification, Users, Requests, Reports | Trust, Feedback moderation, Skills, Algorithm | Rules, Logs), all equally weighted. Daily queue work is mixed with rare platform settings.
+- **Proposal: 5 tabs. No page is removed; pages are grouped as inner tabs.**
+
+  | Tab | Inner tabs |
+  |---|---|
+  | **Home** | Summary of what is waiting and overdue |
+  | **📥 Waiting for you** (count badge) | Verification · Requests · Reports · Feedback moderation; each with its count; oldest first; over 48 h highlighted |
+  | **👥 People** | Users (students and companies) · Trust and credibility |
+  | **⚙️ Platform** | Skills and tracks · Algorithm · Rules and limits |
+  | **📜 Logs** | Audit log |
+
+- **Open points (my recommendation in brackets):**
+  1. Confirm the 5-tab split [yes].
+  2. Trust and credibility under People or Platform [People].
+  3. The admin's own settings (password, MFA) stay in the avatar menu [yes].
+
+## Status
+- Planning only. Nothing is built until the review is finished and priorities are set.
+- **Next to review (owner):** remaining screens, and any more algorithm points the owner wants to revisit.
