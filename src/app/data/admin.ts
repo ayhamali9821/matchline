@@ -34,10 +34,12 @@ export interface StudentUser {
   status: "Active" | "In training" | "Suspended"; strength: number; applications: number;
   userType?: "University student" | "Recent graduate" | "Course learner" | "Career switcher";
   verification?: "Verified student" | "Verified graduate" | "Not verified";
+  track?: string; assessmentDone?: boolean; lockedSkills?: number;
   lastSignIn: string; joinedAt: string; suspendedUntil?: string; history: { at: string; text: string }[];
 }
 export interface CompanyUser {
   id: string; name: string; email: string; city: string; industry: string; status: "Active" | "Suspended";
+  sectorId?: string; size?: string;
   openRoles: number; rating: number; verifiedAt: string; lastSignIn: string; joinedAt: string; suspendedUntil?: string; history: { at: string; text: string }[];
   /** Admin decision: how much this company's ratings move students' levels (0.25-1.5). */
   weight?: number;
@@ -338,7 +340,8 @@ const LATE: LateItem[] = [
 const DOMAINS = ["ju.edu.jo", "psut.edu.jo", "yu.edu.jo", "just.edu.jo", "hu.edu.jo", "gju.edu.jo", "aau.edu.jo"];
 
 const seed = (): State => ({
-  role: "Admin", companies: COMPANIES, students: STUDENTS, companyUsers: COMPANY_USERS, admins: ADMINS,
+  role: "Admin", companies: COMPANIES, students: STUDENTS.map((s, i) => ({ ...s, track: s.track ?? ["Frontend development", "Data analysis", "Backend development", "UI/UX design"][i % 4], assessmentDone: s.assessmentDone ?? i % 3 !== 2, lockedSkills: s.lockedSkills ?? (i === 4 ? 1 : 0) })),
+  companyUsers: COMPANY_USERS.map((c, i) => ({ ...c, sectorId: c.sectorId ?? (["Cloud", "Data", "Software"].includes(c.industry) ? "software" : c.industry === "Finance" ? "fintech" : "consulting"), size: c.size ?? ["11-50", "51-200", "1-10", "201-500"][i % 4] })), admins: ADMINS,
   uniRequests: [
     { id: "ur1", name: "Applied Science Private University", domain: "asu.edu.jo", email: "sara.k@asu.edu.jo", at: "2026-05-11T10:20", status: "Pending" },
     { id: "ur2", name: "Middle East University", domain: "meu.edu.jo", email: "omar.n@meu.edu.jo", at: "2026-05-12T14:05", status: "Pending" },
