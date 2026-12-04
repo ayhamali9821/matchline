@@ -10,6 +10,7 @@ import { Button } from "../../components/ui/button";
 import { useLimit } from "../../data/config";
 import { emailMatchesUniversity, matches, needsProof, skillsForTrack, interestsForTrack, useTaxonomy } from "../../data/taxonomy";
 import { cn } from "../../utils/cn";
+import { MissingUniversity } from "../../components/student/MissingUniversity";
 import { apiEnabled } from "../../api/client";
 import { confirmSignupCode, currentUser, registerStudentAccount, resendSignupCode, saveOnboarding } from "../../api/sync";
 
@@ -112,6 +113,7 @@ export function StudentRegister() {
     <div className="space-y-4">
       <Field label="Full name"><input value={d.name} disabled={hasAccount} onChange={(e) => up({ name: e.target.value })} autoComplete="name" className={input} /></Field>
       {isUni && <Field label="Your university" hint="(sign up with its email)"><select value={d.universityId ?? ""} disabled={hasAccount} onChange={(e) => { const u = t.universities.find((x) => x.id === e.target.value); up({ universityId: e.target.value, university: u?.name ?? "", emailOk: false, emailCode: "" }); }} className={input}><option value="">Choose your university</option>{signupUnis.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></Field>}
+      {isUni && !hasAccount && !d.universityId && <MissingUniversity />}
       <Field label={isUni ? "University email" : "Email"} hint={isUni && uni ? `(ends with @${uni.emailDomains![0]})` : undefined} error={emailError}><input type="email" value={d.email} disabled={hasAccount} onChange={(e) => up({ email: e.target.value, emailOk: false, emailCode: "" })} autoComplete="email" className={input} /></Field>
       {!hasAccount && <Field label="Password" hint="(10+ characters with a letter and a number)">
         <input type="password" value={d.password} onChange={(e) => up({ password: e.target.value })} autoComplete="new-password" className={input} />
@@ -144,6 +146,7 @@ export function StudentRegister() {
       <div className="space-y-4">
         <Field label="Full name"><input value={d.name} onChange={(e) => up({ name: e.target.value })} autoComplete="name" className={input} /></Field>
         {isUni && <Field label="Your university" hint="(sign up with its email)"><select value={d.universityId ?? ""} onChange={(e) => { const u = t.universities.find((x) => x.id === e.target.value); up({ universityId: e.target.value, university: u?.name ?? "", emailOk: false, emailCode: "" }); }} className={input}><option value="">Choose your university</option>{signupUnis.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></Field>}
+      {isUni && !hasAccount && !d.universityId && <MissingUniversity />}
       <Field label={isUni ? "University email" : "Email"} hint={isUni && uni ? `(ends with @${uni.emailDomains![0]})` : undefined} error={emailError}><input type="email" value={d.email} onChange={(e) => up({ email: e.target.value, emailOk: false, emailCode: "" })} autoComplete="email" className={input} /></Field>
         <Field label="Password" hint="(10+ characters with a letter and a number)">
           <input type="password" value={d.password} onChange={(e) => up({ password: e.target.value })} autoComplete="new-password" className={input} />
