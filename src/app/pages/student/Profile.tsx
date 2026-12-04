@@ -71,7 +71,7 @@ export function StudentProfile() {
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-2xl font-bold">{p.name}</h2>
-              {p.verified && <Badge variant="status-progress"><BadgeCheck className="size-3.5" />Verified student · until {fmt(p.verifiedUntil!)}</Badge>}
+              {p.verified && <Badge variant="status-progress"><BadgeCheck className="size-3.5" />Verified</Badge>}
               <Badge variant="status-positive">Active</Badge>
             </div>
             <p className="text-muted-foreground">{track?.name}{p.track2 && ` + ${t.tracks.find((x) => x.id === p.track2)?.name}`} · {p.university} · class of {p.gradYear}</p>

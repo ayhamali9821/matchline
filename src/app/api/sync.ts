@@ -103,7 +103,7 @@ export async function afterMfa() {
 
 // Student sign-up (Register.tsx). The account is created at the account step so the email code
 // can be sent; the rest of the wizard is saved in one call when the student finishes it.
-export async function registerStudentAccount(body: { name: string; email: string; password: string; type: string; phone: string }) {
+export async function registerStudentAccount(body: { name: string; email: string; password: string; type: string; phone: string; universityId?: string }) {
   await api("/auth/register/student", { method: "POST", body });
   me = await api<Me>("/auth/me");
   await api("/auth/signup-code", { method: "POST" });

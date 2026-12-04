@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from "react";
-import { Copy, Download, Smartphone, MessageSquare } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import { OtpInput } from "./OtpInput";
-import { cn } from "../../utils/cn";
 
 // Two-step sign-in setup (plan V2 company 5a step 2, admin login): authenticator app with a QR
-// code (SMS as fallback), a code check, then 10 backup codes the user must confirm they saved.
+// code, a code check, then 10 backup codes the user must confirm they saved.
 // In production the backend returns the QR image, the secret and the backup codes.
 
 function DemoQr({ secret }: { secret: string }) {
@@ -22,8 +21,7 @@ function DemoQr({ secret }: { secret: string }) {
   );
 }
 
-export function MfaSetup({ secret = "JBSWY3DPEHPK3PXP", phone, onDone }: { secret?: string; phone?: string; onDone: (method: "app" | "sms") => void }) {
-  const [method, setMethod] = useState<"app" | "sms">("app");
+export function MfaSetup({ secret = "JBSWY3DPEHPK3PXP", onDone }: { secret?: string; phone?: string; onDone: (method: "app") => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [verified, setVerified] = useState(false);
@@ -41,21 +39,13 @@ export function MfaSetup({ secret = "JBSWY3DPEHPK3PXP", phone, onDone }: { secre
         <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(backup.join("\n"))}`} download="matchline-backup-codes.txt" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-input px-3 text-sm"><Download className="size-4" />Download</a>
       </div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="size-4 accent-[var(--signal)]" />I saved my backup codes</label>
-      <button type="button" disabled={!saved} onClick={() => onDone(method)} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">Finish setup</button>
+      <button type="button" disabled={!saved} onClick={() => onDone("app")} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">Finish setup</button>
     </div>
   );
 
   return (
     <div className="space-y-5">
-      <div role="radiogroup" aria-label="Method" className="grid gap-2 sm:grid-cols-2">
-        {([["app", "Authenticator app", "Google or Microsoft Authenticator. Recommended.", Smartphone], ["sms", "Text message", phone ? `Codes sent to ${phone}.` : "Codes sent to your phone.", MessageSquare]] as const).map(([k, t, d, I]) => (
-          <button key={k} type="button" role="radio" aria-checked={method === k} onClick={() => setMethod(k)}
-            className={cn("flex items-start gap-3 rounded-md border p-3 text-left", method === k ? "border-signal bg-signal-tint" : "border-card-border hover:border-secondary-border-hover")}>
-            <I className="mt-0.5 size-5" aria-hidden="true" /><span><span className="block font-medium">{t}</span><span className="text-sm text-muted-foreground">{d}</span></span>
-          </button>
-        ))}
-      </div>
-      {method === "app" ? (
+      {(
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <DemoQr secret={secret} />
           <div className="space-y-2 text-sm">
@@ -64,8 +54,8 @@ export function MfaSetup({ secret = "JBSWY3DPEHPK3PXP", phone, onDone }: { secre
             <p>3. Type the 6-digit code the app shows.</p>
           </div>
         </div>
-      ) : <p className="text-sm text-muted-foreground">We sent a code to your phone. Text messages are less safe than an app; switch later in Settings.</p>}
-      <OtpInput label="Code" value={code} onChange={setCode} error={error} onResend={method === "sms" ? () => toast("New code sent") : undefined} />
+      )}
+      <OtpInput label="Code" value={code} onChange={setCode} error={error} />
       <button type="button" onClick={check} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">Verify</button>
     </div>
   );

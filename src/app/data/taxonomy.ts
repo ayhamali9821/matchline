@@ -172,9 +172,15 @@ export const SECTORS: Sector[] = [
   SE("fintech", "Fintech", "التكنولوجيا المالية"), SE("startups", "Startups", "الشركات الناشئة"), SE("other", "Other", "أخرى"),
 ];
 
-export interface University { id: string; name: string; nameAr: string; documents: string[]; semester: { name: string; start: string; end: string }; studentNumber: string }
+export interface University { id: string; name: string; nameAr: string; documents: string[]; semester: { name: string; start: string; end: string }; studentNumber: string; emailDomains?: string[] }
+const DEMO_DOMAINS: Record<string, string[]> = { ju: ["ju.edu.jo"], psut: ["psut.edu.jo"], yu: ["yu.edu.jo"], just: ["just.edu.jo"], hu: ["hu.edu.jo"], gju: ["gju.edu.jo"], aau: ["ammanu.edu.jo"] };
 const U = (id: string, name: string, nameAr: string, pattern: string): University =>
-  ({ id, name, nameAr, documents: ["Enrollment certificate", "Semester schedule", "Student ID card"], semester: { name: "Spring 2026", start: "2026-02-15", end: "2026-06-15" }, studentNumber: pattern });
+  ({ id, name, nameAr, emailDomains: DEMO_DOMAINS[id] ?? [], documents: ["Enrollment certificate", "Semester schedule", "Student ID card"], semester: { name: "Spring 2026", start: "2026-02-15", end: "2026-06-15" }, studentNumber: pattern });
+/** True when the email's domain is one of the university's email domains (subdomains count). */
+export const emailMatchesUniversity = (email: string, u?: University) => {
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  return !!u?.emailDomains?.some((d) => domain === d || domain.endsWith(`.${d}`));
+};
 export const UNIVERSITIES: University[] = [
   U("ju", "University of Jordan", "الجامعة الأردنية", "^\\d{7}$"), U("psut", "Princess Sumaya University for Technology", "جامعة الأميرة سمية للتكنولوجيا", "^\\d{8}$"),
   U("yu", "Yarmouk University", "جامعة اليرموك", "^\\d{10}$"), U("just", "Jordan University of Science and Technology", "جامعة العلوم والتكنولوجيا", "^\\d{9}$"),
