@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { MOCK_TODAY, daysBetween } from "./opportunityDetails";
 import { addAdminMessage } from "./adminMessages";
 import { getLimit } from "./config";
+import { setTaxonomy } from "./taxonomy";
 import { updateRequest, type StatusRequest as StudentStatusRequest } from "./statusRequests";
 
 // Admin portal data (plan/ADMIN_AND_NEXT_PLAN.md). One store for every admin queue so the
@@ -69,6 +70,8 @@ export interface AdminUser { id: string; name: string; email: string; role: Admi
 /** Signals the system acts on by itself (strikes and locks); shown on the person's page, never queued for the admin. */
 export const INFO_ONLY: string[] = ["Big gap", "Near lock", "Locked"];
 export interface AccountRequest { id: string; userId: string; kind: "Student" | "Company"; name: string; reason: string; at: string; status: "Pending" | "Approved" | "Cancelled"; decision?: string; /** API mode: delete or name fix */ title?: string }
+/** "My university isn't listed" from sign-up: added in one click; the student is emailed. */
+export interface UniRequest { id: string; name: string; domain: string; email: string; at: string; status: "Pending" | "Added" | "Declined"; decision?: string }
 export interface Note { id: string; userId: string; by: string; at: string; text: string }
 
 export interface StatusRequest {
@@ -121,7 +124,7 @@ export interface LogLine {
 interface State {
   role: AdminRole;
   companies: CompanyApp[]; students: StudentUser[]; companyUsers: CompanyUser[]; admins: AdminUser[];
-  accountRequests: AccountRequest[]; notes: Note[];
+  accountRequests: AccountRequest[]; notes: Note[]; uniRequests?: UniRequest[];
   statusRequests: StatusRequest[]; unlocks: UnlockRequest[];
   reports: Report[]; flags: Flag[]; feedback: FeedbackItem[];
   skills: TechSkill[]; interests: Interest[]; suggestions: Suggestion[];
@@ -336,6 +339,10 @@ const DOMAINS = ["ju.edu.jo", "psut.edu.jo", "yu.edu.jo", "just.edu.jo", "hu.edu
 
 const seed = (): State => ({
   role: "Admin", companies: COMPANIES, students: STUDENTS, companyUsers: COMPANY_USERS, admins: ADMINS,
+  uniRequests: [
+    { id: "ur1", name: "Applied Science Private University", domain: "asu.edu.jo", email: "sara.k@asu.edu.jo", at: "2026-05-11T10:20", status: "Pending" },
+    { id: "ur2", name: "Middle East University", domain: "meu.edu.jo", email: "omar.n@meu.edu.jo", at: "2026-05-12T14:05", status: "Pending" },
+  ],
   accountRequests: ACCOUNT_REQUESTS, notes: [{ id: "n1", userId: "s7", by: "System Admin", at: "2026-05-10T09:35", text: "Called the student; they said they had exams. Check again after the suspension ends." }],
   statusRequests: STATUS_REQUESTS, unlocks: UNLOCKS, reports: REPORTS, flags: FLAGS, feedback: FEEDBACK,
   skills: SKILLS, interests: INTERESTS, suggestions: SUGGESTIONS, rules: RULES, logs: LOGS, domains: DOMAINS,
@@ -378,6 +385,8 @@ export interface AdminRemote {
   flag(key: string, decision: string, reason: string): Promise<unknown>;
   unlock(id: string, action: "unlock" | "keep", reason: string): Promise<unknown>;
   rules(map: Record<string, { on: boolean; value: number | string }>, what: string): Promise<unknown>;
+  uniAdd(id: string, body: { name: string; nameAr: string; domain: string }): Promise<unknown>;
+  uniDecline(id: string, reason: string): Promise<unknown>;
 }
 let remote: AdminRemote | null = null;
 export const setAdminRemote = (r: AdminRemote) => { remote = r; };
@@ -482,6 +491,26 @@ export function resetPassword(id: string, name: string) {
 export function addNote(userId: string, text: string) {
   if (remote) { void remote.person(userId, "notes", { text }); return; }
   set((s) => ({ ...s, notes: [{ id: uid("n"), userId, by: actorName(), at: stamp(), text }, ...s.notes] }));
+}
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "university";
+/** One click: add the university with its email domain; every waiting request for that domain closes and is emailed. */
+export function addUniversityFromRequest(id: string, body: { name: string; nameAr: string; domain: string }) {
+  if (remote) { void remote.uniAdd(id, body); return; }
+  const domain = body.domain.trim().toLowerCase().replace(/^.*@/, "");
+  setTaxonomy((t) => ({ ...t, universities: [...t.universities, { id: slugOf(body.name), name: body.name.trim(), nameAr: body.nameAr.trim(), documents: [], semester: { name: "", start: "", end: "" }, studentNumber: "", emailDomains: [domain] }] }));
+  set((s) => act({ ...s, uniRequests: (s.uniRequests ?? []).map((r) => (r.status === "Pending" && (r.id === id || r.domain === domain || r.domain.endsWith(`.${domain}`)) ? { ...r, status: "Added" as const } : r)) }, {
+    action: "Added university from a student request", target: body.name.trim(), reason: `@${domain}`, page: "Requests", link: "/admin/queue/requests?tab=universities",
+  }));
+}
+export function declineUniRequest(id: string, reason: string) {
+  if (remote) { void remote.uniDecline(id, reason); return; }
+  set((s) => { const r = (s.uniRequests ?? []).find((x) => x.id === id)!;
+    return act({ ...s, uniRequests: upd(s.uniRequests ?? [], id, { status: "Declined", decision: reason }) }, { action: "Declined a university request", target: r.name, reason, page: "Requests", link: "/admin/queue/requests?tab=universities" }); });
+}
+/** Demo: the sign-up form's request lands in the admin queue. */
+export function submitUniRequest(name: string, email: string) {
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  set((s) => ({ ...s, uniRequests: [{ id: uid("ur"), name: name.trim(), domain, email: email.trim().toLowerCase(), at: stamp(), status: "Pending" as const }, ...(s.uniRequests ?? [])] }));
 }
 export function decideAccount(id: string, decision: "Approved" | "Cancelled", reason: string) {
   if (remote) { void remote.request(id, decision === "Approved", reason); return; }
@@ -771,7 +800,7 @@ export function openCounts(s: State) {
   return {
     companies: pendingCompanies.length,
     feedback: s.feedback.filter((f) => f.status === "Flagged" || f.status === "Pending").length,
-    requests: s.statusRequests.filter((r) => r.status === "Pending").length + s.unlocks.filter((u) => u.status === "Pending").length,
+    requests: s.statusRequests.filter((r) => r.status === "Pending").length + s.unlocks.filter((u) => u.status === "Pending").length + (s.uniRequests ?? []).filter((u) => u.status === "Pending").length,
     credibility: s.flags.filter((f) => f.status === "Open" && !INFO_ONLY.includes(f.signal)).length,
     accounts: s.accountRequests.filter((a) => a.status === "Pending").length,
     reports: s.reports.filter((r) => r.status === "Open").length,
@@ -788,6 +817,7 @@ export function workQueue(s: State): QueueItem[] {
     ...s.feedback.filter((f) => f.status === "Flagged" || f.status === "Pending").map((f) => ({ id: f.id, kind: "Feedback" as const, title: `${f.author} → ${f.subject}`, detail: f.flags.length ? f.flags.join(", ") : "Waiting for review", at: f.at, to: `/admin/feedback-moderation?f=${f.id}` })),
     ...s.statusRequests.filter((r) => r.status === "Pending").map((r) => ({ id: r.id, kind: "Requests" as const, title: r.student, detail: `Status ${r.current} → ${r.requested} · company ${r.companyReply.toLowerCase()}`, at: r.at, to: `/admin/requests?r=${r.id}` })),
     ...s.unlocks.filter((u) => u.status === "Pending").map((u) => ({ id: u.id, kind: "Requests" as const, title: u.student, detail: `Asks to unlock ${u.skill}`, at: u.at, to: `/admin/requests?tab=unlocks&r=${u.id}` })),
+    ...(s.uniRequests ?? []).filter((u) => u.status === "Pending").map((u) => ({ id: u.id, kind: "Requests" as const, title: u.name, detail: `A student asks to add this university (@${u.domain})`, at: u.at, to: `/admin/queue/requests?tab=universities&r=${u.id}` })),
     ...s.flags.filter((f) => f.status === "Open" && !INFO_ONLY.includes(f.signal)).map((f) => ({ id: f.id, kind: "Credibility" as const, title: f.name, detail: `${f.signal} · ${f.detail}`, at: f.at, to: `/admin/credibility?f=${f.id}` })),
     ...s.accountRequests.filter((a) => a.status === "Pending").map((a) => ({ id: a.id, kind: "Accounts" as const, title: a.name, detail: `${a.kind} asks to delete the account`, at: a.at, to: `/admin/queue/requests?tab=account&r=${a.id}` })),
     ...s.studentDocs.filter((d) => d.status === "Pending").map((d) => ({ id: d.id, kind: "Students" as const, title: d.name, detail: `${d.document} · ${d.reason}`, at: d.at, to: `/admin/verification?tab=Student+documents&d=${d.id}` })),

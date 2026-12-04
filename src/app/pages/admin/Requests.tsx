@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router";
 import { CheckCircle2, Clock, ExternalLink, XCircle } from "lucide-react";
 import { AdminUsers } from "./Users";
+import { UniversityRequests } from "./UniversityRequests";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { SidePanel } from "../../components/ui/SidePanel";
 import { Badge } from "../../components/ui/Badge";
@@ -41,15 +42,15 @@ export function AdminRequests() {
 
   return (
     <div className="space-y-5">
-      <PageTabs label="Request types" value={tab as "status" | "unlocks" | "account"} onChange={(t) => { setTab(t); setSel(""); }}
-        tabs={[{ id: "status", label: "Status changes", count: a.statusRequests.filter((r) => r.status === "Pending").length }, { id: "unlocks", label: "Skill unlocks", count: a.unlocks.filter((r) => r.status === "Pending").length }, { id: "account", label: "Account requests", count: a.accountRequests.filter((r) => r.status === "Pending").length }]} />
+      <PageTabs label="Request types" value={tab as "status" | "unlocks" | "account" | "universities"} onChange={(t) => { setTab(t); setSel(""); }}
+        tabs={[{ id: "status", label: "Status changes", count: a.statusRequests.filter((r) => r.status === "Pending").length }, { id: "unlocks", label: "Skill unlocks", count: a.unlocks.filter((r) => r.status === "Pending").length }, { id: "account", label: "Account requests", count: a.accountRequests.filter((r) => r.status === "Pending").length }, { id: "universities", label: "Universities", count: (a.uniRequests ?? []).filter((r) => r.status === "Pending").length }]} />
       {tab === "account" ? <AdminUsers group="requests" /> : <>
-      <ToolbarBox search={search} onSearch={setSearch} placeholder="Search by student" inlineChips
+      <ToolbarBox search={search} onSearch={setSearch} placeholder={tab === "universities" ? "Search" : "Search by student"} inlineChips
         chips={[{ key: "all" as const, label: "Show decided too" }]} active={show === "all" ? ["all"] : []} onToggle={() => setShow(show === "all" ? "open" : "all")}>
         {tab === "status" && can("requests") && !adminApiMode() && <Button variant="secondary" size="sm" onClick={() => { setManualFor(a.students[0].id); setManualStatus(a.students[0].status); setDialog("manual"); }}>Change a status manually</Button>}
       </ToolbarBox>
 
-      {tab === "status" ? (
+      {tab === "universities" ? <UniversityRequests showAll={show === "all"} /> : tab === "status" ? (
         <AdminTable label="Status change requests" rows={status} onOpen={(r) => setSel(r.id)} empty="No status requests waiting." columns={[
           { key: "n", label: "Student", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.student} size="sm" /><span className="font-semibold">{r.student}</span></span> },
           { key: "c", label: "Change", render: (r) => <span><b>{r.current}</b> → <b>{r.requested}</b><span className="block text-xs text-muted-foreground">{r.role} · {r.company}</span></span> },

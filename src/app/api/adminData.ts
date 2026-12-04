@@ -1,6 +1,6 @@
 import { toast } from "sonner";
-import { api } from "./client";
-import { getAdmin, loadAdminFromApi, setAdminRemote, type AccountRequest, type AdminUser, type CompanyApp, type CompanyUser, type FeedbackItem, type Flag, type InterviewRating, type LateItem, type LogLine, type Note, type Report, type StatusRequest, type StudentDoc, type StudentUser, type TrainingRecord, type UnlockRequest } from "../data/admin";
+import { api, apiEnabled } from "./client";
+import { getAdmin, loadAdminFromApi, setAdminRemote, type AccountRequest, type AdminUser, type CompanyApp, type CompanyUser, type FeedbackItem, type Flag, type InterviewRating, type LateItem, type LogLine, type Note, type Report, type StatusRequest, type StudentDoc, type UniRequest, type StudentUser, type TrainingRecord, type UnlockRequest } from "../data/admin";
 
 // API mode for the admin queues (admin phase 1): one read fills the store the pages already use.
 type Q = {
@@ -38,20 +38,25 @@ export async function hydrateAdmin() {
   const late: LateItem[] = q.late.map((l) => ({ ...l, due: l.due.slice(0, 10), status: "Open" }));
   const logLines: LogLine[] = logs.items.map((l) => ({ id: String(l.id), at: local(l.createdAt), actor: l.actor, actorKind: l.actor === "Automatic" ? "System" : "Admin", action: l.action, target: l.target, reason: l.reason ?? undefined, page: l.page, kind: l.actor === "Automatic" ? "System" : "Admin actions" }));
   // Phase 2: people, every company's track record, credibility signals and locked skills.
-  const [people, cred] = await Promise.all([
+  const [people, cred, uniReqs] = await Promise.all([
     api<{ students: StudentUser[]; companies: CompanyUser[]; admins: AdminUser[]; notes: Note[] }>("/admin/people"),
     api<{ flags: Flag[]; unlocks: UnlockRequest[] }>("/admin/credibility"),
+    api<{ id: string; name: string; domain: string; email: string; createdAt: string }[]>("/admin/university-requests").catch(() => []),
   ]);
+  const uniRequests: UniRequest[] = uniReqs.map((r) => ({ id: r.id, name: r.name, domain: r.domain, email: r.email, at: local(r.createdAt), status: "Pending" }));
   const records = await Promise.all(people.companies.map((c) => api<{ ratings: InterviewRating[]; trainings: TrainingRecord[] }>(`/admin/companies/${c.id}`).catch(() => ({ ratings: [], trainings: [] }))));
   loadAdminFromApi({ companies, studentDocs, accountRequests, statusRequests, reports, feedback, late, logs: logLines,
     students: people.students, companyUsers: people.companies, admins: people.admins, notes: people.notes,
-    ratings: records.flatMap((r) => r.ratings), trainings: records.flatMap((r) => r.trainings), flags: cred.flags, unlocks: cred.unlocks }, { ...dash.platform, health: dash.health });
+    ratings: records.flatMap((r) => r.ratings), trainings: records.flatMap((r) => r.trainings), flags: cred.flags, unlocks: cred.unlocks, uniRequests }, { ...dash.platform, health: dash.health });
 }
 const kindOf = (id: string) => (getAdmin().companyUsers.some((c) => c.id === id) ? "company" : "student");
 
 const after = (p: Promise<unknown>, ok: string) => p.then(() => hydrateAdmin()).then(() => ok && toast.success(ok)).catch((e: Error) => toast.error(e.message));
 
-setAdminRemote({
+// Only with the API on: in demo mode the admin store decides locally.
+if (apiEnabled) setAdminRemote({
+  uniAdd: (id, body) => after(api(`/admin/university-requests/${id}/add`, { method: "POST", body }).then(() => import("./platformData").then((m) => m.loadTaxonomy())), "University added. The students were emailed."),
+  uniDecline: (id, reason) => after(api(`/admin/university-requests/${id}/reject`, { method: "POST", body: { reason } }), "Request declined. The student was emailed."),
   company: (id, decision, reason) => after(api(`/admin/verification/${id}/decision`, { method: "POST", body: { decision, reason } }), decision === "approve" ? "Company verified." : decision === "reject" ? "Company rejected." : "Request sent to the company."),
   call: (id, outcome, notes, callBackAt) => after(api(`/admin/verification/${id}/calls`, { method: "POST", body: { outcome, notes, callBackAt } }), "Call logged."),
   studentDoc: (id, approve, reason) => after(api(`/admin/student-verification/${id}`, { method: "POST", body: { approve, reason } }), approve ? "Student verified." : "Document rejected."),
