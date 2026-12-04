@@ -4,6 +4,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import { ADMIN_LOGIN_PATH, adminSession, touchAdminSession, useNoIndex } from "../data/adminSession";
 import { useWaitingCount } from "../pages/admin/AdminSection";
 import { DashboardLayout } from "../layouts/DashboardLayout";
+import { GraduationCap, Building2, Landmark } from "lucide-react";
 import { LayoutDashboard, ShieldCheck, Users, Inbox, Flag, Gauge, MessageSquare, Tags, ClipboardCheck, History } from "lucide-react";
 
 export function AdminPortal() {
@@ -27,7 +28,9 @@ export function AdminPortal() {
   const navItems = [
     { label: "Home",            href: "/admin/dashboard", icon: LayoutDashboard },
     { label: "Waiting for you", href: "/admin/queue",     icon: Inbox, count: waiting || undefined },
-    { label: "People",          href: "/admin/people",    icon: Users },
+    { label: "Students",        href: "/admin/students",  icon: GraduationCap },
+    { label: "Companies",       href: "/admin/companies", icon: Building2 },
+    { label: "Universities",    href: "/admin/universities", icon: Landmark },
     { label: "Matching",        href: "/admin/matching",  icon: Tags },
     { label: "Log",             href: "/admin/logs",      icon: History },
   ];

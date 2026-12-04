@@ -39,7 +39,7 @@ function liveSources(userType: UserType): Result[] {
   if (userType === "Company") return OPPORTUNITIES.filter((o) => companyRoles.some((r) => r.id === o.id)).map((o) => ({ kind: "Opportunity", title: o.title, sub: o.status ?? "", href: "/company/opportunities" }));
   const a = getAdmin();
   return [
-    ...a.students.map((st) => ({ kind: "Student", title: st.name, sub: st.university ?? "", href: "/admin/people/users" })),
+    ...a.students.map((st) => ({ kind: "Student", title: st.name, sub: st.university ?? "", href: `/admin/students?u=${st.id}` })),
     ...a.companyUsers.map((c) => ({ kind: "Company", title: c.name, sub: c.industry, href: `/admin/companies/${c.id}` })),
   ];
 }

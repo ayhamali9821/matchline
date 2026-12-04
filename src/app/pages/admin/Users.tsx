@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { Download, KeyRound } from "lucide-react";
-import { PageTabs, ToolbarBox, FilterSelect, ResultsLine } from "../../components/ui/PageToolbar";
+import { ToolbarBox, FilterSelect, ResultsLine } from "../../components/ui/PageToolbar";
 import { SidePanel } from "../../components/ui/SidePanel";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
@@ -12,25 +12,26 @@ import { downloadCsv } from "../../utils/csv";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
 const weekAgo = (() => { const d = new Date(MOCK_TODAY + "T12:00"); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); })();
 
-// Users (plan section 3): Students, Companies, Admins, Account requests.
+// Students and Companies pages (one list each), and the account requests table shown under Waiting for you.
 // U2 open cases, U3 roles (Moderators do not see Suspend), U4 internal notes, U5 timed suspension.
 
 type Tab = "students" | "companies" | "admins" | "requests";
 type ChipKey = "Active" | "In training" | "Suspended" | "New";
 const statusVariant = (s: string) => s === "Suspended" ? "status-negative" : s === "In training" ? "status-positive" : "status-neutral";
 
-export function AdminUsers() {
+export function AdminUsers({ group }: { group: "students" | "companies" | "requests" }) {
   const a = useAdmin();
   const navigate = useNavigate();
   const { can } = useCan();
-  const [tab, setTab] = useParam("tab", "students");
+  const tab: Tab = group;
   const [sel, setSel] = useParam("u");
   const [reqSel, setReqSel] = useParam("r");
   const [chipParam] = useParam("chip");
   const [search, setSearch] = useState("");
   const [chips, setChips] = useState<ChipKey[]>(chipParam ? [chipParam as ChipKey] : []);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [uni, setUni] = useState("any"), [year, setYear] = useState("any"), [utype, setUtype] = useState("any"), [verif, setVerif] = useState("any"), [city, setCity] = useState("any"), [industry, setIndustry] = useState("any");
+  const [uniParam] = useParam("uni");
+  const [uni, setUni] = useState(uniParam || "any"), [year, setYear] = useState("any"), [utype, setUtype] = useState("any"), [verif, setVerif] = useState("any"), [city, setCity] = useState("any"), [industry, setIndustry] = useState("any");
   const [dialog, setDialog] = useState<"suspend" | "reactivate" | "account" | null>(null);
   const [length, setLength] = useState<"7 days" | "30 days" | "Permanent">("7 days");
   const [note, setNote] = useState("");
@@ -71,8 +72,6 @@ export function AdminUsers() {
 
   return (
     <div className="space-y-5">
-      <PageTabs label="User groups" value={tab as Tab} onChange={(t) => { setTab(t); setChips([]); }}
-        tabs={[{ id: "students", label: "Students", count: a.students.length }, { id: "companies", label: "Companies", count: a.companyUsers.length }, { id: "admins", label: "Admins", count: a.admins.length }, { id: "requests", label: "Account requests", count: requests.filter((r) => r.status === "Pending").length }]} />
       {tab !== "requests" && (
         <ToolbarBox search={search} onSearch={setSearch} placeholder="Search name or email" chips={toolbarChips} active={chips} onToggle={(k) => setChips(toggleIn(chips, k))}
           filtersOpen={filtersOpen} onFiltersOpen={setFiltersOpen} filterCount={[uni, year, utype, verif, city, industry].filter((x) => x !== "any").length}
