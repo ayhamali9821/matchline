@@ -61,10 +61,10 @@ import { AdminSkills } from "./pages/admin/Skills";
 import { AdminFeedbackModeration } from "./pages/admin/FeedbackModeration";
 import { AdminLogs } from "./pages/admin/Logs";
 import { AdminNotifications } from "./pages/admin/NotificationsPage";
-import { AdminSettings, AdminUniversities } from "./pages/admin/SettingsPage";
+import { AdminSettings, AdminSectors } from "./pages/admin/SettingsPage";
 import { AdminLogin } from "./pages/admin/AdminLogin";
 import { AdminCompanyPage } from "./pages/admin/CompanyPage";
-import { AdminUniversityList } from "./pages/admin/Universities";
+import { AdminUniversityList, AdminUniversityPage } from "./pages/admin/Universities";
 import { AdminSection, Moved } from "./pages/admin/AdminSection";
 import { ConfirmEmail } from "./pages/ConfirmEmail";
 import { ResetPassword } from "./pages/ResetPassword";
@@ -170,6 +170,7 @@ export const router = createBrowserRouter([
       { path: "students", element: <AdminUsers group="students" /> },
       { path: "companies", element: <AdminUsers group="companies" /> },
       { path: "universities", element: <AdminUniversityList /> },
+      { path: "universities/:id", element: <AdminUniversityPage /> },
       { path: "people", element: <Moved to="/admin/students" /> },
       { path: "people/users", element: <Moved to="/admin/students" /> },
       { path: "people/trust", element: <Moved to="/admin/queue/trust" /> },
@@ -181,9 +182,10 @@ export const router = createBrowserRouter([
       { path: "settings", element: <AdminSection id="settings" />, children: [
         { index: true, element: <Navigate to="rules" replace /> },
         { path: "rules", element: <AdminRules /> },
-        { path: "universities", element: <AdminUniversities /> },
+        { path: "sectors", element: <AdminSectors /> },
+        { path: "universities", element: <Moved to="/admin/universities" /> },
         { path: "admins", element: <AdminSettings /> },
-        { path: "lists", element: <Moved to="/admin/settings/universities" /> },
+        { path: "lists", element: <Moved to="/admin/settings/sectors" /> },
       ] },
       { path: "companies/:id", element: <AdminCompanyPage /> },
       { path: "logs", element: <AdminLogs /> },

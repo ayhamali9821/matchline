@@ -172,7 +172,7 @@ export const SECTORS: Sector[] = [
   SE("fintech", "Fintech", "التكنولوجيا المالية"), SE("startups", "Startups", "الشركات الناشئة"), SE("other", "Other", "أخرى"),
 ];
 
-export interface University { id: string; name: string; nameAr: string; documents: string[]; semester: { name: string; start: string; end: string }; studentNumber: string; emailDomains?: string[] }
+export interface University { id: string; name: string; nameAr: string; documents: string[]; semester: { name: string; start: string; end: string }; studentNumber: string; emailDomains?: string[]; aliases?: string[]; city?: string; website?: string; hidden?: boolean }
 const DEMO_DOMAINS: Record<string, string[]> = { ju: ["ju.edu.jo"], psut: ["psut.edu.jo"], yu: ["yu.edu.jo"], just: ["just.edu.jo"], hu: ["hu.edu.jo"], gju: ["gju.edu.jo"], aau: ["ammanu.edu.jo"] };
 const U = (id: string, name: string, nameAr: string, pattern: string): University =>
   ({ id, name, nameAr, emailDomains: DEMO_DOMAINS[id] ?? [], documents: ["Enrollment certificate", "Semester schedule", "Student ID card"], semester: { name: "Spring 2026", start: "2026-02-15", end: "2026-06-15" }, studentNumber: pattern });

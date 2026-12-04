@@ -89,7 +89,7 @@ export function StudentRegister() {
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email);
   const isUni = d.type === "University student";
   const uni = t.universities.find((u) => u.id === d.universityId);
-  const signupUnis = t.universities.filter((u) => u.emailDomains?.length);
+  const signupUnis = t.universities.filter((u) => u.emailDomains?.length && !u.hidden);
   const uniEmailOk = !isUni || (!!uni && emailMatchesUniversity(d.email, uni));
   const emailError = !d.email ? undefined : !emailValid ? "Enter a valid email." : !uniEmailOk && uni ? `Use your ${uni.name} email (it ends with @${uni.emailDomains![0]}).` : undefined;
   const [busy, setBusy] = useState(false), [codeError, setCodeError] = useState("");

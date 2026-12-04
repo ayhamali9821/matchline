@@ -9,7 +9,7 @@ import { cn } from "../../utils/cn";
 export const SECTIONS = {
   queue: { title: "Waiting for you", tabs: [["verification", "Company verification"], ["reports", "Reports"], ["requests", "Requests"], ["trust", "Trust & credibility"], ["feedback", "Feedback"]] },
   matching: { title: "Matching", tabs: [["skills", "Skills & tracks"], ["algorithm", "Algorithm & assessment"]] },
-  settings: { title: "Settings", tabs: [["rules", "Rules & limits"], ["universities", "Universities & sectors"], ["admins", "Admins & my account"]] },
+  settings: { title: "Settings", tabs: [["rules", "Rules & limits"], ["sectors", "Sectors"], ["admins", "Admins & my account"]] },
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 
