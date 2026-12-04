@@ -10,7 +10,6 @@ import { INFO_ONLY, decideFlag, isLate, useAdmin, type Flag, type SkillPoint } f
 
 // Trust & credibility (under Waiting for you): only signals the admin decides. Big gap, near lock
 // and locked are handled by the system (strikes and locks) and show on the person's page
-// (big gaps, strikes, companies that rate everyone lower) plus rating review requests.
 
 type Tab = Flag["target"];
 type ChipKey = "Big gap" | "Near lock" | "Locked" | "No-show" | "late";
