@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
-import { Download, KeyRound } from "lucide-react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { Download, KeyRound, X } from "lucide-react";
 import { ToolbarBox, FilterSelect, ResultsLine } from "../../components/ui/PageToolbar";
 import { SidePanel } from "../../components/ui/SidePanel";
 import { Badge } from "../../components/ui/Badge";
@@ -9,6 +9,7 @@ import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { AdminTable, DecisionDialog, Facts, PanelSection, Timeline, Waiting, fmtDate, fmtDateTime, toggleIn, useCan, useParam } from "../../components/admin/AdminKit";
 import { addNote, decideAccount, reactivateUser, resetPassword, suspendUser, useAdmin, type StudentUser, type CompanyUser } from "../../data/admin";
 import { downloadCsv } from "../../utils/csv";
+import { useTaxonomy } from "../../data/taxonomy";
 import { MOCK_TODAY } from "../../data/opportunityDetails";
 const weekAgo = (() => { const d = new Date(MOCK_TODAY + "T12:00"); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); })();
 
@@ -30,8 +31,16 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
   const [search, setSearch] = useState("");
   const [chips, setChips] = useState<ChipKey[]>(chipParam ? [chipParam as ChipKey] : []);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [uniParam] = useParam("uni");
-  const [uni, setUni] = useState(uniParam || "any"), [year, setYear] = useState("any"), [utype, setUtype] = useState("any"), [city, setCity] = useState("any"), [industry, setIndustry] = useState("any");
+  // Filters live in the address, so a filtered list can be shared or bookmarked.
+  const t = useTaxonomy();
+  const [params, setParams] = useSearchParams();
+  const f = (k: string) => params.get(k) ?? "any";
+  const setF = (k: string) => (v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v === "any") n.delete(k); else n.set(k, v); return n; }, { replace: true });
+  const FKEYS = group === "companies" ? ["sector", "city", "size", "roles", "rating", "joined"] : ["uni", "year", "type", "track", "assess", "locked", "joined"];
+  const clearAll = () => setParams((p) => { const n = new URLSearchParams(p); FKEYS.forEach((k) => n.delete(k)); return n; }, { replace: true });
+  const [sort, setSort] = useState<"newest" | "name" | "apps" | "strength" | "rating" | "roles">("newest");
+  const joinedOk = (j: string) => { const v = f("joined"); if (v === "any") return true; const d = new Date(MOCK_TODAY + "T12:00"); d.setDate(d.getDate() - Number(v)); return j >= d.toISOString().slice(0, 10); };
+  const sectorOf = (c: CompanyUser) => c.sectorId || t.sectors.find((s) => s.name === c.industry)?.id || "";
   const [dialog, setDialog] = useState<"suspend" | "reactivate" | "account" | null>(null);
   const [length, setLength] = useState<"7 days" | "30 days" | "Permanent">("7 days");
   const [note, setNote] = useState("");
@@ -39,8 +48,16 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
   const q = search.trim().toLowerCase();
   const isNew = (j: string) => j >= weekAgo;
   const chipOk = (status: string, joined: string) => chips.length === 0 || chips.some((c) => c === "New" ? isNew(joined) : c === status);
-  const students = a.students.filter((s) => (!q || s.name.toLowerCase().includes(q) || s.email.includes(q)) && chipOk(s.status, s.joinedAt) && (uni === "any" || s.university === uni) && (year === "any" || String(s.gradYear) === year) && (utype === "any" || s.userType === utype));
-  const companies = a.companyUsers.filter((c) => (!q || c.name.toLowerCase().includes(q) || c.email.includes(q)) && chipOk(c.status, c.joinedAt) && (city === "any" || c.city === city) && (industry === "any" || c.industry === industry));
+  const students = a.students.filter((s) => (!q || s.name.toLowerCase().includes(q) || s.email.includes(q)) && chipOk(s.status, s.joinedAt)
+    && (f("uni") === "any" || s.university === f("uni")) && (f("year") === "any" || String(s.gradYear) === f("year")) && (f("type") === "any" || (s.userType ?? "University student") === f("type"))
+    && (f("track") === "any" || s.track === f("track")) && (f("assess") === "any" || (f("assess") === "done") === !!s.assessmentDone)
+    && (f("locked") === "any" || (f("locked") === "yes") === (s.lockedSkills ?? 0) > 0) && joinedOk(s.joinedAt))
+    .sort((x, y) => sort === "name" ? x.name.localeCompare(y.name) : sort === "apps" ? y.applications - x.applications : sort === "strength" ? y.strength - x.strength : y.joinedAt.localeCompare(x.joinedAt));
+  const companies = a.companyUsers.filter((c) => (!q || c.name.toLowerCase().includes(q) || c.email.includes(q)) && chipOk(c.status, c.joinedAt)
+    && (f("sector") === "any" || sectorOf(c) === f("sector")) && (f("city") === "any" || c.city === f("city")) && (f("size") === "any" || c.size === f("size"))
+    && (f("roles") === "any" || (f("roles") === "open" ? c.openRoles > 0 : c.openRoles === 0))
+    && (f("rating") === "any" || (f("rating") === "none" ? !c.rating : c.rating >= Number(f("rating")))) && joinedOk(c.joinedAt))
+    .sort((x, y) => sort === "name" ? x.name.localeCompare(y.name) : sort === "rating" ? y.rating - x.rating : sort === "roles" ? y.openRoles - x.openRoles : y.joinedAt.localeCompare(x.joinedAt));
   const admins = a.admins.filter((x) => !q || x.name.toLowerCase().includes(q) || x.email.includes(q));
   const requests = a.accountRequests;
 
@@ -63,8 +80,15 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
   const notes = person ? a.notes.filter((n) => n.userId === person.id) : [];
 
   const exportCsv = () => tab === "companies"
-    ? downloadCsv(`companies-${MOCK_TODAY}.csv`, ["Name", "Email", "City", "Industry", "Status", "Open roles", "Rating", "Verified"], companies.map((c) => [c.name, c.email, c.city, c.industry, c.status, c.openRoles, c.rating, c.verifiedAt]))
-    : downloadCsv(`students-${MOCK_TODAY}.csv`, ["Name", "Email", "University", "Graduation", "Status", "Profile strength", "Applications", "Last sign-in"], students.map((s) => [s.name, s.email, s.university, s.gradYear, s.status, s.strength, s.applications, s.lastSignIn]));
+    ? downloadCsv(`companies-${MOCK_TODAY}.csv`, ["Name", "Email", "Sector", "City", "Size", "Status", "Open roles", "Rating", "Verified", "Joined"], companies.map((c) => [c.name, c.email, t.sectors.find((s) => s.id === sectorOf(c))?.name ?? c.industry, c.city, c.size ?? "", c.status, c.openRoles, c.rating, c.verifiedAt, c.joinedAt]))
+    : downloadCsv(`students-${MOCK_TODAY}.csv`, ["Name", "Email", "Type", "University", "Track", "Graduation", "Status", "Assessment", "Locked skills", "Profile strength", "Applications", "Joined", "Last sign-in"], students.map((s) => [s.name, s.email, s.userType ?? "University student", s.university, s.track ?? "", s.gradYear, s.status, s.assessmentDone ? "Done" : "Not done", s.lockedSkills ?? 0, s.strength, s.applications, s.joinedAt, s.lastSignIn]));
+  // Active filters as removable chips under the toolbar.
+  const LABELS: Record<string, [string, (v: string) => string]> = {
+    uni: ["University", (v) => v], year: ["Graduation", (v) => v], type: ["Type", (v) => v], track: ["Track", (v) => v], assess: ["Assessment", (v) => (v === "done" ? "Done" : "Not done")], locked: ["Locked skill", (v) => (v === "yes" ? "Has one" : "None")],
+    sector: ["Sector", (v) => t.sectors.find((s) => s.id === v)?.name ?? v], city: ["City", (v) => v], size: ["Size", (v) => `${v} people`], roles: ["Open roles", (v) => (v === "open" ? "Has open roles" : "None")], rating: ["Rating", (v) => (v === "none" ? "No rating" : `${v}+`)], joined: ["Joined", (v) => `Last ${v} days`],
+  };
+  const activeF = FKEYS.filter((k) => f(k) !== "any");
+  const JOINED: [string, string][] = [["any", "Any time"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["90", "Last 90 days"]];
   const uniq = (xs: string[]) => [...new Set(xs)].sort().map((x) => [x, x] as [string, string]);
   const toolbarChips = tab === "admins" || tab === "requests" ? undefined : ([
     { key: "Active", label: "Active" }, ...(tab === "students" ? [{ key: "In training", label: "In training" }] : []), { key: "Suspended", label: "Suspended" }, { key: "New", label: "New this week" },
@@ -74,24 +98,39 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
     <div className="space-y-5">
       {tab !== "requests" && (
         <ToolbarBox search={search} onSearch={setSearch} placeholder="Search name or email" chips={toolbarChips} active={chips} onToggle={(k) => setChips(toggleIn(chips, k))}
-          filtersOpen={filtersOpen} onFiltersOpen={setFiltersOpen} filterCount={[uni, year, utype, city, industry].filter((x) => x !== "any").length}
+          filtersOpen={filtersOpen} onFiltersOpen={setFiltersOpen} filterCount={activeF.length}
+          sort={sort} onSort={setSort} sorts={tab === "companies" ? [{ key: "newest", label: "Newest" }, { key: "name", label: "Name" }, { key: "rating", label: "Rating" }, { key: "roles", label: "Open roles" }] : [{ key: "newest", label: "Newest" }, { key: "name", label: "Name" }, { key: "apps", label: "Applications" }, { key: "strength", label: "Profile strength" }]}
           panel={tab === "students" ? <>
-            <FilterSelect label="University" value={uni} onChange={setUni} options={[["any", "Any"], ...uniq(a.students.map((s) => s.university))]} />
-            <FilterSelect label="Graduation" value={year} onChange={setYear} options={[["any", "Any"], ...uniq(a.students.map((s) => String(s.gradYear)))]} />
-            <FilterSelect label="Type" value={utype} onChange={setUtype} options={[["any", "Any"], ["University student", "University student"], ["Recent graduate", "Recent graduate"], ["Course learner", "Course or bootcamp"], ["Career switcher", "Career switcher"]]} />
+            <FilterSelect label="Type" value={f("type")} onChange={setF("type")} options={[["any", "Any"], ["University student", "University student"], ["Recent graduate", "Recent graduate"], ["Course learner", "Course or bootcamp"], ["Career switcher", "Career switcher"]]} />
+            <FilterSelect label="University" value={f("uni")} onChange={setF("uni")} options={[["any", "Any"], ...uniq(a.students.map((s) => s.university).filter(Boolean))]} />
+            <FilterSelect label="Track" value={f("track")} onChange={setF("track")} options={[["any", "Any"], ...uniq(a.students.map((s) => s.track ?? "").filter(Boolean))]} />
+            <FilterSelect label="Graduation" value={f("year")} onChange={setF("year")} options={[["any", "Any"], ...uniq(a.students.map((s) => String(s.gradYear)).filter((y) => y !== "0"))]} />
+            <FilterSelect label="Assessment" value={f("assess")} onChange={setF("assess")} options={[["any", "Any"], ["done", "Done"], ["not", "Not done"]]} />
+            <FilterSelect label="Locked skill" value={f("locked")} onChange={setF("locked")} options={[["any", "Any"], ["yes", "Has one"], ["no", "None"]]} />
+            <FilterSelect label="Joined" value={f("joined")} onChange={setF("joined")} options={JOINED} />
           </> : tab === "companies" ? <>
-            <FilterSelect label="City" value={city} onChange={setCity} options={[["any", "Any"], ...uniq(a.companyUsers.map((c) => c.city))]} />
-            <FilterSelect label="Industry" value={industry} onChange={setIndustry} options={[["any", "Any"], ...uniq(a.companyUsers.map((c) => c.industry))]} />
+            <FilterSelect label="Sector" value={f("sector")} onChange={setF("sector")} options={[["any", "Any"], ...t.sectors.filter((s) => !s.hidden).map((s) => [s.id, s.name] as [string, string])]} />
+            <FilterSelect label="City" value={f("city")} onChange={setF("city")} options={[["any", "Any"], ...uniq(a.companyUsers.map((c) => c.city).filter(Boolean))]} />
+            <FilterSelect label="Size" value={f("size")} onChange={setF("size")} options={[["any", "Any"], ["1-10", "1-10"], ["11-50", "11-50"], ["51-200", "51-200"], ["201-500", "201-500"], ["500+", "500+"]]} />
+            <FilterSelect label="Open roles" value={f("roles")} onChange={setF("roles")} options={[["any", "Any"], ["open", "Has open roles"], ["none", "None"]]} />
+            <FilterSelect label="Rating" value={f("rating")} onChange={setF("rating")} options={[["any", "Any"], ["4", "4+"], ["3", "3+"], ["none", "No rating"]]} />
+            <FilterSelect label="Joined" value={f("joined")} onChange={setF("joined")} options={JOINED} />
           </> : undefined}>
           {tab !== "admins" && <button type="button" onClick={exportCsv} className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-quiet-hover"><Download className="size-4" />Export CSV</button>}
         </ToolbarBox>
       )}
 
+      {(tab === "students" || tab === "companies") && activeF.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {activeF.map((k) => <button key={k} type="button" onClick={() => setF(k)("any")} aria-label={`Remove filter ${LABELS[k][0]}`} className="inline-flex items-center gap-1.5 rounded-md bg-signal-tint px-2.5 py-1 text-sm text-signal ring-1 ring-signal">{LABELS[k][0]}: {LABELS[k][1](f(k))}<X className="size-3.5" /></button>)}
+          <button type="button" onClick={clearAll} className="text-sm underline underline-offset-2">Clear all</button>
+        </div>)}
+
       {tab === "students" && <>
         <ResultsLine shown={students.length} total={a.students.length} noun="students" />
         <AdminTable label="Students" rows={students} onOpen={(r) => setSel(r.id)} columns={[
           { key: "n", label: "Name", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{r.email}</span></span></span> },
-          { key: "u", label: "Type · university", render: (r) => <span className="text-muted-foreground"><span className="block text-foreground">{r.userType ?? "University student"}</span>{r.university} · {r.gradYear}</span> },
+          { key: "u", label: "Type · university", render: (r) => <span className="text-muted-foreground"><span className="block text-foreground">{r.userType ?? "University student"}</span>{[r.university, r.track, r.gradYear || ""].filter(Boolean).join(" · ")}</span> },
           { key: "s", label: "Status", render: (r) => <Badge variant={statusVariant(r.status)}>{r.status}</Badge> },
           { key: "p", label: "Profile", className: "md:text-right", render: (r) => <span className="tabular-nums">{r.strength}%</span> },
           { key: "a", label: "Applications", className: "md:text-right", render: (r) => <span className="tabular-nums">{r.applications}</span> },
@@ -101,7 +140,7 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
       {tab === "companies" && <>
         <ResultsLine shown={companies.length} total={a.companyUsers.length} noun="companies" />
         <AdminTable label="Companies" rows={companies} onOpen={(r) => navigate(`/admin/companies/${r.id}`)} columns={[
-          { key: "n", label: "Name", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{r.city} · {r.industry}</span></span></span> },
+          { key: "n", label: "Name", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{[t.sectors.find((x) => x.id === sectorOf(r))?.name ?? r.industry, r.city, r.size && `${r.size} people`].filter(Boolean).join(" · ")}</span></span></span> },
           { key: "s", label: "Status", render: (r) => <Badge variant={statusVariant(r.status)}>{r.status}</Badge> },
           { key: "o", label: "Open roles", className: "md:text-right", render: (r) => <span className="tabular-nums">{r.openRoles}</span> },
           { key: "r", label: "Rating", className: "md:text-right", render: (r) => <span className="tabular-nums">{r.rating.toFixed(1)}</span> },
