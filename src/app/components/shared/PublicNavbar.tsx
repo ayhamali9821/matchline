@@ -37,7 +37,7 @@ export function PublicNavbar({ logoHidden = false }: { logoHidden?: boolean }) {
 
   return (
     <header className={cn("fixed inset-x-0 top-0 z-50 border-b bg-background transition-colors", scrolled ? "border-divider" : "border-transparent")}>
-      <nav aria-label="Main" className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 lg:px-10">
+      <nav aria-label="Main" className="flex h-16 items-center justify-between gap-6 px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
         <Link to="/" aria-label="Matchline home" className="flex w-fit items-center gap-2 text-foreground">
           <span id="nav-logo-mark" className={cn("inline-flex transition-opacity", logoHidden && "opacity-0")}><LogoMark size={28} /></span>
           <span className="text-xl font-bold tracking-tight">Matchline</span>
