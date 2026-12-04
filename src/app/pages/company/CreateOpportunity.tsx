@@ -9,7 +9,8 @@ import { StepWizard, useAutosave, type WizardStep } from "../../components/forms
 import { LevelPicker } from "../../components/trust/LevelPicker";
 import { Button } from "../../components/ui/button";
 import { matches, skillsForTrack, useTaxonomy } from "../../data/taxonomy";
-import { SOFT_SKILLS, isInterviewVisible } from "../../data/softSkills";
+import { SOFT_SKILL_GROUPS, SOFT_SKILL_INFO, isInterviewVisible } from "../../data/softSkills";
+import { GroupedPicker } from "../../components/forms/GroupedPicker";
 import { liveCount } from "../../data/matching";
 import { PAST_ROLES, type RoleDraft } from "../../data/companyRoles";
 import { cn } from "../../utils/cn";
@@ -151,12 +152,22 @@ export function CreateOpportunity() {
       </div>) },
     { id: "soft", title: "Soft skills", hint: "Pick the ones that matter most for this role. Most good roles use 3 to 7.", valid: d.soft.length > 0, render: () => (
       <div className="space-y-4">
-        <div className="flex flex-wrap gap-2">{SOFT_SKILLS.map((s) => { const on = d.soft.some((x) => x.skill === s); return <Chip key={s} on={on} onClick={() => up({ soft: equal(on ? d.soft.filter((x) => x.skill !== s) : [...d.soft, { skill: s, share: 0 }]) })}>{s}{isInterviewVisible(s) ? "" : " ·"}</Chip>; })}</div>
+        <GroupedPicker range={[3, 7]} selected={d.soft.map((x) => x.skill)}
+          groups={SOFT_SKILL_GROUPS.map((g) => ({ name: g.group, items: g.skills.map((s) => ({ id: s, label: s, info: SOFT_SKILL_INFO[s], tag: isInterviewVisible(s) ? undefined : "Rated during training" })) }))}
+          onToggle={(s) => { const on = d.soft.some((x) => x.skill === s); up({ soft: equal(on ? d.soft.filter((x) => x.skill !== s) : [...d.soft, { skill: s, share: 0 }]) }); }} />
         {d.soft.length > 7 && <p className="flex items-start gap-2 rounded-md bg-status-waiting-bg p-3 text-sm text-status-waiting"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{d.soft.length} soft skills spread the weight thin. 3 to 7 usually gives a clearer match.</p>}
-        <p className="text-xs text-muted-foreground">Skills marked · show only during training, so you won't rate them after the interview; they still count in the match through the assessment.</p>
+        <p className="text-xs text-muted-foreground">Skills tagged "Rated during training" aren't rated after the interview; they still count in the match through the assessment. Tap ⓘ to read what a skill means.</p>
       </div>) },
     { id: "interests", title: "Interests", hint: "What students who'd enjoy this role want to work on. Interests have no weight; they help students find the role.", render: () => (
-      <div className="flex flex-wrap gap-2">{t.interests.filter((i) => d.tracks.length === 0 || i.tracks.some((x) => d.tracks.includes(x))).map((i) => <Chip key={i.id} on={d.interests.includes(i.id)} onClick={() => up({ interests: d.interests.includes(i.id) ? d.interests.filter((x) => x !== i.id) : [...d.interests, i.id] })}>{i.name}</Chip>)}</div>) },
+      <GroupedPicker selected={d.interests} onToggle={(id) => up({ interests: d.interests.includes(id) ? d.interests.filter((x) => x !== id) : [...d.interests, id] })}
+        groups={(() => {
+          const shown = t.interests.filter((i) => d.tracks.length === 0 || i.tracks.some((x) => d.tracks.includes(x)));
+          const fieldOf = (i: (typeof shown)[number]) => t.tracks.find((tr) => tr.id === (i.tracks.find((x) => d.tracks.includes(x)) ?? i.tracks[0]))?.field;
+          return t.fields.map((f) => ({ name: f.name, items: shown.filter((i) => fieldOf(i) === f.id).map((i) => {
+            const related = i.skills.map((k) => t.skills.find((x) => x.id === k)?.name).filter(Boolean);
+            return { id: i.id, label: i.name, info: related.length ? `Students into this often work with ${related.join(", ")}.` : undefined };
+          }) }));
+        })()} />) },
     { id: "weights", title: "Weights and who sees it", hint: "How the match is calculated, and how close a student must be to see this role.", valid: skillSum === 100 && softSum === 100, render: () => (
       <div className="space-y-6">
         <section className="space-y-3">
