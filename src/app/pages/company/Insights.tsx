@@ -80,7 +80,7 @@ function InsightsDemo() {
           <ul className="space-y-2">{r.funnel.map(([stage, n, days], i) => (
             <li key={stage} className="grid grid-cols-[6.5rem_minmax(0,1fr)_5.5rem] items-center gap-3 text-sm">
               <span>{stage}</span>
-              <span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-signal" style={{ width: `${(n / r.funnel[0][1]) * 100}%` }} /></span>
+              <span className="h-2 rounded-md bg-muted"><span className="block h-full rounded-md bg-signal" style={{ width: `${(n / r.funnel[0][1]) * 100}%` }} /></span>
               <span className="text-right tabular-nums">{n}{i > 0 && <span className="text-muted-foreground"> · {days}d</span>}</span>
             </li>))}</ul>
           <p className="mt-2 text-xs text-muted-foreground">Number at each stage · your average days to move them on.</p>

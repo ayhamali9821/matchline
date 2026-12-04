@@ -115,7 +115,7 @@ export function RecruitmentPipeline() {
                 <button key={st} type="button" aria-pressed={on} onClick={() => setStage(st)} className={cn("border-r border-divider p-4 text-left last:border-0", on && "bg-signal-tint")}>
                   <span className={cn("block text-sm", on ? "font-semibold text-signal" : "text-muted-foreground")}>{st}</span>
                   <span className="block text-3xl font-bold tabular-nums">{n}</span>
-                  <span className="mt-2 block h-1.5 rounded-full bg-muted"><span className={cn("block h-full rounded-full", on ? "bg-signal" : "bg-foreground")} style={{ width: `${open.length ? (n / open.length) * 100 : 0}%` }} /></span>
+                  <span className="mt-2 block h-1.5 rounded-md bg-muted"><span className={cn("block h-full rounded-md", on ? "bg-signal" : "bg-foreground")} style={{ width: `${open.length ? (n / open.length) * 100 : 0}%` }} /></span>
                 </button>
               );
             })}

@@ -68,7 +68,7 @@ export function DecisionDialog({ open, onOpenChange, title, options, initial, pr
           <label htmlFor="decision-reason" className="mb-1 block font-medium">Reason <span className="font-normal text-muted-foreground">(required, sent to the people involved)</span></label>
           {presets && presets.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
-              {presets.map((p) => <button key={p} type="button" onClick={() => setReason(p)} className="rounded-full bg-muted px-2.5 py-1 text-xs hover:bg-quiet-hover">{p}</button>)}
+              {presets.map((p) => <button key={p} type="button" onClick={() => setReason(p)} className="rounded-md bg-muted px-2.5 py-1 text-xs hover:bg-quiet-hover">{p}</button>)}
             </div>
           )}
           <textarea id="decision-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Explain your decision"

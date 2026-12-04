@@ -31,7 +31,7 @@ function VerdictRow({ name, sub, value, onChange, showEvidence }: { name: string
       <div role="radiogroup" aria-label={`${name}: did the student show this?`} className="flex flex-wrap gap-1.5">
         {([["as-described", "As described"], ["stronger", "Stronger"], ["weaker", "Weaker"]] as const).map(([k, l]) => (
           <button key={k} type="button" role="radio" aria-checked={value.verdict === k} onClick={() => onChange({ ...value, verdict: k, gap: k === "weaker" ? value.gap : undefined })}
-            className={cn("rounded-full px-3 py-1.5 text-sm", value.verdict === k ? (k === "weaker" ? "bg-status-waiting-bg font-medium text-status-waiting ring-1 ring-status-waiting" : "bg-signal-tint font-medium text-signal ring-1 ring-signal") : "bg-muted hover:bg-quiet-hover")}>{l}</button>
+            className={cn("rounded-md px-3 py-1.5 text-sm", value.verdict === k ? (k === "weaker" ? "bg-status-waiting-bg font-medium text-status-waiting ring-1 ring-status-waiting" : "bg-signal-tint font-medium text-signal ring-1 ring-signal") : "bg-muted hover:bg-quiet-hover")}>{l}</button>
         ))}
       </div>
       {value.verdict === "weaker" && (
@@ -47,7 +47,7 @@ function VerdictRow({ name, sub, value, onChange, showEvidence }: { name: string
         <div className="space-y-2 rounded-md bg-muted p-3 text-sm">
           <p className="font-medium">Is the evidence valid?</p>
           <ul>{showEvidence.map((l) => <li key={l}><a href={`https://${l}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">{l}<ExternalLink className="size-3.5" /></a></li>)}</ul>
-          <div className="flex flex-wrap gap-1.5">{([["valid", "Valid"], ["not-valid", "Not valid"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={value.evidence === k} onClick={() => onChange({ ...value, evidence: k })} className={cn("rounded-full px-3 py-1 text-sm", value.evidence === k ? "bg-primary text-primary-foreground" : "bg-card")}>{l}</button>)}</div>
+          <div className="flex flex-wrap gap-1.5">{([["valid", "Valid"], ["not-valid", "Not valid"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={value.evidence === k} onClick={() => onChange({ ...value, evidence: k })} className={cn("rounded-md px-3 py-1 text-sm", value.evidence === k ? "bg-primary text-primary-foreground" : "bg-card")}>{l}</button>)}</div>
           {value.evidence === "not-valid" && <select value={value.evidenceReason ?? ""} onChange={(e) => onChange({ ...value, evidenceReason: e.target.value })} aria-label="Why it's not valid" className="h-9 w-full rounded-md border border-input bg-card px-2"><option value="">Why?</option>{EVIDENCE_REASONS.map((r) => <option key={r}>{r}</option>)}</select>}
           {value.evidence === "not-valid" && <p className="text-xs text-muted-foreground">This goes to the Matchline team to confirm. The student can appeal.</p>}
         </div>

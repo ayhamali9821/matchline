@@ -136,7 +136,7 @@ export function AdminVerification() {
             <legend className="mb-2 font-medium">What is missing?</legend>
             <div className="flex flex-wrap gap-2">
               {MISSING.map((m) => <button key={m} type="button" aria-pressed={missing.includes(m)} onClick={() => setMissing(toggleIn(missing, m))}
-                className={cn("rounded-full px-3 py-1.5 text-sm", missing.includes(m) ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted")}>{m}</button>)}
+                className={cn("rounded-md px-3 py-1.5 text-sm", missing.includes(m) ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted")}>{m}</button>)}
             </div>
           </fieldset>
         </DecisionDialog>
@@ -160,7 +160,7 @@ function Calls({ c }: { c: CompanyApp }) {
           <p className="mt-1 text-muted-foreground">{x.notes}</p></li>))}</ul>
       {can("verification") && c.status !== "Approved" && c.status !== "Rejected" && (
         <div className="mt-3 space-y-2 rounded-md border border-card-border p-3 text-sm">
-          <div className="flex flex-wrap gap-2">{(Object.keys(LABEL) as (keyof typeof LABEL)[]).map((k) => <button key={k} type="button" aria-pressed={outcome === k} onClick={() => setOutcome(k)} className={cn("rounded-full px-3 py-1.5", outcome === k ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted")}>{LABEL[k]}</button>)}</div>
+          <div className="flex flex-wrap gap-2">{(Object.keys(LABEL) as (keyof typeof LABEL)[]).map((k) => <button key={k} type="button" aria-pressed={outcome === k} onClick={() => setOutcome(k)} className={cn("rounded-md px-3 py-1.5", outcome === k ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted")}>{LABEL[k]}</button>)}</div>
           <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What did they say?" className="w-full rounded-md border border-input bg-card px-3 py-2" />
           {outcome === "call_back" && <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="h-10 rounded-md border border-input bg-card px-3" />}
           <Button size="sm" disabled={notes.trim().length < 3} onClick={async () => { await logCall(c.id, outcome, notes.trim(), outcome === "call_back" && when ? new Date(when).toISOString() : undefined); setNotes(""); setWhen(""); }}>Log call</Button>

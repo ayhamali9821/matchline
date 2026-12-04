@@ -633,8 +633,8 @@ export function StudentCompanyProfile() {
                             <div key={star} className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                               <span className="w-4 shrink-0 text-right">{star}</span>
                               <Star className="w-3 h-3 fill-status-waiting text-status-waiting shrink-0" />
-                              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
-                                <div className="h-full bg-status-waiting rounded-full" style={{ width: `${pct}%` }} />
+                              <div className="flex-1 h-2 rounded-md bg-muted overflow-hidden">
+                                <div className="h-full bg-status-waiting rounded-md" style={{ width: `${pct}%` }} />
                               </div>
                               <span className="w-4 shrink-0">{count}</span>
                             </div>

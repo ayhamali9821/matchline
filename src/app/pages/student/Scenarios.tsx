@@ -51,7 +51,7 @@ function DemoScenarios() {
         </div>
         {!s.done && <div>
           <div className="flex justify-between text-sm text-muted-foreground"><span>Situation {Math.min(s.i + 1, DEMO.length)} of {DEMO.length}</span><span>Sample of the 80-100 situations</span></div>
-          <div className="mt-2 h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-signal transition-all" style={{ width: `${(s.i / DEMO.length) * 100}%` }} /></div>
+          <div className="mt-2 h-1.5 rounded-md bg-muted"><div className="h-full rounded-md bg-signal transition-all" style={{ width: `${(s.i / DEMO.length) * 100}%` }} /></div>
         </div>}
 
         {s.done ? (

@@ -76,7 +76,7 @@ export function ToolbarBox<K extends string, S extends string>({
       <div className={cn("flex flex-wrap items-center justify-between gap-2", inlineChips && "sm:grid sm:grid-cols-[1fr_auto_1fr]")}>
         {onSearch ? (
           <label className={cn(
-            "flex h-10 w-full items-center gap-2 rounded-full border bg-card px-3 text-sm transition-[width,border-color,box-shadow] duration-200 sm:w-44",
+            "flex h-10 w-full items-center gap-2 rounded-md border bg-card px-3 text-sm transition-[width,border-color,box-shadow] duration-200 sm:w-44",
             wide ? "border-signal ring-2 ring-signal/25 sm:w-80" : "border-input hover:border-secondary-border-hover"
           )}>
             <Search className={cn("size-4 shrink-0", wide ? "text-signal" : "text-muted-foreground")} aria-hidden="true" />
@@ -87,7 +87,7 @@ export function ToolbarBox<K extends string, S extends string>({
               className="min-w-0 flex-1 border-0 bg-transparent p-0 outline-none focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
-              <button type="button" onClick={() => onSearch("")} aria-label="Clear search" className="grid size-6 place-items-center rounded-full text-muted-foreground hover:bg-quiet-hover hover:text-foreground">
+              <button type="button" onClick={() => onSearch("")} aria-label="Clear search" className="grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-quiet-hover hover:text-foreground">
                 <X className="size-3.5" />
               </button>
             )}
@@ -99,7 +99,7 @@ export function ToolbarBox<K extends string, S extends string>({
               const on = active.includes(c.key);
               return (
                 <button key={c.key} type="button" aria-pressed={on} onClick={() => onToggle(c.key)}
-                  className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted text-foreground hover:bg-quiet-hover")}>
+                  className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-3.5 text-sm transition-colors", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted text-foreground hover:bg-quiet-hover")}>
                   {c.label}{c.count !== undefined && <span className={cn("text-xs tabular-nums", on ? "opacity-80" : "text-muted-foreground")}>{c.count}</span>}
                   {on && <X className="size-3.5" aria-hidden="true" />}
                 </button>
@@ -148,7 +148,7 @@ export function ToolbarBox<K extends string, S extends string>({
               <button
                 key={c.key} type="button" aria-pressed={on} onClick={() => onToggle(c.key)}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors",
+                  "inline-flex h-8 items-center gap-1.5 rounded-md px-3.5 text-sm transition-colors",
                   on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted text-foreground hover:bg-quiet-hover"
                 )}
               >

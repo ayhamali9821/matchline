@@ -42,7 +42,7 @@ export function AssessmentTab() {
           {a.dropOff.map((d) => (
             <li key={d.q} className="grid grid-cols-[6rem_minmax(0,1fr)_3rem] items-center gap-3 text-sm">
               <span className="text-muted-foreground">Question {d.q}</span>
-              <span className="h-2.5 rounded-full bg-muted"><span className={cn("block h-full rounded-full", d === worst ? "bg-danger" : "bg-foreground")} style={{ width: `${(d.left / maxLeft) * 100}%` }} /></span>
+              <span className="h-2.5 rounded-md bg-muted"><span className={cn("block h-full rounded-md", d === worst ? "bg-danger" : "bg-foreground")} style={{ width: `${(d.left / maxLeft) * 100}%` }} /></span>
               <span className="text-right tabular-nums">{d.left}</span>
             </li>
           ))}
@@ -62,7 +62,7 @@ export function AssessmentTab() {
               {g.skills.map((s) => (
                 <div key={s} className="mb-1.5 grid grid-cols-[13rem_minmax(0,1fr)] items-center gap-3 text-sm">
                   <span className={cn("truncate", easy.includes(s) && "font-semibold text-danger")}>{s}</span>
-                  <span className="flex h-3 overflow-hidden rounded-full" role="img" aria-label={`${s}: ${DIST[s].map((v, i) => `${v}% ${BANDS[i]}`).join(", ")}`}>
+                  <span className="flex h-3 overflow-hidden rounded-md" role="img" aria-label={`${s}: ${DIST[s].map((v, i) => `${v}% ${BANDS[i]}`).join(", ")}`}>
                     {DIST[s].map((v, i) => <span key={i} className="h-full bg-signal" style={{ width: `${v}%`, opacity: 0.25 + i * 0.25 }} />)}
                   </span>
                 </div>

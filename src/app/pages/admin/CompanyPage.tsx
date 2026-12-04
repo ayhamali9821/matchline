@@ -127,7 +127,7 @@ export function AdminCompanyPage() {
               <p className="mb-3 text-sm text-muted-foreground">How hard this company's interviews are. A hard company that rates a student weak should not hurt the profile much.</p>
               <div role="radiogroup" aria-label="Interview difficulty" className="flex flex-wrap gap-2">
                 {DIFFICULTY.map((d, i) => <button key={d} type="button" role="radio" aria-checked={difficulty === i + 1} disabled={!can("users")} onClick={() => setDifficulty(i + 1)}
-                  className={cn("rounded-full px-3.5 py-1.5 text-sm", difficulty === i + 1 ? "bg-primary font-medium text-primary-foreground" : "bg-muted hover:bg-quiet-hover")}>{i + 1} · {d}</button>)}
+                  className={cn("rounded-md px-3.5 py-1.5 text-sm", difficulty === i + 1 ? "bg-primary font-medium text-primary-foreground" : "bg-muted hover:bg-quiet-hover")}>{i + 1} · {d}</button>)}
               </div>
               <p className="mt-3 flex items-start gap-2 rounded-md bg-signal-tint p-3 text-sm text-signal"><Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden="true" />Suggested: {st.suggested} · {DIFFICULTY[st.suggested - 1]}. {st.suggestedWhy}</p>
             </div>

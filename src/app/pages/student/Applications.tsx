@@ -90,7 +90,7 @@ function Stepper({ status }: { status: AppStatus }) {
         const done = i < at, now = i === at;
         return (
           <li key={s} className="min-w-0">
-            <div className={cn("h-1.5 rounded-full", done ? "bg-foreground" : now ? "bg-signal" : "bg-muted")} />
+            <div className={cn("h-1.5 rounded-md", done ? "bg-foreground" : now ? "bg-signal" : "bg-muted")} />
             <span className={cn("mt-1.5 block truncate text-xs", now ? "font-semibold text-signal" : done ? "text-foreground" : "text-muted-foreground")}>
               {now && <span className="sr-only">Current step: </span>}{s}
             </span>
@@ -241,7 +241,7 @@ export function StudentApplications() {
         <div className="flex gap-1 overflow-x-auto md:hidden" role="tablist" aria-label="Stage">
           {STEPS.map((st) => (
             <button key={st} type="button" role="tab" aria-selected={mobileStage === st} onClick={() => setMobileStage(st)}
-              className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", mobileStage === st ? "bg-primary text-primary-foreground" : "bg-muted")}>
+              className={cn("shrink-0 rounded-md px-3 py-1.5 text-sm", mobileStage === st ? "bg-primary text-primary-foreground" : "bg-muted")}>
               {st} <span className="tabular-nums opacity-70">{open.filter((a) => a.status === st).length}</span>
             </button>
           ))}

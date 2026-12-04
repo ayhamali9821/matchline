@@ -105,7 +105,7 @@ export function StudentProfile() {
                   <li key={s.skillId} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 first:pt-0 last:pb-0">
                     <span className="w-32 shrink-0 font-medium">{skillName(s.skillId)}</span>
                     <span className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="h-2 flex-1 rounded-full bg-muted"><span className={cn("block h-full rounded-full", s.verified !== null ? "bg-signal" : "bg-foreground/40")} style={{ width: `${level * 10}%` }} /></span>
+                      <span className="h-2 flex-1 rounded-md bg-muted"><span className={cn("block h-full rounded-md", s.verified !== null ? "bg-signal" : "bg-foreground/40")} style={{ width: `${level * 10}%` }} /></span>
                       <span className="w-10 text-right text-sm font-semibold tabular-nums">{level}/10</span>
                     </span>
                     <TrustTag skill={s} />
@@ -124,7 +124,7 @@ export function StudentProfile() {
               {(allSoft ? soft : soft.slice(0, 5)).map((x) => (
                 <li key={x.skill} className="grid grid-cols-[11rem_minmax(0,1fr)_3rem] items-center gap-3 text-sm">
                   <span className="truncate">{x.skill}</span>
-                  <span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-signal" style={{ width: `${x.value}%` }} /></span>
+                  <span className="h-2 rounded-md bg-muted"><span className="block h-full rounded-md bg-signal" style={{ width: `${x.value}%` }} /></span>
                   <span className="text-right font-semibold tabular-nums">{x.value}%</span>
                 </li>
               ))}
@@ -186,7 +186,7 @@ export function StudentProfile() {
                 return (
                   <li key={i.id}>
                     <div className="flex items-baseline justify-between gap-2"><span className="font-medium">{i.name}</span><span className="text-xs text-muted-foreground">{have.length} of {i.skills.length} skills</span></div>
-                    <div className="mt-1.5 h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-signal" style={{ width: `${i.skills.length ? (have.length / i.skills.length) * 100 : 0}%` }} /></div>
+                    <div className="mt-1.5 h-1.5 rounded-md bg-muted"><div className="h-full rounded-md bg-signal" style={{ width: `${i.skills.length ? (have.length / i.skills.length) * 100 : 0}%` }} /></div>
                     {nextSkill && <p className="mt-1 text-xs text-muted-foreground">What to learn next: <b className="text-foreground">{skillName(nextSkill)}</b></p>}
                   </li>
                 );

@@ -44,7 +44,7 @@ export function PublicProfile({ student }: { student: Student }) {
       ))}
       <section>
         <h3 className="mb-2 text-sm font-semibold">Interested in</h3>
-        <div className="flex flex-wrap gap-2">{student.interests.map((i) => <span key={i} className="rounded-full bg-muted px-3 py-1 text-sm">{i}</span>)}</div>
+        <div className="flex flex-wrap gap-2">{student.interests.map((i) => <span key={i} className="rounded-md bg-muted px-3 py-1 text-sm">{i}</span>)}</div>
       </section>
     </div>
   );

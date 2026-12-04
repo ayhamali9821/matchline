@@ -73,12 +73,12 @@ export function AdminDashboard() {
         <div className="min-w-0 rounded-lg border border-card-border bg-card shadow-soft">
           <div className="flex flex-wrap gap-2 border-b border-divider p-3">
             <button type="button" aria-pressed={kinds.length === 0} onClick={() => setKinds([])}
-              className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm", kinds.length === 0 ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>
+              className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-3.5 text-sm", kinds.length === 0 ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>
               All <span className="text-xs tabular-nums opacity-80">{queue.length}</span>
             </button>
             {KINDS.map((k) => (
               <button key={k} type="button" aria-pressed={kinds.includes(k)} onClick={() => setKinds(toggleIn(kinds, k))}
-                className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm", kinds.includes(k) ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>
+                className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-3.5 text-sm", kinds.includes(k) ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>
                 {k} <span className="text-xs tabular-nums text-muted-foreground">{kindCount(k)}</span>
               </button>
             ))}
@@ -157,7 +157,7 @@ export function AdminDashboard() {
             {(platform?.health?.funnel ?? funnel).map((f, i, all) => (
               <li key={f.label}>
                 <div className="flex justify-between text-sm"><span className="font-medium">{f.label}</span><span className="tabular-nums">{f.n}{i > 0 && <span className="ml-2 text-muted-foreground">{all[i - 1].n ? Math.round((f.n / all[i - 1].n) * 100) : 0}% of previous</span>}</span></div>
-                <div className="mt-1 h-2.5 rounded-full bg-muted"><div className="h-full rounded-full bg-signal" style={{ width: `${all[0].n ? (f.n / all[0].n) * 100 : 0}%` }} /></div>
+                <div className="mt-1 h-2.5 rounded-md bg-muted"><div className="h-full rounded-md bg-signal" style={{ width: `${all[0].n ? (f.n / all[0].n) * 100 : 0}%` }} /></div>
               </li>
             ))}
           </ol>

@@ -67,7 +67,7 @@ export function InsightsApi() {
               <ul className="space-y-2">{r.funnel.map((f) => (
                 <li key={f.stage} className="grid grid-cols-[6.5rem_minmax(0,1fr)_5.5rem] items-center gap-3 text-sm">
                   <span>{LABEL[f.stage]}</span>
-                  <span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-signal" style={{ width: `${(f.count / first) * 100}%` }} /></span>
+                  <span className="h-2 rounded-md bg-muted"><span className="block h-full rounded-md bg-signal" style={{ width: `${(f.count / first) * 100}%` }} /></span>
                   <span className="text-right tabular-nums">{f.count}{f.avgDaysToNext !== null && <span className="text-muted-foreground"> · {f.avgDaysToNext}d</span>}</span>
                 </li>))}</ul>
               <p className="mt-2 text-xs text-muted-foreground">Number who reached each stage · average days before they moved on.</p>

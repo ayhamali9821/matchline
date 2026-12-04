@@ -198,7 +198,7 @@ function DashboardBody() {
           {strength.parts.map((x) => (
             <li key={x.key}>
               <div className="flex justify-between"><span className="font-medium">{x.label}</span><span className="tabular-nums text-muted-foreground">{Math.round(x.weight * x.earned)} / {x.weight}</span></div>
-              <div className="mt-1 h-1.5 rounded-full bg-muted"><div className={`h-full rounded-full ${x.earned >= 1 ? "bg-foreground" : "bg-signal"}`} style={{ width: `${x.earned * 100}%` }} /></div>
+              <div className="mt-1 h-1.5 rounded-md bg-muted"><div className={`h-full rounded-md ${x.earned >= 1 ? "bg-foreground" : "bg-signal"}`} style={{ width: `${x.earned * 100}%` }} /></div>
               {x.earned < 1 && <button type="button" onClick={() => navigate(x.to)} className="mt-1 text-xs underline underline-offset-2">{x.next}</button>}
             </li>
           ))}

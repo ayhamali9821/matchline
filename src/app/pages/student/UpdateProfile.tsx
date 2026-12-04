@@ -26,7 +26,7 @@ const input = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm o
 const fmt = (iso: string) => new Date(iso + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const card = "rounded-lg border border-card-border bg-card p-5 shadow-soft";
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-full px-3.5 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>{children}</button>;
+  return <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-md px-3.5 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>{children}</button>;
 }
 
 export function UpdateProfile() {
@@ -181,7 +181,7 @@ export function UpdateProfile() {
           <LevelPicker skillId={newSkill.id} skillName={skillName(newSkill.id)} track={p.track} value={newSkill.level} onChange={(v) => setNewSkill({ ...newSkill, level: v, evidence: needsProof(v) && !newSkill.evidence.length ? [""] : newSkill.evidence })} evidence={newSkill.evidence} onEvidence={(ev) => setNewSkill({ ...newSkill, evidence: ev })} /></div>
           : <div className="space-y-3">
             <label className="flex h-10 items-center gap-2 rounded-md border border-input bg-card px-3 focus-within:border-signal"><Search className="size-4 text-muted-foreground" /><input value={addQ} onChange={(e) => setAddQ(e.target.value)} placeholder="Search skills" aria-label="Search skills" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
-            <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto">{addable.slice(0, 30).map((s) => <button key={s.id} type="button" onClick={() => setNewSkill({ id: s.id, level: 0, evidence: [] })} className="rounded-full bg-muted px-3 py-1.5 text-sm hover:bg-quiet-hover">{s.name}</button>)}</div>
+            <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto">{addable.slice(0, 30).map((s) => <button key={s.id} type="button" onClick={() => setNewSkill({ id: s.id, level: 0, evidence: [] })} className="rounded-md bg-muted px-3 py-1.5 text-sm hover:bg-quiet-hover">{s.name}</button>)}</div>
             {addQ.trim() && addable.length === 0 && <button type="button" className="text-sm underline" onClick={() => { toast.success(`"${addQ.trim()}" sent as a suggestion`); setAdding(false); }}>Suggest "{addQ.trim()}"</button>}
           </div>}
       </CenterDialog>

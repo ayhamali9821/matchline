@@ -316,9 +316,9 @@ export function StudentProfile() {
                         <span className="text-sm">{label}</span>
                         <span className="text-sm font-bold">{value}%</span>
                       </div>
-                      <div className="w-full bg-muted rounded-full h-2">
+                      <div className="w-full bg-muted rounded-md h-2">
                         <div
-                          className="bg-primary h-2 rounded-full transition-all"
+                          className="bg-primary h-2 rounded-md transition-all"
                           style={{ width: `${value}%` }}
                         />
                       </div>
