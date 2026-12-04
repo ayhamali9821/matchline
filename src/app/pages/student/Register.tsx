@@ -121,7 +121,7 @@ export function StudentRegister() {
         <span className="sr-only">Strength {["none", "weak", "good", "strong"][strength(d.password)]}</span>
       </Field>}
       <Field label="Phone" hint="(optional)" error={d.phone && !phoneValid ? "Enter a valid phone number." : undefined}><input type="tel" value={d.phone} disabled={hasAccount} onChange={(e) => up({ phone: e.target.value })} autoComplete="tel" placeholder="+962 7X XXX XXXX" className={input} /></Field>
-      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.terms} onChange={(e) => up({ terms: e.target.checked })} className="mt-0.5 size-4 accent-[var(--signal)]" />I agree to the <a href="/" target="_blank" rel="noreferrer" className="underline">terms</a> and the <a href="/" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.</label>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.terms} onChange={(e) => up({ terms: e.target.checked })} className="mt-0.5 size-4 accent-[var(--signal)]" />I agree to the <a href="/terms" target="_blank" rel="noreferrer" className="underline">terms</a> and the <a href="/privacy" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.</label>
       {!hasAccount
         ? <Button loading={busy} disabled={!d.name.trim() || !emailValid || !uniEmailOk || !passwordOk(d.password) || !phoneValid || !d.terms} onClick={() => void createAccount()}>Create my account</Button>
         : d.emailOk ? <Note>Email confirmed.</Note>
@@ -154,7 +154,7 @@ export function StudentRegister() {
           <span className="sr-only">Strength {["none", "weak", "good", "strong"][strength(d.password)]}</span>
         </Field>
         <Field label="Phone" hint="(optional)" error={d.phone && !phoneValid ? "Enter a valid phone number." : undefined}><input type="tel" value={d.phone} onChange={(e) => up({ phone: e.target.value })} autoComplete="tel" placeholder="+962 7X XXX XXXX" className={input} /></Field>
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.terms} onChange={(e) => up({ terms: e.target.checked })} className="mt-0.5 size-4 accent-[var(--signal)]" />I agree to the <a href="/" target="_blank" rel="noreferrer" className="underline">terms</a> and the <a href="/" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.</label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.terms} onChange={(e) => up({ terms: e.target.checked })} className="mt-0.5 size-4 accent-[var(--signal)]" />I agree to the <a href="/terms" target="_blank" rel="noreferrer" className="underline">terms</a> and the <a href="/privacy" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.</label>
         {emailValid && uniEmailOk && (d.emailOk ? <Note>Email confirmed.</Note> : <div className="rounded-lg border border-card-border p-4"><OtpInput label={`Code sent to ${d.email}`} value={d.emailCode} onChange={(v) => up({ emailCode: v, emailOk: v.length === 6 })} onResend={() => toast("New code sent")} /></div>)}
       </div>) },
     { id: "contact", title: "How companies can see your work", hint: "Companies see these links on your profile. Your phone and email are shared only once an interview is booked.", valid: !!d.city, render: () => (

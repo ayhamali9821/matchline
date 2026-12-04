@@ -68,12 +68,15 @@ import { AdminUniversityList, AdminUniversityPage } from "./pages/admin/Universi
 import { AdminSection, Moved } from "./pages/admin/AdminSection";
 import { ConfirmEmail } from "./pages/ConfirmEmail";
 import { ResetPassword } from "./pages/ResetPassword";
+import { PrivacyPage, TermsPage } from "./pages/Legal";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Landing />,
   },
+  { path: "/terms", element: <TermsPage /> },
+  { path: "/privacy", element: <PrivacyPage /> },
   {
     path: "/login",
     element: <Navigate to="/student/login" replace />,

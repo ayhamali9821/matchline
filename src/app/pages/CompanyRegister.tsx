@@ -182,7 +182,7 @@ export function CompanyRegister() {
         </dl>
         <fieldset className="space-y-3">
           <legend className="sr-only">Agreements</legend>
-          {([["terms", <>I agree to the <a href="/" target="_blank" rel="noreferrer" className="underline">terms of use</a>.</>], ["privacy", <>I agree to the <a href="/" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.</>],
+          {([["terms", <>I agree to the <a href="/terms" target="_blank" rel="noreferrer" className="underline">terms of use</a>.</>], ["privacy", <>I agree to the <a href="/privacy" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.</>],
             ["true", "The information is true and I'm authorized to register this company."],
             ["policy", "We treat students fairly: no unpaid work disguised as a test task, and honest ratings after interviews."]] as const).map(([k, text]) => (
             <label key={k} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.agree[k]} onChange={(e) => up({ agree: { ...d.agree, [k]: e.target.checked } })} className="mt-0.5 size-4 accent-[var(--signal)]" /><span>{text}</span></label>
