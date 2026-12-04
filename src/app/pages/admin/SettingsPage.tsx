@@ -6,13 +6,13 @@ import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { fmtDateTime, useCan } from "../../components/admin/AdminKit";
 import { useAdmin } from "../../data/admin";
-import { SectorsSettings, UniversitiesSettings } from "../../components/admin/TaxonomySettings";
+import { SectorsSettings } from "../../components/admin/TaxonomySettings";
 
-// Admin settings, two tabs: "Universities & sectors" (platform lists students and companies use)
-// and "Admins & my account" (the admin team, then this admin's own account settings).
+// Admin settings: "Sectors" (the list companies pick and students hide from) and "Admins & my
+// account". Universities have their own pages under Universities.
 
-export function AdminUniversities() {
-  return <div className="space-y-6"><UniversitiesSettings /><SectorsSettings /></div>;
+export function AdminSectors() {
+  return <SectorsSettings />;
 }
 
 export function AdminSettings() {
