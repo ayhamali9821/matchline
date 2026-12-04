@@ -64,6 +64,7 @@ import { AdminNotifications } from "./pages/admin/NotificationsPage";
 import { AdminSettings, AdminUniversities } from "./pages/admin/SettingsPage";
 import { AdminLogin } from "./pages/admin/AdminLogin";
 import { AdminCompanyPage } from "./pages/admin/CompanyPage";
+import { AdminUniversityList } from "./pages/admin/Universities";
 import { AdminSection, Moved } from "./pages/admin/AdminSection";
 import { ConfirmEmail } from "./pages/ConfirmEmail";
 import { ResetPassword } from "./pages/ResetPassword";
@@ -163,13 +164,15 @@ export const router = createBrowserRouter([
         { path: "verification", element: <AdminVerification /> },
         { path: "reports", element: <AdminReports /> },
         { path: "requests", element: <AdminRequests /> },
+        { path: "trust", element: <AdminCredibility /> },
         { path: "feedback", element: <AdminFeedbackModeration /> },
       ] },
-      { path: "people", element: <AdminSection id="people" />, children: [
-        { index: true, element: <Navigate to="users" replace /> },
-        { path: "users", element: <AdminUsers /> },
-        { path: "trust", element: <AdminCredibility /> },
-      ] },
+      { path: "students", element: <AdminUsers group="students" /> },
+      { path: "companies", element: <AdminUsers group="companies" /> },
+      { path: "universities", element: <AdminUniversityList /> },
+      { path: "people", element: <Moved to="/admin/students" /> },
+      { path: "people/users", element: <Moved to="/admin/students" /> },
+      { path: "people/trust", element: <Moved to="/admin/queue/trust" /> },
       { path: "matching", element: <AdminSection id="matching" />, children: [
         { index: true, element: <Navigate to="skills" replace /> },
         { path: "skills", element: <AdminSkills /> },
@@ -190,8 +193,8 @@ export const router = createBrowserRouter([
       { path: "requests", element: <Moved to="/admin/queue/requests" /> },
       { path: "override", element: <Moved to="/admin/queue/requests" /> },
       { path: "feedback-moderation", element: <Moved to="/admin/queue/feedback" /> },
-      { path: "users", element: <Moved to="/admin/people/users" /> },
-      { path: "credibility", element: <Moved to="/admin/people/trust" /> },
+      { path: "users", element: <Moved to="/admin/students" /> },
+      { path: "credibility", element: <Moved to="/admin/queue/trust" /> },
       { path: "skills", element: <Moved to="/admin/matching/skills" /> },
       { path: "algorithm", element: <Moved to="/admin/matching/algorithm" /> },
       { path: "assessment", element: <Navigate to="/admin/matching/algorithm?tab=assessment" replace /> },

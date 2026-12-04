@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router";
 import { CheckCircle2, Clock, ExternalLink, XCircle } from "lucide-react";
+import { AdminUsers } from "./Users";
 import { PageTabs, ToolbarBox } from "../../components/ui/PageToolbar";
 import { SidePanel } from "../../components/ui/SidePanel";
 import { Badge } from "../../components/ui/Badge";
@@ -40,8 +41,9 @@ export function AdminRequests() {
 
   return (
     <div className="space-y-5">
-      <PageTabs label="Request types" value={tab as "status" | "unlocks"} onChange={(t) => { setTab(t); setSel(""); }}
-        tabs={[{ id: "status", label: "Status changes", count: a.statusRequests.filter((r) => r.status === "Pending").length }, { id: "unlocks", label: "Skill unlocks", count: a.unlocks.filter((r) => r.status === "Pending").length }]} />
+      <PageTabs label="Request types" value={tab as "status" | "unlocks" | "account"} onChange={(t) => { setTab(t); setSel(""); }}
+        tabs={[{ id: "status", label: "Status changes", count: a.statusRequests.filter((r) => r.status === "Pending").length }, { id: "unlocks", label: "Skill unlocks", count: a.unlocks.filter((r) => r.status === "Pending").length }, { id: "account", label: "Account requests", count: a.accountRequests.filter((r) => r.status === "Pending").length }]} />
+      {tab === "account" ? <AdminUsers group="requests" /> : <>
       <ToolbarBox search={search} onSearch={setSearch} placeholder="Search by student" inlineChips
         chips={[{ key: "all" as const, label: "Show decided too" }]} active={show === "all" ? ["all"] : []} onToggle={() => setShow(show === "all" ? "open" : "all")}>
         {tab === "status" && can("requests") && !adminApiMode() && <Button variant="secondary" size="sm" onClick={() => { setManualFor(a.students[0].id); setManualStatus(a.students[0].status); setDialog("manual"); }}>Change a status manually</Button>}
@@ -117,6 +119,7 @@ export function AdminRequests() {
           </label>
         </div>
       </DecisionDialog>
+      </>}
     </div>
   );
 }

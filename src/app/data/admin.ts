@@ -66,6 +66,8 @@ export interface TrainingRecord {
   reviewedOnTime: boolean;
 }
 export interface AdminUser { id: string; name: string; email: string; role: AdminRole; lastSignIn: string }
+/** Signals the system acts on by itself (strikes and locks); shown on the person's page, never queued for the admin. */
+export const INFO_ONLY: string[] = ["Big gap", "Near lock", "Locked"];
 export interface AccountRequest { id: string; userId: string; kind: "Student" | "Company"; name: string; reason: string; at: string; status: "Pending" | "Approved" | "Cancelled"; decision?: string; /** API mode: delete or name fix */ title?: string }
 export interface Note { id: string; userId: string; by: string; at: string; text: string }
 
@@ -770,7 +772,7 @@ export function openCounts(s: State) {
     companies: pendingCompanies.length,
     feedback: s.feedback.filter((f) => f.status === "Flagged" || f.status === "Pending").length,
     requests: s.statusRequests.filter((r) => r.status === "Pending").length + s.unlocks.filter((u) => u.status === "Pending").length,
-    credibility: s.flags.filter((f) => f.status === "Open").length,
+    credibility: s.flags.filter((f) => f.status === "Open" && !INFO_ONLY.includes(f.signal)).length,
     accounts: s.accountRequests.filter((a) => a.status === "Pending").length,
     reports: s.reports.filter((r) => r.status === "Open").length,
     students: s.studentDocs.filter((d) => d.status === "Pending").length,
@@ -786,8 +788,8 @@ export function workQueue(s: State): QueueItem[] {
     ...s.feedback.filter((f) => f.status === "Flagged" || f.status === "Pending").map((f) => ({ id: f.id, kind: "Feedback" as const, title: `${f.author} → ${f.subject}`, detail: f.flags.length ? f.flags.join(", ") : "Waiting for review", at: f.at, to: `/admin/feedback-moderation?f=${f.id}` })),
     ...s.statusRequests.filter((r) => r.status === "Pending").map((r) => ({ id: r.id, kind: "Requests" as const, title: r.student, detail: `Status ${r.current} → ${r.requested} · company ${r.companyReply.toLowerCase()}`, at: r.at, to: `/admin/requests?r=${r.id}` })),
     ...s.unlocks.filter((u) => u.status === "Pending").map((u) => ({ id: u.id, kind: "Requests" as const, title: u.student, detail: `Asks to unlock ${u.skill}`, at: u.at, to: `/admin/requests?tab=unlocks&r=${u.id}` })),
-    ...s.flags.filter((f) => f.status === "Open").map((f) => ({ id: f.id, kind: "Credibility" as const, title: f.name, detail: `${f.signal} · ${f.detail}`, at: f.at, to: `/admin/credibility?f=${f.id}` })),
-    ...s.accountRequests.filter((a) => a.status === "Pending").map((a) => ({ id: a.id, kind: "Accounts" as const, title: a.name, detail: `${a.kind} asks to delete the account`, at: a.at, to: `/admin/users?tab=requests&r=${a.id}` })),
+    ...s.flags.filter((f) => f.status === "Open" && !INFO_ONLY.includes(f.signal)).map((f) => ({ id: f.id, kind: "Credibility" as const, title: f.name, detail: `${f.signal} · ${f.detail}`, at: f.at, to: `/admin/credibility?f=${f.id}` })),
+    ...s.accountRequests.filter((a) => a.status === "Pending").map((a) => ({ id: a.id, kind: "Accounts" as const, title: a.name, detail: `${a.kind} asks to delete the account`, at: a.at, to: `/admin/queue/requests?tab=account&r=${a.id}` })),
     ...s.studentDocs.filter((d) => d.status === "Pending").map((d) => ({ id: d.id, kind: "Students" as const, title: d.name, detail: `${d.document} · ${d.reason}`, at: d.at, to: `/admin/verification?tab=Student+documents&d=${d.id}` })),
     ...s.late.filter((l) => l.status === "Open").map((l) => ({ id: l.id, kind: "Late" as const, title: `${l.company} → ${l.student}`, detail: `${l.kind} is late`, at: l.due, to: `/admin/companies/${l.companyId}?tab=${l.kind === "Training review" ? "training" : "ratings"}` })),
     ...s.reports.filter((r) => r.status === "Open").map((r) => ({ id: r.id, kind: "Reports" as const, title: `${r.from} → ${r.against}`, detail: r.sub, at: r.at, to: `/admin/reports?tab=${encodeURIComponent(r.kind)}&r=${r.id}` })),

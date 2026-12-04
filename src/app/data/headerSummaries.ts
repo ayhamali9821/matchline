@@ -57,7 +57,7 @@ function adminSummary(path: string): SummaryItem[] | undefined {
   };
   // The admin pages moved under sections; the header follows them.
   const MOVED: Record<string, string> = { "/admin/queue/verification": "/admin/verification", "/admin/queue/reports": "/admin/reports", "/admin/queue/requests": "/admin/requests",
-    "/admin/queue/feedback": "/admin/feedback-moderation", "/admin/people/users": "/admin/users", "/admin/people/trust": "/admin/credibility", "/admin/matching/skills": "/admin/skills",
+    "/admin/queue/feedback": "/admin/feedback-moderation", "/admin/students": "/admin/users", "/admin/queue/trust": "/admin/credibility", "/admin/matching/skills": "/admin/skills",
     "/admin/matching/algorithm": "/admin/algorithm", "/admin/settings/rules": "/admin/rules" };
   return map[MOVED[path] ?? path];
 }

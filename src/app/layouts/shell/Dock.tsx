@@ -15,7 +15,7 @@ type UserType = "Student" | "Company" | "Admin";
 const GROUPS: Record<UserType, string[][]> = {
   Student: [["/student/dashboard"], ["/student/companies", "/student/opportunities"], ["/student/my-activity", "/student/feedback"], ["/student/profile"]],
   Company: [["/company/dashboard"], ["/company/opportunities", "/company/candidates"], ["/company/pipeline", "/company/interviews", "/company/feedback", "/company/insights"]],
-  Admin: [["/admin/dashboard"], ["/admin/queue", "/admin/people"], ["/admin/matching"], ["/admin/logs"]],
+  Admin: [["/admin/dashboard"], ["/admin/queue"], ["/admin/students", "/admin/companies", "/admin/universities"], ["/admin/matching"], ["/admin/logs"]],
 };
 
 // Short names under the icons in the mobile bar
@@ -25,6 +25,9 @@ const SHORT: Record<string, string> = {
   "/admin/dashboard": "Home",
   "/student/my-activity": "Activity",
   "/admin/queue": "Waiting",
+  "/admin/students": "Students",
+  "/admin/companies": "Companies",
+  "/admin/universities": "Unis",
   "/admin/requests": "Requests",
   "/admin/reports": "Reports",
   "/admin/credibility": "Trust",

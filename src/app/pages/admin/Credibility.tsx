@@ -6,10 +6,10 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { InitialsAvatar } from "../../components/ui/InitialsAvatar";
 import { AdminTable, DecisionDialog, PanelSection, Timeline, Waiting, toggleIn, useParam, type DecisionOption } from "../../components/admin/AdminKit";
-import { decideFlag, isLate, useAdmin, type Flag, type SkillPoint } from "../../data/admin";
+import { INFO_ONLY, decideFlag, isLate, useAdmin, type Flag, type SkillPoint } from "../../data/admin";
 
-// Credibility & Flags (plan section 6): patterns the system catches on its own
-// (big gaps, strikes, companies that rate everyone lower) plus rating review requests.
+// Trust & credibility (under Waiting for you): only signals the admin decides. Big gap, near lock
+// and locked are handled by the system (strikes and locks) and show on the person's page
 
 type Tab = Flag["target"];
 type ChipKey = "Big gap" | "Near lock" | "Locked" | "No-show" | "late";
@@ -51,7 +51,8 @@ function SkillBars({ skills }: { skills: SkillPoint[] }) {
 }
 
 export function AdminCredibility() {
-  const a = useAdmin();
+  const all = useAdmin();
+  const a = { ...all, flags: all.flags.filter((f) => !INFO_ONLY.includes(f.signal)) };
   const [sel, setSel] = useParam("f");
   const selected = a.flags.find((x) => x.id === sel);
   const [tabParam, setTab] = useParam("tab", selected?.target ?? "Students");
@@ -71,7 +72,7 @@ export function AdminCredibility() {
     .sort((x, y) => x.at.localeCompare(y.at));
   const f = selected;
   const chipList = tab !== "Review requests"
-    ? (tab === "Students" ? (["Big gap", "Near lock", "Locked", "No-show"] as const) : (["No-show"] as const)).map((k) => ({ key: k as ChipKey, label: k, count: inTab.filter((x) => x.status === "Open" && x.signal === k).length }))
+    ? (tab === "Students" ? (["No-show"] as const) : (["No-show"] as const)).map((k) => ({ key: k as ChipKey, label: k, count: inTab.filter((x) => x.status === "Open" && x.signal === k).length }))
     : [];
 
   return (
