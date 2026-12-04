@@ -38,8 +38,8 @@ function SkillBars({ skills }: { skills: SkillPoint[] }) {
         return (
           <div key={k.name} className="grid grid-cols-[7.5rem_minmax(0,1fr)_6.5rem] items-center gap-3 text-sm">
             <span className="truncate font-medium">{k.name}</span>
-            <span className="relative h-2.5 rounded-full bg-muted" role="img" aria-label={`${k.name}: student ${fmt(k.self)}, verified ${fmt(k.verified)}`}>
-              <span className="absolute inset-y-0 left-0 rounded-full bg-signal" style={{ width: `${(k.verified / max) * 100}%` }} />
+            <span className="relative h-2.5 rounded-md bg-muted" role="img" aria-label={`${k.name}: student ${fmt(k.self)}, verified ${fmt(k.verified)}`}>
+              <span className="absolute inset-y-0 left-0 rounded-md bg-signal" style={{ width: `${(k.verified / max) * 100}%` }} />
               <span className="absolute -top-1 h-4.5 w-0.5 bg-foreground" style={{ left: `${(k.self / max) * 100}%`, height: "1.125rem" }} />
             </span>
             <span className="text-xs tabular-nums text-muted-foreground">{fmt(k.self)} / {fmt(k.verified)} · {k.by} co{k.by === 1 ? "" : "s"}</span>

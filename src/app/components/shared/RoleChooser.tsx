@@ -31,7 +31,7 @@ export function RoleChooser({ mode, onModeChange, onClose }: { mode: ChooserMode
           <div className="dark relative min-h-[34rem] bg-[#0b0d10] text-white">
             <div aria-hidden="true" className="absolute inset-0 overflow-hidden [&>svg]:!h-[95%]"><SkylineScene role="student" /></div>
             <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#0b0d10_35%,rgba(11,13,16,0.75)_65%,rgba(11,13,16,0.35))]" />
-            <Dialog.Close className="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Close"><X className="size-4" /></Dialog.Close>
+            <Dialog.Close className="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-md bg-white/10 hover:bg-white/20" aria-label="Close"><X className="size-4" /></Dialog.Close>
             <div className="relative mx-auto flex min-h-[34rem] max-w-md flex-col items-center justify-center gap-6 px-5 py-10 text-center sm:px-10">
               <span className="flex items-center gap-2 font-semibold"><LogoMark size={22} />Matchline</span>
               <div><Dialog.Title className="text-3xl font-bold">{c.title}</Dialog.Title><p className="mt-2 text-white/70">{c.sub}</p></div>

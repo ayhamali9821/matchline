@@ -18,7 +18,7 @@ type Tab = "matching" | "assessment" | "ratings" | "versions";
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 
 function Bar({ value, max = 100, tone = "signal" }: { value: number; max?: number; tone?: "signal" | "ink" | "danger" }) {
-  return <span className="block h-2 rounded-full bg-muted"><span className={cn("block h-full rounded-full", tone === "signal" ? "bg-signal" : tone === "danger" ? "bg-danger" : "bg-foreground")} style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></span>;
+  return <span className="block h-2 rounded-md bg-muted"><span className={cn("block h-full rounded-md", tone === "signal" ? "bg-signal" : tone === "danger" ? "bg-danger" : "bg-foreground")} style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></span>;
 }
 
 export function AdminAlgorithm() {
@@ -94,7 +94,7 @@ export function AdminAlgorithm() {
               <span className="space-y-1"><Bar value={r.assessment} tone="ink" /><Bar value={r.companies} /></span>
               <span className="tabular-nums text-muted-foreground">{r.assessment} vs {r.companies} ({gap > 0 ? "+" : ""}{gap})</span>
             </li>); })}</ul>
-          <p className="mt-3 flex gap-4 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-4 rounded-full bg-foreground" />Assessment</span><span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-4 rounded-full bg-signal" />Companies</span></p>
+          <p className="mt-3 flex gap-4 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-4 rounded-md bg-foreground" />Assessment</span><span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-4 rounded-md bg-signal" />Companies</span></p>
         </section>
         <AssessmentTab />
       </>}

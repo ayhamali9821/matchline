@@ -119,7 +119,7 @@ export function LiveScenarios() {
         </div>
         {inProgress && q && <div dir={lang === "ar" ? "rtl" : "ltr"}>
           <div className="text-sm text-muted-foreground">{q.optional ? t.optional : t.of(Math.min(q.number, q.requiredTotal), q.requiredTotal)}</div>
-          <div className="mt-2 h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-signal transition-all" style={{ width: `${Math.min(100, (s!.answered / q.requiredTotal) * 100)}%` }} /></div>
+          <div className="mt-2 h-1.5 rounded-md bg-muted"><div className="h-full rounded-md bg-signal transition-all" style={{ width: `${Math.min(100, (s!.answered / q.requiredTotal) * 100)}%` }} /></div>
         </div>}
         {body}
       </div>

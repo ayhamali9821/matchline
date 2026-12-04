@@ -101,7 +101,7 @@ export function SectorsSettings() {
       </ul>
       <div className="border-t border-divider p-5">
         <h3 className="mb-2 text-sm font-semibold">Suggested by companies ("Other")</h3>
-        <ul className="flex flex-wrap gap-2">{SECTOR_SUGGESTIONS.map((g) => <li key={g.text} className="rounded-full bg-muted px-3 py-1 text-sm">{g.text} · {g.count}</li>)}</ul>
+        <ul className="flex flex-wrap gap-2">{SECTOR_SUGGESTIONS.map((g) => <li key={g.text} className="rounded-md bg-muted px-3 py-1 text-sm">{g.text} · {g.count}</li>)}</ul>
       </div>
       <CenterDialog open={!!adding} onOpenChange={(o) => !o && setAdding(null)} title="Add a sector"
         footer={<><Button variant="quiet" onClick={() => setAdding(null)}>Cancel</Button><Button disabled={!adding?.name.trim()} onClick={() => { const n = adding!; pushTaxonomy("sectors", { ...n, name: n.name.trim() }); setTaxonomy((x) => ({ ...x, sectors: [...x.sectors, { ...n, name: n.name.trim() }] })); logAdminAction("Added sector", n.name, undefined, "Settings", "/admin/settings/universities#sectors"); setAdding(null); toast.success("Added"); }}>Add</Button></>}>

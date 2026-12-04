@@ -179,7 +179,7 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
             <legend className="mb-2 font-medium">For how long?</legend>
             <div className="flex flex-wrap gap-2">
               {(["7 days", "30 days", "Permanent"] as const).map((l) => <button key={l} type="button" aria-pressed={length === l} onClick={() => setLength(l)}
-                className={length === l ? "rounded-full bg-signal-tint px-3 py-1.5 text-sm font-medium text-signal ring-1 ring-signal" : "rounded-full bg-muted px-3 py-1.5 text-sm"}>{l}</button>)}
+                className={length === l ? "rounded-md bg-signal-tint px-3 py-1.5 text-sm font-medium text-signal ring-1 ring-signal" : "rounded-md bg-muted px-3 py-1.5 text-sm"}>{l}</button>)}
             </div>
           </fieldset>
         </DecisionDialog>

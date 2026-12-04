@@ -32,7 +32,7 @@ function Chips<T extends { id: string; name: string }>({ all, value, onChange, l
       <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
         {all.map((x) => { const on = value.includes(x.id); return (
           <button key={x.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== x.id) : [...value, x.id])}
-            className={on ? "rounded-full bg-signal-tint px-2.5 py-1 text-xs font-medium text-signal ring-1 ring-signal" : "rounded-full bg-muted px-2.5 py-1 text-xs"}>{x.name}</button>
+            className={on ? "rounded-md bg-signal-tint px-2.5 py-1 text-xs font-medium text-signal ring-1 ring-signal" : "rounded-md bg-muted px-2.5 py-1 text-xs"}>{x.name}</button>
         ); })}
       </div>
     </fieldset>
@@ -46,7 +46,7 @@ function Aliases({ value, onChange }: { value: string[]; onChange: (v: string[])
     <div>
       <span className="mb-1 block font-medium">Other names</span>
       <div className="mb-2 flex flex-wrap gap-1.5">
-        {value.map((a) => <span key={a} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">{a}<button type="button" aria-label={`Remove ${a}`} onClick={() => onChange(value.filter((x) => x !== a))}><X className="size-3" /></button></span>)}
+        {value.map((a) => <span key={a} className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-xs">{a}<button type="button" aria-label={`Remove ${a}`} onClick={() => onChange(value.filter((x) => x !== a))}><X className="size-3" /></button></span>)}
         {value.length === 0 && <span className="text-xs text-muted-foreground">None yet.</span>}
       </div>
       <div className="flex gap-2"><input value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="Another name students type" aria-label="Add another name" className={field} /><Button size="sm" variant="secondary" className="h-10" onClick={add}>Add</Button></div>
@@ -134,8 +134,8 @@ export function AdminSkills() {
             <p className="text-lg"><b>{gap.s.name}</b> is required by <b className="tabular-nums">{gap.roles}%</b> of roles and held by <b className="tabular-nums">{gap.have}%</b> of students.</p>
           </div>
           <div className="w-full max-w-xs space-y-1.5 text-xs">
-            <div className="flex items-center gap-2"><span className="w-16 text-muted-foreground">Roles</span><span className="h-2 flex-1 rounded-full bg-muted"><span className="block h-full rounded-full bg-foreground" style={{ width: `${gap.roles}%` }} /></span></div>
-            <div className="flex items-center gap-2"><span className="w-16 text-muted-foreground">Students</span><span className="h-2 flex-1 rounded-full bg-muted"><span className="block h-full rounded-full bg-signal" style={{ width: `${gap.have}%` }} /></span></div>
+            <div className="flex items-center gap-2"><span className="w-16 text-muted-foreground">Roles</span><span className="h-2 flex-1 rounded-md bg-muted"><span className="block h-full rounded-md bg-foreground" style={{ width: `${gap.roles}%` }} /></span></div>
+            <div className="flex items-center gap-2"><span className="w-16 text-muted-foreground">Students</span><span className="h-2 flex-1 rounded-md bg-muted"><span className="block h-full rounded-md bg-signal" style={{ width: `${gap.have}%` }} /></span></div>
           </div>
         </section>
       )}

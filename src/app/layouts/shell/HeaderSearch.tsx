@@ -76,7 +76,7 @@ export function HeaderSearch({ userType }: { userType: UserType }) {
       <motion.label
         layout={!reduce}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className={cn("flex h-9 items-center gap-2 rounded-full border border-input bg-card px-3 text-sm", wide ? "w-64" : "w-44")}
+        className={cn("flex h-9 items-center gap-2 rounded-md border border-input bg-card px-3 text-sm", wide ? "w-64" : "w-44")}
       >
         <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input

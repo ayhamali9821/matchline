@@ -239,7 +239,7 @@ export function NotificationsPopover({
                             <p className={cn("text-sm", isUnread ? "font-semibold" : "font-medium")}>
                               {msg.subject}
                             </p>
-                            <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-full bg-status-waiting-bg text-xs font-medium text-status-waiting">
+                            <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-md bg-status-waiting-bg text-xs font-medium text-status-waiting">
                               Important
                             </span>
                           </div>
@@ -342,7 +342,7 @@ export function NotificationsPopover({
                   <p className="font-semibold text-[var(--text-main)] text-base leading-snug">
                     {detailAdmin.subject}
                   </p>
-                  <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-full bg-status-waiting-bg text-xs font-medium text-status-waiting">
+                  <span className="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-md bg-status-waiting-bg text-xs font-medium text-status-waiting">
                     Important
                   </span>
                 </div>

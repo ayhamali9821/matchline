@@ -33,7 +33,7 @@ function Breakdown({ e }: { e: Entry }) {
         <div key={l} className="rounded-md bg-muted p-2.5">
           <dt className="text-xs text-muted-foreground">{l}</dt>
           <dd className="text-lg font-bold tabular-nums">{v}%</dd>
-          <div className="mt-1 h-1 rounded-full bg-divider"><div className="h-full rounded-full bg-signal" style={{ width: `${v}%` }} /></div>
+          <div className="mt-1 h-1 rounded-md bg-divider"><div className="h-full rounded-md bg-signal" style={{ width: `${v}%` }} /></div>
         </div>
       ))}
     </dl>
@@ -78,7 +78,7 @@ function Detail({ e }: { e: Entry }) {
       </section>
       <section>
         <h3 className="mb-2 text-sm font-semibold">Behavioural traits</h3>
-        <div className="flex flex-wrap gap-2">{c.traits.map((t) => <span key={t.name} className="rounded-full bg-muted px-3 py-1 text-sm">{t.name} <span className="text-muted-foreground">{t.level}/5</span></span>)}</div>
+        <div className="flex flex-wrap gap-2">{c.traits.map((t) => <span key={t.name} className="rounded-md bg-muted px-3 py-1 text-sm">{t.name} <span className="text-muted-foreground">{t.level}/5</span></span>)}</div>
       </section>
       <label className="block text-sm">
         <span className="mb-1 flex justify-between font-semibold">Team notes <span className="font-normal text-muted-foreground">Only your company sees these</span></span>
@@ -162,14 +162,14 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
       <ResultsLine shown={list.length} total={pool.length} noun="students" extra="in training are hidden" />
       <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
         {savedSearches.map((x, i) => (
-          <span key={x.name} className="inline-flex items-center gap-1 rounded-full bg-muted pl-3">
+          <span key={x.name} className="inline-flex items-center gap-1 rounded-md bg-muted pl-3">
             <button type="button" onClick={() => { setMore(x.filters); setChips(x.chips); setSearch(x.q); }} className="py-1">{x.name}</button>
-            <button type="button" aria-pressed={x.alert} title="Tell me about new students that match" onClick={() => persist(savedSearches.map((y, j) => (j === i ? { ...y, alert: !y.alert } : y)))} className={cn("rounded-full px-2 py-1 text-xs", x.alert ? "text-signal" : "text-muted-foreground")}>{x.alert ? "Alerts on" : "Alerts off"}</button>
-            <button type="button" aria-label={`Delete ${x.name}`} onClick={() => persist(savedSearches.filter((_, j) => j !== i))} className="grid size-6 place-items-center rounded-full hover:bg-quiet-hover"><X className="size-3.5" /></button>
+            <button type="button" aria-pressed={x.alert} title="Tell me about new students that match" onClick={() => persist(savedSearches.map((y, j) => (j === i ? { ...y, alert: !y.alert } : y)))} className={cn("rounded-md px-2 py-1 text-xs", x.alert ? "text-signal" : "text-muted-foreground")}>{x.alert ? "Alerts on" : "Alerts off"}</button>
+            <button type="button" aria-label={`Delete ${x.name}`} onClick={() => persist(savedSearches.filter((_, j) => j !== i))} className="grid size-6 place-items-center rounded-md hover:bg-quiet-hover"><X className="size-3.5" /></button>
           </span>
         ))}
         <button type="button" disabled={savedSearches.length >= maxSaved} onClick={() => { const name = window.prompt("Name this search", search || "My search"); if (name) { persist([...savedSearches, { name, filters: more, chips, q: search, alert: true }]); toast.success("Search saved. We'll tell you about new students that match."); } }}
-          className="rounded-full border border-input px-3 py-1 hover:bg-quiet-hover disabled:opacity-50">{savedSearches.length >= maxSaved ? `Saved searches: ${maxSaved} max` : "Save this search"}</button>
+          className="rounded-md border border-input px-3 py-1 hover:bg-quiet-hover disabled:opacity-50">{savedSearches.length >= maxSaved ? `Saved searches: ${maxSaved} max` : "Save this search"}</button>
       </div>
       {list.length === 0 ? (
         <div className="rounded-lg border border-card-border bg-card px-6 py-12 text-center shadow-soft"><h2 className="text-lg font-semibold">No students match</h2>
@@ -216,11 +216,11 @@ function TalentSearch({ saved, invites }: { saved: string[]; invites: { candidat
                     </li>))}</ul>
                 </section>
                 <section><h3 className="mb-2 text-sm font-semibold">Soft skills seen in interviews</h3>
-                  <div className="flex flex-wrap gap-2">{Object.entries(trustExtras(sel).soft).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => <span key={k} className="rounded-full bg-muted px-3 py-1 text-sm">{k} <span className="text-muted-foreground">{v}%</span></span>)}</div></section>
+                  <div className="flex flex-wrap gap-2">{Object.entries(trustExtras(sel).soft).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => <span key={k} className="rounded-md bg-muted px-3 py-1 text-sm">{k} <span className="text-muted-foreground">{v}%</span></span>)}</div></section>
                 <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">{trustExtras(sel).type}{trustExtras(sel).verifiedStudent && " · Verified student"} · {trustExtras(sel).city} · {trustExtras(sel).mode}. Phone and email appear once an interview is booked; until then, message through Matchline.</p>
                 <section><h3 className="mb-2 text-sm font-semibold">Behavioural traits and interests</h3>
-                  <div className="flex flex-wrap gap-2">{sel.traits.map((t) => <span key={t.name} className="rounded-full bg-muted px-3 py-1 text-sm">{t.name} <span className="text-muted-foreground">{t.level}/5</span></span>)}
-                    {sel.interests.map((i) => <span key={i} className="rounded-full border border-card-border px-3 py-1 text-sm">{i}</span>)}</div></section>
+                  <div className="flex flex-wrap gap-2">{sel.traits.map((t) => <span key={t.name} className="rounded-md bg-muted px-3 py-1 text-sm">{t.name} <span className="text-muted-foreground">{t.level}/5</span></span>)}
+                    {sel.interests.map((i) => <span key={i} className="rounded-md border border-card-border px-3 py-1 text-sm">{i}</span>)}</div></section>
                 <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-4">
                   <Button variant="quiet" onClick={() => { setReporting(true); setReportText(""); }}>Report</Button>
                   <Button variant="secondary" aria-pressed={saved.includes(sel.id)} onClick={() => { toggleSaved(sel.id); toast(saved.includes(sel.id) ? "Removed from saved" : `${sel.name} saved`); }}>

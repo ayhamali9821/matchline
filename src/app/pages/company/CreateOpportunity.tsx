@@ -34,7 +34,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return <label className="block space-y-1.5"><span className="text-sm font-medium">{label}{hint && <span className="ml-1 font-normal text-muted-foreground">{hint}</span>}</span>{children}</label>;
 }
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-full px-3 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>{children}</button>;
+  return <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-md px-3 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>{children}</button>;
 }
 /** Equal split that always sums to 100. */
 const equal = <T extends { share: number }>(xs: T[]): T[] => xs.map((x, i) => ({ ...x, share: Math.floor(100 / xs.length) + (i < 100 % xs.length ? 1 : 0) }));
@@ -148,7 +148,7 @@ export function CreateOpportunity() {
         </ul>
         <label className="flex h-11 items-center gap-2 rounded-md border border-input bg-card px-3 focus-within:border-signal"><Search className="size-4 text-muted-foreground" /><input value={skillQ} onChange={(e) => setSkillQ(e.target.value)} placeholder="Search skills" aria-label="Search skills" className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
         <div className="flex flex-wrap gap-2">{[...mine, ...(skillQ ? others : [])].filter((s) => matches(skillQ, s) && !d.skills.some((x) => x.id === s.id)).slice(0, 20).map((s) => (
-          <button key={s.id} type="button" onClick={() => { up({ skills: equal([...d.skills, { id: s.id, min: 5, required: true, share: 0 }]) }); setOpenSkill(s.id); }} className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-sm hover:bg-quiet-hover"><Plus className="size-3.5" />{s.name}</button>))}</div>
+          <button key={s.id} type="button" onClick={() => { up({ skills: equal([...d.skills, { id: s.id, min: 5, required: true, share: 0 }]) }); setOpenSkill(s.id); }} className="inline-flex items-center gap-1 rounded-md bg-muted px-3 py-1.5 text-sm hover:bg-quiet-hover"><Plus className="size-3.5" />{s.name}</button>))}</div>
       </div>) },
     { id: "soft", title: "Soft skills", hint: "Pick the ones that matter most for this role. Most good roles use 3 to 7.", valid: d.soft.length > 0, render: () => (
       <div className="space-y-4">

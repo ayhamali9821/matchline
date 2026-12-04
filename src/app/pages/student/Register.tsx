@@ -62,7 +62,7 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
   );
 }
 function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-full px-3.5 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>{children}</button>;
+  return <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-md px-3.5 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover")}>{children}</button>;
 }
 function Note({ tone = "info", children }: { tone?: "info" | "warn"; children: React.ReactNode }) {
   return <p className={cn("flex items-start gap-2 rounded-md p-3 text-sm", tone === "warn" ? "bg-status-waiting-bg text-status-waiting" : "bg-muted")}>{tone === "warn" ? <AlertTriangle className="mt-0.5 size-4 shrink-0" /> : <Info className="mt-0.5 size-4 shrink-0" />}{children}</p>;
@@ -107,7 +107,7 @@ export function StudentRegister() {
       <Field label="Email" error={d.email && !emailValid ? "Enter a valid email." : undefined}><input type="email" value={d.email} disabled={hasAccount} onChange={(e) => up({ email: e.target.value, emailOk: false, emailCode: "" })} autoComplete="email" className={input} /></Field>
       {!hasAccount && <Field label="Password" hint="(10+ characters with a letter and a number)">
         <input type="password" value={d.password} onChange={(e) => up({ password: e.target.value })} autoComplete="new-password" className={input} />
-        <span className="flex gap-1" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className={cn("h-1 flex-1 rounded-full", strength(d.password) >= n ? (strength(d.password) === 1 ? "bg-status-negative" : strength(d.password) === 2 ? "bg-status-waiting" : "bg-status-positive") : "bg-muted")} />)}</span>
+        <span className="flex gap-1" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className={cn("h-1 flex-1 rounded-md", strength(d.password) >= n ? (strength(d.password) === 1 ? "bg-status-negative" : strength(d.password) === 2 ? "bg-status-waiting" : "bg-status-positive") : "bg-muted")} />)}</span>
         <span className="sr-only">Strength {["none", "weak", "good", "strong"][strength(d.password)]}</span>
       </Field>}
       <Field label="Phone" hint="(one account per phone number)" error={d.phone && !phoneValid ? "Enter a valid phone number." : undefined}><input type="tel" value={d.phone} disabled={hasAccount} onChange={(e) => up({ phone: e.target.value })} autoComplete="tel" placeholder="+962 7X XXX XXXX" className={input} /></Field>
@@ -138,7 +138,7 @@ export function StudentRegister() {
         <Field label="Email" error={d.email && !emailValid ? "Enter a valid email." : undefined}><input type="email" value={d.email} onChange={(e) => up({ email: e.target.value, emailOk: false, emailCode: "" })} autoComplete="email" className={input} /></Field>
         <Field label="Password" hint="(10+ characters with a letter and a number)">
           <input type="password" value={d.password} onChange={(e) => up({ password: e.target.value })} autoComplete="new-password" className={input} />
-          <span className="flex gap-1" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className={cn("h-1 flex-1 rounded-full", strength(d.password) >= n ? (strength(d.password) === 1 ? "bg-status-negative" : strength(d.password) === 2 ? "bg-status-waiting" : "bg-status-positive") : "bg-muted")} />)}</span>
+          <span className="flex gap-1" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className={cn("h-1 flex-1 rounded-md", strength(d.password) >= n ? (strength(d.password) === 1 ? "bg-status-negative" : strength(d.password) === 2 ? "bg-status-waiting" : "bg-status-positive") : "bg-muted")} />)}</span>
           <span className="sr-only">Strength {["none", "weak", "good", "strong"][strength(d.password)]}</span>
         </Field>
         <Field label="Phone" hint="(one account per phone number)" error={d.phone && !phoneValid ? "Enter a valid phone number." : undefined}><input type="tel" value={d.phone} onChange={(e) => up({ phone: e.target.value, phoneOk: false, phoneCode: "" })} autoComplete="tel" placeholder="+962 7X XXX XXXX" className={input} /></Field>
@@ -244,7 +244,7 @@ export function StudentRegister() {
           const shown = (list as typeof sk.mine).filter((s) => matches(skillQ, s) && !d.skills.some((x) => x.id === s.id));
           if (!shown.length || (label === "Other skills" && !skillQ)) return null;
           return <section key={label as string}><h2 className="mb-2 text-sm font-semibold text-muted-foreground">{label as string}</h2>
-            <div className="flex flex-wrap gap-2">{shown.slice(0, 24).map((s) => <button key={s.id} type="button" onClick={() => { up({ skills: [...d.skills, { id: s.id, level: 0, evidence: [] }] }); setOpen(s.id); }} className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-sm hover:bg-quiet-hover"><Plus className="size-3.5" />{s.name}</button>)}</div></section>;
+            <div className="flex flex-wrap gap-2">{shown.slice(0, 24).map((s) => <button key={s.id} type="button" onClick={() => { up({ skills: [...d.skills, { id: s.id, level: 0, evidence: [] }] }); setOpen(s.id); }} className="inline-flex items-center gap-1 rounded-md bg-muted px-3 py-1.5 text-sm hover:bg-quiet-hover"><Plus className="size-3.5" />{s.name}</button>)}</div></section>;
         })}
         {skillQ.trim() && ![...sk.mine, ...sk.others].some((s) => matches(skillQ, s)) && (
           <p className="text-sm">Not in the list? <button type="button" className="underline underline-offset-2" onClick={() => { up({ suggested: [...d.suggested, skillQ.trim()] }); toast.success(`"${skillQ.trim()}" sent as a suggestion`); setSkillQ(""); }}>Suggest "{skillQ.trim()}"</button></p>

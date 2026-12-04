@@ -725,7 +725,7 @@ export function CompanyProfile() {
                 {draft.specialties.map((s) => (
                   <span
                     key={s}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-primary bg-muted text-xs font-medium text-foreground"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border border-primary bg-muted text-xs font-medium text-foreground"
                   >
                     {s}
                     <button

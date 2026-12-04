@@ -12,7 +12,7 @@ export interface TrainingReview { completion: "Completed" | "Left early" | "Stop
 
 export function TrainingReviewDialog({ open, onOpenChange, student, role, onSave }: { open: boolean; onOpenChange: (o: boolean) => void; student: string; role: string; onSave: (r: TrainingReview) => void }) {
   const [r, setR] = useState<TrainingReview>({ completion: "Completed", performance: 0, wouldHire: "Maybe", feedback: "" });
-  const pill = (on: boolean) => cn("rounded-full px-3 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover");
+  const pill = (on: boolean) => cn("rounded-md px-3 py-1.5 text-sm", on ? "bg-signal-tint font-medium text-signal ring-1 ring-signal" : "bg-muted hover:bg-quiet-hover");
   return (
     <CenterDialog open={open} onOpenChange={onOpenChange} title={`Training review · ${student}`} width="max-w-lg"
       footer={<><Button variant="quiet" onClick={() => onOpenChange(false)}>Cancel</Button><Button disabled={!r.performance || r.feedback.trim().length < 20} onClick={() => { onSave(r); onOpenChange(false); toast.success("Thanks. This appears in your training track record."); }}>Send review</Button></>}>

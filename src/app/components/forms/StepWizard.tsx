@@ -33,7 +33,7 @@ export function StepWizard({ storageKey, steps, onFinish, finishLabel = "Finish"
           {steps.map((s, n) => (
             <li key={s.id} className="flex-1">
               <button type="button" disabled={n > i} onClick={() => go(n)} aria-current={n === i ? "step" : undefined} aria-label={`Step ${n + 1}: ${s.title}`}
-                className={cn("block h-1.5 w-full rounded-full", n < i ? "bg-foreground" : n === i ? "bg-signal" : "bg-muted", n < i && "cursor-pointer")} />
+                className={cn("block h-1.5 w-full rounded-md", n < i ? "bg-foreground" : n === i ? "bg-signal" : "bg-muted", n < i && "cursor-pointer")} />
             </li>
           ))}
         </ol>
