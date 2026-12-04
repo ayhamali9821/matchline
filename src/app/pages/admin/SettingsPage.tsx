@@ -8,8 +8,12 @@ import { fmtDateTime, useCan } from "../../components/admin/AdminKit";
 import { useAdmin } from "../../data/admin";
 import { SectorsSettings, UniversitiesSettings } from "../../components/admin/TaxonomySettings";
 
-// Admin settings: the same Settings page as Student and Company, plus Super admin sections
-// (plan V2): admins and roles, approved universities and company sectors.
+// Admin settings, two tabs: "Universities & sectors" (platform lists students and companies use)
+// and "Admins & my account" (the admin team, then this admin's own account settings).
+
+export function AdminUniversities() {
+  return <div className="space-y-6"><UniversitiesSettings /><SectorsSettings /></div>;
+}
 
 export function AdminSettings() {
   const a = useAdmin();
@@ -28,9 +32,6 @@ export function AdminSettings() {
           ))}
         </ul>
       </section>
-
-      <UniversitiesSettings />
-      <SectorsSettings />
 
       <Settings userType="Admin" />
     </div>

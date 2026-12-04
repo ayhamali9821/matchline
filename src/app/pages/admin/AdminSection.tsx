@@ -10,7 +10,7 @@ export const SECTIONS = {
   queue: { title: "Waiting for you", tabs: [["verification", "Company verification"], ["reports", "Reports"], ["requests", "Requests"], ["feedback", "Feedback"]] },
   people: { title: "People", tabs: [["users", "Students & companies"], ["trust", "Trust & credibility"]] },
   matching: { title: "Matching", tabs: [["skills", "Skills & tracks"], ["algorithm", "Algorithm & assessment"]] },
-  settings: { title: "Settings", tabs: [["rules", "Rules & limits"], ["lists", "Universities, sectors & admins"]] },
+  settings: { title: "Settings", tabs: [["rules", "Rules & limits"], ["universities", "Universities & sectors"], ["admins", "Admins & my account"]] },
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 
