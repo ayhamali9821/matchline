@@ -1,8 +1,6 @@
 import React, { useState } from "react";
-import { apiEnabled } from "../../api/client";
-import { VerifyApi } from "../../components/student/VerifyApi";
 import { useNavigate, useSearchParams } from "react-router";
-import { BadgeCheck, CheckCircle2, Clock, Download, FileUp, LogOut, Monitor, Pause, Search, Smartphone, X, XCircle } from "lucide-react";
+import { BadgeCheck, Clock, Download, LogOut, Monitor, Pause, Search, Smartphone, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageTabs } from "../../components/ui/PageToolbar";
 import { CenterDialog } from "../../components/ui/SidePanel";
@@ -11,7 +9,7 @@ import { Button } from "../../components/ui/button";
 import { Switch } from "../../components/ui/switch";
 import { useLimit, withLimits } from "../../data/config";
 import { useTaxonomy } from "../../data/taxonomy";
-import { setProfile, useProfile } from "../../data/studentProfile";
+import { useProfile } from "../../data/studentProfile";
 import { addRequest, useStudentRequests } from "../../data/statusRequests";
 import { submitDeleteRequest, submitNameFix } from "../../data/admin";
 import { COMPANY_PROFILES } from "../../data/companyData";
@@ -74,15 +72,10 @@ export function StudentSettings() {
     try { return { ...base, ...JSON.parse(localStorage.getItem("matchline-student-visibility") ?? "{}") }; } catch { return base; }
   });
   const [notifs, setNotifs] = useState<Record<string, { app: boolean; email: boolean }>>(() => Object.fromEntries(NOTIFS.map((n) => [n.key, { app: true, email: !!n.essential }])));
-  const [upload, setUpload] = useState<"idle" | "checking" | "unclear" | "passed">(p.verified ? "passed" : "idle"), [tries, setTries] = useState(0);
   const [dialog, setDialog] = useState<"" | "status" | "name" | "pause" | "delete">("");
   const [form, setForm] = useState({ status: "Active", reason: "", text: "", name: "" });
   const blocked = NEXT_INTERVIEW_IN_DAYS <= pauseBlock;
 
-  const runCheck = () => {
-    setUpload("checking");
-    window.setTimeout(() => { const n = tries + 1; setTries(n); if (n === 1) setUpload("unclear"); else { setUpload("passed"); setProfile({ verified: true, verifiedUntil: "2026-06-15" }); toast.success("You are a verified student until 15 Jun 2026."); } }, 900);
-  };
 
   return (
     <div className="space-y-6">
@@ -141,23 +134,11 @@ export function StudentSettings() {
       )}
 
       {tab === "verification" && (
-        <section className={cn(card, "space-y-4")}>
-          <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">Verified student badge</h2>{upload === "passed" && <Badge variant="status-progress"><BadgeCheck className="size-3.5" />Verified until 15 Jun 2026</Badge>}</div>
-          <p className="text-sm text-muted-foreground">Upload a document from this semester: an enrollment certificate, your semester schedule or your student ID card. It's checked automatically: your name, the university, the semester and your student number. Some roles are open only to verified students.</p>
-          {upload === "passed" ? (
-            <div className="space-y-2 text-sm"><p className="flex items-center gap-2 text-status-positive"><CheckCircle2 className="size-4" />Checked and verified. The badge ends with the semester; upload next semester's document to keep it.</p>
-              <Button variant="secondary" onClick={() => { setUpload("idle"); setTries(0); }}>Upload a newer document</Button></div>
-          ) : apiEnabled ? (
-            <VerifyApi onVerified={(until) => { setProfile({ verified: true, verifiedUntil: until.slice(0, 10) }); setUpload("passed"); toast.success("You're a verified student."); }} />
-          ) : (
-            <div className="space-y-3">
-              {upload === "unclear" && <p className="flex items-start gap-2 rounded-md bg-status-waiting-bg p-3 text-sm text-status-waiting"><XCircle className="mt-0.5 size-4 shrink-0" />We couldn't read the semester date. Upload a clearer copy or another document. After two unclear tries, a person checks it.</p>}
-              <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-input p-8 text-center hover:border-signal">
-                <FileUp className="size-6 text-muted-foreground" /><span className="font-medium">{upload === "checking" ? "Checking…" : "Choose a PDF or photo"}</span><span className="text-xs text-muted-foreground">PDF, JPG or PNG, up to 10 MB</span>
-                <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="sr-only" disabled={upload === "checking"} onChange={(e) => e.target.files?.length && runCheck()} />
-              </label>
-            </div>
-          )}
+        <section className={cn(card, "space-y-3")}>
+          <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">Verification</h2><Badge variant="status-progress"><BadgeCheck className="size-3.5" />Verified</Badge></div>
+          <p className="text-sm text-muted-foreground">{p.type === "University student"
+            ? `You're verified as a ${p.university || "university"} student: you signed up with your university email and confirmed it with a code.`
+            : "You're verified: you finished sign-up and confirmed your email with a code."} There's nothing else to upload.</p>
         </section>
       )}
 

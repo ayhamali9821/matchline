@@ -14,7 +14,7 @@ import { MfaApiStep } from "../components/auth/MfaApiStep";
 import { cn } from "../utils/cn";
 
 // Company sign-up (plan/FRONTEND_PLAN_V2.md phase 5a). Six steps with autosave: account with an
-// email code, required two-step sign-in (app, SMS fallback, backup codes), company details with the
+// email code, required two-step sign-in (authenticator app and backup codes), company details with the
 // sector from the admin list, locations, documents, review and agreements. After submitting, the
 // company waits for admin approval and can't post roles or see students until then.
 
@@ -26,7 +26,7 @@ const MAX_MB = 10;
 interface Doc { name: string; sizeMb: number }
 interface Draft {
   name: string; title: string; email: string; password: string; phone: string; emailCode: string; emailOk: boolean;
-  mfa: "" | "app" | "sms";
+  mfa: "" | "app";
   legal: string; trading: string; sector: string; size: string; founded: string; website: string; linkedin: string; description: string; logo: string;
   locations: { city: string; address: string }[];
   licenceNo: string; licence: Doc | null; taxNo: string; tax: Doc | null; profile: Doc | null;
@@ -177,7 +177,7 @@ export function CompanyRegister() {
     { id: "review", title: "Check and agree", valid: Object.values(d.agree).every(Boolean), render: () => (
       <div className="space-y-5">
         <dl className="divide-y divide-divider rounded-lg border border-card-border bg-card text-sm">
-          {([["Account", `${d.name} · ${d.title} · ${d.email}`], ["Two-step sign-in", d.mfa === "app" ? "Authenticator app" : d.mfa === "sms" ? "Text message" : "—"], ["Company", `${d.legal}${d.trading ? ` (${d.trading})` : ""} · ${t.sectors.find((s) => s.id === d.sector)?.name ?? ""} · ${d.size}`], ["Website", siteDomain], ["Offices", d.locations.filter((l) => l.city).map((l) => l.city).join(", ")], ["Documents", [d.licence && "Licence", d.tax && "Tax certificate", d.profile && "Company profile"].filter(Boolean).join(", ")]] as const)
+          {([["Account", `${d.name} · ${d.title} · ${d.email}`], ["Two-step sign-in", d.mfa === "app" ? "Authenticator app" : "—"], ["Company", `${d.legal}${d.trading ? ` (${d.trading})` : ""} · ${t.sectors.find((s) => s.id === d.sector)?.name ?? ""} · ${d.size}`], ["Website", siteDomain], ["Offices", d.locations.filter((l) => l.city).map((l) => l.city).join(", ")], ["Documents", [d.licence && "Licence", d.tax && "Tax certificate", d.profile && "Company profile"].filter(Boolean).join(", ")]] as const)
             .map(([k, v]) => <div key={k} className="flex gap-3 p-4"><dt className="w-36 shrink-0 text-muted-foreground">{k}</dt><dd className="min-w-0 flex-1 break-words">{v || "—"}</dd></div>)}
         </dl>
         <fieldset className="space-y-3">

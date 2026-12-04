@@ -27,7 +27,7 @@ const EMPTY: RoleDraft = {
 };
 const KEY = "matchline-new-role";
 const PRESETS = [{ label: "Technical heavy", tech: 70 }, { label: "Balanced", tech: 50 }, { label: "People first", tech: 30 }];
-const WHO = [{ id: "anyone", label: "Anyone", text: "Students, graduates, course learners and career switchers." }, { id: "students_graduates", label: "Students and recent graduates", text: "University students and graduates of the last 2 years." }, { id: "university", label: "University students only", text: "Only students with a current Verified student badge." }] as const;
+const WHO = [{ id: "anyone", label: "Anyone", text: "Students, graduates, course learners and career switchers." }, { id: "students_graduates", label: "Students and recent graduates", text: "University students and graduates of the last 2 years." }, { id: "university", label: "University students only", text: "Only students who signed up with their university email." }] as const;
 const input = "h-11 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus:border-signal focus:ring-2 focus:ring-signal/25";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {

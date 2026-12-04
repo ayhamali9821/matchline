@@ -31,7 +31,7 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
   const [chips, setChips] = useState<ChipKey[]>(chipParam ? [chipParam as ChipKey] : []);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [uniParam] = useParam("uni");
-  const [uni, setUni] = useState(uniParam || "any"), [year, setYear] = useState("any"), [utype, setUtype] = useState("any"), [verif, setVerif] = useState("any"), [city, setCity] = useState("any"), [industry, setIndustry] = useState("any");
+  const [uni, setUni] = useState(uniParam || "any"), [year, setYear] = useState("any"), [utype, setUtype] = useState("any"), [city, setCity] = useState("any"), [industry, setIndustry] = useState("any");
   const [dialog, setDialog] = useState<"suspend" | "reactivate" | "account" | null>(null);
   const [length, setLength] = useState<"7 days" | "30 days" | "Permanent">("7 days");
   const [note, setNote] = useState("");
@@ -39,7 +39,7 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
   const q = search.trim().toLowerCase();
   const isNew = (j: string) => j >= weekAgo;
   const chipOk = (status: string, joined: string) => chips.length === 0 || chips.some((c) => c === "New" ? isNew(joined) : c === status);
-  const students = a.students.filter((s) => (!q || s.name.toLowerCase().includes(q) || s.email.includes(q)) && chipOk(s.status, s.joinedAt) && (uni === "any" || s.university === uni) && (year === "any" || String(s.gradYear) === year) && (utype === "any" || s.userType === utype) && (verif === "any" || s.verification === verif));
+  const students = a.students.filter((s) => (!q || s.name.toLowerCase().includes(q) || s.email.includes(q)) && chipOk(s.status, s.joinedAt) && (uni === "any" || s.university === uni) && (year === "any" || String(s.gradYear) === year) && (utype === "any" || s.userType === utype));
   const companies = a.companyUsers.filter((c) => (!q || c.name.toLowerCase().includes(q) || c.email.includes(q)) && chipOk(c.status, c.joinedAt) && (city === "any" || c.city === city) && (industry === "any" || c.industry === industry));
   const admins = a.admins.filter((x) => !q || x.name.toLowerCase().includes(q) || x.email.includes(q));
   const requests = a.accountRequests;
@@ -74,12 +74,11 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
     <div className="space-y-5">
       {tab !== "requests" && (
         <ToolbarBox search={search} onSearch={setSearch} placeholder="Search name or email" chips={toolbarChips} active={chips} onToggle={(k) => setChips(toggleIn(chips, k))}
-          filtersOpen={filtersOpen} onFiltersOpen={setFiltersOpen} filterCount={[uni, year, utype, verif, city, industry].filter((x) => x !== "any").length}
+          filtersOpen={filtersOpen} onFiltersOpen={setFiltersOpen} filterCount={[uni, year, utype, city, industry].filter((x) => x !== "any").length}
           panel={tab === "students" ? <>
             <FilterSelect label="University" value={uni} onChange={setUni} options={[["any", "Any"], ...uniq(a.students.map((s) => s.university))]} />
             <FilterSelect label="Graduation" value={year} onChange={setYear} options={[["any", "Any"], ...uniq(a.students.map((s) => String(s.gradYear)))]} />
             <FilterSelect label="Type" value={utype} onChange={setUtype} options={[["any", "Any"], ["University student", "University student"], ["Recent graduate", "Recent graduate"], ["Course learner", "Course or bootcamp"], ["Career switcher", "Career switcher"]]} />
-            <FilterSelect label="Verification" value={verif} onChange={setVerif} options={[["any", "Any"], ["Verified student", "Verified student"], ["Verified graduate", "Verified graduate"], ["Not verified", "Not verified"]]} />
           </> : tab === "companies" ? <>
             <FilterSelect label="City" value={city} onChange={setCity} options={[["any", "Any"], ...uniq(a.companyUsers.map((c) => c.city))]} />
             <FilterSelect label="Industry" value={industry} onChange={setIndustry} options={[["any", "Any"], ...uniq(a.companyUsers.map((c) => c.industry))]} />
@@ -92,7 +91,7 @@ export function AdminUsers({ group }: { group: "students" | "companies" | "reque
         <ResultsLine shown={students.length} total={a.students.length} noun="students" />
         <AdminTable label="Students" rows={students} onOpen={(r) => setSel(r.id)} columns={[
           { key: "n", label: "Name", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{r.email}</span></span></span> },
-          { key: "u", label: "Type · university", render: (r) => <span className="text-muted-foreground"><span className="block text-foreground">{r.userType ?? "University student"}{r.verification && r.verification !== "Not verified" && <Badge variant="status-progress" className="ml-2">{r.verification}</Badge>}</span>{r.university} · {r.gradYear}</span> },
+          { key: "u", label: "Type · university", render: (r) => <span className="text-muted-foreground"><span className="block text-foreground">{r.userType ?? "University student"}</span>{r.university} · {r.gradYear}</span> },
           { key: "s", label: "Status", render: (r) => <Badge variant={statusVariant(r.status)}>{r.status}</Badge> },
           { key: "p", label: "Profile", className: "md:text-right", render: (r) => <span className="tabular-nums">{r.strength}%</span> },
           { key: "a", label: "Applications", className: "md:text-right", render: (r) => <span className="tabular-nums">{r.applications}</span> },
