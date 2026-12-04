@@ -30,7 +30,7 @@ export function PublicFooter() {
       </div>
       <p aria-hidden="true" className="mt-16 select-none text-center text-[17vw] font-bold leading-none tracking-tighter text-foreground">Matchline</p>
       <div className="mt-6 flex items-center justify-between border-t border-divider py-6 text-sm text-muted-foreground">
-        <span>© 2026 Matchline</span>
+        <span className="flex flex-wrap gap-x-4 gap-y-1"><span>© 2026 Matchline</span><Link to="/terms" className="hover:text-foreground">Terms</Link><Link to="/privacy" className="hover:text-foreground">Privacy</Link></span>
         <button type="button" onClick={toggleTheme} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} className="inline-flex items-center gap-2 rounded-md px-2 py-1 hover:bg-quiet-hover hover:text-foreground">
           {dark ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}{dark ? "Light mode" : "Dark mode"}
         </button>
