@@ -115,7 +115,7 @@ export function AdminUsers() {
           { key: "n", label: "Name", render: (r) => <span className="flex items-center gap-3"><InitialsAvatar name={r.name} size="sm" /><span><span className="block font-semibold">{r.name}</span><span className="text-xs text-muted-foreground">{r.email}</span></span></span> },
           { key: "r", label: "Role", render: (r) => <Badge variant={"status-neutral"}>{r.role}</Badge> },
           { key: "l", label: "Last sign-in", render: (r) => <span className="text-muted-foreground">{fmtDateTime(r.lastSignIn)}</span> },
-          { key: "x", label: "", className: "md:text-right", render: () => <Link to="/admin/settings#admins" className="text-sm underline underline-offset-2">Manage in Settings</Link> },
+          { key: "x", label: "", className: "md:text-right", render: () => <Link to="/admin/settings/admins" className="text-sm underline underline-offset-2">Manage in Settings</Link> },
         ]} />
       )}
       {tab === "requests" && (

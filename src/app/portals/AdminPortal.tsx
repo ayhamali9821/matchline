@@ -4,7 +4,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import { ADMIN_LOGIN_PATH, adminSession, touchAdminSession, useNoIndex } from "../data/adminSession";
 import { useWaitingCount } from "../pages/admin/AdminSection";
 import { DashboardLayout } from "../layouts/DashboardLayout";
-import { LayoutDashboard, ShieldCheck, Users, Inbox, Flag, Gauge, MessageSquare, Tags, ClipboardCheck, SlidersHorizontal, History } from "lucide-react";
+import { LayoutDashboard, ShieldCheck, Users, Inbox, Flag, Gauge, MessageSquare, Tags, ClipboardCheck, History } from "lucide-react";
 
 export function AdminPortal() {
   useNoIndex();
@@ -29,7 +29,6 @@ export function AdminPortal() {
     { label: "Waiting for you", href: "/admin/queue",     icon: Inbox, count: waiting || undefined },
     { label: "People",          href: "/admin/people",    icon: Users },
     { label: "Matching",        href: "/admin/matching",  icon: Tags },
-    { label: "Settings",        href: "/admin/settings",  icon: SlidersHorizontal },
     { label: "Log",             href: "/admin/logs",      icon: History },
   ];
 

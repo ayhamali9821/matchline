@@ -61,7 +61,7 @@ import { AdminSkills } from "./pages/admin/Skills";
 import { AdminFeedbackModeration } from "./pages/admin/FeedbackModeration";
 import { AdminLogs } from "./pages/admin/Logs";
 import { AdminNotifications } from "./pages/admin/NotificationsPage";
-import { AdminSettings } from "./pages/admin/SettingsPage";
+import { AdminSettings, AdminUniversities } from "./pages/admin/SettingsPage";
 import { AdminLogin } from "./pages/admin/AdminLogin";
 import { AdminCompanyPage } from "./pages/admin/CompanyPage";
 import { AdminSection, Moved } from "./pages/admin/AdminSection";
@@ -178,7 +178,9 @@ export const router = createBrowserRouter([
       { path: "settings", element: <AdminSection id="settings" />, children: [
         { index: true, element: <Navigate to="rules" replace /> },
         { path: "rules", element: <AdminRules /> },
-        { path: "lists", element: <AdminSettings /> },
+        { path: "universities", element: <AdminUniversities /> },
+        { path: "admins", element: <AdminSettings /> },
+        { path: "lists", element: <Moved to="/admin/settings/universities" /> },
       ] },
       { path: "companies/:id", element: <AdminCompanyPage /> },
       { path: "logs", element: <AdminLogs /> },
