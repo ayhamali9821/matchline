@@ -11,7 +11,6 @@ import { useTaxonomy } from "../data/taxonomy";
 import { submitCompanyRegistration } from "../data/admin";
 import { api, apiEnabled } from "../api/client";
 import { MfaApiStep } from "../components/auth/MfaApiStep";
-import { toast } from "sonner";
 import { cn } from "../utils/cn";
 
 // Company sign-up (plan/FRONTEND_PLAN_V2.md phase 5a). Six steps with autosave: account with an

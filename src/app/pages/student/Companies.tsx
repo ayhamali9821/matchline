@@ -138,9 +138,9 @@ function CompanyCard({ company }: { company: CompanyFullProfile }) {
           </div>
           <Button
             size="sm"
-            variant="outline"
+            variant="primary"
             onClick={() => navigate(`/student/companies/${company.id}`)}
-            className="shrink-0 group-hover:border-secondary-border-hover transition-colors"
+            className="shrink-0"
           >
             View Profile
             <ArrowRight className="w-3.5 h-3.5 ml-1" />
