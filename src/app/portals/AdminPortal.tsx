@@ -1,4 +1,5 @@
 import { currentUser } from "../api/sync";
+import "../api/adminData"; // admin-only: sends decisions to the backend in API mode
 import React, { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import { ADMIN_LOGIN_PATH, adminSession, touchAdminSession, useNoIndex } from "../data/adminSession";

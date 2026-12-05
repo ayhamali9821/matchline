@@ -2,11 +2,13 @@ import { toast } from "sonner";
 import { api, apiEnabled, ApiError, type Me } from "./client";
 import { getProfile, setProfile, type Profile } from "../data/studentProfile";
 import { replaceSkills, type StudentSkill } from "../data/skillTrust";
-import { hydrateStudentOpportunities } from "./studentData";
-import { hydrateCompany } from "./companyData";
-import { hydrateAdmin } from "./adminData";
 import { loadPlatform } from "./platformData";
 import { addAdminMessage, getMessagesForUser } from "../data/adminMessages";
+
+// Each role's data loader is fetched only for that role, so other roles never download it.
+const hydrateStudentOpportunities = () => import("./studentData").then((m) => m.hydrateStudentOpportunities());
+const hydrateCompany = () => import("./companyData").then((m) => m.hydrateCompany());
+const hydrateAdmin = () => import("./adminData").then((m) => m.hydrateAdmin());
 
 // Keeps the local stores in step with the backend when the API is on. The stores stay the
 // single source for the UI; the backend is the source of truth for what it owns.
